@@ -276,8 +276,8 @@ Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 perm
 | `profiles` | dados do usuário, 1:1 com `auth.users` |
 | `wallets` | saldo em centavos, um por usuário |
 | `ledger_transactions` | append-only: depósitos, débitos, estornos e ajustes (`amount_cents`, `cost_real_cents`, `cost_charged_cents`, `generation_id`, `kind`) |
-| `projects` | o **cliente** (o nome na tela desde 10/12/2026 — antes, as "abas"): nome, status agregado (`idle`/`generating`/`generated`/`error`), ordenação |
-| `workflows` | o **fluxo**: o grafo do canvas por projeto — `graph jsonb` no formato React Flow (nodes + edges + viewport), com `version`. Hoje um por projeto (trava `unique`); a fase C2 do [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md) abre para vários |
+| `projects` | o **cliente** (o nome na tela desde 10/12/2026 — antes, as "abas"): nome, status agregado (`idle`/`generating`/`generated`/`error`), ordenação, e **`flow_status jsonb`** — a bolinha de cada fluxo dele (fluxo → estado; ausente = `idle`), projeção mantida pelo mesmo gatilho do `status` *(C2, 11/12/2026)* |
+| `workflows` | o **fluxo**: um canvas do cliente — `graph jsonb` no formato React Flow (nodes + edges + viewport), com `version`, **`name`** e **`sort_order`**. **Vários por cliente desde a C2** *(11/12/2026, [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md))*: o número e o nome de um fluxo novo («Fluxo N») são do banco; o último não se exclui (WF001) e nenhum muda de cliente (WF002). `generations.workflow_id` diz em qual foi gerado |
 | `entities` | a **identidade** mencionável por `@`: `kind` (character/product/scene/outfit/accessory), `handle` (único por usuário), `sheet jsonb` (o **rascunho vivo**), `active_version_id` (o ponteiro da versão ativa), `archived_at`, `cover_asset_id` |
 | `entity_versions` | os **snapshots congelados** do sheet: `entity_id`, `user_id`, `version_number` (sequencial por entidade), `sheet jsonb` (cópia integral, nunca um diff), `label` |
 | `project_entities` | o **vínculo** projeto ↔ personagem: quais personagens trabalham em qual aba. PK `(project_id, entity_id)` — o par *é* a linha —, `user_id` desnormalizado e duas FKs compostas que o compartilham. Projeto novo nasce sem vínculos; excluir projeto leva os vínculos e **não** as personagens |
@@ -336,7 +336,7 @@ A coluna `entities.version` (Fase 0) está **obsoleta**: foi substituída por `e
 Esta é a linha divisória mais importante da arquitetura: as regras abaixo **não dependem de o código lembrar de cumpri-las**.
 
 - Cadastro cria automaticamente `profiles` + `wallets` (trigger em `auth.users`)
-- Criar um projeto cria automaticamente seu `workflows` — **1 projeto = 1 workflow** (trigger + constraint `unique` em `project_id`)
+- Criar um projeto cria automaticamente seu primeiro `workflows` («Fluxo 1»), e **um cliente nunca fica sem fluxo** (gatilho WF001, com a exceção da cascata). *Até 11/12/2026 era 1 projeto = 1 workflow, por constraint `unique`; a C2 abriu para vários.* As funções que gravam geração **conferem** o fluxo nomeado — do mesmo cliente, do mesmo dono (GN009 / VD009)
 - `ledger_transactions` recusa UPDATE e DELETE por trigger — vale inclusive para a service role
 - `wallets.balance_cents` é projeção do ledger: só muda por trigger de INSERT, e saldo negativo é bloqueado por constraint
 - `generations` e `ledger_transactions` são **somente-leitura** para o usuário autenticado; escrita apenas por código de servidor com service role
@@ -395,7 +395,7 @@ A tela está especificada em [`tela-character-sheet.md`](./tela-character-sheet.
 
 Depois de aplicar, **regerar** `src/lib/supabase/database.types.ts` a partir do banco real — não escrever esse arquivo à mão.
 
-As migrations, em ordem de dependência — **40 na pasta e no banco** (conferido em 21/11/2026); a lista abaixo descreve 29 delas:
+As migrations, em ordem de dependência — **41 na pasta e no banco** (conferido em 11/12/2026); a lista abaixo descreve 29 delas:
 
 ```
 20260807140000_core_foundation.sql             helper updated_at, profiles, wallets, trigger de cadastro
@@ -428,6 +428,7 @@ As migrations, em ordem de dependência — **40 na pasta e no banco** (conferid
 20260815195510_asset_lineage.sql               linhagem do quadro derivado em assets
 …                                              (as 11 de 16/08 a 04/09 — texto, storyboards, CTAs, montagem — ainda não estão descritas aqui: ver a pasta)
 20261002121933_product_readings.sql            F1 da Frente 1: extractions aprende produto, o padrão da lista de produto, record_product_reading
+20261211024919_varios_fluxos.sql               C2: vários fluxos por cliente, a bolinha por fluxo, p_workflow_id conferido nas duas funções
 ```
 
 > **Nota de ambiente** *(reescrita em 21/11/2026)*. O `supabase link` está com bug nesta máquina, e a *Direct connection* é IPv6 e falha nesta rede — por isso a connection string do **Session pooler (IPv4, porta 5432)** vai explícita. Ela mora no `.env.local`, na variável `SUPABASE_DB_URL`, escrita pelo Jorge, e quem aplica é o Claude Code, pelo comando da casa:

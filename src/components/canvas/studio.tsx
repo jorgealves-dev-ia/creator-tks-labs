@@ -14,6 +14,7 @@ import { useBalance } from "@/lib/sparks/balance-store";
 
 import { FlowCanvas } from "./flow-canvas";
 import { NodeSidebar } from "./node-sidebar";
+import type { FlowTabData } from "./flow-tabs";
 import type { ProjectTabData } from "./project-tab";
 import { StudioHeader } from "./studio-header";
 
@@ -23,6 +24,10 @@ type StudioProps = {
    * a tela inicial (`src/app/studio/page.tsx`), em vez de abrir outro.
    */
   project: ProjectTabData;
+  /** Os fluxos do cliente, na ordem da barra (C2). */
+  flows: FlowTabData[];
+  /** O fluxo aberto — sempre um dos `flows`. */
+  workflowId: string;
   /** Passa direto para a barra, que assina o canal de `projects`. */
   userId: string;
   graph: CanvasGraph;
@@ -35,6 +40,8 @@ type StudioProps = {
 
 export function Studio({
   project,
+  flows,
+  workflowId,
   userId,
   graph,
   version,
@@ -48,16 +55,24 @@ export function Studio({
     <ReactFlowProvider>
       <div className="relative h-dvh w-full overflow-hidden bg-canvas">
         <FlowCanvas
-          // Remounting per project re-seeds the store and flushes the
-          // previous canvas's pending save.
-          key={project.id}
+          // Remounting per FLOW re-seeds the store and flushes the previous
+          // canvas's pending save. Per flow, not per client (C2): two flows of
+          // one client are two canvases.
+          key={workflowId}
           projectId={project.id}
+          workflowId={workflowId}
           graph={graph}
           version={version}
         />
         <NodeSidebar />
 
-        <StudioHeader project={project} balanceCents={balanceCents} userId={userId} />
+        <StudioHeader
+          project={project}
+          flows={flows}
+          activeFlowId={workflowId}
+          balanceCents={balanceCents}
+          userId={userId}
+        />
 
         {/* Rendered once, above everything: both the card and the sidebar open it. */}
         <SheetEditor />

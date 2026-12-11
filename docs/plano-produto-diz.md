@@ -24,8 +24,13 @@
 >
 > **✅ F2 FECHADA em 10/12/2026** — o texto do card vira palavra no prompt: *«Product in reference image 2: …»*,
 > com o inglês da leitura só quando o português do card é idêntico **e** o aviso não acha nada nele. Provada sem
-> rede (**23 de 23**) e na tela, 0 ⚡ — *O que a F2 fez*, no fim da seção F2. **Próxima fase: a F3**, a 75 ⚡,
-> feita num segundo fluxo depois da C2 ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md), resposta 8.2).
+> rede (**23 de 23**) e na tela, 0 ⚡ — *O que a F2 fez*, no fim da seção F2.
+>
+> **✅ F3 FECHADA em 11/12/2026 — e com ela A FRENTE 1.** O card da blusa foi lido (4 ⚡) e gerou uma imagem num
+> **segundo fluxo** (75 ⚡): o texto chegou ao pedido e **a blusa apareceu** — veredito do dono: *«tá bem próximo do
+> resultado real»*. **O limite, dito antes do veredito:** foi uma foto de produto sozinho, num cabide; **a blusa
+> VESTIDA pela personagem** — a cena 2 da Máquina, onde a peça virou vestido em 07/09 — continua sem prova.
+> *O que a F3 provou*, no fim da seção F3.
 >
 > **Custo:** 0 ⚡ nas partes estruturais. **Pior caso R1 do percurso inteiro, registrado pelo dono
 > em 26/09: 87 ⚡ de preço — 79 ⚡ da carteira** (uma leitura pelo botão + uma imagem, saldo
@@ -34,7 +39,9 @@
 > (+8): **99 ⚡ de preço; a carteira continua 79.** Custo real da F0 inteira: **11 centavos**, 0 Spark.*
 > **Em 02/10 o dono trocou a metade da F1** — de uma leitura (4 ⚡) para uma prova de **até 40 ⚡**: o pior caso
 > da carteira passa a **115 ⚡** (40 + 75), saldo **3.190 → 3.075** no teto — no §7.
-> **Gasto real até 23/11: 16 ⚡ da carteira** — saldo **3.190 → 3.174**, igual à soma do ledger. Falta a F3: 75 ⚡.
+> **Gasto real até 23/11: 16 ⚡ da carteira** — saldo **3.190 → 3.174**, igual à soma do ledger.
+> **A frente inteira: 95 ⚡ da carteira** — os 16 da F1 + a leitura da blusa (4) + a imagem da F3 (75); saldo
+> **3.190 → 3.095**, igual à soma do ledger. Dentro do pior caso registrado (115).
 >
 > **Onde fica no mapa:** frente 1 do [`ROADMAP.md`](ROADMAP.md) §4 — a primeira das cinco até
 > o primeiro post publicado pelo sistema.
@@ -1368,6 +1375,38 @@ previsto na F2.7; um lançamento de −75; saldo **3.186 → 3.111**.
 
 **n = 1, e o veredito diz isso.** Uma imagem que passa prova *"nesta cena, com este texto"* — não
 *"o Nano Banana obedece sempre"*. Uma que falha, a mesma coisa ao contrário.
+
+#### O que a F3 provou — 11/12/2026 ✅
+
+**O clique mudou de forma antes de acontecer, por decisão do dono:** a resposta 8.2 do
+[`plano-clientes-fluxos.md`](plano-clientes-fluxos.md) pôs a F3 **num segundo fluxo**, para um clique só provar
+também a C2. Então não foi o ↻ da cena 2 da Máquina com a @luna: foi um **Gerar Imagem** num fluxo novo do mesmo
+cliente, com o card da blusa ligado e a cena escrita pelo dono — *«foto de catálogo da blusa num cabide, fundo
+neutro claro, luz suave de natal»*. As conferências 1 e 2 (a ficha da cena 2, a @luna v4) não se aplicavam.
+
+**Antes do clique — a conferência 3:** o card estava **sem Descrição** (o Nome era o rótulo do arquivo). O dono
+escolheu **ler a foto**: R1 escrito antes, **4 ⚡**; leitura `c7c43a9d`, Gemini 3.7 Flash, 1 lançamento de −4, saldo
+3.174 → 3.170; Nome *«Blusa azul-marinho de manga bufante»*, Descrição de 200 caracteres, **nenhum aviso de público**.
+
+**O clique — R1 escrito antes: 75 ⚡**, e o portão dizia *«Custará 75 ⚡ · Saldo: 3.170 ⚡»*.
+
+| | valor |
+|---|---|
+| geração | `3c4f76f8` · `generated` · Nano Banana 2 · 2K |
+| fluxo | `workflow_id` = o **«Fluxo 2»** do cliente |
+| cobrança | **75 ⚡**, **1** lançamento de −75; 1 geração nas 2 h em volta |
+| saldo | 3.170 → **3.095** = a soma do ledger (116 lançamentos) |
+| a bolinha por fluxo | `flow_status`: Fluxo 1 `generated` · **Fluxo 2 `generated`** |
+| o texto | *«Product in reference image 1: A navy blue knit blouse with a straight fit. …»*, depois da cena; `descricao_origem: leitura` |
+
+**O veredito do dono:** a peça é uma blusa azul de manga curta — *«tá bem próximo do resultado real»*. **PASSA.**
+
+**n = 1, e o limite é maior do que o n.** Prova *«o texto chega, e numa foto de produto sozinho a blusa aparece»*.
+**Não prova a blusa vestida** — o caso de 07/09, em que a peça virou vestido no corpo da @luna. Esse fica como
+pergunta aberta, sem clique marcado: **o primeiro post real com produto vestido é a medida** (frente 2, Modo
+Rápido), e se a peça virar outra coisa ali, a tabela de condicionais acima vale como está.
+
+Evidência: `scratchpad\evidencias\produto-diz-f3\` — `preparo-leitura-e-fluxo2.md` e `clique-do-dono-banco.md`.
 
 ---
 

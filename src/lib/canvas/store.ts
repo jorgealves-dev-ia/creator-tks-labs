@@ -857,6 +857,12 @@ function sameDirectives(
 
 type CanvasState = {
   projectId: string | null;
+  /**
+   * Em qual FLUXO do cliente este canvas está (C2, 10/12/2026). O cliente tem
+   * vários; o salvamento escreve neste, e todo pedido de geração o leva junto —
+   * o banco confere que ele é deste cliente antes de cobrar.
+   */
+  workflowId: string | null;
   nodes: Node[];
   edges: Edge[];
   version: number;
@@ -896,6 +902,7 @@ type CanvasState = {
 
   loadWorkflow: (input: {
     projectId: string;
+    workflowId: string;
     nodes: Node[];
     edges: Edge[];
     version: number;
@@ -1150,6 +1157,7 @@ const NO_CAPACITY: CapacityResolver = () => 0;
 
 export const useCanvasStore = create<CanvasState>((set, get) => ({
   projectId: null,
+  workflowId: null,
   nodes: [],
   edges: [],
   version: 1,
@@ -1164,9 +1172,10 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   capacityResolver: NO_CAPACITY,
   sceneSources: {},
 
-  loadWorkflow: ({ projectId, nodes, edges, version }) =>
+  loadWorkflow: ({ projectId, workflowId, nodes, edges, version }) =>
     set({
       projectId,
+      workflowId,
       nodes,
       edges,
       version,

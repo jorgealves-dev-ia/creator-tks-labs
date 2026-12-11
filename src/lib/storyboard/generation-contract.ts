@@ -32,6 +32,7 @@ export type StoryboardCharacterPayload = {
 export type StoryboardRoteiroRequest = {
   job: "roteiro";
   projectId: string;
+  workflowId: string | null;
   nodeId: string;
   ideia: string;
   canal: Canal;
@@ -45,6 +46,7 @@ export type StoryboardRoteiroRequest = {
 export type StoryboardEstruturarRequest = {
   job: "estruturar";
   projectId: string;
+  workflowId: string | null;
   nodeId: string;
   texto: string;
   canal: Canal;
@@ -57,6 +59,7 @@ export type StoryboardEstruturarRequest = {
 export type StoryboardCenaRequest = {
   job: "cena";
   projectId: string;
+  workflowId: string | null;
   nodeId: string;
   /** Qual ficha, pela posição dela no roteiro que já está gravado. */
   ordem: number;

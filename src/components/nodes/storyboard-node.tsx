@@ -306,6 +306,7 @@ export function StoryboardNode({ id, data, selected }: NodeProps<StoryboardNodeT
         ? {
             job: "estruturar",
             projectId,
+            workflowId: useCanvasStore.getState().workflowId,
             nodeId: id,
             texto: texto.trim(),
             canal,
@@ -316,6 +317,7 @@ export function StoryboardNode({ id, data, selected }: NodeProps<StoryboardNodeT
         : {
             job: "roteiro",
             projectId,
+            workflowId: useCanvasStore.getState().workflowId,
             nodeId: id,
             ideia: ideia.trim(),
             canal,

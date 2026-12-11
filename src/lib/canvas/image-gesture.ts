@@ -111,7 +111,7 @@ export async function sendImagesToCanvas(
   showPreviews: (previews: UploadPreview[]) => void,
 ): Promise<GestureOutcome> {
   const canvas = useCanvasStore.getState();
-  const projectId = canvas.projectId;
+  const workflowId = canvas.workflowId;
   const slots = imageInputSlots(canvas.nodes, gesture.position, gesture.images.length);
 
   let previews: UploadPreview[] = gesture.images.map((image, index) => ({
@@ -144,11 +144,12 @@ export async function sendImagesToCanvas(
     showPreviews(previews);
   }
 
-  // Another project is on the canvas now: the tab was switched while the files
-  // travelled. The store holds THAT project's graph, and a card added here would
-  // land in it. The images are in the gallery — that part succeeded — and the
-  // canvas they were pasted on is no longer the one on screen.
-  if (useCanvasStore.getState().projectId !== projectId) {
+  // Another canvas is on screen now: the flow (or the client) was switched while
+  // the files travelled. The store holds THAT flow's graph, and a card added here
+  // would land in it. The images are in the gallery — that part succeeded — and
+  // the canvas they were pasted on is no longer the one on screen. By the flow,
+  // not the client (C2): two flows of one client share the `projectId`.
+  if (useCanvasStore.getState().workflowId !== workflowId) {
     for (const entry of sent) URL.revokeObjectURL(entry.url);
     showPreviews([]);
 

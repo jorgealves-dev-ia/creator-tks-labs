@@ -193,7 +193,7 @@ export const t = {
         action: "Excluir cliente",
         title: "Excluir este cliente?",
         lostTitle: "O que você perde",
-        lost: "O fluxo montado no canvas — os blocos, as ligações e onde cada um estava.",
+        lost: "Os fluxos montados no canvas — os blocos, as ligações e onde cada um estava.",
         keptTitle: "O que continua existindo",
         kept: "As imagens já geradas e o extrato de Sparks. As personagens são suas e continuam disponíveis para os outros clientes.",
         irreversible: "Não dá para desfazer pela interface.",
@@ -217,6 +217,28 @@ export const t = {
     renameHint: "dois cliques para renomear",
     /** O nome, para leitor de tela, da faixa que mostra o cliente aberto. */
     clientNav: "Cliente aberto",
+    /**
+     * As abas de cima: os fluxos do cliente aberto (C2, 10/12/2026). O nome de
+     * um fluxo novo — «Fluxo N» — vem do banco, não daqui.
+     */
+    flows: {
+      nav: "Fluxos do cliente",
+      add: "Novo fluxo",
+      rename: "Renomear fluxo",
+      renameHint: "dois cliques para renomear",
+      remove: {
+        action: "Excluir fluxo",
+        title: "Excluir o fluxo",
+        lostTitle: "O que você perde",
+        lost: "Este fluxo do canvas — os blocos, as ligações e onde cada um estava.",
+        keptTitle: "O que continua existindo",
+        kept: "As imagens já geradas, o extrato de Sparks e os outros fluxos deste cliente.",
+        irreversible: "Não dá para desfazer pela interface.",
+        confirm: "Excluir",
+        working: "Excluindo…",
+        cancel: "Cancelar",
+      },
+    },
     emptyStateTitle: "Comece pelo arsenal",
     emptyStateBody:
       "Abra a barra lateral e arraste um bloco para o canvas para montar seu fluxo.",

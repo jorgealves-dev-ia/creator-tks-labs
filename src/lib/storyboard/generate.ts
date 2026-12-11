@@ -86,6 +86,8 @@ const CHARGE_ERROR_CODES: Record<string, StoryboardGenerationFailure> = {
   GN002: "invalid",
   GN003: "invalid",
   GN004: "invalid",
+  // O fluxo nomeado não é deste cliente (C2).
+  GN009: "invalid",
   // Inalcançável na prática: o job é conferido contra o catálogo no passo 3,
   // justamente para que isto nunca dispare depois de o provedor ter sido pago.
   // Mapeado assim mesmo — o banco é a autoridade sobre o preço, e uma
@@ -98,6 +100,12 @@ const personagemSchema = z.object({ handle: z.string().min(1).max(80) }).nullabl
 
 const baseSchema = {
   projectId: z.uuid(),
+  /**
+   * Em qual fluxo do cliente (C2, 10/12/2026) — nomeado aqui, conferido pelo
+   * banco (do mesmo cliente, do mesmo dono) antes de qualquer débito. Nulo é o
+   * navegador de antes do deploy: cai no primeiro fluxo, como sempre caiu.
+   */
+  workflowId: z.uuid().nullable().default(null),
   nodeId: z.string().min(1).max(200),
   modelId: z.uuid(),
 };
@@ -429,6 +437,7 @@ export async function runStoryboardGeneration(
     p_job_kind: request.job,
     p_entity_id: entityId ?? undefined,
     p_project_id: request.projectId,
+    p_workflow_id: request.workflowId ?? undefined,
     p_node_id: request.nodeId,
     p_prompt_user_pt: promptUserPt === "" ? undefined : promptUserPt,
     p_prompt_compiled: auditoria(request.job, receita, historia, cenas),
@@ -959,6 +968,7 @@ async function recordFailure(
     p_job_kind: input.request.job,
     p_entity_id: input.entityId ?? undefined,
     p_project_id: input.request.projectId,
+    p_workflow_id: input.request.workflowId ?? undefined,
     p_node_id: input.request.nodeId,
     p_prompt_user_pt: input.promptUserPt === "" ? undefined : input.promptUserPt,
     // Sem resposta para gravar, mas a pergunta fica: uma falha cujo prompt

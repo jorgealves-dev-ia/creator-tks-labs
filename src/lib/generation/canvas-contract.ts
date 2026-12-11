@@ -76,6 +76,8 @@ export type CanvasReferencePayload = {
  */
 export type CanvasGenerationRequest = {
   projectId: string;
+  /** Em qual fluxo do cliente (C2). Nulo só no código de antes — cai no primeiro. */
+  workflowId: string | null;
   nodeId: string;
   prompt: string;
   modelId: string;

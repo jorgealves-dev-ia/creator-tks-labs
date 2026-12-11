@@ -11,6 +11,8 @@ export type ProjectTabData = {
   id: string;
   name: string;
   status: Enums<"project_status">;
+  /** `projects.flow_status` — a bolinha de cada fluxo (C2). Lido, nunca confiado. */
+  flow_status: unknown;
 };
 
 /**

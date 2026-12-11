@@ -4,17 +4,22 @@ import Link from "next/link";
 
 import { signOut } from "@/lib/auth/actions";
 import { t } from "@/lib/i18n/pt-BR";
-import { useProjectStatusFeed } from "@/lib/projects/status-feed";
+import { useProjectStatusFeed, useSeedFlowStatus } from "@/lib/projects/status-feed";
 import { formatBRL, formatSparks, sparksToCents } from "@/lib/sparks";
 import { useBalance } from "@/lib/sparks/balance-store";
 import { useWalletFeed } from "@/lib/sparks/wallet-feed";
 
+import { FlowTabs, type FlowTabData } from "./flow-tabs";
 import { ProjectTab, type ProjectTabData } from "./project-tab";
 import { SaveIndicator } from "./save-indicator";
 
 type StudioHeaderProps = {
   /** O cliente aberto — o único que esta barra mostra. */
   project: ProjectTabData;
+  /** Os fluxos dele, na ordem da barra (C2). */
+  flows: FlowTabData[];
+  /** O fluxo aberto. */
+  activeFlowId: string;
   balanceCents: number;
   /** De quem é o cliente — o filtro do canal que mantém o ponto ao vivo. */
   userId: string;
@@ -24,7 +29,13 @@ type StudioHeaderProps = {
  * Floats above the canvas rather than sitting in a layout row, so the canvas
  * keeps the full viewport underneath it.
  */
-export function StudioHeader({ project, balanceCents, userId }: StudioHeaderProps) {
+export function StudioHeader({
+  project,
+  flows,
+  activeFlowId,
+  balanceCents,
+  userId,
+}: StudioHeaderProps) {
   /**
    * A barra é a leitora de `projects` nesta tela, então é ela quem abre o canal.
    *
@@ -32,6 +43,8 @@ export function StudioHeader({ project, balanceCents, userId }: StudioHeaderProp
    * aberto — é o único ponto desenhado aqui.
    */
   useProjectStatusFeed(userId, [project]);
+  // E a bolinha de cada fluxo, no mesmo canal: o servidor semeia, o banco avisa.
+  useSeedFlowStatus(project.id, project.flow_status);
 
   /**
    * O saldo, ao vivo — e o cabeçalho passa a ler o store, não a `prop`.
@@ -76,15 +89,20 @@ export function StudioHeader({ project, balanceCents, userId }: StudioHeaderProp
 
       <div className="h-6 w-px shrink-0 bg-line" />
 
-      {/* Só o cliente aberto. Os outros moram na tela inicial, e o caminho até
-          eles é a chama — ver o comentário de `ProjectTab`. O «+» que criava
-          projeto daqui saiu junto: na C2 ele volta, criando **fluxo**. */}
-      <nav
-        aria-label={t.studio.clientNav}
-        className="flex min-w-0 flex-1 items-center gap-1"
-      >
-        <ProjectTab project={project} />
-      </nav>
+      {/* O cliente aberto e, à direita, os fluxos dele (C2, 10/12/2026). Os
+          outros clientes moram na tela inicial, e o caminho até eles é a chama —
+          ver o comentário de `ProjectTab`. O «+» cria **fluxo**, nunca cliente. */}
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <nav aria-label={t.studio.clientNav} className="flex shrink-0 items-center">
+          <ProjectTab project={project} />
+        </nav>
+
+        <span aria-hidden className="shrink-0 text-ink-faint">
+          /
+        </span>
+
+        <FlowTabs projectId={project.id} flows={flows} activeId={activeFlowId} />
+      </div>
 
       <div className="flex shrink-0 items-center gap-3">
         <SaveIndicator />

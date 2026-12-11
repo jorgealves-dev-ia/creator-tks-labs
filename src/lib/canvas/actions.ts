@@ -12,6 +12,12 @@ export type SaveWorkflowResult =
 
 const saveWorkflowSchema = z.object({
   projectId: z.uuid(),
+  /**
+   * Qual fluxo do cliente (C2, 10/12/2026). Antes havia um só, e o
+   * `project_id` bastava para achar a linha; com vários, gravar por cliente
+   * escreveria o mesmo grafo em todos os fluxos dele.
+   */
+  workflowId: z.uuid(),
   version: z.int().positive(),
   graph: graphSchema,
   /**
@@ -68,6 +74,7 @@ export async function saveWorkflow(input: unknown): Promise<SaveWorkflowResult> 
     const { data: atual } = await supabase
       .from("workflows")
       .select("graph")
+      .eq("id", parsed.data.workflowId)
       .eq("project_id", parsed.data.projectId)
       .maybeSingle();
 
@@ -92,6 +99,7 @@ export async function saveWorkflow(input: unknown): Promise<SaveWorkflowResult> 
       graph: graphToJson(parsed.data.graph),
       version: parsed.data.version + 1,
     })
+    .eq("id", parsed.data.workflowId)
     .eq("project_id", parsed.data.projectId)
     .eq("version", parsed.data.version)
     .select("version")

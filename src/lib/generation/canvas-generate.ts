@@ -93,6 +93,9 @@ const CHARGE_ERROR_CODES: Record<string, CanvasGenerationFailure> = {
   GN002: "invalid",
   GN003: "invalid",
   GN004: "invalid",
+  // O fluxo nomeado não é deste cliente (C2). Só um navegador adulterado chega
+  // aqui — a tela manda o fluxo que ela mesma abriu.
+  GN009: "invalid",
   // Unreachable in practice — the size is checked against the catalogue before
   // anything is generated, precisely so this never fires after we have paid the
   // provider. Mapped anyway: the database is the authority on the price, and an
@@ -151,6 +154,12 @@ const referenceSchema = z.object({
 
 const generateSchema = z.object({
   projectId: z.uuid(),
+  /**
+   * Em qual fluxo do cliente (C2, 10/12/2026) — nomeado aqui, conferido pelo
+   * banco (do mesmo cliente, do mesmo dono) antes de qualquer débito. Nulo é o
+   * navegador de antes do deploy: cai no primeiro fluxo, como sempre caiu.
+   */
+  workflowId: z.uuid().nullable().default(null),
   /** The React Flow node id, so the history can point back at what produced it. */
   nodeId: z.string().min(1).max(200),
   prompt: z.string().max(2000),
@@ -697,6 +706,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     // is inside prompt_compiled, next to its English.
     p_prompt_user_pt: request.prompt.trim() === "" ? undefined : request.prompt.trim(),
     p_project_id: request.projectId,
+    p_workflow_id: request.workflowId ?? undefined,
     p_node_id: request.nodeId,
     // The size, so the function prices *this* image rather than the model's
     // base. Naming the size is not naming the price — the catalogue still
@@ -998,6 +1008,7 @@ async function recordFailure(
     p_error_message: input.detail.slice(0, 500),
     p_prompt_user_pt: input.request.prompt.trim() === "" ? undefined : input.request.prompt.trim(),
     p_project_id: input.request.projectId,
+    p_workflow_id: input.request.workflowId ?? undefined,
     p_node_id: input.request.nodeId,
     // A failed generation is free, so this changes no money — it is recorded so
     // the history can answer "which size was being attempted when it broke?".

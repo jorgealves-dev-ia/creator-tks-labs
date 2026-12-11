@@ -6,7 +6,14 @@
 > **✅ C1 FECHADA em 10/12/2026** — a barra só com o cliente aberto, a palavra «Cliente», a capa e a contagem do
 > cartão, a bolinha no cartão, as dívidas de documentação. Provada na tela (8 de 8 cartões iguais ao banco, 8 de 8
 > barras com 1 item, 3 de 3 endereços inválidos de volta à tela inicial) — *O que a C1 fez*, no fim da seção C1.
-> **✅ A F2 da Frente 1 fechou no mesmo dia** ([`plano-produto-diz.md`](plano-produto-diz.md)). **Próxima: a C2.**
+> **✅ A F2 da Frente 1 fechou no mesmo dia** ([`plano-produto-diz.md`](plano-produto-diz.md)).
+>
+> **✅ C2 FECHADA em 11/12/2026** — vários fluxos por cliente. A migration aplicada em produção com o ok do dono;
+> 33 de 33 no banco de ensaio, 12 de 12 na trava dos escritores do ledger, as duas simulações R2 verdes, a tela
+> medida — e **a metade do dono, no clique da F3**: a imagem gravada no **segundo fluxo**, 75 ⚡, **um** lançamento,
+> a bolinha do fluxo novo acesa. *O que a C2 fez*, no fim da seção C2. **Próxima: a C3**, 0 ⚡.
+>
+> **Gasto real:** 79 ⚡ no dia da C2 — a leitura da blusa (4) e a imagem do clique (75), as duas da Frente 1.
 >
 > **Custo:** 0 ⚡ nas fases C1 e C3. **A C2 toca duas funções do banco que gravam geração e cobrança**, então tem
 > metade do dono: **pior caso R1 de uma imagem, 75 ⚡** (§6), que pode ser o mesmo clique da F3 da Frente 1.
@@ -192,6 +199,74 @@ recarregar e voltar ao mesmo fluxo.
 
 **Metade do dono:** **uma imagem gerada num segundo fluxo**, e o banco mostrando a geração com o `workflow_id`
 daquele fluxo e um único lançamento. **Fica aberta e não commitada até ela chegar** (regra 8).
+
+#### O que a C2 fez — 11/12/2026 ✅
+
+**A migration** `20261211024919_varios_fluxos.sql` — **aplicada em produção em 11/12**, pelo `db:push`, com o ok do
+dono (ela tira a trava do um-para-um). Os números de antes e de depois são **os mesmos**: 8 clientes, 8 fluxos (todos
+«Fluxo 1»), 719 gerações, 114 lançamentos, 3.174 de saldo.
+
+- **`workflows`** perde `workflows_project_id_key`, ganha `name` e `sort_order` (os 8 que existiam leem «Fluxo 1» pelo
+  DEFAULT da coluna — nenhum UPDATE neles) e o índice `(project_id, sort_order)`.
+- **Quem nasce:** `create_default_workflow` sem o `on conflict` (que dependia da trava); o gatilho
+  **`number_new_workflow`** dá ao fluxo novo **o próximo número e o nome «Fluxo N»** — a posição pedida por quem insere
+  é ignorada.
+- **As políticas** de inserir e alterar fluxo conferem também que **o cliente é de quem pede** (até aqui só o
+  `user_id`).
+- **Duas travas:** **WF001** — o último fluxo de um cliente não se exclui (exceto na cascata de excluir o cliente ou a
+  conta — LGPD); **WF002** — um fluxo não muda de cliente.
+- **A bolinha por fluxo** (resposta 8.1) mora em **`projects.flow_status`**, um mapa fluxo → estado mantido pelo
+  **mesmo** gatilho da bolinha do cliente (`refresh_project_status`, com `workflow_status_now` e `flow_status_now`).
+  **Por que na linha do cliente:** `projects` já está no Realtime e só muda quando uma geração muda; pôr o estado em
+  `workflows` faria cada salvamento automático do canvas — o grafo inteiro — viajar pelo Realtime. **Só os fluxos com
+  o que mostrar entram no mapa**; ausente lê como `idle`. O passado foi preenchido para os 3 clientes que já geraram.
+- **`record_generation` e `submit_video_generation`** ganham `p_workflow_id` (copiadas da última definição, idêntica à
+  da produção por md5; o resto do corpo não muda). O fluxo é **conferido**: do mesmo cliente, do mesmo dono. De outro
+  cliente: **GN009 / VD009**, antes de qualquer débito. Sem fluxo (o código de antes do deploy): o primeiro do
+  cliente. Fluxo sem cliente: GN009. **O preço continua no catálogo; a lista fechada do ledger, com os mesmos nomes.**
+
+**O código.** O store sabe o fluxo (`workflowId`); o canvas remonta **por fluxo** (dois fluxos do mesmo cliente têm o
+mesmo `projectId`, e a régua pelo cliente deixaria o salvamento de um cair no outro — também no autosave e no colar
+imagem); `saveWorkflow` grava por `id` **e** `project_id`; o endereço é `/studio?p=<cliente>&f=<fluxo>` (`f` malformado,
+inexistente ou de outro cliente abre o primeiro fluxo **deste** cliente); a barra mostra o cliente, «/» e os fluxos
+(`flow-tabs.tsx`: link, dois cliques renomeiam, «×» com a confirmação do que fica, «+ Novo fluxo»); as ações em
+`src/lib/workflows/actions.ts`; o bloco Gerar Imagem, o Gerar Vídeo, o Roteiro (os três jobs) e **a Máquina** (imagem
+e vídeo) mandam `workflowId`, e as três rotas o validam (`.nullable().default(null)` — o navegador de ontem cai no
+primeiro fluxo) e o passam ao banco. O cartão da tela inicial lê a última gravação de **qualquer** fluxo. Os tipos
+do banco foram regerados (`supabase gen types`), com três normalizações de **formato** para o arquivo continuar no
+formato de antes — a diferença para o anterior é **só a C2**.
+
+**As provas, todas 0 ⚡** (`scratchpad\evidencias\clientes-fluxos-c2\`):
+
+| prova | resultado |
+|---|---|
+| banco de ensaio, as 40 migrations de produção + a nova (`banco-c2-r3.md`) | **33 de 33** — inclusive o dinheiro: a imagem no 2º fluxo grava o fluxo dele, **75 ⚡ do catálogo, 1 lançamento**; fluxo de outro cliente GN009 com carteira e extrato intactos; vídeo `queued` no fluxo certo e **0 lançamentos**; VD009 |
+| `escritores-do-ledger.sql` na **produção**, depois da migration | **12 de 12** |
+| simulação R2 — o teto (`r2-motorista-teto.md`) e a mira (`r2-mira-do-lote.md`) | **7 de 7** e **15 de 15** |
+| typecheck · lint · build | 0 · limpo · passou |
+| a tela, em `localhost:5599` (`tela-c2-medida.md`) | 10 de 10 gestos; **um defeito achado e consertado**: a confirmação de excluir saía **cortada** (a faixa dos fluxos rola de lado e recortava o painel) — agora mora fora dela (`confirmacao-excluir-inteira.png`) |
+
+**O que a prova não cobre, e quem cobre:** a simulação R2 prova que o teto e a mira da Máquina não mudaram — o campo
+novo no pedido ela não exercita; quem exercita é o banco de ensaio e, ao vivo, **o clique da F3**. A bolinha por fluxo
+mudando ao vivo e a geração num 2º fluxo também são do clique da F3. O vídeo num 2º fluxo: no primeiro vídeo real
+(resposta 8.3).
+
+**Pior caso R1 do clique da F3:** **75 ⚡** — uma imagem 2K, um pedido, uma cobrança (o portão tem de dizer 75).
+
+**A metade do dono — 11/12/2026, o clique da F3, lido do banco:**
+
+| | valor |
+|---|---|
+| geração | `3c4f76f8` · `generated` · Nano Banana 2 · 2K |
+| fluxo | `workflow_id` = o **«Fluxo 2»** do cliente |
+| cobrança | **75 ⚡**, **1** lançamento de −75; 1 geração nas 2 h em volta |
+| saldo | 3.170 → **3.095** = a soma do ledger (116 lançamentos) |
+| a bolinha por fluxo | `flow_status`: Fluxo 1 `generated` · **Fluxo 2 `generated`** |
+| o texto | *«Product in reference image 1: A navy blue knit blouse with a straight fit. …»*, depois da cena; `descricao_origem: leitura` |
+
+O portão dizia *«Custará 75 ⚡»*. Antes, a leitura da foto da blusa (4 ⚡, pedida pelo dono) — o dia inteiro custou
+**79 ⚡**, o pior caso declarado. **O vídeo num segundo fluxo continua com a prova ao vivo marcada para o primeiro
+vídeo real** (resposta 8.3). Evidência: `scratchpad\evidencias\produto-diz-f3\clique-do-dono-banco.md`.
 
 ### C3 · Fluxo a partir de um modelo — 0 ⚡
 

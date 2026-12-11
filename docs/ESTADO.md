@@ -6,7 +6,14 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 10/12/2026 — **uma frente nova, só no papel: Clientes e fluxos.** O dono voltou depois de 16
+**Última reescrita:** 11/12/2026 — **a C2 e a F3 fecharam no mesmo clique, e com a F3 fechou A FRENTE 1.**
+O dono pediu a leitura da foto da blusa (4 ⚡) e gerou uma imagem num **segundo fluxo** (75 ⚡): o banco mostra a
+geração no Fluxo 2, **um** lançamento de −75, saldo **3.095** = a soma do ledger, a bolinha do fluxo novo acesa — e
+o texto da blusa no pedido. Veredito dele: *«tá bem próximo do resultado real»*. **Fica aberta uma pergunta, sem
+clique marcado:** a blusa **vestida** pela personagem (o caso de 07/09). **Próximo: a C3** (0 ⚡), e depois o plano
+da frente 2 (Modo Rápido).
+
+*Antes, 10/12 —* **uma frente nova, só no papel: Clientes e fluxos.** O dono voltou depois de 16
 dias parado, conferimos tudo (nada mudou desde 24/11: o local e o GitHub em `e7c8ec9`; o banco com **3.174 ⚡** =
 a soma do ledger, 719 gerações, 124 arquivos, 40 migrations) e ele apontou que **dentro de um projeto a barra de
 cima mostra os outros 7.** Decisão dele: **na tela, o nível de cima é o Cliente** (o perfil pessoal também é
@@ -24,12 +31,29 @@ card de Produto vira palavra no prompt —, e a próxima é a **C2**.*
 
 | | o que é | estado |
 |---|---|---|
-| **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **✅ C1 fechada em 10/12** (evidência em `scratchpad\evidencias\clientes-fluxos-c1\`). **✅ F2 fechada em 10/12.** **Próxima: a C2** |
+| **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **✅ C1 fechada em 10/12** (evidência em `scratchpad\evidencias\clientes-fluxos-c1\`). **✅ F2 fechada em 10/12.** **✅ C2 fechada em 11/12** — provada com o clique da F3 (`scratchpad\evidencias\clientes-fluxos-c2\` e `produto-diz-f3\`). **Próxima: a C3** |
 | **item 0** | Pose, Character Sheet e Produto com a foto inteira e a prévia local pelo seletor | ✅ **em produção desde 21/11** — `8e4b456`, deploy `READY` |
 | **F1** | a leitura de produto: o card (Nome · Fotos · Descrição · seletor · «Ler a foto · N ⚡» · o aviso de público, lista v5), a ação, o adaptador do Google, a migration e `record_product_reading` | ✅ **fechada em 23/11** — provada sem rede, na tela (21/11) e com dinheiro (23/11). **Commitada em 24/11** — `feat(produto): F1 — o card de Produto lê a foto («Ler a foto · N ⚡»)` |
 | **o trabalho de 21/11 que não é F1** | `scripts/db-push.mts` e a linha `db:push` do `package.json`; as regras novas no `CLAUDE.md`, `AGENTS.md` e `README.md`; o `.mcp.json` com escrita; as quatro entradas de 21/11 no diário; a linha 8 do ROADMAP | ✅ **commitado em 24/11**, em commit próprio, logo antes do da F1 — `chore(db): o comando db:push, o MCP com escrita e as regras de 21/11`. *(Ficou no disco desde 21/11: o dono tinha dito «ainda não» antes de o comando falar com o banco.)* |
 | **F2** | o texto do card vira palavra no prompt: *«Product in reference image 2: …»*; o inglês da leitura só com o português idêntico e o aviso sem nada | ✅ **fechada em 10/12** — 23 de 23 sem rede, a tela lida no DOM, 0 ⚡ (`scratchpad\evidencias\produto-diz-f2\`) |
-| **a próxima fase** | **C2** — vários fluxos por cliente | toca `record_generation` e `submit_video_generation`: prova no banco de ensaio e a simulação R2; **fica aberta e não commitada** até o clique da F3 |
+| **C2** | vários fluxos por cliente: a barra com os fluxos, «+ Novo fluxo», renomear, excluir (menos o último), a bolinha por fluxo; `p_workflow_id` conferido nas duas funções que gravam geração | ✅ **fechada em 11/12** — migration aplicada (antes = depois); 33 de 33 no ensaio; escritores do ledger 12 de 12 na produção; R2 7 de 7 e 15 de 15; tela 10 de 10; **a metade do dono:** a imagem da F3 no Fluxo 2, 1 lançamento de −75, a bolinha do fluxo acesa |
+| **F3** | a prova viva: o card da blusa, lido, gera uma imagem — num segundo fluxo | ✅ **fechada em 11/12 — e com ela a FRENTE 1.** Leitura 4 ⚡ + imagem 75 ⚡; o texto no pedido; a blusa apareceu (veredito do dono). **Limite:** foto de produto sozinho — a blusa **vestida** segue sem prova |
+
+### C2 · os números de antes — produção, 10/12/2026, lidos pelo MCP (só leitura)
+
+Lidos **antes** de aplicar `20261211024919_varios_fluxos.sql` (ritual do `db:push`, passo 2):
+
+| o quê | antes |
+|---|---|
+| clientes (`projects`) | **8** — `idle` 5, `generated` 3 |
+| fluxos (`workflows`) | **8** — um por cliente; nenhum cliente sem fluxo |
+| a trava do um-para-um (`workflows_project_id_key`) | **existe** |
+| gerações | **719** — de **3** clientes |
+| lançamentos no ledger | **114** |
+| saldo somado das carteiras | **3.174** |
+| corpos de `record_generation` · `submit_video_generation` · `create_default_workflow` · `refresh_project_status` · `project_status_now` | **idênticos** (md5) aos das migrations de onde a C2 os copia |
+
+O ensaio da migration: **33 de 33 verdes** no banco de ensaio (`scratchpad\evidencias\clientes-fluxos-c2\banco-c2-r3.md`). O `db:push` em ensaio lista **só** `20261211024919`.
 
 ### A metade do dono — 23/11, conferida pelo banco
 
@@ -68,13 +92,12 @@ título 2», criado pelo dono.
 
 ### A árvore — limpa
 
-**Depois dos dois commits de 24/11 não há trabalho que só exista em disco** — o aviso «não rodar `git clean`», que
-valeu de 03/10 a 23/11, deixou de ser necessário. **Se o `git status` mostrar arquivo modificado ao retomar, é
-trabalho novo: descobrir de quem é antes de mexer.**
+**Depois do commit da C2 + F3 (11/12) não há trabalho que só exista em disco.** Se o `git status` mostrar arquivo
+modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(De 11/12 até esse commit, a C2 viveu
+só no disco com a migration já em produção — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`feat(produto): F1 — o card de Produto lê a foto («Ler a foto · N ⚡»)`,
-e o anterior, `chore(db): o comando db:push, o MCP com escrita e as regras de 21/11`. Se não for, o push falhou.
+`feat(clientes): C2 — vários fluxos por cliente; e a F3 fecha a Frente 1`. Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8
@@ -92,13 +115,13 @@ do ROADMAP e as notas do `arquitetura.md` sobre quem aplica migration. O da F1, 
 
 1. ~~**C1 — um cliente por vez.**~~ ✅ **fechada em 10/12** — provada na tela, 0 ⚡.
 2. ~~**F2 — o compilador cola a descrição.**~~ ✅ **fechada em 10/12** — 0 ⚡, 23 de 23 e a tela.
-3. **C2 — vários fluxos.** Prova sem rede no banco de ensaio e a simulação R2 (a Máquina passa o fluxo adiante);
-   **fica aberta e não commitada** até o clique do passo 4.
-4. **F3 — a prova viva: a blusa aparece**, feita **num segundo fluxo** — um clique prova as duas frentes. ⚠️ **75
-   ⚡**, metade do dono. Saldo no teto: 3.174 → **3.099**.
-   ⚠️ **O card da blusa está sem Descrição** (o Nome é `blusa-azul-de-linho-manga-curta`, que sem Descrição entraria
-   no prompt). Antes do clique, o card ganha texto — ler a foto (Flash, R1 próprio) ou o dono escrever — e só então
-   a F2.7 (o bloco previsto) vai para a evidência, a 0 ⚡.
+3. ~~**C2 — vários fluxos.**~~ ✅ **fechada em 11/12** — provada com o clique do passo 4.
+4. ~~**F3 — a prova viva.**~~ ✅ **fechada em 11/12** — 4 ⚡ de leitura + 75 ⚡ de imagem, no Fluxo 2. **A Frente 1 fecha.**
+5. **C3 — fluxo a partir de um modelo** («Novo fluxo» pergunta: em branco ou Storyboard). **0 ⚡**, fecha com prova
+   de tela — [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md).
+6. **Frente 2 — Modo Rápido, o primeiro template** (post estático com produto) — **começa pelo plano em `docs/`**
+   (regra 9), conferido pelo dono antes de qualquer código. O primeiro post com o produto **vestido** é também a
+   medida da pergunta que a F3 deixou aberta.
 
 ### Pendente do Jorge
 
@@ -157,10 +180,11 @@ dono ofereceu o navegador para a conferência; não foi preciso — o banco e o 
 | e | **O painel de modelos** — escolher numa tela o fornecedor e o modelo de cada tarefa, OpenAI inclusive | **pedido do dono, 21/11; frente própria, sem plano.** Hoje a escolha mora no catálogo (o padrão é uma marca numa linha) e muda por migration; fornecedor novo precisa de adaptador (`gpt-5`, `gpt-5-mini` e `grok-4` estão no catálogo sem adaptador); a tarifa real do texto está no código (`src/lib/ai/pricing.ts`) |
 | f | **Dívidas de documentação** — *as do `arquitetura.md` (21 tabelas) e do ROADMAP (item 9) pagas na C1, 10/12* | o `.env.example` lista `GOOGLE_AI_API_KEY` e `FAL_WEBHOOK_SECRET` (o código lê `GEMINI_API_KEY`, e o segredo não existe) e não lista `XAI_API_KEY` nem `FAL_WEBHOOK_URL` *(e falta conferir se traz o `SUPABASE_DB_URL`, que o `db:push` lê)*; o `arquitetura.md` §4 fala em 15 e 16 tabelas (são **21**), descreve 29 das 40 migrations e a árvore de pastas do §5 ainda traz `config/models.json`; o inventário do `ROADMAP.md` é de 16/09 |
 
-## 2 · O gasto real — 23/11
+## 2 · O gasto real — 11/12
 
-**16 ⚡ da carteira**, em 4 leituras de produto; **11 centavos de provedor** (Google 9, Anthropic 2). Saldo
-**3.174 ⚡** = a soma do ledger, conferido no banco depois da prova. Tudo o mais, desde 07/09, foi 0 ⚡.
+**79 ⚡ da carteira**, no clique da F3: a leitura da blusa (**4 ⚡**, `c7c43a9d`) e a imagem no Fluxo 2 (**75 ⚡**,
+`3c4f76f8`; custo real 56 centavos). Saldo **3.174 → 3.095** = a soma do ledger (116 lançamentos). Igual ao pior caso
+declarado antes (4 + 75). *Antes, 23/11: 16 ⚡ em 4 leituras de produto.*
 
 > 🔑 **Chaves e contas** (sonda de 23/11): Anthropic, Google, fal e OpenAI aceitas; xAI sem chave. **GitHub:** secret
 > scanning e push protection ligados. O repositório é **público**.
@@ -214,13 +238,13 @@ evidência que não se sobrescreve.
 
 | # | o que falta | quem fecha |
 |---|---|---|
-| 1 | **🎯 Frente 1 — o produto diz o que é** — [`plano-produto-diz.md`](plano-produto-diz.md). **F0 ✅ · F1a ✅ · item 0 ✅ · F1 ✅ · F2 ✅ (10/12)** → **F3**, a prova viva, **75 ⚡**. Da carteira saíram 16 ⚡; o pior caso que resta é o da F3: saldo 3.174 → 3.099 | Claude — a F2; **dono** — o clique da F3 |
+| 1 | **A blusa vestida** — a Frente 1 fechou em 11/12 com a blusa num cabide; a peça **no corpo da personagem** (o caso de 07/09, em que virou vestido) segue sem prova. Sem clique marcado: **a medida é o primeiro post real com produto vestido** (frente 2). Se virar outra peça ali, valem as condicionais da F3 no [`plano-produto-diz.md`](plano-produto-diz.md) | o primeiro post real |
 | 2 | **Um vizinho do conserto do Google:** um 403 da API de Interactions é lido como erro genérico (`provider`), não como chave recusada (`not_configured`) — só muda a frase na tela. A retentativa em si está consertada (`19dc765`); falta a prova ao vivo (ver o topo) | dono |
 | 3 | **Três achados sobre o tipo dos arquivos, fora da F1a:** a **extração de personagem** manda à Anthropic o tipo do navegador (WebP chamado `.jpg` → 400, antes de cobrar — caminho que cobra, decisão do dono); o **envio da imagem canônica** grava o tipo do navegador; os **metadados dos 6 objetos antigos no Storage** dizem `image/jpeg` | dono |
 | 4 | **Apagar asset da galeria, com auditoria de referências** — o botão não existe. **0 ⚡.** → §9 do [`plano-video-final.md`](plano-video-final.md). **Primeiro caso:** os 13 envios de teste e o projeto «Teste F1a — colar e soltar», mais os dois projetos de teste e as 3 fotos de 21/11 — decisão do dono (02/10): ficam onde estão, e nada de apagar por SQL | Claude |
 | 5 | **Achados da prova de 23/11, nenhum bloqueia:** **o Flash leva de 16 a 20 s por leitura** (o Haiku, 4 s) — o botão fica em «Lendo a foto…» todo esse tempo; **o extrato nomeia o que a leitura escreveu, não o Nome do card** (na releitura os dois diferem); **o Haiku afirmou material e se contradisse entre português e inglês** na mesma leitura; **a regra 2 do contrato segue «reduz, não elimina»** (gênero em 1 de 3 leituras do Flash) | dono, sem pressa |
 | 6 | **Coladas seguidas no mesmo ponto se sobrepõem** — a posição livre da casa desce só 64 px, e os cards têm mais de 300. Visual, 0 ⚡. | plano |
-| 7 | **O selo «bloqueada pelo filtro do Google» nunca foi visto em tela** — a F3 é a oportunidade, a 0 ⚡ extra. | oportunidade |
+| 7 | **O selo «bloqueada pelo filtro do Google» nunca foi visto em tela** — a F3 passou sem recusa; a próxima recusa real é a oportunidade, a 0 ⚡ extra. | oportunidade |
 | 8 | **Egress §4.5** — o egress na fatura, esperando o gráfico de Usage. | o relógio |
 | 9 | **Perguntas com gatilho:** a **0.3** (a aba escondida trava o elo?); **recusa × concorrência** (n ≥ 30); **a trava de dono da linhagem, provada de um lado só** — o gatilho é a segunda conta. | medição |
 | 10 | **Duas perguntas para a frente 5 (Publicação), antes de ela abrir:** publicar **não gasta e não tem volta**; **tokens da Meta por conta não cabem em variável de ambiente**. → [`ROADMAP.md`](ROADMAP.md) §3 e §4 | dono, quando a frente abrir |

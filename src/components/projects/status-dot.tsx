@@ -35,6 +35,11 @@ export function StatusDot({
 }) {
   const status = useProjectStatus(projectId) ?? serverStatus;
 
+  return <DotFor status={status} />;
+}
+
+/** O desenho do ponto, para quem já sabe o estado — a aba de um fluxo (C2). */
+export function DotFor({ status }: { status: Enums<"project_status"> }) {
   return (
     <span className="relative flex size-1.5 shrink-0" title={t.studio.status[status]}>
       {status === "generating" ? (

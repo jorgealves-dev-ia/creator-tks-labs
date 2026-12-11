@@ -65,6 +65,8 @@ const nodeTypes: NodeTypes = {
 
 type FlowCanvasProps = {
   projectId: string;
+  /** O fluxo aberto — a chave da montagem e a régua do "o store já é este". */
+  workflowId: string;
   graph: CanvasGraph;
   version: number;
 };
@@ -73,13 +75,16 @@ type FlowCanvasProps = {
  * Mounted with `key={projectId}`, so switching tabs remounts it: the store is
  * re-seeded from the server and the autosave flush fires for the tab we left.
  */
-export function FlowCanvas({ projectId, graph, version }: FlowCanvasProps) {
+export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvasProps) {
   const nodes = useCanvasStore((state) => state.nodes);
   const edges = useCanvasStore((state) => state.edges);
   const onNodesChange = useCanvasStore((state) => state.onNodesChange);
   const onEdgesChange = useCanvasStore((state) => state.onEdgesChange);
   const markDirty = useCanvasStore((state) => state.markDirty);
-  const loadedProjectId = useCanvasStore((state) => state.projectId);
+  // O fluxo, e não o cliente: dois fluxos do mesmo cliente têm o mesmo
+  // `projectId`, e a régua pelo cliente deixaria o canvas do fluxo anterior na
+  // tela por um quadro — e o salvamento dele cair no fluxo novo.
+  const loadedWorkflowId = useCanvasStore((state) => state.workflowId);
 
   const providers = useImageCatalog();
   const characters = useEntitiesStore((state) => state.characters);
@@ -177,13 +182,14 @@ export function FlowCanvas({ projectId, graph, version }: FlowCanvasProps) {
     [getZoom, onNodesChange],
   );
 
-  const initial = useRef({ projectId, graph, version });
+  const initial = useRef({ projectId, workflowId, graph, version });
 
   useEffect(() => {
     const seed = initial.current;
 
     useCanvasStore.getState().loadWorkflow({
       projectId: seed.projectId,
+      workflowId: seed.workflowId,
       nodes: seed.graph.nodes,
       edges: seed.graph.edges,
       version: seed.version,
@@ -197,7 +203,7 @@ export function FlowCanvas({ projectId, graph, version }: FlowCanvasProps) {
   useGenerationFeed(projectId);
 
   // One frame while the store catches up with the newly opened project.
-  if (loadedProjectId !== projectId) {
+  if (loadedWorkflowId !== workflowId) {
     return <div className="size-full bg-canvas" />;
   }
 

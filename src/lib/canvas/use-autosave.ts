@@ -54,8 +54,9 @@ export function useSaveWorkflow() {
   const write = useCallback(async () => {
     const store = useCanvasStore.getState();
     const projectId = store.projectId;
+    const workflowId = store.workflowId;
 
-    if (!projectId) return;
+    if (!projectId || !workflowId) return;
 
     // ── A TRAVA DO GRAFO ──────────────────────────────────────────────────
     //
@@ -85,6 +86,7 @@ export function useSaveWorkflow() {
 
     const result = await saveWorkflow({
       projectId,
+      workflowId,
       version: store.version,
       graph: {
         nodes: store.nodes,
@@ -98,7 +100,8 @@ export function useSaveWorkflow() {
 
     // The user may have switched tabs while this was in flight. That canvas's
     // status and version are no longer ours to write.
-    if (useCanvasStore.getState().projectId !== projectId) return;
+    // Pelo fluxo (C2): trocar de fluxo no mesmo cliente também é trocar de canvas.
+    if (useCanvasStore.getState().workflowId !== workflowId) return;
 
     // A trava do servidor falou: o grafo encolheria sem ninguém ter mandado.
     // Nada foi escrito, e a tela passa a dizer o gesto que resolve.

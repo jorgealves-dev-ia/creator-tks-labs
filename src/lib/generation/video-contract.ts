@@ -22,6 +22,8 @@
 /** Um vídeo pedido. Sem quantidade: um clique, um vídeo, neste ciclo. */
 export type VideoGenerationRequest = {
   projectId: string;
+  /** Em qual fluxo do cliente (C2). Nulo só no código de antes — cai no primeiro. */
+  workflowId: string | null;
   nodeId: string;
   /** Opcional — o Kling anima a imagem mesmo sem direção de cena. */
   prompt: string;

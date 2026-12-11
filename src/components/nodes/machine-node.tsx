@@ -509,6 +509,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
       onSettled: () => setRecarga((n) => n + 1),
       request: {
         projectId,
+        workflowId: useCanvasStore.getState().workflowId,
         nodeId: id,
         // O texto é o da ficha mais, quando houver, a instrução daquela
         // tentativa. O servidor recompõe a diretiva sozinho para o registro —
@@ -684,6 +685,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
 
     const resultado = await requestVideoGeneration({
       projectId,
+      workflowId: useCanvasStore.getState().workflowId,
       nodeId: id,
       // O movimento da ficha, sem cenário e sem menção — o still já é a cena e
       // já é a personagem. `buildSceneMotion` é a mesma função que o servidor

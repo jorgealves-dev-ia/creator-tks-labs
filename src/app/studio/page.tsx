@@ -64,7 +64,7 @@ export default async function StudioPage(props: PageProps<"/studio">) {
   const [projectResult, walletResult, characters] = await Promise.all([
     supabase
       .from("projects")
-      .select("id, name, status")
+      .select("id, name, status, flow_status")
       .eq("id", requested.data)
       .eq("user_id", userId)
       .is("archived_at", null)
@@ -85,24 +85,50 @@ export default async function StudioPage(props: PageProps<"/studio">) {
     redirect("/");
   }
 
-  const [workflowResult, linkedCharacterIds] = await Promise.all([
+  // Os fluxos do cliente (C2, 10/12/2026), na ordem da barra. Só o nome: o grafo
+  // é lido de UM — o aberto —, e não dos N.
+  const [flowsResult, linkedCharacterIds] = await Promise.all([
     supabase
       .from("workflows")
-      .select("graph, version")
+      .select("id, name")
       .eq("project_id", activeProject.id)
-      .maybeSingle(),
+      .order("sort_order")
+      .order("created_at")
+      .order("id"),
     // Cliente novo nasce sem vínculos — canvas limpo E lista limpa.
     loadProjectCharacterIds(activeProject.id),
   ]);
 
-  const graph: CanvasGraph = workflowResult.data
-    ? parseGraph(workflowResult.data.graph)
-    : EMPTY_GRAPH;
-  const version = workflowResult.data?.version ?? 1;
+  const flows = flowsResult.data ?? [];
+
+  // O fluxo vem do endereço (`?f=`). Sem ele, malformado ou de outro cliente,
+  // abre o PRIMEIRO fluxo deste cliente — o cliente já foi conferido acima, e
+  // cair no primeiro fluxo dele é abrir o cliente certo, que é o que importa.
+  const requestedFlow = z.uuid().safeParse(searchParams.f);
+  const activeFlow =
+    (requestedFlow.success ? flows.find((flow) => flow.id === requestedFlow.data) : undefined) ??
+    flows[0];
+
+  // Todo cliente nasce com um fluxo (gatilho), e o último não se exclui (WF001):
+  // sem fluxo é um banco que deixou de ser o que as travas dizem.
+  if (!activeFlow) {
+    redirect("/");
+  }
+
+  const { data: workflow } = await supabase
+    .from("workflows")
+    .select("graph, version")
+    .eq("id", activeFlow.id)
+    .maybeSingle();
+
+  const graph: CanvasGraph = workflow ? parseGraph(workflow.graph) : EMPTY_GRAPH;
+  const version = workflow?.version ?? 1;
 
   return (
     <Studio
       project={activeProject}
+      flows={flows}
+      workflowId={activeFlow.id}
       userId={userId}
       graph={graph}
       version={version}

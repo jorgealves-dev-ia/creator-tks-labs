@@ -90,9 +90,30 @@ function asStatus(value: unknown): ProjectStatus | null {
   return PROJECT_STATUSES.find((status) => status === value) ?? null;
 }
 
+/**
+ * A bolinha de cada fluxo de um cliente (C2, 10/12/2026): `projects.flow_status`,
+ * um mapa fluxo → estado mantido pelo mesmo gatilho da bolinha do cliente. Só os
+ * fluxos que têm o que mostrar estão nele — ausente lê como `idle`.
+ */
+function asFlowMap(value: unknown): Record<string, ProjectStatus> | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([flowId, raw]) => {
+      const status = asStatus(raw);
+
+      return status ? [[flowId, status] as const] : [];
+    }),
+  );
+}
+
 type StatusState = {
   /** O que se sabe hoje sobre cada aba. Ausente = ninguém avisou nada ainda. */
   byProject: Record<string, ProjectStatus>;
+  /** O mapa de fluxos de cada cliente, inteiro — ele é substituído, nunca mesclado. */
+  byFlow: Record<string, Record<string, ProjectStatus>>;
+  /** O mapa de um cliente: do servidor, ou de um aviso do banco. */
+  observeFlows: (projectId: string, flows: Record<string, ProjectStatus>) => void;
   /** A resposta do servidor, inteira. Ela manda. */
   seed: (entries: Array<[string, ProjectStatus]>) => void;
   /** Um aviso do banco sobre uma aba só. */
@@ -101,6 +122,11 @@ type StatusState = {
 
 const useStatuses = create<StatusState>((set) => ({
   byProject: {},
+  byFlow: {},
+  // Substitui o mapa do cliente inteiro: um fluxo que voltou a `idle` SAI do
+  // mapa no banco, e mesclar o deixaria piscando aqui para sempre.
+  observeFlows: (projectId, flows) =>
+    set((state) => ({ byFlow: { ...state.byFlow, [projectId]: flows } })),
   // Substitui o mapa inteiro em vez de mesclar: projeto excluído sai da lista do
   // servidor e precisa sair daqui junto, senão o mapa cresce para sempre com
   // abas que não existem mais.
@@ -123,6 +149,24 @@ const useStatuses = create<StatusState>((set) => ({
  * servidor esse módulo é compartilhado por todas as requisições do processo —,
  * então na primeira pintura quem responde é o valor que o servidor renderizou.
  */
+/** A bolinha de um fluxo. Fluxo fora do mapa não tem o que mostrar: `idle`. */
+export function useFlowStatus(projectId: string, workflowId: string): ProjectStatus {
+  return useStatuses((state) => state.byFlow[projectId]?.[workflowId] ?? "idle");
+}
+
+/**
+ * Semeia o mapa de fluxos do cliente aberto com o que o servidor renderizou. A
+ * chave é o conteúdo, como na semeadura dos clientes: o servidor manda um objeto
+ * novo a cada render.
+ */
+export function useSeedFlowStatus(projectId: string, flowStatus: unknown): void {
+  const key = JSON.stringify(asFlowMap(flowStatus) ?? {});
+
+  useEffect(() => {
+    useStatuses.getState().observeFlows(projectId, JSON.parse(key) as Record<string, ProjectStatus>);
+  }, [projectId, key]);
+}
+
 export function useProjectStatus(projectId: string): ProjectStatus | undefined {
   return useStatuses((state) => state.byProject[projectId]);
 }
@@ -190,11 +234,19 @@ export function useProjectStatusFeed(
               filter: `user_id=eq.${userId}`,
             },
             (payload) => {
-              const row = payload.new as { id?: unknown; status?: unknown };
+              const row = payload.new as { id?: unknown; status?: unknown; flow_status?: unknown };
               const status = asStatus(row.status);
 
               if (typeof row.id === "string" && row.id !== "" && status) {
                 useStatuses.getState().observe(row.id, status);
+              }
+
+              // A bolinha de cada fluxo viaja na mesma linha (C2): uma geração
+              // muda, uma linha de `projects` muda, um evento chega.
+              const flows = asFlowMap(row.flow_status);
+
+              if (typeof row.id === "string" && row.id !== "" && flows) {
+                useStatuses.getState().observeFlows(row.id, flows);
               }
             },
           )

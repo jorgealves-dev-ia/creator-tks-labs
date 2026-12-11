@@ -458,6 +458,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
 
     const request = {
       projectId,
+      workflowId: useCanvasStore.getState().workflowId,
       nodeId: id,
       prompt,
       modelId,

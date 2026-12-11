@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useCanvasStore } from "@/lib/canvas/store";
 import { ANGULO_CAMERA } from "@/lib/character-sheet/dictionary";
 import { t } from "@/lib/i18n/pt-BR";
 import { useBalance } from "@/lib/sparks/balance-store";
@@ -217,6 +218,7 @@ export function StoryboardSceneDialog({
     const result = await requestStoryboard({
       job: "cena",
       projectId,
+      workflowId: useCanvasStore.getState().workflowId,
       nodeId,
       ordem: scene.ordem,
       instrucao: instrucao.trim(),

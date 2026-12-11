@@ -854,6 +854,7 @@ export type Database = {
         Row: {
           archived_at: string | null
           created_at: string
+          flow_status: Json
           id: string
           name: string
           sort_order: number
@@ -864,6 +865,7 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           created_at?: string
+          flow_status?: Json
           id?: string
           name: string
           sort_order?: number
@@ -874,6 +876,7 @@ export type Database = {
         Update: {
           archived_at?: string | null
           created_at?: string
+          flow_status?: Json
           id?: string
           name?: string
           sort_order?: number
@@ -1062,7 +1065,9 @@ export type Database = {
           created_at: string
           graph: Json
           id: string
+          name: string
           project_id: string
+          sort_order: number
           updated_at: string
           user_id: string
           version: number
@@ -1071,7 +1076,9 @@ export type Database = {
           created_at?: string
           graph?: Json
           id?: string
+          name?: string
           project_id: string
+          sort_order?: number
           updated_at?: string
           user_id: string
           version?: number
@@ -1080,7 +1087,9 @@ export type Database = {
           created_at?: string
           graph?: Json
           id?: string
+          name?: string
           project_id?: string
+          sort_order?: number
           updated_at?: string
           user_id?: string
           version?: number
@@ -1089,7 +1098,7 @@ export type Database = {
           {
             foreignKeyName: "workflows_project_id_fkey"
             columns: ["project_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
           },
@@ -1195,6 +1204,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      flow_status_now: { Args: { p_project: string }; Returns: Json }
       project_status_now: {
         Args: { p_project: string }
         Returns: Database["public"]["Enums"]["project_status"]
@@ -1263,6 +1273,7 @@ export type Database = {
           p_sheet_source?: string
           p_status: Database["public"]["Enums"]["generation_status"]
           p_summary?: Json
+          p_workflow_id?: string
         }
         Returns: {
           completed_at: string | null
@@ -1411,6 +1422,7 @@ export type Database = {
           p_resolution: string
           p_scene_id?: string
           p_summary?: Json
+          p_workflow_id?: string
         }
         Returns: {
           completed_at: string | null
@@ -1450,6 +1462,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      workflow_status_now: {
+        Args: { p_workflow: string }
+        Returns: Database["public"]["Enums"]["project_status"]
       }
     }
     Enums: {

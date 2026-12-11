@@ -7870,3 +7870,71 @@ E ela traz **o e-mail da conta** desde o primeiro commit de documentação — o
 o repositório. **Isso muda o motivo registrado em «O perfil do projeto declarado na trava»:** manter a declaração
 fora do git evita multiplicar o e-mail, mas ele já não é reservado. **Se ele sai da tabela é decisão do dono** — e
 o histórico do git o guarda de qualquer jeito.
+
+### 11/12/2026 — A C2 pronta e aplicada: vários fluxos por cliente *(fechada no mesmo dia — entrada seguinte)*
+
+**O que é.** Um cliente passa a ter vários fluxos (canvas), com a barra mostrando os dele e a bolinha de cada um. O
+detalhe está em [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md), *O que a C2 fez*.
+
+**Três escolhas que o plano não listava:**
+
+1. **A bolinha por fluxo mora na linha do cliente** (`projects.flow_status`), e não em `workflows`. `workflows`
+   guarda o grafo inteiro e muda a cada salvamento automático; posta no Realtime, ela mandaria o grafo pela rede a
+   cada arrasto. `projects` já está no Realtime e só muda quando uma geração muda — e o gatilho que mantém o
+   `status` passa a manter o mapa na mesma escrita. **E o mapa leva só os fluxos com o que mostrar**: o de um cliente
+   sem geração é `{}`, e o preenchimento do passado só tocou nos 3 clientes que já geraram (a primeira versão punha
+   `idle` em todo fluxo; o banco de ensaio acusou).
+2. **O fluxo é NOMEADO pelo navegador e CONFERIDO pelo banco** — a divisão de 10/08, *pode nomear, nunca alargar*. A
+   alternativa de o servidor achar o fluxo procurando o node no grafo foi descartada: um node recém-criado ainda não
+   está salvo (o autosave espera), e a geração cairia no fluxo errado sem aviso.
+3. **O canvas remonta pelo FLUXO, e todas as réguas de "o canvas ainda é este" passaram a ser pelo fluxo** — o
+   autosave, o colar imagem, o primeiro quadro. Pelo cliente, dois fluxos do mesmo cliente passariam pela régua, e o
+   salvamento de um poderia cair no outro.
+
+**O ok do dono para aplicar** veio antes do `--aplicar` (11/12), porque a migration tira uma trava existente
+(`workflows_project_id_key`) e escreve numa coluna nova de linhas que já existem. Antes e depois: **os mesmos** 8
+clientes, 719 gerações, 114 lançamentos e 3.174 de saldo.
+
+**Dois tropeços do caminho, os dois pegos antes de chegar ao banco:**
+- o gerador da migration usava `String.replace` com o corpo das funções como texto de troca — e ali **`$$` vira
+  `$`**: a primeira versão saiu com o `as $$` de uma função quebrado. O banco de ensaio acusou na instrução 17 de 54;
+  o gerador passou a colar o texto literal (`split/join`);
+- a confirmação de excluir fluxo saía **cortada** na tela: a faixa dos fluxos rola de lado e recortava o painel.
+  Achado na validação de tela, consertado (a confirmação mora fora da faixa), medido de novo.
+
+**Os tipos do banco** foram regerados pelo `supabase gen types`. O servidor de hoje devolve um formato diferente do
+de antes (`ComputedFields`, `NonNullable<Json>`, `Record<PropertyKey, never>`) — o `NonNullable` quebrava 5 lugares
+que não têm nada a ver com a C2. Três normalizações **de formato** (`scratchpad\edicoes\c2-normaliza-tipos.mjs`) põem
+o arquivo no formato de antes; a diferença para o anterior é **só a C2**. Nenhuma linha de conteúdo foi escrita à mão.
+
+**Por que fica aberta.** A C2 toca `record_generation` e `submit_video_generation`, e a regra 8 manda a metade do dono
+onde há dinheiro: **uma imagem num segundo fluxo (F3, 75 ⚡)**, com o banco mostrando o `workflow_id` dela e um único
+lançamento. **Enquanto isso, a migration está em produção e o código não:** o site publicado continua chamando sem
+fluxo — e caindo no primeiro, como sempre —, mas **não conhece um cliente com dois fluxos**. Até o commit da C2,
+nenhum cliente com dois fluxos se abre no site publicado.
+
+### 11/12/2026 — ✅ Um clique fecha a C2 e a F3 — e a Frente 1 acaba
+
+**O que aconteceu.** O card da blusa estava sem Descrição; o dono escolheu **ler a foto** (R1 escrito antes: 4 ⚡). O
+Claude montou um **segundo fluxo** no cliente da blusa — o card, um Gerar Imagem 2K, a chave de referências ligada —
+e o dono escreveu a cena e clicou (R1: 75 ⚡; o portão dizia 75). O banco: a geração no **Fluxo 2**, **um** lançamento
+de −75, o saldo **3.095** igual à soma do ledger, a bolinha do fluxo novo acesa, e no pedido a frase *«Product in
+reference image 1: A navy blue knit blouse…»*. O dono pôs a imagem ao lado da foto: *«tá bem próximo do resultado
+real»*. **C2 fechada; F3 fechada; Frente 1 fechada.**
+
+**Por que um clique fecha duas frentes.** Foi a resposta 8.2 do dono (10/12): fazer a F3 num segundo fluxo. A C2
+precisava provar com dinheiro que a imagem cai no fluxo certo e é cobrada uma vez; a F3 precisava provar que o texto
+do card chega e a peça aparece. O mesmo pedido responde as duas — e o banco lê cada metade separada.
+
+**O que o clique NÃO provou, dito antes do veredito.** A F3 foi escrita como o ↻ da cena 2 da Máquina, com a @luna
+**vestindo** a blusa — o caso de 07/09, em que a peça virou vestido. Num segundo fluxo, o clique foi uma foto de
+catálogo, num cabide. Prova que o texto chega e que, **sozinha**, a blusa aparece; **não prova a blusa vestida**.
+A pergunta fica aberta sem clique marcado: o primeiro post real com produto vestido (frente 2) é a medida, e se a
+peça virar outra coisa ali, valem as condicionais pré-registradas da F3.
+
+**Dinheiro do dia:** 79 ⚡ (4 + 75), igual ao pior caso declarado. **A frente 1 inteira: 95 ⚡ da carteira**, dentro
+dos 115 do pior caso registrado em 02/10.
+
+**A C2 viveu algumas horas com a migration em produção e o código só no disco** — a regra 8 manda assim onde há
+dinheiro. O site publicado continuou chamando sem fluxo (e caindo no primeiro) e nenhum cliente com dois fluxos foi
+aberto lá nesse intervalo; o retrato `1112-c2-pronta-antes-da-f3` guardou a árvore como seguro.

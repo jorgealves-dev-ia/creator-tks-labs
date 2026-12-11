@@ -48,6 +48,12 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const requestSchema = z.object({
   projectId: z.uuid(),
+  /**
+   * Em qual fluxo do cliente (C2, 10/12/2026) — nomeado aqui, conferido pelo
+   * banco (do mesmo cliente, do mesmo dono) antes de qualquer débito. Nulo é o
+   * navegador de antes do deploy: cai no primeiro fluxo, como sempre caiu.
+   */
+  workflowId: z.uuid().nullable().default(null),
   nodeId: z.string().min(1).max(200),
   prompt: z.string().max(2000),
   modelId: z.uuid(),
@@ -230,6 +236,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     {
       p_model_id: model.id,
       p_project_id: request.projectId,
+      p_workflow_id: request.workflowId ?? undefined,
       p_node_id: request.nodeId,
       p_duration_seconds: request.durationSeconds,
       p_resolution: price.resolution,
@@ -337,6 +344,8 @@ const SUBMIT_ERROR_CODES: Record<string, VideoGenerationFailure> = {
   VD003: "invalid",
   VD004: "unsupported_duration",
   VD008: "unknown_scene",
+  // O fluxo nomeado não é deste cliente (C2).
+  VD009: "invalid",
 };
 
 /**

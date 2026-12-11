@@ -211,6 +211,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
 
     const result = await requestVideoGeneration({
       projectId,
+      workflowId: useCanvasStore.getState().workflowId,
       nodeId: id,
       prompt: prompt.trim(),
       modelId: model.id,

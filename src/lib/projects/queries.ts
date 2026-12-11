@@ -108,9 +108,13 @@ export async function loadProjectCards(userId: string): Promise<ProjectCard[]> {
 
   if (projects.length === 0) return [];
 
-  const canvasSavedAt = new Map(
-    (workflowsResult.data ?? []).map((row) => [row.project_id, row.updated_at]),
-  );
+  // Com vários fluxos por cliente (C2), o mais recente deles — e não o último
+  // que a lista calhou de trazer.
+  const canvasSavedAt = new Map<string, string>();
+  for (const row of workflowsResult.data ?? []) {
+    const before = canvasSavedAt.get(row.project_id);
+    if (!before || row.updated_at > before) canvasSavedAt.set(row.project_id, row.updated_at);
+  }
 
   const visibleCharacters = new Set((visibleResult.data ?? []).map((row) => row.id));
 
