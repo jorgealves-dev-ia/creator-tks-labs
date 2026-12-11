@@ -6113,6 +6113,40 @@ oferece o Supabase como plugin e perguntou se uma alteração poderia cair no ba
 projeto. **Por um conector da conta, sim:** ele enxerga todos os projetos do login. Regra no `CLAUDE.md`: o
 Supabase entra só pelo `.mcp.json` de cada repositório, nunca por conector ou plugin da conta.
 
+### 10/12/2026 — 🔒 DECISÃO do dono: o nível de cima é o **Cliente**, e as abas são os **Fluxos** dele
+
+**A queixa, nas palavras dele:** dentro de um projeto, a barra de cima mostrava os outros 7 — «cada projeto desse
+seria um projeto de um cliente […] quando eu entrar nele, só posso ver o conteúdo relacionado ao projeto X deste
+cliente». As abas deveriam ser «abas de projeto interno deste cliente»: fluxo de reels, fluxo de stories.
+
+**Por que a barra era assim:** item 14 do esboço original, «canvas infinito com abas de projeto», como as abas de
+um navegador — e o banco obriga 1 projeto = 1 canvas (`workflows_project_id_key`). A tela de projetos nasceu em
+12/08 e as abas ficaram: a mesma lista em dois lugares. **O dono tem razão, e a razão é a história, não um defeito
+de alguém.**
+
+**As decisões:**
+
+- **«Cliente» na tela, não «Marca» nem «Projeto».** Eu recomendei «Marca»; ele escolheu «Cliente», e o argumento
+  dele é melhor para a junção: a Máquina de Conteúdo e o dashboard de ads já falam em cliente. **E o perfil
+  pessoal é cliente também** — «eu também sou um cliente do próprio sistema».
+- **Dois níveis.** Ele pensou em «criar um projeto e, dentro, preencher a ficha de um cliente»; ficou o cliente
+  *sendo* a caixa. Campanha dentro do cliente, se um dia fizer falta, entra depois sem desfazer nada.
+- **O banco continua `projects` e `workflows`** (decisão técnica, minha): identificador em inglês, texto de tela
+  em português — o mesmo caso do Spark sobre centavos.
+
+📌 **O achado que mudou o plano:** duas funções do banco descobrem o canvas **pelo projeto** —
+`record_generation` (que cobra) e `submit_video_generation` (que põe o vídeo na fila). Com vários fluxos, elas
+precisam receber o fluxo, e isso é caminho de dinheiro: a fase que as muda (C2) tem metade do dono. A que resolve a
+queixa (C1) não toca no banco.
+
+→ [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md) — escrito no mesmo dia.
+
+**✅ Aprovado no mesmo dia, com as quatro perguntas do §8 respondidas: «sim para as quatro».** A bolinha que
+pisca fica **nos dois lugares** (o cartão do cliente e a aba de fluxo); a ordem é **C1 → F2 → C2 → F3**, e o clique
+da F3 num segundo fluxo é a metade das duas frentes; **a prova ao vivo do vídeo num segundo fluxo fica aberta e
+declarada** (custaria 210 ⚡), até o primeiro vídeo real; e **excluir fluxo pode**, com confirmação, menos o último
+de cada cliente.
+
 ---
 
 ## Frente 1 — o produto diz o que é

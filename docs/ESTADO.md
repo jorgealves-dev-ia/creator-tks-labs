@@ -6,10 +6,14 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 24/11/2026, de madrugada — **a F1 da Frente 1 está FECHADA.** O dono fez a metade paga em
-23/11 — 4 leituras de produto, **16 ⚡** —, o banco confere (saldo **3.174 ⚡** = a soma do ledger) e as provas sem
-rede, repetidas, passam. **Commitada em 24/11, com o ok do dono** — e, logo antes
-dela, em commit próprio, o `db:push` e as regras de 21/11: ele liberou os dois («Os dois»). **A árvore ficou limpa.**
+**Última reescrita:** 10/12/2026 — **uma frente nova, só no papel: Clientes e fluxos.** O dono voltou depois de 16
+dias parado, conferimos tudo (nada mudou desde 24/11: o local e o GitHub em `e7c8ec9`; o banco com **3.174 ⚡** =
+a soma do ledger, 719 gerações, 124 arquivos, 40 migrations) e ele apontou que **dentro de um projeto a barra de
+cima mostra os outros 7.** Decisão dele: **na tela, o nível de cima é o Cliente** (o perfil pessoal também é
+cliente) **e as abas são os Fluxos dele.** O plano está em [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md),
+**aprovado no mesmo dia** («sim para as quatro») — nenhuma linha de código, nenhuma migration ainda.
+
+*O que vem abaixo, de 24/11, continua valendo: a F1 está fechada e commitada, e a F2 é a próxima fase da Frente 1.*
 
 ## 1 · Retoma daqui — leia antes de qualquer comando
 
@@ -17,6 +21,7 @@ dela, em commit próprio, o `db:push` e as regras de 21/11: ele liberou os dois 
 
 | | o que é | estado |
 |---|---|---|
+| **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **Próxima: a C1** |
 | **item 0** | Pose, Character Sheet e Produto com a foto inteira e a prévia local pelo seletor | ✅ **em produção desde 21/11** — `8e4b456`, deploy `READY` |
 | **F1** | a leitura de produto: o card (Nome · Fotos · Descrição · seletor · «Ler a foto · N ⚡» · o aviso de público, lista v5), a ação, o adaptador do Google, a migration e `record_product_reading` | ✅ **fechada em 23/11** — provada sem rede, na tela (21/11) e com dinheiro (23/11). **Commitada em 24/11** — `feat(produto): F1 — o card de Produto lê a foto («Ler a foto · N ⚡»)` |
 | **o trabalho de 21/11 que não é F1** | `scripts/db-push.mts` e a linha `db:push` do `package.json`; as regras novas no `CLAUDE.md`, `AGENTS.md` e `README.md`; o `.mcp.json` com escrita; as quatro entradas de 21/11 no diário; a linha 8 do ROADMAP | ✅ **commitado em 24/11**, em commit próprio, logo antes do da F1 — `chore(db): o comando db:push, o MCP com escrita e as regras de 21/11`. *(Ficou no disco desde 21/11: o dono tinha dito «ainda não» antes de o comando falar com o banco.)* |
@@ -79,12 +84,17 @@ do ROADMAP e as notas do `arquitetura.md` sobre quem aplica migration. O da F1, 
 
 ### Próximos passos, nesta ordem
 
-*(O ok do dono veio em 24/11 — «Os dois» —, e os dois commits foram feitos e empurrados juntos.)*
+*(A ordem é do dono, 10/12 — resposta 8.2 do [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md).)*
 
-1. **F2 — o compilador cola a descrição.** 0 ⚡: prova estrutural + validação de tela, e produção no mesmo dia.
+1. **C1 — um cliente por vez.** 0 ⚡, sem migration: a barra só com o cliente aberto, a palavra «Cliente», a capa
+   e a contagem do cartão, a bolinha no cartão do cliente, as dívidas de documentação. Produção no mesmo dia.
+2. **F2 — o compilador cola a descrição.** 0 ⚡: prova estrutural + validação de tela, e produção no mesmo dia.
    **Condição:** *o texto que chega ao prompt é exatamente o que o card mostra e o aviso varre.*
-2. **F3 — a prova viva: a blusa aparece.** ⚠️ **75 ⚡**, metade do dono. Usa um card já lido na F1 ou um texto
-   colado — nenhuma leitura extra. Saldo no teto: 3.174 → **3.099**.
+3. **C2 — vários fluxos.** Prova sem rede no banco de ensaio e a simulação R2 (a Máquina passa o fluxo adiante);
+   **fica aberta e não commitada** até o clique do passo 4.
+4. **F3 — a prova viva: a blusa aparece**, feita **num segundo fluxo** — um clique prova as duas frentes. ⚠️ **75
+   ⚡**, metade do dono. Usa um card já lido na F1 ou um texto colado — nenhuma leitura extra. Saldo no teto:
+   3.174 → **3.099**.
 
 ### Pendente do Jorge
 
@@ -100,6 +110,9 @@ do ROADMAP e as notas do `arquitetura.md` sobre quem aplica migration. O da F1, 
 
 ### Pendente de prova ao vivo
 
+- **O vídeo num segundo fluxo** *(decisão do dono, 10/12)*: quando a C2 existir, a função que põe o vídeo na fila
+  passa a receber o fluxo. A prova sem rede cobre; **a prova ao vivo fica para o primeiro vídeo real feito num
+  segundo fluxo** — não se paga 210 ⚡ só para isso.
 - **O conserto do Google (`19dc765`):** o painel do Google tem de mostrar **1 pedido por imagem** na primeira
   imagem paga da F3.
 
