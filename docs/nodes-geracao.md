@@ -372,6 +372,17 @@ Regras:
    > *Use the product shown in reference images 2, 3 and 4, `<instrução traduzida>`.*
    > *Reproduce the exact product shown in reference images 2, 3 and 4 — same colors, pattern, materials and details, without alteration.*
 
+   **E o card de Produto fala por um rótulo** *(Frente 1 · F2, 10/12/2026).* A Descrição do card — ou o Nome, quando
+   ela está vazia — entra **antes** do «Use», na primeira foto, e a diretiva volta a ser a de sempre:
+
+   > *Product in reference images 2, 3 and 4: `<descrição em inglês>`.*
+   > *Use the product shown in reference images 2, 3 and 4, faithfully.*
+
+   O inglês é o da leitura da foto **só** quando o português do card é idêntico ao dela e o aviso de público não acha
+   nada nesse inglês; senão, a rota traduz o que está no campo. *O texto que chega ao prompt é o que o card mostra e
+   o aviso varre* (condição do dono, 02/10). A chave desligada cala as palavras com as fotos. Detalhe e prova em
+   [`plano-produto-diz.md`](plano-produto-diz.md), *O que a F2 fez*.
+
    **A cláusula de unificação vem antes da de fidelidade, e é ela que faz a segunda significar alguma coisa.** Sem ela, três "reproduce the exact product shown in reference image N" independentes dizem ao modelo que existem três produtos — e ele coloca três, ou mistura os três num quarto. Na estrutura gravada continua havendo **uma diretiva por imagem** (auditoria por imagem), com `grupo` e `unidade_en` novos; as fotos que não falam guardam `diretiva_en` vazia. Produto de **uma** foto degenera exatamente no comportamento de sempre — verificado no harness, byte a byte. A tradução da instrução acontece **uma vez por grupo**, não uma por foto.
 
 ## 7. Formatos por canal (presets v1)

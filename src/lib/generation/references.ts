@@ -139,6 +139,21 @@ export function referenceSubject(kind: string | null, positions: readonly number
   return atPositions(option.en, positions);
 }
 
+/**
+ * Frente 1 · F2 — the product card's words, as a label: "Product in reference
+ * image 2: a short-sleeve blouse in …".
+ *
+ * A label with a colon and not an apposition, because the words arrive by three
+ * doors. A reading begins with what the product is, but a page pasted from a
+ * marketplace may begin with "Perfect for summer!" — and "Use the product …,
+ * Perfect for summer!" is a broken sentence, while "Product in reference image
+ * 2: Perfect for summer! …" is still a label followed by its content. Decided
+ * 10/12/2026 (docs/decisoes.md).
+ */
+export function referenceDescription(positions: readonly number[], text: string): string {
+  return `Product in reference ${positionPhrase(positions)}: ${text}`;
+}
+
 /** The fidelity clause for the attached image(s), or null when there is none. */
 export function referenceFidelity(
   kind: string | null,

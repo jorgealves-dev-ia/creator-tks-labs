@@ -20,7 +20,12 @@
 > (decisão do dono, 03/10); a migration foi **aplicada em 21/11** pelo `npm run db:push` e travada em produção
 > (23 de 23); a prova de tela passou a 0 ⚡ em 21/11; e **a metade do dono veio em 23/11 — 4 leituras, 16 ⚡,
 > conferidas no banco** (*A metade do dono — feita em 23/11*, no fim da seção F1). O item 0 e o conserto do
-> Google foram para produção à parte (`8e4b456` e `19dc765`). **Próxima fase: a F2, a 0 ⚡.**
+> Google foram para produção à parte (`8e4b456` e `19dc765`).
+>
+> **✅ F2 FECHADA em 10/12/2026** — o texto do card vira palavra no prompt: *«Product in reference image 2: …»*,
+> com o inglês da leitura só quando o português do card é idêntico **e** o aviso não acha nada nele. Provada sem
+> rede (**23 de 23**) e na tela, 0 ⚡ — *O que a F2 fez*, no fim da seção F2. **Próxima fase: a F3**, a 75 ⚡,
+> feita num segundo fluxo depois da C2 ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md), resposta 8.2).
 >
 > **Custo:** 0 ⚡ nas partes estruturais. **Pior caso R1 do percurso inteiro, registrado pelo dono
 > em 26/09: 87 ⚡ de preço — 79 ⚡ da carteira** (uma leitura pelo botão + uma imagem, saldo
@@ -1289,6 +1294,38 @@ mesmo dia**.
 **Tela — 0 ⚡:** o «Ver prompt» de `0cf3f069`, aberto no canvas de verdade, continua lendo com o
 leitor novo — lido do DOM. **O par pt → en só existe depois de uma geração nova**, e a primeira é a
 da F3: a leitura do DOM dele fica para depois do clique do dono, a 0 ⚡ extra.
+
+#### O que a F2 fez — 10/12/2026 · ✅ fechada, 0 ⚡
+
+**O caminho.** O card manda o id da leitura junto da foto (`readingId`, pelo fio vivo do `store.ts`) e diz que é
+um card de Produto (`inputType`). A rota lê as leituras **pelo id, sob RLS, só as `succeeded`**, e entrega a decisão
+a `src/lib/generation/product-text.ts` — função pura, a mesma que a prova exercita:
+
+| o card | o inglês que entra | `descricao_origem` |
+|---|---|---|
+| Descrição idêntica à da leitura **e** `findAudienceTerms` não acha nada no inglês dela | o da leitura, sem tradutor | `leitura` |
+| Descrição editada, colada, sem leitura, leitura alheia ou falhada, **ou inglês com público** | a tradução do que está no campo | `traducao` |
+| Descrição vazia, Nome cheio | a tradução do Nome | `nome` |
+| os dois vazios | nada — a diretiva de sempre, byte a byte | — |
+
+**A frase, decidida em 10/12/2026, 23:43** (a condição da resposta 8.3 da A′ — o compilador continua sem carimbo de
+versão): *`Product in reference image 2: <descrição>`* · *`Use the product shown in reference image 2, faithfully`* ·
+*`Reproduce the exact product …`* — identificar, usar, não alterar; com várias fotos, a cláusula de unidade vem
+antes e o rótulo diz *images 2, 3 and 4*. A descrição vai **numa linha só** (quebras do texto colado viram espaço).
+Gravada por campo: `descricao_pt`, `descricao_en`, `descricao_origem`, `descricao_frase_en`; o «Ver prompt» mostra
+*Descrição do produto · origem: «pt» → en*.
+
+**A prova** — `scratchpad\evidencias\produto-diz-f2\`: `prova-f2-r1.md` (**23 de 23**, com três leituras reais e o
+registro de 0cf3f069 em `amostras-do-banco.json`) e `tela-f2-medida.md`. O vermelho→verde é o compilador de HEAD
+contra o de hoje: o bloco do produto **0** vezes → **1**. A condição do dono provada com o caso que ela pede —
+*«Made for women»* só no inglês da leitura chega **0** vezes ao compilador — e com uma leitura real, o pijama
+`2dc57c10` (*women's*). Nome e Descrição vazios reproduzem 0cf3f069 **1.557 de 1.557 caracteres**.
+
+**O que ficou para a F3 — a F2.7.** A previsão do bloco que a F3 vai mandar depende do texto do card da blusa, e
+**o card da blusa está sem Descrição**, com o Nome `blusa-azul-de-linho-manga-curta` (anterior à invariante do
+rótulo). Pela resposta 9.2, sem Descrição esse Nome entraria no prompt. **Antes do clique da F3**, o card precisa
+de texto — ler a foto (Flash, preço do catálogo, com R1 próprio) ou o dono escrever —, e só então a F2.7 é escrita
+na evidência, a 0 ⚡, como a quarta conferência da F3.
 
 ### F3 · A prova viva — a blusa aparece
 

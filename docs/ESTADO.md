@@ -15,7 +15,8 @@ cliente) **e as abas são os Fluxos dele.** O plano está em [`plano-clientes-fl
 cliente aberto, as telas dizem «Cliente», e o cartão tem capa de imagem, imagens e vídeos contados separados e a
 bolinha. Provada na tela, 0 ⚡, sem migration.
 
-*O que vem abaixo, de 24/11, continua valendo: a F1 está fechada e commitada, e a F2 é a próxima fase da Frente 1.*
+*O que vem abaixo, de 24/11, continua valendo: a F1 está fechada e commitada. **A F2 fechou em 10/12** — o texto do
+card de Produto vira palavra no prompt —, e a próxima é a **C2**.*
 
 ## 1 · Retoma daqui — leia antes de qualquer comando
 
@@ -23,11 +24,12 @@ bolinha. Provada na tela, 0 ⚡, sem migration.
 
 | | o que é | estado |
 |---|---|---|
-| **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **✅ C1 fechada em 10/12** (evidência em `scratchpad\evidencias\clientes-fluxos-c1\`). **Próxima: a F2** |
+| **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **✅ C1 fechada em 10/12** (evidência em `scratchpad\evidencias\clientes-fluxos-c1\`). **✅ F2 fechada em 10/12.** **Próxima: a C2** |
 | **item 0** | Pose, Character Sheet e Produto com a foto inteira e a prévia local pelo seletor | ✅ **em produção desde 21/11** — `8e4b456`, deploy `READY` |
 | **F1** | a leitura de produto: o card (Nome · Fotos · Descrição · seletor · «Ler a foto · N ⚡» · o aviso de público, lista v5), a ação, o adaptador do Google, a migration e `record_product_reading` | ✅ **fechada em 23/11** — provada sem rede, na tela (21/11) e com dinheiro (23/11). **Commitada em 24/11** — `feat(produto): F1 — o card de Produto lê a foto («Ler a foto · N ⚡»)` |
 | **o trabalho de 21/11 que não é F1** | `scripts/db-push.mts` e a linha `db:push` do `package.json`; as regras novas no `CLAUDE.md`, `AGENTS.md` e `README.md`; o `.mcp.json` com escrita; as quatro entradas de 21/11 no diário; a linha 8 do ROADMAP | ✅ **commitado em 24/11**, em commit próprio, logo antes do da F1 — `chore(db): o comando db:push, o MCP com escrita e as regras de 21/11`. *(Ficou no disco desde 21/11: o dono tinha dito «ainda não» antes de o comando falar com o banco.)* |
-| **a próxima fase** | **F2** — o texto do card vira palavra no prompt | 0 ⚡ · o plano está escrito ([`plano-produto-diz.md`](plano-produto-diz.md), seção F2) |
+| **F2** | o texto do card vira palavra no prompt: *«Product in reference image 2: …»*; o inglês da leitura só com o português idêntico e o aviso sem nada | ✅ **fechada em 10/12** — 23 de 23 sem rede, a tela lida no DOM, 0 ⚡ (`scratchpad\evidencias\produto-diz-f2\`) |
+| **a próxima fase** | **C2** — vários fluxos por cliente | toca `record_generation` e `submit_video_generation`: prova no banco de ensaio e a simulação R2; **fica aberta e não commitada** até o clique da F3 |
 
 ### A metade do dono — 23/11, conferida pelo banco
 
@@ -89,13 +91,14 @@ do ROADMAP e as notas do `arquitetura.md` sobre quem aplica migration. O da F1, 
 *(A ordem é do dono, 10/12 — resposta 8.2 do [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md).)*
 
 1. ~~**C1 — um cliente por vez.**~~ ✅ **fechada em 10/12** — provada na tela, 0 ⚡.
-2. **F2 — o compilador cola a descrição.** 0 ⚡: prova estrutural + validação de tela, e produção no mesmo dia.
-   **Condição:** *o texto que chega ao prompt é exatamente o que o card mostra e o aviso varre.*
+2. ~~**F2 — o compilador cola a descrição.**~~ ✅ **fechada em 10/12** — 0 ⚡, 23 de 23 e a tela.
 3. **C2 — vários fluxos.** Prova sem rede no banco de ensaio e a simulação R2 (a Máquina passa o fluxo adiante);
    **fica aberta e não commitada** até o clique do passo 4.
 4. **F3 — a prova viva: a blusa aparece**, feita **num segundo fluxo** — um clique prova as duas frentes. ⚠️ **75
-   ⚡**, metade do dono. Usa um card já lido na F1 ou um texto colado — nenhuma leitura extra. Saldo no teto:
-   3.174 → **3.099**.
+   ⚡**, metade do dono. Saldo no teto: 3.174 → **3.099**.
+   ⚠️ **O card da blusa está sem Descrição** (o Nome é `blusa-azul-de-linho-manga-curta`, que sem Descrição entraria
+   no prompt). Antes do clique, o card ganha texto — ler a foto (Flash, R1 próprio) ou o dono escrever — e só então
+   a F2.7 (o bloco previsto) vai para a evidência, a 0 ⚡.
 
 ### Pendente do Jorge
 
@@ -188,7 +191,7 @@ hora, pelo mesmo código.
 um clique faz no máximo uma chamada e um débito; recusa e falha não cobram; o preço é o do catálogo; o pedido que
 sai é o que a F0 mediu —; **no banco de produção** — a migration aplicada, as travas 23 de 23, a lista fechada do
 ledger 12 de 12 —; e **com dinheiro**, pelos cliques do dono: 4 leituras, 4 débitos de 4 ⚡, saldo igual ao ledger.
-**A leitura lê; ainda não fala:** o texto do card só vira palavra no prompt na F2.
+**A leitura lê — e, desde a F2 (10/12), fala:** o texto do card vira palavra no prompt.
 
 **Dois fatos provados ao vivo, de graça:** **recusa de provedor não debita** (`a10f13c0`); e **o filtro que
 barrou é do Google, verbatim** (`google.ts:258`).
@@ -211,7 +214,7 @@ evidência que não se sobrescreve.
 
 | # | o que falta | quem fecha |
 |---|---|---|
-| 1 | **🎯 Frente 1 — o produto diz o que é** — [`plano-produto-diz.md`](plano-produto-diz.md). **F0 ✅ · F1a ✅ · item 0 ✅ · F1 ✅** → **F2** (0 ⚡) → **F3**, a prova viva, **75 ⚡**. Da carteira saíram 16 ⚡; o pior caso que resta é o da F3: saldo 3.174 → 3.099 | Claude — a F2; **dono** — o clique da F3 |
+| 1 | **🎯 Frente 1 — o produto diz o que é** — [`plano-produto-diz.md`](plano-produto-diz.md). **F0 ✅ · F1a ✅ · item 0 ✅ · F1 ✅ · F2 ✅ (10/12)** → **F3**, a prova viva, **75 ⚡**. Da carteira saíram 16 ⚡; o pior caso que resta é o da F3: saldo 3.174 → 3.099 | Claude — a F2; **dono** — o clique da F3 |
 | 2 | **Um vizinho do conserto do Google:** um 403 da API de Interactions é lido como erro genérico (`provider`), não como chave recusada (`not_configured`) — só muda a frase na tela. A retentativa em si está consertada (`19dc765`); falta a prova ao vivo (ver o topo) | dono |
 | 3 | **Três achados sobre o tipo dos arquivos, fora da F1a:** a **extração de personagem** manda à Anthropic o tipo do navegador (WebP chamado `.jpg` → 400, antes de cobrar — caminho que cobra, decisão do dono); o **envio da imagem canônica** grava o tipo do navegador; os **metadados dos 6 objetos antigos no Storage** dizem `image/jpeg` | dono |
 | 4 | **Apagar asset da galeria, com auditoria de referências** — o botão não existe. **0 ⚡.** → §9 do [`plano-video-final.md`](plano-video-final.md). **Primeiro caso:** os 13 envios de teste e o projeto «Teste F1a — colar e soltar», mais os dois projetos de teste e as 3 fotos de 21/11 — decisão do dono (02/10): ficam onde estão, e nada de apagar por SQL | Claude |

@@ -323,6 +323,23 @@ function InspectorDialog({ generationId }: { generationId: string }) {
                                   </p>
                                 ) : null}
 
+                                {reference.descricao_pt ? (
+                                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                                    <span className="font-medium text-ink">
+                                      {copy.productText}
+                                    </span>
+                                    {reference.descricao_origem &&
+                                    reference.descricao_origem in copy.productTextOrigin
+                                      ? ` · ${copy.productTextOrigin[reference.descricao_origem as keyof typeof copy.productTextOrigin]}`
+                                      : ""}
+                                    {": "}“{reference.descricao_pt}”
+                                    <span className="text-ink-faint">
+                                      {" → "}
+                                      {reference.descricao_en}
+                                    </span>
+                                  </p>
+                                ) : null}
+
                                 {[reference.papel_en, reference.unidade_en, reference.fidelidade_en]
                                   .filter((clause): clause is string => Boolean(clause))
                                   .map((clause) => (

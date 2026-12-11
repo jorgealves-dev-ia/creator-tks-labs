@@ -45,9 +45,10 @@ export type CanvasReferencePayload = {
   /**
    * What the group is called, for the audit trail only.
    *
-   * The browser may **name** a group; it may never **widen** one. The name is
-   * cosmetic — it appears in the stored record and never in the text the model
-   * reads — while the two things that have to be trustworthy are checked here:
+   * The browser may **name** a group; it may never **widen** one. The name
+   * decides nothing — on a product card it is the Nome, which since the F2
+   * (10/12/2026) is also the product's words when the Descrição is empty, the
+   * text the person sees on the card — while the two things that have to be trustworthy are checked here:
    * how many slots the group occupies, against the model's ceiling, and whether
    * the images belong to this user at all, which RLS answers when they are
    * loaded from Storage.
@@ -59,6 +60,10 @@ export type CanvasReferencePayload = {
   groupLabel?: string;
   /** Which specialised input handed it over: "pose", "folha", or nothing. */
   papel?: string | null;
+  /** Which card handed it over. "input-product" makes `instrucao` a Descrição (F2). */
+  inputType?: string | null;
+  /** The reading that wrote a product card's Descrição — named, never its text (F2). */
+  readingId?: string | null;
 };
 
 /**

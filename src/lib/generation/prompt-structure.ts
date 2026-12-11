@@ -162,6 +162,11 @@ export const structureSchema = z.object({
         /** Ausente em toda geração anterior aos inputs especializados. */
         papel: z.string().nullable().default(null),
         papel_en: z.string().nullable().default(null),
+        /** Frente 1 · F2. Ausentes em toda geração anterior a 10/12/2026 — e nulo lê certo para elas. */
+        descricao_pt: z.string().nullable().default(null),
+        descricao_en: z.string().nullable().default(null),
+        descricao_origem: z.string().nullable().default(null),
+        descricao_frase_en: z.string().nullable().default(null),
       }),
     )
     .default([]),

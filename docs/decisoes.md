@@ -7705,6 +7705,30 @@ produção: [`nodes-geracao.md`](nodes-geracao.md) §3.1 (a anatomia do card de 
 
 **Evidência:** `scratchpad\evidencias\produto-diz-f1\metade-do-dono-2311.md`.
 
+### 10/12/2026, 23:43 — ✅ A F2 fechada: o card de Produto fala — e a frase dele, decidida
+
+**A frase.** *`Product in reference image 2: <descrição>`*, antes do *`Use …, faithfully`* e do *`Reproduce the
+exact product …`*. Um rótulo com dois-pontos, e não uma aposição, porque a descrição chega por três portas: a
+leitura começa pelo que o produto é, mas um texto colado da Shopee pode começar por *«Perfeita para o verão!»* — e
+*«Use the product …, Perfect for summer!»* é frase quebrada, enquanto o rótulo segue sendo rótulo. **Data e hora
+registradas** porque o compilador não tem carimbo de versão (resposta 8.3 da A′): é por aqui que se sabe qual texto
+uma geração de antes ou de depois de hoje recebeu.
+
+**De quem é o inglês.** O navegador **nomeia** a leitura (`readingId`) e o servidor lê o texto dela — nunca recebe
+inglês. O da leitura entra só se o português do card for **idêntico** ao dela **e** `findAudienceTerms` não achar
+nada nesse inglês; senão, traduz o campo. É a condição do dono de 02/10, e a prova usa o caso que ela pede (público
+inventado só no inglês: 0 ocorrências no compilador) e um real — o pijama `2dc57c10`, com *women's* no inglês da
+leitura, cai para a tradução. **Descrição vazia → o Nome** (resposta 9.2); os dois vazios, o texto de sempre.
+
+**Duas escolhas de implementação.** O card se identifica por `inputType === "input-product"`, um texto comparado
+por igualdade — o navegador de ontem não manda nada, e nada lê como «não é card de produto», que é exatamente o
+comportamento de antes. E a decisão mora numa função pura (`product-text.ts`), para que a prova exercite o mesmo
+código que a rota chama.
+
+**O que ficou aberto: a F2.7**, a previsão do bloco da F3 — o card da blusa está sem Descrição. Vai na quarta
+conferência da F3, depois de o card ganhar texto. Prova em [`plano-produto-diz.md`](plano-produto-diz.md), *O que a
+F2 fez*.
+
 ## Segurança e navegador
 
 ### 27/09/2026 — 🔒 A regra 7 de Segurança deixa de ser frase: a sonda confere o GitHub

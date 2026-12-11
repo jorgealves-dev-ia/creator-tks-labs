@@ -26,7 +26,14 @@ import {
   maxReferences,
   resolveFormat,
 } from "@/lib/generation/presets";
+import {
+  isProductCard,
+  planReferenceTexts,
+  productDescriptionAt,
+  type ProductReadingText,
+} from "@/lib/generation/product-text";
 import { REFERENCE_KINDS } from "@/lib/generation/references";
+import { productReadingAnswerSchema } from "@/lib/product-reading/contract";
 import { PRODUCT_DESCRIPTION_MAX } from "@/lib/product-reading/limits";
 import {
   buildCanvasPrompt,
@@ -116,9 +123,10 @@ const referenceSchema = z.object({
    */
   groupId: z.uuid().nullable().default(null),
   /**
-   * What the group is called. Cosmetic, capped, and never read by anything that
-   * decides behaviour — see the contract for why naming is allowed and widening
-   * is not.
+   * What the group is called. Capped, and never read by anything that decides
+   * behaviour — see the contract for why naming is allowed and widening is not.
+   * On a product card it is the Nome, and since the F2 (10/12/2026) it is also
+   * words: with the Descrição empty, the Nome is what the product block says.
    */
   groupLabel: z.string().max(120).default(""),
   /**
@@ -127,6 +135,18 @@ const referenceSchema = z.object({
    * a sentence.
    */
   papel: z.enum(["pose", "folha"]).nullable().default(null),
+  /**
+   * Which card handed the image over — "input-product" is the one whose text is
+   * a Descrição (F2). A plain string, defaulted, and compared for equality only:
+   * a browser on yesterday's bundle sends nothing, and nothing reads as "not a
+   * product card", which is exactly what the text did before the F2.
+   */
+  inputType: z.string().max(40).nullable().default(null),
+  /**
+   * The reading that wrote the card's Descrição. The browser NAMES a reading,
+   * and the server reads its text — it never sends English (F2, item 2).
+   */
+  readingId: z.uuid().nullable().default(null),
 });
 
 const generateSchema = z.object({
@@ -439,35 +459,21 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
   //     back nameless — RLS answers that question, not this code.
   const productNames = await loadProductNames(supabase, heard);
 
-  // Which photo of each product speaks for it. The rest are numbered and sent,
-  // but they do not repeat the sentence — three copies of "reproduce the exact
-  // product" would describe three products. Mirrors buildCanvasPrompt, which is
-  // the authority; this is only what decides what needs translating.
-  const groupLeaders = new Set<number>();
-  const seenGroups = new Set<string>();
-
-  heard.forEach((reference, index) => {
-    if (!reference.groupId) {
-      groupLeaders.add(index);
-      return;
-    }
-
-    if (seenGroups.has(reference.groupId)) return;
-
-    seenGroups.add(reference.groupId);
-    groupLeaders.add(index);
-  });
+  // 5c. Frente 1 · F2 — what each product card says, and whose English it uses.
+  //     Only what was HEARD: with the switch off, no card says anything and
+  //     nothing is translated (decisão 4). The readings are read here, by id and
+  //     under RLS; which photo speaks for each group, what goes to the
+  //     translator and which English a card uses are decided in product-text.ts,
+  //     which mirrors buildCanvasPrompt — the compiler stays the authority on
+  //     who speaks.
+  const readings = await loadProductReadings(supabase, heard);
+  const texts = planReferenceTexts(heard, readings);
 
   // 6. Portuguese in, English out — before a single Spark is at risk.
   const items = [
     // The sentence with a subject, never the one with a hole in it.
     ...(sceneForModel === "" ? [] : [{ id: "cena", text: sceneForModel }]),
-    ...heard
-      .map((reference, index) => ({
-        id: `ref.${index}`,
-        text: groupLeaders.has(index) ? reference.instrucao.trim() : "",
-      }))
-      .filter((item) => item.text !== ""),
+    ...texts.items,
   ];
 
   const translation = await translateItems(supabase, items);
@@ -488,8 +494,13 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
   const references: CanvasReferenceInput[] = heard.map((reference, index) => ({
     assetId: reference.assetId,
     kind: (reference.kind as CanvasReferenceInput["kind"]) ?? null,
-    instrucaoPt: reference.instrucao.trim(),
-    instrucaoEn: (translation.translations[`ref.${index}`] ?? "").trim(),
+    // A product card's field is its Descrição, and it speaks in a sentence of
+    // its own (F2) — never as the tail of "Use the product …,".
+    instrucaoPt: isProductCard(reference) ? "" : reference.instrucao.trim(),
+    instrucaoEn: isProductCard(reference)
+      ? ""
+      : (translation.translations[`ref.${index}`] ?? "").trim(),
+    descricao: productDescriptionAt(texts, index, translation.translations),
     origem: reference.origem,
     papel: reference.papel,
     grupoId: reference.groupId,
@@ -797,6 +808,50 @@ async function loadProductNames(
     .in("id", ids);
 
   return new Map((data ?? []).map((row) => [row.id, row.display_name]));
+}
+
+/**
+ * Frente 1 · F2 — the readings the product cards name, read by id.
+ *
+ * Only a succeeded product reading counts, and RLS answers whose it is: a
+ * reading of another account comes back as nothing, which is the same as no
+ * reading — the field is translated. A question that fails comes back empty for
+ * the same reason: in doubt, the words in the field win. The row's text is
+ * `jsonb`, validated like data from anywhere else.
+ */
+async function loadProductReadings(
+  supabase: Supabase,
+  references: readonly { inputType: string | null; readingId: string | null }[],
+): Promise<Map<string, ProductReadingText>> {
+  const ids = [
+    ...new Set(
+      references
+        .filter(isProductCard)
+        .map((reference) => reference.readingId)
+        .filter((id): id is string => id !== null),
+    ),
+  ];
+
+  if (ids.length === 0) return new Map();
+
+  const { data } = await supabase
+    .from("extractions")
+    .select("id, reading")
+    .eq("subject", "product")
+    .eq("status", "succeeded")
+    .in("id", ids);
+
+  const readings = new Map<string, ProductReadingText>();
+
+  for (const row of data ?? []) {
+    const parsed = productReadingAnswerSchema.safeParse(row.reading);
+
+    if (parsed.success) {
+      readings.set(row.id, { pt: parsed.data.descricao_pt, en: parsed.data.descricao_en });
+    }
+  }
+
+  return readings;
 }
 
 // ---------------------------------------------------------------------------

@@ -2418,6 +2418,17 @@ export const t = {
       anchorHint: "Entra como imagem 1 e ancora a identidade. Não é input: vem com a menção.",
       pausedAngle: "Ângulo em pausa",
       pausedAngleWhy: "o Input de Pose respondeu por ele",
+      /**
+       * Frente 1 · F2 — as palavras do card de produto, lidas de volta com a
+       * origem do inglês: o da leitura da foto, a tradução feita na geração, ou
+       * o Nome, quando a Descrição estava vazia.
+       */
+      productText: "Descrição do produto",
+      productTextOrigin: {
+        leitura: "inglês da leitura da foto",
+        traducao: "traduzida nesta geração",
+        nome: "o Nome — a Descrição estava vazia",
+      },
       mutedReferences: "Referências mudas",
       mutedSingular: "imagem estava conectada e não entrou nesta geração.",
       mutedPlural: "imagens estavam conectadas e não entraram nesta geração.",

@@ -6,7 +6,7 @@
 > **✅ C1 FECHADA em 10/12/2026** — a barra só com o cliente aberto, a palavra «Cliente», a capa e a contagem do
 > cartão, a bolinha no cartão, as dívidas de documentação. Provada na tela (8 de 8 cartões iguais ao banco, 8 de 8
 > barras com 1 item, 3 de 3 endereços inválidos de volta à tela inicial) — *O que a C1 fez*, no fim da seção C1.
-> **Próxima: a F2** da Frente 1, e depois a **C2**.
+> **✅ A F2 da Frente 1 fechou no mesmo dia** ([`plano-produto-diz.md`](plano-produto-diz.md)). **Próxima: a C2.**
 >
 > **Custo:** 0 ⚡ nas fases C1 e C3. **A C2 toca duas funções do banco que gravam geração e cobrança**, então tem
 > metade do dono: **pior caso R1 de uma imagem, 75 ⚡** (§6), que pode ser o mesmo clique da F3 da Frente 1.

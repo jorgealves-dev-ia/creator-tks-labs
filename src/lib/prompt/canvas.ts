@@ -10,6 +10,7 @@ import {
 } from "@/lib/character-sheet/dictionary";
 import type { CharacterSheet } from "@/lib/character-sheet/schema";
 import {
+  referenceDescription,
   referenceFidelity,
   referenceRoleClause,
   referenceSubject,
@@ -79,7 +80,20 @@ export type CanvasReferenceInput = {
   grupoRotulo?: string | null;
   /** Which specialised input handed it over, when one did. */
   papel?: ReferenceRole | null;
+  /**
+   * Frente 1 · F2 — a product card's own words, already in English. Set by the
+   * route on the first photo of a product card, and only there: the compiler
+   * glues text, it never decides which text (decisão 3 do dono, 21/09).
+   */
+  descricao?: { pt: string; en: string; origem: ProductTextOrigin } | null;
 };
+
+/**
+ * Where a product card's English came from: the reading's own (`leitura`), the
+ * field translated at generation time (`traducao`), or — with the Descrição
+ * empty — the Nome translated (`nome`, resposta 9.2).
+ */
+export type ProductTextOrigin = "leitura" | "traducao" | "nome";
 
 export type CanvasCharacterInput = {
   handle: string;
@@ -198,6 +212,16 @@ export type CanvasReferenceDirective = {
   papel: ReferenceRole | null;
   /** The clause that role earns, on top of the chip's own. Null without a role. */
   papel_en: string | null;
+  /**
+   * Frente 1 · F2 — the product card's words, by field (invariant 13). Set on
+   * the first photo of a product card that had words, null everywhere else —
+   * and null on every generation from before 10/12/2026.
+   */
+  descricao_pt: string | null;
+  descricao_en: string | null;
+  descricao_origem: ProductTextOrigin | null;
+  /** The sentence that went to the model: "Product in reference image 2: …". */
+  descricao_frase_en: string | null;
 };
 
 /**
@@ -460,6 +484,10 @@ export function buildCanvasPrompt({
 
     const subject = referenceSubject(reference.kind, positions);
     const instruction = reference.instrucaoEn.trim();
+    // A product speaks once, and its words go with the photo that speaks. One
+    // line, whatever the field held: a pasted page keeps its words, not its breaks.
+    const descricao = speaks ? (reference.descricao ?? null) : null;
+    const descricaoEn = descricao ? descricao.en.replace(/\s+/g, " ").trim() : "";
 
     return {
       ordem,
@@ -484,6 +512,10 @@ export function buildCanvasPrompt({
       unidade_en: speaks ? referenceUnity(positions) : null,
       papel: reference.papel ?? null,
       papel_en: speaks ? referenceRoleClause(reference.papel ?? null, positions) : null,
+      descricao_pt: descricaoEn ? (descricao?.pt.trim() ?? null) : null,
+      descricao_en: descricaoEn || null,
+      descricao_origem: descricaoEn ? (descricao?.origem ?? null) : null,
+      descricao_frase_en: descricaoEn ? referenceDescription(positions, descricaoEn) : null,
     };
   });
 
@@ -567,10 +599,13 @@ function renderText(structure: CanvasPromptStructure): string {
     // Each attached image says what to use it for and, immediately after, what
     // about it may not change — adjacent so the pair reads as one instruction.
     // A product's photos put the unifying clause first: "these are one object"
-    // has to be settled before "reproduce it exactly" can mean anything.
+    // has to be settled before "reproduce it exactly" can mean anything. Then
+    // the product block in the order it is read (F2): identify, describe, use,
+    // do not alter.
     ...structure.referencias.flatMap((reference) =>
       [
         reference.unidade_en ?? "",
+        reference.descricao_frase_en ?? "",
         reference.diretiva_en,
         reference.papel_en ?? "",
         reference.fidelidade_en ?? "",

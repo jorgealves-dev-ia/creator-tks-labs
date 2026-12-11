@@ -110,6 +110,13 @@ type StoredReference = {
    */
   papel?: string | null;
   /**
+   * The reading that wrote a product card's Descrição — `extractions.id` (F2).
+   * Rewritten by `syncInputInto` like everything else here, so a new reading
+   * reaches every block the card is wired to. The server decides whether the
+   * reading's English still matches the field; this only names it.
+   */
+  readingId?: string | null;
+  /**
    * The node type of the card that contributed it — "input-image",
    * "input-product", "input-pose", "input-sheet".
    *
@@ -327,6 +334,7 @@ function inputReferences(node: Node): StoredReference[] {
       groupId: node.id,
       groupLabel: nome,
       inputType: node.type,
+      readingId: typeof node.data.readingId === "string" ? node.data.readingId : null,
     }));
   }
 
