@@ -259,7 +259,7 @@ A única exceção prevista: a exclusão da conta. Durante o cascade, a linha em
 
 ## 4. Modelo de dados
 
-**Postgres no Supabase, RLS habilitado em todas as 15 tabelas, com política default-deny.**
+**Postgres no Supabase, RLS habilitado em todas as 21 tabelas, com política default-deny.**
 
 ### O que "default-deny" significa aqui
 
@@ -267,15 +267,17 @@ Com RLS ligado e nenhuma política que case, o Postgres **nega** a operação. N
 
 Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 permission denied`. A décima (`entity_versions`) segue o mesmo padrão e é verificada junto com a migration que a cria.
 
-### As 16 tabelas
+### As 21 tabelas
+
+*Conferido no banco em 10/12/2026: eram 16 nesta tabela e 21 no banco — as cinco que faltavam entraram no fim. Na tela, desde 10/12, `projects` se chama **Cliente** e `workflows`, **Fluxo** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)).*
 
 | Tabela | O que guarda |
 |---|---|
 | `profiles` | dados do usuário, 1:1 com `auth.users` |
 | `wallets` | saldo em centavos, um por usuário |
 | `ledger_transactions` | append-only: depósitos, débitos, estornos e ajustes (`amount_cents`, `cost_real_cents`, `cost_charged_cents`, `generation_id`, `kind`) |
-| `projects` | as "abas": nome, status agregado (`idle`/`generating`/`generated`/`error`), ordenação |
-| `workflows` | o grafo do canvas por projeto — `graph jsonb` no formato React Flow (nodes + edges + viewport), com `version` |
+| `projects` | o **cliente** (o nome na tela desde 10/12/2026 — antes, as "abas"): nome, status agregado (`idle`/`generating`/`generated`/`error`), ordenação |
+| `workflows` | o **fluxo**: o grafo do canvas por projeto — `graph jsonb` no formato React Flow (nodes + edges + viewport), com `version`. Hoje um por projeto (trava `unique`); a fase C2 do [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md) abre para vários |
 | `entities` | a **identidade** mencionável por `@`: `kind` (character/product/scene/outfit/accessory), `handle` (único por usuário), `sheet jsonb` (o **rascunho vivo**), `active_version_id` (o ponteiro da versão ativa), `archived_at`, `cover_asset_id` |
 | `entity_versions` | os **snapshots congelados** do sheet: `entity_id`, `user_id`, `version_number` (sequencial por entidade), `sheet jsonb` (cópia integral, nunca um diff), `label` |
 | `project_entities` | o **vínculo** projeto ↔ personagem: quais personagens trabalham em qual aba. PK `(project_id, entity_id)` — o par *é* a linha —, `user_id` desnormalizado e duas FKs compostas que o compartilham. Projeto novo nasce sem vínculos; excluir projeto leva os vínculos e **não** as personagens |
@@ -287,6 +289,11 @@ Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 perm
 | `ai_model_image_prices` | preço em Sparks por **resolução** (`model_id`, `image_size`, `sparks`, ordenação) — e, por consequência, **quais resoluções cada modelo oferece**: não se oferece um tamanho que não se sabe cobrar. Lida por `record_generation` para decidir o preço e pela tela para desabilitar as opções indisponíveis com o motivo à vista |
 | `ai_model_video_prices` | preço em Sparks por **modelo × duração × resolução** (`model_id`, `duration_seconds`, `resolution`, `sparks`, `real_cost_cents`, ordenação) — e, pela mesma lógica da irmã de imagem, **quais durações cada modelo oferece**: é a ausência de uma linha de 10s que trava a v1 do vídeo em 5 segundos, não uma constante na tela. Guarda também `real_cost_cents`, o que a de imagem não faz, porque o custo de vídeo é determinístico por segundo — fato de catálogo em vez de conta de tokens, e por isso margem conferível linha a linha contra a fatura |
 | `extractions` | o diário do motor de extração, com **dois assuntos** desde a F1 da Frente 1 *(migration `20261002121933`, aplicada em 21/11/2026)*: **`subject`** = `character` (a ficha de uma personagem — o padrão, e todas as linhas anteriores) ou `product` (o card de um Input de Produto). Colunas: `entity_id` (obrigatória em `character`, **proibida** em `product`), `model_id`, `source` (photo/text), `status`, tokens consumidos, `real_cost_cents`, `sparks_charged`, `reference_asset_id` (a foto lida), `source_text` (o texto colado), `summary jsonb` (o placar), e — só em `product` — **`project_id`** e **`node_id`** (o card lido; produto é card de canvas, não linha de `entities`) e **`reading jsonb`** (o que a IA escreveu: `nome`, `descricao_pt`, `descricao_en`; existe se, e só se, a leitura é de produto e deu certo) |
+| `ai_model_text_prices` | preço em Sparks de uma geração de **texto**, por modelo × tipo de trabalho (`model_id`, `job_kind`, `sparks`, ordenação) — e a lista do que cada modelo oferece. Lida por `record_generation`; a única das três irmãs sem `real_cost_cents`, porque o custo real do texto é conta de tokens em `src/lib/ai/pricing.ts` |
+| `storyboards` | um **roteiro** de um node de Roteiro: `project_id` + `node_id` (um por node, `storyboards_one_per_node`), `ideia`, `canal`, `titulo`, `formato`, `estilo`, `genero`, `entity_id` — o node guarda a pergunta, esta tabela guarda a resposta |
+| `storyboard_scenes` | uma **ficha de cena**, dado estruturado e editável (rascunho de trabalho, não retrato congelado): `ordem`, `acao`, `personagem_handle`, `produto`, `cenario`, `enquadramento`, `movimento`, `fala`, `cta_id`/`cta_texto`, `duracao_segundos`, `transicao`, `status`, `imagem_aprovada_asset_id` |
+| `cta_library` | catálogo curado de **chamadas para ação** por canal (`canal`, `momento`, `texto_pt`, `hint`) — sugestão, não lista fechada, por isso `storyboard_scenes.cta_id` não tem FK para cá |
+| `asset_montage_parts` | de quais clipes um **filme montado** foi feito, e em que ordem (`montage_asset_id`, `ordem`, `part_asset_id`). Somente-leitura para o usuário: só `record_montage` escreve. Montar não é geração e não custa Spark |
 
 O `handle` é um slug minúsculo, **único por usuário**, validado por constraint no formato `^[a-z0-9][a-z0-9_-]{0,47}$`.
 

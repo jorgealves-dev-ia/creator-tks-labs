@@ -6147,6 +6147,19 @@ da F3 num segundo fluxo é a metade das duas frentes; **a prova ao vivo do víde
 declarada** (custaria 210 ⚡), até o primeiro vídeo real; e **excluir fluxo pode**, com confirmação, menos o último
 de cada cliente.
 
+### 10/12/2026 — ✅ A C1 fechada: um cliente por vez — e três escolhas que o plano não listava
+
+**Endereço sem cliente válido volta para a tela inicial**, em vez de abrir o primeiro projeto: com o cliente como
+caixa fechada, cair noutro cliente sem pedir era o erro a evitar. **Excluir cliente mora só no cartão**, que já
+diz o que se perde e o que fica — o «x» da aba apagava todos os fluxos com um «Sim?». **E a capa é sempre imagem:**
+era a geração mais recente de qualquer tipo, e um `video/mp4` numa tag de imagem desenhava o quadro quebrado que o
+dono viu no print; a contagem passou a separar imagens de vídeos (o «Primeiros Testes» dizia 73 imagens — são 41 e
+32 vídeos). Prova na tela, em número: [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md), *O que a C1 fez*.
+
+📌 **Na conferência, dois navegadores com a extensão estavam conectados** — a regra «Navegador» (a) parou a sessão
+antes de abrir aba, e o dono escolheu pelo pedido de conexão («Navegador Jorge DevIA»). A regra funcionou como
+escrita.
+
 ---
 
 ## Frente 1 — o produto diz o que é

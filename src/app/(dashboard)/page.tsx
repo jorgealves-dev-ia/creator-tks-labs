@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { ProjectCard } from "@/components/dashboard/project-card";
+import { ProjectStatusListener } from "@/components/projects/status-dot";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n/pt-BR";
 import { createProject } from "@/lib/projects/actions";
@@ -34,7 +35,8 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const projects = await loadProjectCards(claims.claims.sub);
+  const userId = claims.claims.sub;
+  const projects = await loadProjectCards(userId);
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8">
@@ -55,6 +57,8 @@ export default async function DashboardPage() {
         <EmptyState />
       ) : (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {/* A bolinha de cada cartão, ao vivo — resposta 8.1 do plano. */}
+          <ProjectStatusListener userId={userId} projects={projects} />
           {projects.map((project) => (
             <li key={project.id}>
               <ProjectCard project={project} />

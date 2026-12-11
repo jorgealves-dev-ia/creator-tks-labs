@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 
+import { StatusDot } from "@/components/projects/status-dot";
 import { t } from "@/lib/i18n/pt-BR";
-import { deleteProject, renameProject } from "@/lib/projects/actions";
-import { useProjectStatus } from "@/lib/projects/status-feed";
+import { renameProject } from "@/lib/projects/actions";
 import type { Enums } from "@/lib/supabase/database.types";
 
 export type ProjectTabData = {
@@ -14,31 +13,38 @@ export type ProjectTabData = {
   status: Enums<"project_status">;
 };
 
-const STATUS_DOT: Record<Enums<"project_status">, string> = {
-  idle: "bg-ink-faint",
-  generating: "bg-warning",
-  generated: "bg-positive",
-  error: "bg-negative",
-};
-
-type TabMode = "idle" | "renaming" | "confirming-delete";
-
-export function ProjectTab({
-  project,
-  isActive,
-}: {
-  project: ProjectTabData;
-  isActive: boolean;
-}) {
-  const [mode, setMode] = useState<TabMode>("idle");
+/**
+ * O cliente aberto, na barra do canvas — e só ele.
+ *
+ * ---------------------------------------------------------------------------
+ * Até 10/12/2026 a barra tinha uma aba para cada projeto do usuário
+ * ---------------------------------------------------------------------------
+ *
+ * Era o item 14 do esboço — «canvas infinito com abas de projeto», como as abas
+ * de um navegador. A tela inicial nasceu em 12/08 e as abas ficaram: a mesma
+ * lista em dois lugares, e de dentro de um cliente se viam todos os outros. O
+ * dono decidiu (`docs/plano-clientes-fluxos.md`): **o nível de cima é o
+ * Cliente, e dentro dele só aparece o que é dele.** As abas passam a ser os
+ * fluxos do cliente — na fase C2; até lá, a barra mostra o cliente aberto.
+ *
+ * **Sem link e sem excluir, de propósito.** Link para a própria página não leva
+ * a lugar nenhum, e trocar de cliente é voltar pela chama. Excluir um cliente
+ * apaga todos os fluxos dele: mora só na tela inicial, no cartão, com a
+ * confirmação que diz o que se perde e o que fica — um «x» de 12 px na barra do
+ * canvas era pouco para um gesto desse tamanho.
+ *
+ * Renomear continua com dois cliques, as mesmas teclas do cartão.
+ */
+export function ProjectTab({ project }: { project: ProjectTabData }) {
+  const [renaming, setRenaming] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  if (mode === "renaming") {
+  if (renaming) {
     return (
       <form
         ref={formRef}
         action={renameProject}
-        onSubmit={() => setMode("idle")}
+        onSubmit={() => setRenaming(false)}
         className="shrink-0"
       >
         <input type="hidden" name="projectId" value={project.id} />
@@ -50,120 +56,30 @@ export function ProjectTab({
           aria-label={t.studio.renameProject}
           onBlur={() => formRef.current?.requestSubmit()}
           onKeyDown={(event) => {
-            if (event.key === "Escape") setMode("idle");
+            if (event.key === "Escape") setRenaming(false);
           }}
-          className="h-8 w-36 rounded-lg border border-accent bg-surface-raised px-2.5
+          className="h-8 w-44 rounded-lg border border-accent bg-surface-raised px-2.5
                      text-sm text-ink focus:outline-none"
         />
       </form>
     );
   }
 
-  if (mode === "confirming-delete") {
-    return (
-      <div className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-negative/50 bg-negative/10 pl-2.5 pr-1">
-        <span className="text-xs text-ink-muted">Excluir?</span>
-        <form action={deleteProject} className="flex">
-          <input type="hidden" name="projectId" value={project.id} />
-          <button
-            type="submit"
-            aria-label={t.studio.deleteProject}
-            className="rounded px-1.5 text-xs text-negative hover:bg-negative/20"
-          >
-            Sim
-          </button>
-        </form>
-        <button
-          type="button"
-          onClick={() => setMode("idle")}
-          className="rounded px-1.5 text-xs text-ink-muted hover:bg-surface-hover"
-        >
-          Não
-        </button>
-      </div>
-    );
-  }
-
   return (
     <div
-      className={`group flex h-8 shrink-0 items-center rounded-lg border pl-2.5 pr-1 transition-colors ${
-        isActive
-          ? "border-line-strong bg-surface-raised"
-          : "border-transparent hover:bg-surface-hover"
-      }`}
+      className="flex h-8 min-w-0 shrink items-center rounded-lg border border-line-strong
+                 bg-surface-raised pl-2.5 pr-1"
     >
       <StatusDot projectId={project.id} serverStatus={project.status} />
 
-      <Link
-        href={`/studio?p=${project.id}`}
-        onDoubleClick={(event) => {
-          event.preventDefault();
-          setMode("renaming");
-        }}
-        title={project.name}
-        aria-current={isActive ? "page" : undefined}
-        className={`max-w-40 truncate px-2 text-sm ${
-          isActive ? "text-ink" : "text-ink-muted"
-        }`}
+      <span
+        onDoubleClick={() => setRenaming(true)}
+        title={`${project.name} — ${t.studio.renameHint}`}
+        aria-current="page"
+        className="max-w-64 cursor-default truncate px-2 text-sm text-ink"
       >
         {project.name}
-      </Link>
-
-      <button
-        type="button"
-        onClick={() => setMode("confirming-delete")}
-        aria-label={`${t.studio.deleteProject}: ${project.name}`}
-        className="rounded p-1 text-ink-faint opacity-0 transition-opacity
-                   hover:bg-surface-hover hover:text-ink
-                   group-hover:opacity-100 focus-visible:opacity-100"
-      >
-        <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
-          <path
-            d="M3 3l6 6M9 3l-6 6"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
+      </span>
     </div>
-  );
-}
-
-/**
- * O ponto pulsante da aba.
- *
- * Ele lê o banco ao vivo e cai no valor que o servidor renderizou enquanto
- * ninguém avisou nada — a semeadura acontece num efeito, então o primeiro
- * quadro é sempre do servidor.
- *
- * A assinatura mora aqui, no ponto, e não na aba: um aviso sobre um projeto
- * re-renderiza 1,5px, e não o nome, o link e o botão de excluir ao lado.
- */
-function StatusDot({
-  projectId,
-  serverStatus,
-}: {
-  projectId: string;
-  serverStatus: Enums<"project_status">;
-}) {
-  const status = useProjectStatus(projectId) ?? serverStatus;
-
-  return (
-    <span
-      className="relative flex size-1.5 shrink-0"
-      title={t.studio.status[status]}
-    >
-      {status === "generating" ? (
-        <span
-          className={`absolute inline-flex size-full animate-ping rounded-full ${STATUS_DOT[status]} opacity-75`}
-          aria-hidden
-        />
-      ) : null}
-      <span
-        className={`relative inline-flex size-1.5 rounded-full ${STATUS_DOT[status]}`}
-      />
-      <span className="sr-only">{t.studio.status[status]}</span>
-    </span>
   );
 }

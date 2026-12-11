@@ -11,7 +11,9 @@ dias parado, conferimos tudo (nada mudou desde 24/11: o local e o GitHub em `e7c
 a soma do ledger, 719 gerações, 124 arquivos, 40 migrations) e ele apontou que **dentro de um projeto a barra de
 cima mostra os outros 7.** Decisão dele: **na tela, o nível de cima é o Cliente** (o perfil pessoal também é
 cliente) **e as abas são os Fluxos dele.** O plano está em [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md),
-**aprovado no mesmo dia** («sim para as quatro») — nenhuma linha de código, nenhuma migration ainda.
+**aprovado no mesmo dia** («sim para as quatro»). **E a C1 fechou no mesmo dia:** a barra do canvas mostra só o
+cliente aberto, as telas dizem «Cliente», e o cartão tem capa de imagem, imagens e vídeos contados separados e a
+bolinha. Provada na tela, 0 ⚡, sem migration.
 
 *O que vem abaixo, de 24/11, continua valendo: a F1 está fechada e commitada, e a F2 é a próxima fase da Frente 1.*
 
@@ -21,7 +23,7 @@ cliente) **e as abas são os Fluxos dele.** O plano está em [`plano-clientes-fl
 
 | | o que é | estado |
 |---|---|---|
-| **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **Próxima: a C1** |
+| **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **✅ C1 fechada em 10/12** (evidência em `scratchpad\evidencias\clientes-fluxos-c1\`). **Próxima: a F2** |
 | **item 0** | Pose, Character Sheet e Produto com a foto inteira e a prévia local pelo seletor | ✅ **em produção desde 21/11** — `8e4b456`, deploy `READY` |
 | **F1** | a leitura de produto: o card (Nome · Fotos · Descrição · seletor · «Ler a foto · N ⚡» · o aviso de público, lista v5), a ação, o adaptador do Google, a migration e `record_product_reading` | ✅ **fechada em 23/11** — provada sem rede, na tela (21/11) e com dinheiro (23/11). **Commitada em 24/11** — `feat(produto): F1 — o card de Produto lê a foto («Ler a foto · N ⚡»)` |
 | **o trabalho de 21/11 que não é F1** | `scripts/db-push.mts` e a linha `db:push` do `package.json`; as regras novas no `CLAUDE.md`, `AGENTS.md` e `README.md`; o `.mcp.json` com escrita; as quatro entradas de 21/11 no diário; a linha 8 do ROADMAP | ✅ **commitado em 24/11**, em commit próprio, logo antes do da F1 — `chore(db): o comando db:push, o MCP com escrita e as regras de 21/11`. *(Ficou no disco desde 21/11: o dono tinha dito «ainda não» antes de o comando falar com o banco.)* |
@@ -86,8 +88,7 @@ do ROADMAP e as notas do `arquitetura.md` sobre quem aplica migration. O da F1, 
 
 *(A ordem é do dono, 10/12 — resposta 8.2 do [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md).)*
 
-1. **C1 — um cliente por vez.** 0 ⚡, sem migration: a barra só com o cliente aberto, a palavra «Cliente», a capa
-   e a contagem do cartão, a bolinha no cartão do cliente, as dívidas de documentação. Produção no mesmo dia.
+1. ~~**C1 — um cliente por vez.**~~ ✅ **fechada em 10/12** — provada na tela, 0 ⚡.
 2. **F2 — o compilador cola a descrição.** 0 ⚡: prova estrutural + validação de tela, e produção no mesmo dia.
    **Condição:** *o texto que chega ao prompt é exatamente o que o card mostra e o aviso varre.*
 3. **C2 — vários fluxos.** Prova sem rede no banco de ensaio e a simulação R2 (a Máquina passa o fluxo adiante);
@@ -151,7 +152,7 @@ dono ofereceu o navegador para a conferência; não foi preciso — o banco e o 
 | c | **O navegador embutido do aplicativo desktop** | a trava só vigia as ferramentas da extensão do Chrome; o painel do desktop **não passa por ela**. Até o dono decidir, vale a regra do bastão para os dois, por frase |
 | d | **A junção dos três sistemas** — TKS, Máquina de Conteúdo e Máquina de Edição num produto só, à venda, com modo por chat e modo canvas | **intenção declarada; estratégia não decidida, plano não escrito.** → [`decisoes.md`](decisoes.md), 21/11/2026 |
 | e | **O painel de modelos** — escolher numa tela o fornecedor e o modelo de cada tarefa, OpenAI inclusive | **pedido do dono, 21/11; frente própria, sem plano.** Hoje a escolha mora no catálogo (o padrão é uma marca numa linha) e muda por migration; fornecedor novo precisa de adaptador (`gpt-5`, `gpt-5-mini` e `grok-4` estão no catálogo sem adaptador); a tarifa real do texto está no código (`src/lib/ai/pricing.ts`) |
-| f | **Três dívidas de documentação** | o `.env.example` lista `GOOGLE_AI_API_KEY` e `FAL_WEBHOOK_SECRET` (o código lê `GEMINI_API_KEY`, e o segredo não existe) e não lista `XAI_API_KEY` nem `FAL_WEBHOOK_URL` *(e falta conferir se traz o `SUPABASE_DB_URL`, que o `db:push` lê)*; o `arquitetura.md` §4 fala em 15 e 16 tabelas (são **21**), descreve 29 das 40 migrations e a árvore de pastas do §5 ainda traz `config/models.json`; o inventário do `ROADMAP.md` é de 16/09 |
+| f | **Dívidas de documentação** — *as do `arquitetura.md` (21 tabelas) e do ROADMAP (item 9) pagas na C1, 10/12* | o `.env.example` lista `GOOGLE_AI_API_KEY` e `FAL_WEBHOOK_SECRET` (o código lê `GEMINI_API_KEY`, e o segredo não existe) e não lista `XAI_API_KEY` nem `FAL_WEBHOOK_URL` *(e falta conferir se traz o `SUPABASE_DB_URL`, que o `db:push` lê)*; o `arquitetura.md` §4 fala em 15 e 16 tabelas (são **21**), descreve 29 das 40 migrations e a árvore de pastas do §5 ainda traz `config/models.json`; o inventário do `ROADMAP.md` é de 16/09 |
 
 ## 2 · O gasto real — 23/11
 

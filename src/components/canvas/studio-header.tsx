@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { signOut } from "@/lib/auth/actions";
 import { t } from "@/lib/i18n/pt-BR";
-import { createProject } from "@/lib/projects/actions";
 import { useProjectStatusFeed } from "@/lib/projects/status-feed";
 import { formatBRL, formatSparks, sparksToCents } from "@/lib/sparks";
 import { useBalance } from "@/lib/sparks/balance-store";
@@ -14,10 +13,10 @@ import { ProjectTab, type ProjectTabData } from "./project-tab";
 import { SaveIndicator } from "./save-indicator";
 
 type StudioHeaderProps = {
-  projects: ProjectTabData[];
-  activeProjectId: string | null;
+  /** O cliente aberto — o único que esta barra mostra. */
+  project: ProjectTabData;
   balanceCents: number;
-  /** De quem são estas abas — o filtro do canal que as mantém ao vivo. */
+  /** De quem é o cliente — o filtro do canal que mantém o ponto ao vivo. */
   userId: string;
 };
 
@@ -25,21 +24,14 @@ type StudioHeaderProps = {
  * Floats above the canvas rather than sitting in a layout row, so the canvas
  * keeps the full viewport underneath it.
  */
-export function StudioHeader({
-  projects,
-  activeProjectId,
-  balanceCents,
-  userId,
-}: StudioHeaderProps) {
+export function StudioHeader({ project, balanceCents, userId }: StudioHeaderProps) {
   /**
-   * A barra é a única leitora de `projects`, então é ela quem abre o canal.
+   * A barra é a leitora de `projects` nesta tela, então é ela quem abre o canal.
    *
-   * Aqui e não no canvas de propósito: o canal de gerações vive no `FlowCanvas`
-   * porque é do projeto aberto, e o `FlowCanvas` só existe quando há um. As abas
-   * existem sempre — inclusive na tela de "nenhum projeto ainda" —, e o que este
-   * canal escuta é o usuário, não o projeto.
+   * O canal escuta o usuário, não o cliente, e a semeadura leva só o cliente
+   * aberto — é o único ponto desenhado aqui.
    */
-  useProjectStatusFeed(userId, projects);
+  useProjectStatusFeed(userId, [project]);
 
   /**
    * O saldo, ao vivo — e o cabeçalho passa a ler o store, não a `prop`.
@@ -84,40 +76,18 @@ export function StudioHeader({
 
       <div className="h-6 w-px shrink-0 bg-line" />
 
+      {/* Só o cliente aberto. Os outros moram na tela inicial, e o caminho até
+          eles é a chama — ver o comentário de `ProjectTab`. O «+» que criava
+          projeto daqui saiu junto: na C2 ele volta, criando **fluxo**. */}
       <nav
-        aria-label="Projetos"
-        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+        aria-label={t.studio.clientNav}
+        className="flex min-w-0 flex-1 items-center gap-1"
       >
-        {projects.map((project) => (
-          <ProjectTab
-            key={project.id}
-            project={project}
-            isActive={project.id === activeProjectId}
-          />
-        ))}
-
-        <form action={createProject} className="shrink-0">
-          <button
-            type="submit"
-            aria-label={t.studio.newProject}
-            title={t.studio.newProject}
-            className="flex size-8 items-center justify-center rounded-lg text-ink-muted
-                       transition-colors hover:bg-surface-hover hover:text-ink"
-          >
-            <svg viewBox="0 0 14 14" className="size-3.5" aria-hidden>
-              <path
-                d="M7 2v10M2 7h10"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-        </form>
+        <ProjectTab project={project} />
       </nav>
 
       <div className="flex shrink-0 items-center gap-3">
-        {activeProjectId ? <SaveIndicator /> : null}
+        <SaveIndicator />
 
         <div
           title={`${t.studio.sparksTooltip} — ${formatBRL(cents)}`}

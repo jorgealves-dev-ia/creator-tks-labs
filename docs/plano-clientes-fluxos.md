@@ -2,7 +2,11 @@
 
 > **Status:** ✅ **PLANO APROVADO em 10/12/2026** — escrito e aprovado no mesmo dia. As decisões do dono estão no
 > §2, e as quatro perguntas do §8 foram respondidas por ele: **«sim para as quatro»**, todas com a recomendação.
-> **Próxima fase: a C1**, a 0 ⚡.
+>
+> **✅ C1 FECHADA em 10/12/2026** — a barra só com o cliente aberto, a palavra «Cliente», a capa e a contagem do
+> cartão, a bolinha no cartão, as dívidas de documentação. Provada na tela (8 de 8 cartões iguais ao banco, 8 de 8
+> barras com 1 item, 3 de 3 endereços inválidos de volta à tela inicial) — *O que a C1 fez*, no fim da seção C1.
+> **Próxima: a F2** da Frente 1, e depois a **C2**.
 >
 > **Custo:** 0 ⚡ nas fases C1 e C3. **A C2 toca duas funções do banco que gravam geração e cobrança**, então tem
 > metade do dono: **pior caso R1 de uma imagem, 75 ⚡** (§6), que pode ser o mesmo clique da F3 da Frente 1.
@@ -128,6 +132,30 @@ barra com **1 aba** dentro de cada um dos 8 clientes, lida do DOM em número; as
 com imagem; o texto «projeto» varrido do `pt-BR.ts` com a lista do que sobrou e por quê. **Vai para produção no
 mesmo dia.**
 
+#### O que a C1 fez — 10/12/2026
+
+**Três escolhas de implementação, além do que o plano listava:**
+
+- **Endereço sem cliente válido volta para a tela inicial.** Antes, `/studio` sem `?p=`, com `?p=` malformado ou
+  com um cliente que não existe abria **o primeiro projeto**. Com o cliente como caixa fechada, isso seria abrir o
+  cliente errado sem ninguém pedir. Agora a página carrega **só** o cliente pedido (`src/app/studio/page.tsx`).
+- **Excluir cliente mora só no cartão da tela inicial.** O «x» da aba excluía o projeto inteiro com um clique e um
+  «Sim?»; com a aba sendo o cliente, era pouco para um gesto que apaga todos os fluxos. O cartão já tinha a
+  confirmação que diz o que se perde e o que fica. `deleteProject` perdeu o redirecionamento que só a aba usava.
+- **A bolinha virou peça de duas telas:** `src/components/projects/status-dot.tsx` — o ponto e o
+  `ProjectStatusListener`, que abre o canal de `projects` na tela inicial (um Server Component).
+
+**O que mudou de texto:** 40 trocas no `pt-BR.ts` — «Seus clientes», «Novo cliente», «Galeria do cliente», «Tirar
+deste cliente»…; onde o texto falava do canvas, virou «fluxo» («Falha ao salvar o fluxo»). Os dois «Projeto sem
+título N» que existem ficam com o nome; os novos nascem «Cliente sem título N». A pasta `sem-projeto` do Storage
+é caminho, não texto, e não mudou.
+
+**A prova** — `scratchpad\evidencias\clientes-fluxos-c1\`: `numeros-esperados.md` (do banco, antes da tela) e
+`tela-c1-medida.md` (o DOM): **8 de 8 cartões** com os números do banco — o «Primeiros Testes» com **41 imagens ·
+32 vídeos** (dizia 73 imagens) e as duas capas que quebravam agora com foto; **8 de 8 barras** com 1 item e 0
+botões; **3 de 3 endereços inválidos** de volta a `/`; o «Primeiros Testes» aberto e pintado — **27 nodes · 20
+arestas · 0 por medir**. typecheck · lint · build: 0 · 0 · 0.
+
 ### C2 · Vários fluxos — ⚠️ toca a cobrança, metade do dono
 
 1. **Migration:**
@@ -223,6 +251,6 @@ recomendações; cada uma é, daqui em diante, decisão dele.*
 | fase | o quê | estado |
 |---|---|---|
 | C0 | este plano | ✅ escrito e aprovado em 10/12 |
-| C1 | um cliente por vez · a palavra «Cliente» · a capa · a bolinha no cartão · dívidas de documentação | ⏳ **a próxima** |
+| C1 | um cliente por vez · a palavra «Cliente» · a capa · a bolinha no cartão · dívidas de documentação | ✅ **fechada em 10/12** — provada na tela |
 | C2 | vários fluxos · as duas funções recebem o fluxo · metade do dono | ⏳ |
 | C3 | fluxo a partir de um modelo | ⏳ |

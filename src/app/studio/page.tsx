@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 import { Studio } from "@/components/canvas/studio";
 import { parseGraph, type CanvasGraph } from "@/lib/canvas/graph";
@@ -47,61 +48,61 @@ export default async function StudioPage(props: PageProps<"/studio">) {
 
   const userId = claims.claims.sub;
 
-  const [projectsResult, walletResult, characters] = await Promise.all([
+  // O cliente vem do endereço, e só ele. Endereço sem cliente, com um id
+  // malformado ou com o de um cliente que não existe (ou não é desta conta, que
+  // o RLS faz parecer o mesmo caso) volta para a tela inicial.
+  //
+  // Até 10/12/2026 o `?p=` desconhecido caía na primeira aba. Com o cliente
+  // como caixa fechada isso virou o erro a evitar: abrir o cliente errado sem
+  // ninguém pedir — `docs/plano-clientes-fluxos.md`, C1.
+  const requested = z.uuid().safeParse(searchParams.p);
+
+  if (!requested.success) {
+    redirect("/");
+  }
+
+  const [projectResult, walletResult, characters] = await Promise.all([
     supabase
       .from("projects")
       .select("id, name, status")
+      .eq("id", requested.data)
       .eq("user_id", userId)
       .is("archived_at", null)
-      .order("sort_order")
-      .order("created_at"),
+      .maybeSingle(),
     supabase
       .from("wallets")
       .select("balance_cents")
       .eq("user_id", userId)
       .maybeSingle(),
-    // Todas as personagens do usuário, e não as deste projeto: a personagem é
-    // dele, e o vínculo com o projeto vem logo abaixo, em separado.
+    // Todas as personagens do usuário, e não as deste cliente: a personagem é
+    // dele, e o vínculo com o cliente vem logo abaixo, em separado.
     loadCharacters(userId),
   ]);
 
-  const projects = projectsResult.data ?? [];
+  const activeProject = projectResult.data;
 
-  // An unknown or missing ?p= falls back to the first tab rather than showing
-  // an empty canvas the user cannot explain.
-  const requested = searchParams.p;
-  const requestedId = typeof requested === "string" ? requested : undefined;
-  const activeProject =
-    projects.find((project) => project.id === requestedId) ?? projects[0];
-
-  let graph = EMPTY_GRAPH;
-  let version = 1;
-  // Projeto novo nasce sem vínculos — canvas limpo E lista limpa, que é a
-  // origem da etapa inteira. Sem projeto aberto, não há vínculo a ter.
-  let linkedCharacterIds: string[] = [];
-
-  if (activeProject) {
-    const [workflowResult, linkedIds] = await Promise.all([
-      supabase
-        .from("workflows")
-        .select("graph, version")
-        .eq("project_id", activeProject.id)
-        .maybeSingle(),
-      loadProjectCharacterIds(activeProject.id),
-    ]);
-
-    if (workflowResult.data) {
-      graph = parseGraph(workflowResult.data.graph);
-      version = workflowResult.data.version;
-    }
-
-    linkedCharacterIds = linkedIds;
+  if (!activeProject) {
+    redirect("/");
   }
+
+  const [workflowResult, linkedCharacterIds] = await Promise.all([
+    supabase
+      .from("workflows")
+      .select("graph, version")
+      .eq("project_id", activeProject.id)
+      .maybeSingle(),
+    // Cliente novo nasce sem vínculos — canvas limpo E lista limpa.
+    loadProjectCharacterIds(activeProject.id),
+  ]);
+
+  const graph: CanvasGraph = workflowResult.data
+    ? parseGraph(workflowResult.data.graph)
+    : EMPTY_GRAPH;
+  const version = workflowResult.data?.version ?? 1;
 
   return (
     <Studio
-      projects={projects}
-      activeProjectId={activeProject?.id ?? null}
+      project={activeProject}
       userId={userId}
       graph={graph}
       version={version}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 
+import { StatusDot } from "@/components/projects/status-dot";
 import { formatDay } from "@/lib/format/date";
 import { t } from "@/lib/i18n/pt-BR";
 import { deleteProject, renameProject } from "@/lib/projects/actions";
@@ -19,7 +20,9 @@ const copy = t.dashboard.card;
  * **não** são óbvias, e por isso aparecem no hover, pequenas, no canto — o mesmo
  * gesto que a aba do canvas já ensinou.
  *
- * A capa é a geração bem-sucedida mais recente. Uma imagem responde "o que é
+ * A capa é a **imagem** bem-sucedida mais recente — nunca um vídeo: até 10/12/2026
+ * era a geração mais recente de qualquer tipo, e um `video/mp4` numa tag de
+ * imagem desenhava um quadro quebrado. Uma imagem responde "o que é
  * este projeto?" antes de qualquer nome que alguém tenha digitado às pressas —
  * e "Projeto sem título 3" com a foto da Luna dentro é reconhecível, enquanto
  * "Projeto sem título 3" sozinho não é.
@@ -59,11 +62,20 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
         {mode === "renaming" ? (
           <RenameForm project={project} onDone={() => setMode("idle")} />
         ) : (
-          <p className="truncate text-sm font-medium text-ink">{project.name}</p>
+          <div className="flex min-w-0 items-center gap-2">
+            <StatusDot projectId={project.id} serverStatus={project.status} />
+            <p className="truncate text-sm font-medium text-ink">{project.name}</p>
+          </div>
         )}
 
         <p className="mt-1 text-[11px] text-ink-faint">
           <Count value={project.imageCount} one={copy.imageOne} many={copy.imageMany} />
+          {project.videoCount > 0 ? (
+            <>
+              {" · "}
+              <Count value={project.videoCount} one={copy.videoOne} many={copy.videoMany} />
+            </>
+          ) : null}
           {" · "}
           <Count
             value={project.characterCount}
@@ -184,9 +196,8 @@ function RenameForm({
  * que se perde **e o que fica** testa entendimento, que é a única coisa que vale
  * testar antes de um gesto que a interface não desfaz.
  *
- * O `from` no formulário é o que mantém quem excluiu aqui **aqui**: o cartão
- * some, a lista continua, e ninguém é levado para o canvas de um projeto que não
- * pediu para abrir.
+ * É o único lugar que exclui um cliente desde 10/12/2026 — a barra do canvas
+ * deixou de excluir. O cartão some, a lista continua.
  */
 function ConfirmDelete({
   project,
@@ -231,7 +242,6 @@ function ConfirmDelete({
         className="mt-auto flex items-center justify-end gap-2 pt-2.5"
       >
         <input type="hidden" name="projectId" value={project.id} />
-        <input type="hidden" name="from" value="dashboard" />
 
         <button
           type="button"

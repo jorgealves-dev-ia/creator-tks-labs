@@ -1,4 +1,5 @@
 import { signWithThumbnails } from "@/lib/assets/signing";
+import type { Enums } from "@/lib/supabase/database.types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 
@@ -13,7 +14,17 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export type ProjectCard = {
   id: string;
   name: string;
-  /** A geração bem-sucedida mais recente. `null` quando o projeto ainda não gerou nada. */
+  /** O estado do ponto que pisca — o mesmo da barra do canvas. */
+  status: Enums<"project_status">;
+  /**
+   * A **imagem** bem-sucedida mais recente. `null` quando o cliente ainda não
+   * gerou imagem nenhuma.
+   *
+   * **Só imagem, nunca vídeo** (10/12/2026): a capa é uma tag `<img>`, e até
+   * aqui ela recebia a geração mais recente de qualquer tipo. No «Primeiros
+   * Testes» e no «Projeto novo teste maquina storyboard» a última era um
+   * `video/mp4`, e o cartão desenhava um quadro quebrado.
+   */
   coverUrl: string | null;
   /**
    * Quantas personagens trabalham aqui — e **só as que a pessoa consegue ver**.
@@ -38,6 +49,13 @@ export type ProjectCard = {
    * 30, e a diferença — falhas e recusas — não é coisa que se conte como acervo.
    */
   imageCount: number;
+  /**
+   * Quantos **vídeos** saíram daqui, com o mesmo recorte das imagens.
+   *
+   * Separado desde 10/12/2026: até então os dois entravam em `imageCount`, e o
+   * cartão do «Primeiros Testes» dizia «73 imagens» contando vídeos.
+   */
+  videoCount: number;
   /** ISO. O maior entre salvar o canvas, gerar e nascer — ver `lastActivityOf`. */
   lastActivityAt: string;
 };
@@ -63,7 +81,7 @@ export async function loadProjectCards(userId: string): Promise<ProjectCard[]> {
     await Promise.all([
       supabase
         .from("projects")
-        .select("id, name, created_at")
+        .select("id, name, status, created_at")
         .eq("user_id", userId)
         .is("archived_at", null)
         .order("sort_order")
@@ -80,7 +98,7 @@ export async function loadProjectCards(userId: string): Promise<ProjectCard[]> {
         .is("archived_at", null),
       supabase
         .from("generations")
-        .select("project_id, created_at, status, result_asset_id")
+        .select("project_id, created_at, status, result_asset_id, media_kind")
         .eq("user_id", userId)
         .not("project_id", "is", null)
         .order("created_at", { ascending: false }),
@@ -104,6 +122,7 @@ export async function loadProjectCards(userId: string): Promise<ProjectCard[]> {
   }
 
   const imageCounts = new Map<string, number>();
+  const videoCounts = new Map<string, number>();
   const lastGenerationAt = new Map<string, string>();
   const coverAssetId = new Map<string, string>();
 
@@ -123,6 +142,16 @@ export async function loadProjectCards(userId: string): Promise<ProjectCard[]> {
       continue;
     }
 
+    if (generation.media_kind === "video") {
+      videoCounts.set(projectId, (videoCounts.get(projectId) ?? 0) + 1);
+      continue;
+    }
+
+    // Texto (o Roteiro) também é geração, e não tem arquivo para contar nem
+    // para pôr na capa — o `result_asset_id` dele é nulo e já saiu acima; isto
+    // é a segunda garantia, pelo tipo.
+    if (generation.media_kind !== "image") continue;
+
     imageCounts.set(projectId, (imageCounts.get(projectId) ?? 0) + 1);
 
     if (!coverAssetId.has(projectId)) {
@@ -138,9 +167,11 @@ export async function loadProjectCards(userId: string): Promise<ProjectCard[]> {
     return {
       id: project.id,
       name: project.name,
+      status: project.status,
       coverUrl: (assetId && coverUrls.get(assetId)) ?? null,
       characterCount: characterCounts.get(project.id) ?? 0,
       imageCount: imageCounts.get(project.id) ?? 0,
+      videoCount: videoCounts.get(project.id) ?? 0,
       lastActivityAt: lastActivityOf({
         createdAt: project.created_at,
         canvasSavedAt: canvasSavedAt.get(project.id),
