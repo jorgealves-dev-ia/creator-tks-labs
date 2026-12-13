@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { t } from "@/lib/i18n/pt-BR";
 import { useFlowStatus } from "@/lib/projects/status-feed";
@@ -30,7 +30,8 @@ const copy = t.studio.flows;
  * diz qual (`?f=`), então recarregar a página volta ao mesmo fluxo.
  *
  * - **Renomear:** dois cliques no fluxo aberto, as mesmas teclas do cliente.
- * - **Novo fluxo:** o «+» — nasce em branco, «Fluxo N», e abre.
+ * - **Novo fluxo:** o «+» pergunta como começar (C3) — em branco ou Storyboard
+ *   (Roteiro + Máquina, já conectados) —, nasce «Fluxo N», e abre.
  * - **Excluir:** o «×» do fluxo aberto, com a confirmação que diz o que se perde
  *   e o que fica. Não aparece quando o cliente só tem um fluxo — e o banco
  *   recusa assim mesmo (WF001), se alguém tentar por fora.
@@ -46,7 +47,7 @@ export function FlowTabs({
   flows: FlowTabData[];
   activeId: string;
 }) {
-  const [creating, setCreating] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const canDelete = flows.length > 1;
   const active = flows.find((flow) => flow.id === activeId);
@@ -67,7 +68,10 @@ export function FlowTabs({
               projectId={projectId}
               flow={flow}
               canDelete={canDelete}
-              onAskDelete={() => setConfirming(true)}
+              onAskDelete={() => {
+                setChoosing(false);
+                setConfirming(true);
+              }}
             />
           ) : (
             <Link
@@ -82,24 +86,26 @@ export function FlowTabs({
           ),
         )}
 
-        <form
-          action={createWorkflow}
-          onSubmit={() => setCreating(true)}
-          className="shrink-0"
+        <button
+          type="button"
+          onClick={() => {
+            setConfirming(false);
+            setChoosing((open) => !open);
+          }}
+          title={copy.add}
+          aria-haspopup="menu"
+          aria-expanded={choosing}
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-muted
+                   transition-colors hover:bg-surface-hover hover:text-ink"
         >
-          <input type="hidden" name="projectId" value={projectId} />
-          <button
-            type="submit"
-            disabled={creating}
-            title={copy.add}
-            className="flex size-8 items-center justify-center rounded-lg text-ink-muted
-                     transition-colors hover:bg-surface-hover hover:text-ink disabled:opacity-50"
-          >
-            <span aria-hidden>+</span>
-            <span className="sr-only">{copy.add}</span>
-          </button>
-        </form>
+          <span aria-hidden>+</span>
+          <span className="sr-only">{copy.add}</span>
+        </button>
       </nav>
+
+      {choosing ? (
+        <NewFlowMenu projectId={projectId} onClose={() => setChoosing(false)} />
+      ) : null}
 
       {confirming && active ? (
         <ConfirmDeleteFlow
@@ -108,6 +114,87 @@ export function FlowTabs({
           onCancel={() => setConfirming(false)}
         />
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * A pergunta do «+»: como o fluxo novo começa (C3, 13/12/2026).
+ *
+ * Mora fora da faixa que rola, pelo mesmo motivo da confirmação de excluir. Cada
+ * opção é um envio do mesmo formulário com um `template` diferente — a escolha
+ * vai junto com o pedido, sem estado a mais no navegador. Fecha com Esc ou com
+ * um clique fora; enquanto o pedido viaja, as duas opções ficam travadas, para
+ * um clique duplo não criar dois fluxos.
+ */
+function NewFlowMenu({
+  projectId,
+  onClose,
+}: {
+  projectId: string;
+  onClose: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const start = copy.start;
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    function onPointer(event: PointerEvent) {
+      const panel = panelRef.current;
+      if (panel && event.target instanceof Node && !panel.contains(event.target)) {
+        onClose();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [onClose]);
+
+  const options = [
+    { template: "blank", label: start.blank, hint: start.blankHint },
+    { template: "storyboard", label: start.storyboard, hint: start.storyboardHint },
+  ] as const;
+
+  return (
+    <div
+      ref={panelRef}
+      role="menu"
+      aria-label={start.title}
+      className="absolute right-0 top-10 z-30 w-64 rounded-xl border border-line-strong
+                 bg-surface p-2 shadow-2xl shadow-black/50"
+    >
+      <p className="px-1.5 pb-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-faint">
+        {busy ? start.working : start.title}
+      </p>
+
+      {options.map((option) => (
+        <form
+          key={option.template}
+          action={createWorkflow}
+          onSubmit={() => setBusy(true)}
+        >
+          <input type="hidden" name="projectId" value={projectId} />
+          <input type="hidden" name="template" value={option.template} />
+          <button
+            type="submit"
+            role="menuitem"
+            disabled={busy}
+            autoFocus={option.template === "blank"}
+            className="flex w-full flex-col items-start rounded-lg px-2 py-1.5 text-left
+                       transition-colors hover:bg-surface-hover focus:bg-surface-hover
+                       focus:outline-none disabled:opacity-50"
+          >
+            <span className="text-sm text-ink">{option.label}</span>
+            <span className="text-[11px] text-ink-muted">{option.hint}</span>
+          </button>
+        </form>
+      ))}
     </div>
   );
 }

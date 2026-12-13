@@ -21,6 +21,14 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  */
 
 const uuid = z.uuid();
+
+/**
+ * Como o fluxo novo começa (C3, 13/12/2026). O modelo não é gravado no banco:
+ * ele viaja no endereço (`&modelo=`) e o canvas o monta uma vez, no primeiro
+ * quadro do fluxo vazio — pelo mesmo gesto do «Fluxo de Storyboard» do menu
+ * lateral, que já sabe posicionar o par e enquadrar a tela.
+ */
+const templateSchema = z.enum(["blank", "storyboard"]).catch("blank");
 const flowNameSchema = z.string().trim().min(1).max(80);
 
 async function requireSession() {
@@ -40,7 +48,10 @@ function flowHref(projectId: string, workflowId?: string): string {
   return workflowId ? `/studio?p=${projectId}&f=${workflowId}` : `/studio?p=${projectId}`;
 }
 
-/** «Novo fluxo» — nasce em branco, à direita dos outros, e abre. */
+/**
+ * «Novo fluxo» — nasce à direita dos outros, e abre. Em branco ou com o modelo
+ * pedido (C3): o Storyboard chega montado pelo canvas, que lê `&modelo=`.
+ */
 export async function createWorkflow(formData: FormData): Promise<void> {
   const { supabase, userId } = await requireSession();
   const projectId = uuid.safeParse(formData.get("projectId"));
@@ -62,8 +73,14 @@ export async function createWorkflow(formData: FormData): Promise<void> {
     return;
   }
 
+  const template = templateSchema.parse(formData.get("template"));
+
   revalidatePath("/studio");
-  redirect(flowHref(projectId.data, data.id));
+  redirect(
+    template === "storyboard"
+      ? `${flowHref(projectId.data, data.id)}&modelo=storyboard`
+      : flowHref(projectId.data, data.id),
+  );
 }
 
 export async function renameWorkflow(formData: FormData): Promise<void> {

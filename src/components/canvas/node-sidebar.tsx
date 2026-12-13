@@ -1,7 +1,8 @@
 "use client";
 
 import { getViewportForBounds, useReactFlow, useStore } from "@xyflow/react";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 import { CharacterPicker } from "@/components/character-sheet/character-picker";
 import { CharacterWizard } from "@/components/character-sheet/character-wizard";
@@ -44,6 +45,8 @@ export function NodeSidebar() {
   const openEditor = useEntitiesStore((state) => state.openEditor);
   const nodes = useCanvasStore((state) => state.nodes);
   const projectId = useCanvasStore((state) => state.projectId);
+  const loadedWorkflowId = useCanvasStore((state) => state.workflowId);
+  const searchParams = useSearchParams();
   const portraits = useCharacterPortraits();
 
   const [creating, setCreating] = useState(false);
@@ -193,6 +196,51 @@ export function NodeSidebar() {
       duration: 400,
     });
   }
+
+  /**
+   * O fluxo que nasceu do modelo Storyboard (C3, 13/12/2026) recebe o par aqui,
+   * pelo mesmo `addStoryboardFlow` do menu — uma vez, no fluxo vazio.
+   *
+   * **Três condições, e cada uma fecha um buraco.** O fluxo carregado no store
+   * tem de ser o do endereço (senão o par cairia no fluxo anterior por um
+   * quadro); o canvas tem de estar **vazio** (recarregar a página depois de o
+   * autosave gravar não monta um segundo par); e o painel tem de ter tamanho
+   * (sem ele, o enquadramento calcula zoom de uma tela de 0 px).
+   *
+   * Depois, o `modelo` sai do endereço pelo `history.replaceState` — que o Next
+   * acompanha sem pedir a página de novo ao servidor: um `router.replace`
+   * buscaria o grafo do banco antes de o autosave gravar, e o canvas vazio do
+   * servidor brigaria com o par que acabou de nascer.
+   */
+  const templateDone = useRef<string | null>(null);
+  const flowFromUrl = searchParams.get("f");
+  const templateFromUrl = searchParams.get("modelo");
+
+  useEffect(() => {
+    if (
+      templateFromUrl !== "storyboard" ||
+      !flowFromUrl ||
+      loadedWorkflowId !== flowFromUrl ||
+      templateDone.current === flowFromUrl ||
+      pane.width === 0 ||
+      pane.height === 0
+    ) {
+      return;
+    }
+
+    templateDone.current = flowFromUrl;
+
+    if (useCanvasStore.getState().nodes.length === 0) {
+      addStoryboardFlow();
+    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("modelo");
+    window.history.replaceState(null, "", url.pathname + url.search);
+    // `addStoryboardFlow` é recriado a cada render e lê o que precisa na hora;
+    // a régua de "já fiz" é o `templateDone`, não a lista de dependências.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templateFromUrl, flowFromUrl, loadedWorkflowId, pane.width, pane.height]);
 
   return (
     <>

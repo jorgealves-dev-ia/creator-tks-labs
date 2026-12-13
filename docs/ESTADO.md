@@ -6,12 +6,15 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 11/12/2026 — **a C2 e a F3 fecharam no mesmo clique, e com a F3 fechou A FRENTE 1.**
+**Última reescrita:** 13/12/2026 — **a C3 fechou, e com ela o plano Clientes e fluxos inteiro.** O «+» da barra
+pergunta como começar: em branco ou Storyboard (Roteiro + Máquina, já conectados). 0 ⚡, sem migration, provada na
+tela. **Próximo: o plano da frente 2 (Modo Rápido)**, em `docs/`, para o dono conferir antes de qualquer código.
+
+*Antes, 11/12 —* **a C2 e a F3 fecharam no mesmo clique, e com a F3 fechou A FRENTE 1.**
 O dono pediu a leitura da foto da blusa (4 ⚡) e gerou uma imagem num **segundo fluxo** (75 ⚡): o banco mostra a
 geração no Fluxo 2, **um** lançamento de −75, saldo **3.095** = a soma do ledger, a bolinha do fluxo novo acesa — e
 o texto da blusa no pedido. Veredito dele: *«tá bem próximo do resultado real»*. **Fica aberta uma pergunta, sem
-clique marcado:** a blusa **vestida** pela personagem (o caso de 07/09). **Próximo: a C3** (0 ⚡), e depois o plano
-da frente 2 (Modo Rápido).
+clique marcado:** a blusa **vestida** pela personagem (o caso de 07/09). **Depois veio a C3** (13/12, acima).
 
 *Antes, 10/12 —* **uma frente nova, só no papel: Clientes e fluxos.** O dono voltou depois de 16
 dias parado, conferimos tudo (nada mudou desde 24/11: o local e o GitHub em `e7c8ec9`; o banco com **3.174 ⚡** =
@@ -31,7 +34,7 @@ card de Produto vira palavra no prompt —, e a próxima é a **C2**.*
 
 | | o que é | estado |
 |---|---|---|
-| **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **✅ C1 fechada em 10/12** (evidência em `scratchpad\evidencias\clientes-fluxos-c1\`). **✅ F2 fechada em 10/12.** **✅ C2 fechada em 11/12** — provada com o clique da F3 (`scratchpad\evidencias\clientes-fluxos-c2\` e `produto-diz-f3\`). **Próxima: a C3** |
+| **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **✅ C1 fechada em 10/12** (evidência em `scratchpad\evidencias\clientes-fluxos-c1\`). **✅ F2 fechada em 10/12.** **✅ C2 fechada em 11/12** — provada com o clique da F3 (`scratchpad\evidencias\clientes-fluxos-c2\` e `produto-diz-f3\`). **✅ C3 fechada em 13/12 — o plano inteiro fechado** (`clientes-fluxos-c3\`) |
 | **item 0** | Pose, Character Sheet e Produto com a foto inteira e a prévia local pelo seletor | ✅ **em produção desde 21/11** — `8e4b456`, deploy `READY` |
 | **F1** | a leitura de produto: o card (Nome · Fotos · Descrição · seletor · «Ler a foto · N ⚡» · o aviso de público, lista v5), a ação, o adaptador do Google, a migration e `record_product_reading` | ✅ **fechada em 23/11** — provada sem rede, na tela (21/11) e com dinheiro (23/11). **Commitada em 24/11** — `feat(produto): F1 — o card de Produto lê a foto («Ler a foto · N ⚡»)` |
 | **o trabalho de 21/11 que não é F1** | `scripts/db-push.mts` e a linha `db:push` do `package.json`; as regras novas no `CLAUDE.md`, `AGENTS.md` e `README.md`; o `.mcp.json` com escrita; as quatro entradas de 21/11 no diário; a linha 8 do ROADMAP | ✅ **commitado em 24/11**, em commit próprio, logo antes do da F1 — `chore(db): o comando db:push, o MCP com escrita e as regras de 21/11`. *(Ficou no disco desde 21/11: o dono tinha dito «ainda não» antes de o comando falar com o banco.)* |
@@ -97,7 +100,7 @@ modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(
 só no disco com a migration já em produção — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`feat(clientes): C2 — vários fluxos por cliente; e a F3 fecha a Frente 1`. Se não for, o push falhou.
+`feat(clientes): C3 — o «+» pergunta como começar o fluxo`. Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8
@@ -117,8 +120,7 @@ do ROADMAP e as notas do `arquitetura.md` sobre quem aplica migration. O da F1, 
 2. ~~**F2 — o compilador cola a descrição.**~~ ✅ **fechada em 10/12** — 0 ⚡, 23 de 23 e a tela.
 3. ~~**C2 — vários fluxos.**~~ ✅ **fechada em 11/12** — provada com o clique do passo 4.
 4. ~~**F3 — a prova viva.**~~ ✅ **fechada em 11/12** — 4 ⚡ de leitura + 75 ⚡ de imagem, no Fluxo 2. **A Frente 1 fecha.**
-5. **C3 — fluxo a partir de um modelo** («Novo fluxo» pergunta: em branco ou Storyboard). **0 ⚡**, fecha com prova
-   de tela — [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md).
+5. ~~**C3 — fluxo a partir de um modelo.**~~ ✅ **fechada em 13/12** — o «+» pergunta: em branco ou Storyboard. 0 ⚡.
 6. **Frente 2 — Modo Rápido, o primeiro template** (post estático com produto) — **começa pelo plano em `docs/`**
    (regra 9), conferido pelo dono antes de qualquer código. O primeiro post com o produto **vestido** é também a
    medida da pergunta que a F3 deixou aberta.
@@ -248,6 +250,7 @@ evidência que não se sobrescreve.
 | 8 | **Egress §4.5** — o egress na fatura, esperando o gráfico de Usage. | o relógio |
 | 9 | **Perguntas com gatilho:** a **0.3** (a aba escondida trava o elo?); **recusa × concorrência** (n ≥ 30); **a trava de dono da linhagem, provada de um lado só** — o gatilho é a segunda conta. | medição |
 | 10 | **Duas perguntas para a frente 5 (Publicação), antes de ela abrir:** publicar **não gasta e não tem volta**; **tokens da Meta por conta não cabem em variável de ambiente**. → [`ROADMAP.md`](ROADMAP.md) §3 e §4 | dono, quando a frente abrir |
+| 12 | **O enquadramento do template Storyboard** — **o enquadramento do par Roteiro + Máquina** deixa o topo do Roteiro sob o cabeçalho numa janela de 675 px (zoom 0,82, topo em 31 px, cabeçalho de 56) — **anterior à C3**: o botão «Fluxo de Storyboard» do menu lateral, em produção, faz igual; as alturas declaradas batem com o desenho, o desvio está no zoom do `addStoryboardFlow` (`node-sidebar.tsx`). Visual, 0 ⚡. → [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md), *O que a C3 fez* | plano |
 | 11 | **Backlog nomeado:** cards **Pose, Character Sheet e Produto com a foto inteira** — ✅ confirmado ao vivo em 21/11; **«transporte do envio com progresso real»** — *gatilho: quando envios acima de 5 MB virarem rotina (vídeo, Take Mode)*; **detecção de formato** (1:1, 4:5, 9:16) — na frente de formatos IG; **a resposta perdida de uma leitura não sobrevive a recarregar a página** (a leitura fica gravada e cobrada; o card não a recebe); **o custo real do Roteiro pode estar subcontado** — o adaptador de texto grava só os tokens de resposta, e o Google reporta o pensamento à parte; é só o registro do custo, não o Spark; **investigar se a trava de navegador consegue ler o perfil realmente conectado**; o envio que **nunca responde no registro** deixa 2 objetos — de propósito; saem pela varredura depois de 24 h; arquivar/ocultar na galeria; filtros e busca; o glifo ⇥ com contraste fraco; três arestas órfãs; o «Reanimar» é tudo-ou-nada; **montar duas vezes o mesmo roteiro faz DOIS filmes idênticos**; **uma leitura de carteira que falha vira «você tem 0 ⚡»** — **mente sobre dinheiro** *(a leitura de produto já não faz isso; os outros caminhos, sim)*; **os outros `<dialog>`** com o buraco do `nowheel`; re-semear o canvas quando o HMR cria um store vazio; `edited_at` × `updated_at` em relógios diferentes; **`nanoid` < 3.3.18** (1 alta do `npm audit`, transitiva do Next 16.3.0); **a sonda de chaves na TELA**; o cadastro com confirmação por e-mail no dev local precisaria da 5599 nos redirecionamentos do Supabase; o card antigo do «Projeto teste Foto da Blusa» guarda como Nome o rótulo do arquivo, gravado antes da F1. | plano |
 
 ---

@@ -11,7 +11,10 @@
 > **✅ C2 FECHADA em 11/12/2026** — vários fluxos por cliente. A migration aplicada em produção com o ok do dono;
 > 33 de 33 no banco de ensaio, 12 de 12 na trava dos escritores do ledger, as duas simulações R2 verdes, a tela
 > medida — e **a metade do dono, no clique da F3**: a imagem gravada no **segundo fluxo**, 75 ⚡, **um** lançamento,
-> a bolinha do fluxo novo acesa. *O que a C2 fez*, no fim da seção C2. **Próxima: a C3**, 0 ⚡.
+> a bolinha do fluxo novo acesa. *O que a C2 fez*, no fim da seção C2.
+>
+> **✅ C3 FECHADA em 13/12/2026 — e com ela o PLANO INTEIRO.** O «+» pergunta como começar: **em branco** ou
+> **Storyboard** (Roteiro + Máquina, já conectados). Provada na tela, 0 ⚡ — *O que a C3 fez*, no fim da seção C3.
 >
 > **Gasto real:** 79 ⚡ no dia da C2 — a leitura da blusa (4) e a imagem do clique (75), as duas da Frente 1.
 >
@@ -276,6 +279,26 @@ e a junção vai dizer se eles nascem aqui ou vêm da Máquina de Conteúdo.
 
 **Prova:** estrutural + tela; produção no mesmo dia.
 
+#### O que a C3 fez — 13/12/2026 ✅
+
+- **O «+» virou uma pergunta** (`flow-tabs.tsx`, `NewFlowMenu`): *«Como começar o fluxo»* — **Em branco** (*um
+  canvas vazio*) ou **Storyboard** (*Roteiro + Máquina, já conectados*). Fecha com Esc ou clique fora; enquanto o
+  pedido viaja, as opções travam (um clique duplo não cria dois fluxos). Mora fora da faixa que rola, pelo mesmo
+  motivo da confirmação de excluir.
+- **O modelo viaja no endereço, não no banco.** `createWorkflow` lê `template` (`blank` | `storyboard`, qualquer
+  outra coisa lê como `blank`) e abre o fluxo com `&modelo=storyboard`. O canvas (`node-sidebar.tsx`) monta o par
+  **pelo mesmo `addStoryboardFlow` do menu lateral** — uma vez, só se o fluxo do store for o do endereço, o canvas
+  estiver **vazio** e o painel tiver tamanho — e tira o `modelo` do endereço pelo `history.replaceState` (um
+  `router.replace` buscaria o grafo do banco antes de o autosave gravar). **Sem migration, sem dinheiro.**
+- **Post, Carrossel e Stories** entram nesta pergunta quando o Modo Rápido existir.
+
+**A prova, 0 ⚡** (`scratchpad\evidencias\clientes-fluxos-c3\tela-c3-medida.md`): tipos, lint e build limpos; na
+tela, 6 de 6 gestos — o menu inteiro dentro da janela, Esc fecha, «Em branco» dá **0 nodes**, «Storyboard» dá **2
+nodes e 1 aresta** salvos, **reabrir com `&modelo=storyboard` no endereço não duplica o par**, e os dois fluxos do
+teste excluídos pela tela. O banco depois: o cliente de teste igual ao antes (1 fluxo, versão 11, 3 nodes).
+
+**Um achado, anterior à C3, deixado no backlog do ESTADO:** **o enquadramento do par Roteiro + Máquina** deixa o topo do Roteiro sob o cabeçalho numa janela de 675 px (zoom 0,82, topo em 31 px, cabeçalho de 56) — **anterior à C3**: o botão «Fluxo de Storyboard» do menu lateral, em produção, faz igual; as alturas declaradas batem com o desenho, o desvio está no zoom do `addStoryboardFlow` (`node-sidebar.tsx`). Visual, 0 ⚡.
+
 ## 6. O dinheiro — R1
 
 | fase | gasta? | pior caso |
@@ -328,4 +351,4 @@ recomendações; cada uma é, daqui em diante, decisão dele.*
 | C0 | este plano | ✅ escrito e aprovado em 10/12 |
 | C1 | um cliente por vez · a palavra «Cliente» · a capa · a bolinha no cartão · dívidas de documentação | ✅ **fechada em 10/12** — provada na tela |
 | C2 | vários fluxos · as duas funções recebem o fluxo · metade do dono | ⏳ |
-| C3 | fluxo a partir de um modelo | ⏳ |
+| C3 | fluxo a partir de um modelo | ✅ 13/12 |

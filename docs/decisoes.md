@@ -7938,3 +7938,20 @@ dos 115 do pior caso registrado em 02/10.
 **A C2 viveu algumas horas com a migration em produção e o código só no disco** — a regra 8 manda assim onde há
 dinheiro. O site publicado continuou chamando sem fluxo (e caindo no primeiro) e nenhum cliente com dois fluxos foi
 aberto lá nesse intervalo; o retrato `1112-c2-pronta-antes-da-f3` guardou a árvore como seguro.
+
+### 13/12/2026 — ✅ A C3: o «+» pergunta como começar o fluxo — e o plano Clientes e fluxos fecha
+
+**O que é.** O «+» da barra de fluxos abre a pergunta *«Como começar o fluxo»*: **Em branco** ou **Storyboard**
+(Roteiro + Máquina, já conectados). Detalhe e prova em [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md), *O que a C3 fez*.
+
+**Por que o modelo viaja no endereço e não no banco.** O par Roteiro + Máquina já tem quem o monte e o enquadre — o
+`addStoryboardFlow` do menu lateral, que conhece as posições, o fio e o zoom. Montar o grafo no servidor seria uma
+segunda cópia dessa geometria, que discordaria da primeira no dia em que alguém mudasse uma delas. Então o servidor
+só cria o fluxo e manda `&modelo=storyboard`; o canvas monta **uma vez**, só no fluxo vazio, e apaga o modelo do
+endereço sem pedir a página de novo — recarregar não duplica (medido: reabrir com o modelo no endereço deu os mesmos
+2 nodes e 1 aresta).
+
+**Um achado, anterior à C3:** o enquadramento do par deixa o topo do Roteiro sob o cabeçalho numa janela de 675 px —
+e o botão do menu lateral, em produção, faz igual (zoom 0,82, topo em 31 px). As alturas declaradas batem com o
+desenho; o desvio está no zoom. Foi para o backlog do ESTADO (item 12), em vez de entrar nesta fase: consertar o
+enquadramento é mexer num gesto que já existia, e a C3 só o reaproveita.

@@ -224,6 +224,15 @@ export const t = {
     flows: {
       nav: "Fluxos do cliente",
       add: "Novo fluxo",
+      /** A pergunta do «+» (C3): como o fluxo novo começa. */
+      start: {
+        title: "Como começar o fluxo",
+        blank: "Em branco",
+        blankHint: "Um canvas vazio",
+        storyboard: "Storyboard",
+        storyboardHint: "Roteiro + Máquina, já conectados",
+        working: "Criando…",
+      },
       rename: "Renomear fluxo",
       renameHint: "dois cliques para renomear",
       remove: {
