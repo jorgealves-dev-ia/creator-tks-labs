@@ -1,9 +1,12 @@
 # ROADMAP — o mapa vivo
 
 > **O checklist que nunca existiu.** Quanto do esboço original existe, e em que ordem
-> falta o resto para chegar a um **post publicado pelo sistema**.
+> falta o resto. **A régua da ordem mudou em 13/12/2026:** deixou de ser o caminho até um
+> post publicado e passou a ser **o sistema pronto para o dia a dia de geração — vídeo
+> primeiro, com escolha de modelo** (§4).
 >
-> Lido do código e do banco em **16/09/2026**, não da memória. Onde este arquivo e o
+> Lido do código e do banco em **16/09/2026** — **o §1.4 (catálogo) e os números do §1.2 e
+> do §1.7 relidos em 13/12/2026** —, não da memória. Onde este arquivo e o
 > código discordarem, **o código vence** — e o arquivo se corrige no mesmo dia.
 >
 > Não substitui ninguém: [`ESTADO.md`](ESTADO.md) diz o que está provado e o próximo
@@ -18,11 +21,15 @@
 | | |
 |---|---|
 | **Esboço inicial — 15 itens** | **6 FEITOS · 7 PARCIAIS · 2 NÃO** (§2) |
-| **Até o primeiro post publicado pelo sistema** | **5 frentes** (§4) |
+| **A fila, reordenada pelo dono em 13/12/2026** | **agora: 2 frentes** — o catálogo aberto (vídeo primeiro) e os estilos de vídeo (§4) |
 
-As cinco: **o produto diz o que é → Modo Rápido → formatos IG + legenda → carrossel →
-módulo Publicação.** MCP, voz, Catálogo aberto, Modo Take e o passe de UI/UX vêm depois —
-nenhum deles é pré-requisito do primeiro post.
+**Fechadas:** *o produto diz o que é* (11/12) e *Clientes e fluxos* (13/12). **Agora:** o
+**catálogo aberto, vídeo primeiro** — poder escolher o melhor modelo e o mais barato — e os
+**estilos de vídeo** (UGC, POV, unboxing, provador…). **Por último:** o módulo Publicação, com
+sistema próprio do TKS. **Estacionado:** o Modo Rápido, até o dono ver necessidade.
+
+*De 16/09 a 13/12 a régua era o caminho até o primeiro post publicado — produto → Modo Rápido
+→ formatos IG + legenda → carrossel → Publicação.*
 
 ---
 
@@ -44,7 +51,7 @@ Registrados em `src/components/canvas/flow-canvas.tsx:50-62`.
 | `machine` | `src/components/nodes/machine-node.tsx` | a **Máquina** (Ciclo 3) |
 | `result` | `src/components/nodes/result-node.tsx` | **Resultado** |
 | `input-image` | `src/components/nodes/input-image-node.tsx` | Input · Imagem |
-| `input-product` | `src/components/nodes/input-product-node.tsx` | Input · Produto — nome, até 5 fotos, instrução digitada |
+| `input-product` | `src/components/nodes/input-product-node.tsx` | Input · Produto — Nome, até 5 fotos, Descrição e **«Ler a foto · N ⚡»** (F1, 23/11); o texto do card vira palavra no prompt (F2, 10/12) |
 | `input-pose` | `src/components/nodes/input-pose-node.tsx` | Input · Pose/Ângulo |
 | `input-sheet` | `src/components/nodes/input-sheet-node.tsx` | Input · Character Sheet |
 | `product` | `src/components/nodes/legacy-product-node.tsx` | **lápide** do cartão Produto do Arsenal: não lê nada, só existe para um grafo salvo antes de 10/08 não perder o cartão em silêncio |
@@ -58,7 +65,8 @@ Os quatro `input-*` são a prateleira de tipos da v1 ([`nodes-geracao.md`](nodes
 | `job_kind` — o trabalho de **texto** | `roteiro` · `estruturar` · `cena` | `src/lib/storyboard/contract.ts:85`; preço em `ai_model_text_prices` |
 | `media_kind` — o tipo da **geração** | `image` · `video` · `text` | enum do banco, coluna `generations.media_kind` |
 
-Gerações `succeeded` no banco em 16/09: **48 imagens · 35 vídeos · 5 textos.**
+Gerações `succeeded` no banco em 13/12: **49 imagens · 35 vídeos · 5 textos** — 89 de 720 linhas
+(574 `failed` · 57 `canceled`). *Em 16/09 eram 48 · 35 · 5.*
 
 ### 1.3 Presets de formato — a proporção existe, o pixel do canal não
 
@@ -91,66 +99,114 @@ páginas 7 a 10.
 
 ### 1.4 Catálogo de modelos — o que está no banco × o que tem adapter
 
-**5 fornecedores** em `ai_providers`, **14 modelos** em `ai_models`. **Linha no catálogo não é
-modelo usável** (invariante 2): quem decide é `src/lib/providers/registry.ts`, por fornecedor —
-e só **três** têm adapter.
+*Relido do banco (MCP, só leitura), do código e da sonda de chaves em **13/12/2026**.*
+
+**5 fornecedores** em `ai_providers`, **14 modelos** em `ai_models` — 12 ligados, 2 desligados.
+**Linha no catálogo não é modelo usável** (invariante 2): quem decide é
+`src/lib/providers/registry.ts`, por fornecedor — e só **três** têm adapter. **Chaves**
+(`npm run probe:keys`, 13/12): Anthropic ✓ · Google ✓ · fal ✓ · OpenAI ✓ · **xAI sem chave**.
 
 | capability | fornecedor | modelo | preço | adapter |
 |---|---|---|---|---|
-| `extraction` | Anthropic | Claude Haiku | 4 ⚡ | ✅ `anthropic.ts` |
-| `extraction` | Anthropic | Claude Sonnet | 20 ⚡ | ✅ |
-| `extraction` | Anthropic | Claude Opus | 30 ⚡ | ✅ |
-| `extraction` | Google | Gemini 2.5 Flash | 4 ⚡ | ❌ `google.ts` não exporta extração |
-| `extraction` | Google | Gemini 2.5 Pro | 10 ⚡ | ❌ |
-| `extraction` | OpenAI | GPT-5 mini | 4 ⚡ | ❌ não existe `openai.ts` |
-| `extraction` | OpenAI | GPT-5 | 10 ⚡ | ❌ |
-| `extraction` | xAI | Grok 4 | 10 ⚡ | ❌ não existe `xai.ts` |
-| `translation` | Anthropic | Claude Haiku | trabalho interno, sem cobrança | ✅ |
-| `text_gen` | Google | Gemini 3.7 Flash | roteiro 15 ⚡ · estruturar 15 ⚡ · cena 5 ⚡ | ✅ `google.ts` |
-| `image_gen` | Google | Nano Banana 2 (`gemini-3.1-flash-image`) | 1K 50 ⚡ · 2K 75 ⚡ · 4K 110 ⚡ | ✅ |
+| `extraction` | Anthropic | Claude Sonnet (`claude-sonnet-5`) — padrão da leitura de personagem | 20 ⚡ | ✅ `anthropic.ts` |
+| `extraction` | Anthropic | Claude Opus (`claude-opus-5`) | 30 ⚡ | ✅ |
+| `extraction` · `translation` | Anthropic | Claude Haiku (`claude-haiku-4-5`) | 4 ⚡ · a tradução é trabalho interno, sem cobrança | ✅ |
+| `text_gen` · `extraction` | Google | Gemini 3.7 Flash — padrão do Roteiro **e da leitura de produto** | roteiro 15 ⚡ · estruturar 15 ⚡ · cena 5 ⚡ · leitura 4 ⚡ | ✅ `google.ts` — escreve o Roteiro e lê **produto**; **não lê personagem** (mapa próprio no `registry.ts`) |
+| `extraction` | Google | Gemini 2.5 Flash · Gemini 2.5 Pro | 4 ⚡ · 10 ⚡ | **desligados** (`enabled = false`) |
+| `extraction` | OpenAI | GPT-5 mini · GPT-5 | 4 ⚡ · 10 ⚡ | ❌ não existe `openai.ts` — **a chave existe** |
+| `extraction` | xAI | Grok 4 | 10 ⚡ | ❌ não existe `xai.ts`, **nem a chave** |
+| `image_gen` | Google | Nano Banana 2 (`gemini-3.1-flash-image`) — padrão | 1K 50 ⚡ · 2K 75 ⚡ · 4K 110 ⚡ | ✅ |
 | `image_gen` | Google | Nano Banana Pro (`gemini-3-pro-image`) | 1K 100 ⚡ · 2K 100 ⚡ · 4K 180 ⚡ | ✅ |
 | `image_gen` | OpenAI | GPT Image 2 | 125 ⚡ de base, **sem preço por tamanho** | ❌ «(em breve)» |
-| `image_gen` | xAI | Grok Imagine | 55 ⚡ de base, **sem preço por tamanho** | ❌ «(em breve)» |
-| `video_gen` | fal.ai | Kling 2.1 (image-to-video) | 5 s · 720p = 210 ⚡ (custo real R$ 1,54) — a única linha de `ai_model_video_prices` | ✅ `fal.ts` |
+| `image_gen` | xAI | Grok Imagine | 55 ⚡ de base, **sem preço por tamanho** | ❌ «(em breve)» — e sem chave |
+| `video_gen` | fal.ai | Kling 2.1 *standard*, image-to-video — padrão **e único** | 5 s · 720p = 210 ⚡ (custo real R$ 1,54) — a única linha de `ai_model_video_prices` | ✅ `fal.ts` |
 
 **O que isso quer dizer:**
 
 - Dos **nove nomes** que o esboço queria poder escolher — Nano Banana, Grok, GPT, Sora, Claude,
   Kling, Seedance 2.0, Dreamina, Gemini —, **três produzem algo de fato**: Nano Banana desenha,
-  Gemini escreve o roteiro, Kling anima. Claude lê a foto e traduz a ficha, mas não desenha nem
-  anima. Grok e GPT estão só no catálogo. **Sora, Seedance 2.0 e Dreamina nem estão
+  Gemini escreve o roteiro (e lê o produto), Kling anima. Claude lê a foto e traduz a ficha, mas
+  não desenha nem anima. Grok e GPT estão só no catálogo. **Sora, Seedance e Dreamina nem estão
   cadastrados.**
 - ⚠️ **GPT Image 2 e Grok Imagine não são "só o adapter".** O bloco Gerar Imagem **sempre
   nomeia um tamanho** (`DEFAULT_IMAGE_SIZE = "2K"`, `presets.ts:224`), e `record_generation`
   **recusa** tamanho sem linha de preço (`GN005`,
   `supabase/migrations/20260816185559_text_generation_catalog.sql:486`). Os dois **não têm**
   linha em `ai_model_image_prices` — então cada um precisa de **adapter + migration** com o
-  preço por tamanho.
-- Google, OpenAI e xAI têm modelos de **extração** cadastrados, e **nenhum** tem adapter de
-  extração: hoje só a Anthropic lê foto.
+  preço por tamanho. **A OpenAI já tem chave; a xAI, não.**
+- **Quem lê foto:** a Anthropic (personagem e produto) e, **desde 23/11, o Gemini 3.7 Flash —
+  só produto** (resposta 9.3 do [`plano-produto-diz.md`](plano-produto-diz.md)). OpenAI e xAI
+  têm modelos de extração cadastrados e nenhum adapter.
+
+#### O vídeo, medido em 13/12 — um modelo, um preço, um pedido estreito
+
+| o quê | hoje | onde vive |
+|---|---|---|
+| modelos de vídeo | **1** — Kling 2.1 *standard*, image-to-video | `ai_models` |
+| preços | **1 linha** — 5 s · 720p = 210 ⚡ | `ai_model_video_prices` — a tabela já tem duração × resolução, **e não tem áudio** |
+| o que o pedido carrega | **prompt + UMA imagem + duração.** Não há resolução, proporção, áudio, quadro final, imagens de referência, nem áudio ou vídeo de entrada | `VideoGenerationInput`, `src/lib/providers/types.ts` |
+| o bloco Gerar Vídeo | **tem seletor de modelo**; vende **só a duração mais curta** do modelo (`durations[0]`), sem escolha | `video-generator-node.tsx` |
+| a Máquina | usa **o modelo padrão**, sem seletor | `machine-node.tsx:461` |
+| o adapter | é **do fornecedor, não do modelo**: fila, assinatura do webhook, download e reconciliação não sabem o que é Kling. Um modelo novo da fal **com o mesmo pedido** é uma linha no catálogo — mais, no máximo, uma entrada em `ENDPOINT_OVERRIDES`, hoje vazio | `fal.ts`, `fal-queue.ts` |
+| som | **nenhum** — o Kling 2.1 é mudo, e o acervo tem zero áudios | §1.8 |
+
+**O que a fal oferece hoje e nós não usamos** — lido das páginas públicas dela em 13/12/2026.
+**Nome, rota e preço são hipótese até a página de cada modelo ser lida na hora do cadastro**
+(regra da casa desde 29/08: *quando existe um painel, o painel é a fonte*):
+
+| família | o que é | o que pede do nosso lado, além da linha no catálogo |
+|---|---|---|
+| **Kling 2.6 · 3.0 · O3 · 4.0** | as gerações novas do motor que já usamos: quadro inicial **e final**, «elementos» de referência (personagem, objeto), **áudio nativo**, até 4K | resolução, áudio e quadro final no pedido; áudio como dimensão de preço |
+| **Veo 3.1** (Google) — *standard*, *fast*, *lite* | vídeo com fala e som | idem |
+| **Seedance 2.0 · 2.5** (ByteDance) | áudio nativo e muitas referências (imagem, vídeo, áudio); clipes de 4 a 30 s | referências com papel — é o desenho do Modo Take ([`notas-modo-take.md`](notas-modo-take.md)) |
+| **Sora 2 · Sora 2 Pro** (OpenAI) | vídeo com som; o topo da faixa de preço | idem ao Kling novo |
+| **Wan · LTX · Vidu** | **os baratos** | provavelmente só a linha no catálogo — a confirmar na página de cada um |
+| **Lipsync** — Kling LipSync, Sync, VEED, LatentSync | vídeo + áudio → a boca acompanha | entrada de áudio e de vídeo — frente de Voz ([`notas-voz.md`](notas-voz.md)) |
+| **Avatar** — Kling AI Avatar v2, OmniHuman | uma imagem + um áudio → a pessoa falando | idem |
+| **Kling Motion Control** | o movimento de um vídeo de referência aplicado a uma personagem | entrada de vídeo — o item 5 do esboço (§2) |
+| **Provador virtual** — FASHN, Kling Kolors | foto da pessoa + foto da roupa → a pessoa vestida | é **imagem**, com duas entradas de papel fixo — candidato ao estilo Provador (§4, frente 2) |
+
+Preço **citado, não verificado**, só pela ordem de grandeza: de **~US$ 0,04 por segundo** (LTX
+2.3 *fast*) a **~US$ 0,70 por segundo** (Sora 2 Pro em 1080p); o Kling 2.1 de hoje foi citado a
+~US$ 0,056 por segundo ([`notas-modo-take.md`](notas-modo-take.md) §3). Onde o modelo tem
+som, ele **encarece** o segundo — em alguns, o dobro. As páginas da própria fal **divergem entre si** — mais um
+motivo para o cadastro ler a página do modelo, e não um guia.
+
+#### Os estilos de vídeo — existem como rótulo, não como receita
+
+| | hoje |
+|---|---|
+| **formato** — 8 chaves | `pov` · `selfie` · `review` · `comercial` · `demonstracao` · `provador` · `react` · `rotina_grwm` — `FORMATO_KEYS`, `src/lib/storyboard/contract.ts:60` |
+| **estilo** — 4 chaves | `ugc` · `editorial` · `cinematografico` · `publicitario` — `ESTILO_KEYS`, `contract.ts:72`. *UGC é estilo, nunca formato* ([`decisoes.md`](decisoes.md), 13/08/2026) |
+| quem escolhe | **o modelo que escreve o Roteiro.** A pessoa informa ideia, canal, número de cenas, personagem e produto — **não há onde escolher formato nem estilo** |
+| para que servem | aparecem no cabeçalho do Roteiro e da ficha de cena, e voltam ao modelo quando ele reescreve uma cena. **Não mudam o pedido da imagem nem o do clipe** — nenhuma receita por formato existe |
+| o que falta na lista | **unboxing**, que o dono nomeou em 13/12, não está entre os 8 |
+
+A decisão de 13/08/2026 (item 2) já dizia como eles devem existir: **«modos são receitas de
+prompt, como dado de catálogo — não código»**, em dois eixos, formato × estilo.
 
 ### 1.5 Templates de fluxo — um
 
 | template | onde | o que faz |
 |---|---|---|
-| **«Fluxo de Storyboard»** | `addStoryboardMachine`, `src/lib/canvas/store.ts:1008` | Roteiro + Máquina, ligados e enquadrados, num clique — pelo menu lateral |
-| *a metade de trás dele* | `attachStoryboardToMachine`, `store.ts:1035` | a Máquina vazia cria o Roteiro que falta, já ligado |
+| **«Fluxo de Storyboard»** | `addStoryboardMachine`, `src/lib/canvas/store.ts:1064` | Roteiro + Máquina, ligados e enquadrados, num clique — pelo menu lateral e, **desde a C3 (13/12)**, pelo «+» da barra de fluxos (*Como começar o fluxo* → Storyboard) |
+| *a metade de trás dele* | `attachStoryboardToMachine`, `store.ts:1091` | a Máquina vazia cria o Roteiro que falta, já ligado |
 
 **Não é tipo de node novo:** são os blocos de sempre, montados como qualquer um montaria à mão.
 **Não existe outro template** — nada de post, carrossel ou reel.
 
 Os demais atalhos de montagem **não são templates**: criam a peça seguinte a partir de onde a
-pessoa está — `addInputNode` (o «+» que cria um Input conectado, `store.ts:941`),
+pessoa está — `addInputNode` (o «+» que cria um Input conectado, `store.ts:981`),
 `addContinuation` («Continuar deste vídeo»: Input com o último quadro + Gerar Vídeo ligado,
-`:959`), `addSceneBlock` (a cena do Roteiro vira bloco, `:987`) e `addChainedGenerator`
-(«Usar como referência», `:1073`).
+`:1015`), `addSceneBlock` (a cena do Roteiro vira bloco, `:1043`) e `addChainedGenerator`
+(«Usar como referência», `:1129`).
 
 ### 1.6 Superfícies — 5 páginas, e só uma cria
 
 | rota | arquivo | o que é |
 |---|---|---|
 | `/login` | `src/app/login/page.tsx` | entrada |
-| `/` | `src/app/(dashboard)/page.tsx` | o vestíbulo — escolher o projeto (desde 12/08; antes, `/` era o canvas) |
+| `/` | `src/app/(dashboard)/page.tsx` | o vestíbulo — escolher o **cliente** (a palavra na tela desde 10/12; no banco, `projects`). Existe desde 12/08; antes, `/` era o canvas |
 | `/galeria` | `src/app/(dashboard)/galeria/page.tsx` | o acervo |
 | `/conta` | `src/app/(dashboard)/conta/page.tsx` | saldo e extrato |
 | `/studio` | `src/app/studio/page.tsx` | **o canvas — a única superfície que cria** |
@@ -174,7 +230,7 @@ frente 3.**
 
 **Armazenamento:** um bucket, `assets`, **privado** (`public = false`, 50 MB por arquivo). A
 tela recebe **URL assinada de 7 dias** (`TTL_SECONDS`, `src/lib/assets/signing.ts:77`). Acervo
-em 16/09: **52 imagens geradas · 15 imagens enviadas · 37 vídeos.** *É o dado de partida do
+em 13/12: **53 imagens geradas · 35 imagens enviadas · 37 vídeos** *(em 16/09: 52 · 15 · 37)*. *É o dado de partida do
 ponto de arquitetura da Publicação (§3).*
 
 ### 1.8 O que não existe — e o que existe só como nome
@@ -206,16 +262,16 @@ repositório**. Os 15 itens são os que o pedido de 16/09 enumerou.
 | # | item | status | prova | o que falta |
 |---|---|---|---|---|
 | 1 | Imagens por canal e formato | **PARCIAL** | §1.3 · `generator` (§1.1) | o **pixel do canal** — nada sai em 1080 × 1350 —, e os formatos que o esboço lista e nenhum preset cobre: TikTok Shop, Pinterest, capas, banners, anúncios do YouTube e da Rede de Display |
-| 2 | Escolha de modelo por tarefa | **PARCIAL** | §1.4 | 3 dos 9 nomes produzem; GPT Image 2 e Grok Imagine precisam de adapter **e** de preço por tamanho; Sora, Seedance 2.0 e Dreamina nem estão cadastrados |
+| 2 | Escolha de modelo por tarefa | **PARCIAL** | §1.4 | 3 dos 9 nomes produzem; GPT Image 2 e Grok Imagine precisam de adapter **e** de preço por tamanho; Sora, Seedance 2.0 e Dreamina nem estão cadastrados. **→ é a frente 1 da fila de 13/12** (§4) |
 | 3 | Saldo e uma unidade com nome próprio | **FEITO** | Spark ⚡ — `wallets` + `ledger_transactions` (append-only, com trava no banco); `CENTS_PER_SPARK` em `src/lib/sparks/index.ts:6` | — |
-| 4 | Vídeos lifestyle | **PARCIAL** | `video-generator` (§1.1) · Kling 2.1 (§1.4) | a geração de vídeo é genérica — 1 modelo, 5 s, 720p. Nada de receita ou preset *lifestyle*, nem o "react, comparação, ranking" que o esboço dá como objetivo |
+| 4 | Vídeos lifestyle | **PARCIAL** | `video-generator` (§1.1) · Kling 2.1 (§1.4) | a geração de vídeo é genérica — 1 modelo, 5 s, 720p. Nada de receita ou preset *lifestyle*, nem o "react, comparação, ranking" que o esboço dá como objetivo. **→ frente 2 da fila de 13/12** (estilos de vídeo, §4) |
 | 5 | Motion Control | **NÃO** | §1.8 | tudo |
 | 6 | Lipsync — e a voz que ele pressupõe | **NÃO** | §1.8 | tudo: fornecedor de voz, identidade de voz na ficha, fala, sincronia labial. *A configuração de voz que o esboço pede no setup da influencer conta aqui, e não no item 7* |
 | 7 | Influencer de IA com character sheet | **FEITO** | [`character-sheet.md`](character-sheet.md); as três camadas em `schema.ts` — DNA visual, padrões variáveis, narrativa (com relações, objetivos, medos, personalidade); extração por foto ou texto; versões congeladas em `entity_versions`; os **8 slots canônicos com receita** em `src/lib/prompt/canonical.ts:86-145` — folha completa (×2), turnaround (×4), expressões, paleta de cores | — *(a voz está no item 6)* |
 | 8 | Storyboard cena a cena, com roteiro e narrativa | **FEITO** | Ciclo 2 — `storyboard` (§1.1), `storyboards` + `storyboard_scenes`; Ciclo 3 — a Máquina | — |
 | 9 | Inputs de cena, produto, roupa e acessório | **PARCIAL** | §1.1 — Imagem, Produto, Pose/Ângulo, Character Sheet | os inputs que o esboço nomeia um a um: **Cena**, **roupa** (provador), **colar**, **anel** e **produto na mão**. Hoje tudo isso cai em «Produto» ou «Imagem» genéricos, e `scene`/`outfit`/`accessory` existem só como enum (§1.8). *(A **leitura da descrição do produto a partir da foto** existe desde 23/11/2026 — «Ler a foto · N ⚡» — e a descrição **vira palavra no prompt** desde a F2, 10/12; a Frente 1 fechou em 11/12.)* |
 | 10 | `@` nos prompts | **PARCIAL** | invariantes 9 e 13 · `src/components/nodes/prompt-field.tsx` | o `@` resolve **personagem** com versão congelada. O esboço pedia mais: o `@` abrindo *"o que foi inserido no upload de referências e inputs antes, no mesmo fluxo"* — imagem, cenário, objeto, roupa. Isso não existe |
-| 11 | Criativos de anúncio | **PARCIAL** | a imagem estática sai do `generator` | UGC ultra-realista e UGC + Motion Control não têm caminho próprio; nenhum formato de anúncio (item 1) |
+| 11 | Criativos de anúncio | **PARCIAL** | a imagem estática sai do `generator` | UGC ultra-realista e UGC + Motion Control não têm caminho próprio; nenhum formato de anúncio (item 1). **→ o estilo UGC entra pela frente 2 da fila de 13/12** (§4) |
 | 12 | Comerciais de produto e de empresa | **PARCIAL** | Roteiro → Máquina → clipes → **um filme montado** (Ciclo 3 + mini-ciclo «O vídeo final») | não há um caminho próprio de "comercial": é montar Roteiro + Máquina à mão — e o produto ainda não diz o que é (frente 1) |
 | 13 | Continuar o vídeo pelo último quadro | **FEITO** | Ciclo 1 da Frente Storyboard — `addContinuation` (§1.5), `src/lib/assets/last-frame.ts` | ⚠️ o **veredito humano do elo** segue não medido, com gatilho (ESTADO, «O que está PROVADO») |
 | 14 | Canvas infinito com abas de projeto | **FEITO** — e **revisto em 10/12/2026** | `studio.tsx` + `project-tab.tsx` — a bolinha pisca nos 4 estados de `project_status` (`idle` · `generating` · `generated` · `error`) | decisão do dono: o nível de cima vira **Cliente** e as abas, os **Fluxos** dele — [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md). A C1 tira os outros clientes da barra (10/12); **a C2 traz vários fluxos — ✅ 11/12**; **a C3, o «+» que pergunta (em branco ou Storyboard) — ✅ 13/12**. O plano fechou |
@@ -233,9 +289,9 @@ repositório**. Os 15 itens são os que o pedido de 16/09 enumerou.
 |---|---|---|
 | **Núcleo** — adapters (`src/lib/providers/`), catálogo e preços, ledger de Sparks, compilador de prompt (`src/lib/prompt/`), character sheet, Roteiro e Máquina | ✅ | *é* o núcleo. Hoje ele tem uma porta só: o canvas |
 | **Estúdio** — o canvas de nodes, `/studio` | ✅ | tudo |
-| **Modo Rápido** — templates de post, carrossel e reel, rodando o mesmo motor **sem mostrar nós** | ❌ | adapters, catálogo, presets, ledger e compilador, **sem cópia**. O mecanismo é o do «Fluxo de Storyboard» (§1.5): o template monta o que uma pessoa montaria à mão — só que atrás de um formulário, e não num canvas |
+| **Modo Rápido** — templates de post, carrossel e reel, rodando o mesmo motor **sem mostrar nós** | ❌ | adapters, catálogo, presets, ledger e compilador, **sem cópia**. O mecanismo é o do «Fluxo de Storyboard» (§1.5): o template monta o que uma pessoa montaria à mão — só que atrás de um formulário, e não num canvas. **🅿️ Estacionado pelo dono em 13/12/2026** — *«deixa ele anotado lá como pendente; se em algum momento eu ver necessidade, a gente retoma»* |
 | **MCP server** — o agente | ❌ | as mesmas ações de servidor que a tela chama; falta a autenticação de agente. ⚠️ **Um agente é um motorista novo:** as travas R1 e R2 do `CLAUDE.md` valem para ele desde o primeiro commit — o incidente de 29/08 foi um motorista repetindo sozinho |
-| **Módulo Publicação** — contas sociais por projeto, fila do aprovado, calendário, Meta Graph API | ❌ | **só os assets.** Tabelas e RLS próprias, e **nunca escreve em `generations`** — `generations` é *"uma execução de modelo"* (o comentário da própria tabela) e só recebe escrita por `record_generation`, na mesma transação da cobrança. Publicar não executa modelo e não cobra |
+| **Módulo Publicação** — contas sociais por projeto, fila do aprovado, calendário, Meta Graph API | ❌ | **só os assets.** Tabelas e RLS próprias, e **nunca escreve em `generations`** — `generations` é *"uma execução de modelo"* (o comentário da própria tabela) e só recebe escrita por `record_generation`, na mesma transação da cobrança. Publicar não executa modelo e não cobra. **13/12/2026 — decisão do dono: fica para as últimas fases, e o TKS terá o sistema próprio dele**, que pode nascer copiando o da Máquina de Conteúdo (*«de fato vai ser 2 sistemas»*) |
 
 ### O ponto de arquitetura das URLs públicas
 
@@ -259,11 +315,31 @@ implementação.
 
 ---
 
-## 4 · A fila — o caminho mais curto até um post publicado
+## 4 · A fila — o sistema pronto para o dia a dia
 
-**Decidida pelo dono em 16/09/2026. Substitui a ordem de 02/09** — A vídeo final → B Catálogo
-aberto → C Modo Take → D Voz → E UI/UX → F Publicação. *(O [`produto.md`](produto.md) §7.1 mostrou a ordem
-velha até 26/09; hoje ele aponta para cá e conta o que cada letra virou — conferido em 21/11.)*
+**Reordenada pelo dono em 13/12/2026. Substitui a ordem de 16/09**, que media o caminho mais
+curto até um post publicado — produto → Modo Rápido → formatos IG + legenda → carrossel →
+Publicação; depois MCP, Voz, Catálogo aberto, Modo Take e UI/UX. *(E a de 16/09 já substituía a
+de 02/09 — A vídeo final → B Catálogo aberto → C Modo Take → D Voz → E UI/UX → F Publicação;
+o [`produto.md`](produto.md) §7.1 conta o que cada letra virou.)*
+
+**A régua nova, nas palavras dele:** *«o foco tem que ser em deixar tudo funcionando, tudo
+perfeitamente funcionando, atendendo ali a gente no dia a dia, na geração de vídeo, de imagem,
+de tudo. Utilizando ali, podendo selecionar os modelos, os melhores modelos, também os modelos
+mais baratos.»* → [`decisoes.md`](decisoes.md), 13/12/2026.
+
+**O que ele decidiu — e só isto:**
+
+1. **o foco é a geração, vídeo primeiro, com escolha de modelo** — hoje a fal tem **um** modelo
+   cadastrado aqui (§1.4);
+2. **os estilos de vídeo** — UGC, POV, unboxing, provador «e outros mais» — fazem parte do foco,
+   **interligados com a geração de imagem e com o Roteiro**;
+3. **a Publicação fica para as últimas fases**, e o TKS terá **o sistema próprio dele** — pode
+   nascer copiando o da Máquina de Conteúdo;
+4. **o Modo Rápido fica estacionado**, até ele ver necessidade.
+
+**A ordem das frentes do meio não foi rediscutida.** Elas aparecem abaixo na ordem relativa que
+tinham em 16/09, sem número: a posição de cada uma se decide quando chegar a vez.
 
 A marca ⚠️ quer dizer **dinheiro de provedor**: ali a metade do dono é obrigatória, e o pior
 caso (R1) é escrito antes do clique — regra 8 do [`CLAUDE.md`](../CLAUDE.md). Sem a marca, a
@@ -271,33 +347,45 @@ frente fecha com prova estrutural + validação de tela.
 
 | # | frente | tamanho | dinheiro de provedor? |
 |---|---|---|---|
-| 0 | **Este ROADMAP** | ✅ 16/09 | não — 0 ⚡ |
-| **1** | **O produto diz o que é** — o nome e a descrição do Input de Produto viram palavra no prompt. ✅ **FECHADA em 11/12/2026** ([`plano-produto-diz.md`](plano-produto-diz.md)): **F0 · F1a · item 0 · F1 (23/11)** — o card lê a foto — · **F2 (10/12)** — o texto chega ao prompt — · **F3 (11/12)** — a blusa apareceu, num segundo fluxo. **Aberto:** a blusa **vestida** pela personagem, sem prova (a medida é o primeiro post real da frente 2) | previsto «um dia» em 16/09; **virou um ciclo** — a F0 mostrou que a leitura pedia contrato medido, migration própria e o aviso de público | ⚠️ sim — cada leitura custa o preço do botão (4 ⚡ no padrão), e **ver** a fidelidade custa uma imagem (75 ⚡, a F3). **Gasto da frente inteira: 95 ⚡ da carteira** (16 da F1 + 4 da leitura da blusa + 75 da F3); a F0 mediu 5 leituras pelo harness, fora da carteira |
-| **2** | **Modo Rápido — o primeiro template:** post estático com produto | um ciclo | ⚠️ sim — cada post é uma imagem paga |
-| **3** | **Formatos IG 4:5 e 1:1 + node de legenda e hashtags** | um ciclo | ⚠️ sim, se a legenda sair do Gemini (§1.4). **As proporções já existem** (§1.3); o que falta é o **pixel do canal** — `sharp` já está em casa — e o banco saber o pixel. A `cta_library` está pronta (§1.7) |
-| **4** | **Carrossel** — o texto por **template HTML, nunca pelo modelo** | um ciclo | ⚠️ sim nas imagens dos slides; o texto desenhado custa 0 ⚡ |
-| **5** | **Módulo Publicação** — com o ponto das URLs públicas e o segredo novo (§3) | um ciclo, o maior | **não gasta Spark** — mas publicar é **público e irreversível**. ❓ A régua da regra 8 pergunta *"isto pode gastar?"*, e esta é a primeira frente em que a resposta é **não** e o gesto **ainda assim não tem volta**. **Pergunta para o dono quando a frente abrir:** a primeira publicação real é metade dele? *(E a confirmar: se a Meta exige revisão do app para publicar — um prazo que não é nosso.)* |
-| 6 | **MCP** | um ciclo | ⚠️ sim — o agente dispara geração |
-| 7 | **Voz** | um ciclo | ⚠️ sim — capacidade nova; o esboço e a Fase 3 do [`produto.md`](produto.md) citam a ElevenLabs |
-| 8 | **Catálogo aberto + o painel de modelos** | um ciclo | ⚠️ sim — *"modelo novo = linha no catálogo + adaptador"* ([`produto.md`](produto.md) §7.1): cada adapter só se prova gerando no fornecedor novo. **Pedido do dono, 21/11:** uma tela onde ele escolhe o fornecedor e o modelo de **cada tarefa** (Roteiro, leitura de produto, imagem…), OpenAI inclusive — **nenhum fornecedor é regra da casa**. O banco já guarda a escolha (o padrão é uma marca numa linha do catálogo); faltam a tela, os adaptadores (OpenAI, xAI) e tirar do código a tarifa real do texto (`src/lib/ai/pricing.ts`). → [`decisoes.md`](decisoes.md), 21/11/2026. *A posição na fila não foi rediscutida.* |
-| 9 | **Modo Take** | um ciclo | ⚠️ sim — é vídeo |
-| 10 | **Passe de UI/UX** | um ciclo | não |
+| ✅ | **Este ROADMAP** | 16/09 | não — 0 ⚡ |
+| ✅ | **O produto diz o que é** — o nome e a descrição do Input de Produto viram palavra no prompt. **FECHADA em 11/12/2026** ([`plano-produto-diz.md`](plano-produto-diz.md)): **F0 · F1a · item 0 · F1 (23/11)** — o card lê a foto — · **F2 (10/12)** — o texto chega ao prompt — · **F3 (11/12)** — a blusa apareceu, num segundo fluxo. **Aberto:** a blusa **vestida** pela personagem, sem prova — a medida passa a ser o estilo **Provador** da frente 2 | previsto «um dia» em 16/09; **virou um ciclo** — a F0 mostrou que a leitura pedia contrato medido, migration própria e o aviso de público | ⚠️ sim — **gasto da frente inteira: 95 ⚡ da carteira** (16 da F1 + 4 da leitura da blusa + 75 da F3); a F0 mediu 5 leituras pelo harness, fora da carteira |
+| ✅ | **Clientes e fluxos** — pedido do dono em 10/12, fora da fila de 16/09: na tela, o nível de cima é o **Cliente** e as abas são os **Fluxos** dele. **FECHADA em 13/12/2026** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)): C1 (10/12) · C2 (11/12) · C3 (13/12) | três fases, quatro dias | a C2 tocou as duas funções que gravam geração e foi provada com o clique da F3 — os 75 ⚡ já contados na linha de cima |
+| **1** | **Catálogo aberto — vídeo primeiro** *(era a 8)*. Mais modelos de vídeo da fal, escolhidos no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e, onde o modelo tiver, som. Depois, os modelos de imagem e de texto dos outros fornecedores e **o painel de modelos** — pedido do dono de 21/11: uma tela onde ele escolhe o fornecedor e o modelo de **cada tarefa** (Roteiro, leitura de produto, imagem…), OpenAI inclusive; **nenhum fornecedor é regra da casa** ([`decisoes.md`](decisoes.md), 21/11/2026). O que existe e o que falta: §1.4, «O vídeo, medido em 13/12». **Plano ainda não escrito** (regra 9) | um ciclo — talvez dois, se imagem e painel ficarem para um segundo | ⚠️ sim — *"modelo novo = linha no catálogo + adaptador"* ([`produto.md`](produto.md) §7.1), e **cada modelo só se prova gerando nele**: um clipe pago por modelo novo, com o pior caso (R1) escrito antes do clique e o preço lido da página do modelo |
+| **2** | **Estilos de vídeo — formato × estilo como receita.** UGC, POV, unboxing, provador… A base existe e é só rótulo (§1.4, «Os estilos de vídeo»): o Roteiro grava `formato` e `estilo`, mas quem escolhe é o modelo que escreve, e nenhum dos dois muda o pedido da imagem nem o do clipe. A decisão de 13/08 já dizia como: **receita de prompt, como dado de catálogo — não código**. Cobre os itens 4 e 11 do esboço (§2), e o **Provador** é onde a pergunta da blusa vestida se mede. **Plano ainda não escrito** | um ciclo | ⚠️ sim — receita só se prova vendo o vídeo |
+| — | **Voz e lipsync** *(era a 7)* — [`notas-voz.md`](notas-voz.md). ⚠️ **Encosta na frente 1:** vários modelos de vídeo da fal já **falam**, e *voz é identidade* — a regra do `voice_id` vem antes do primeiro clipe falado | um ciclo | ⚠️ sim — capacidade nova; o esboço e a Fase 3 do [`produto.md`](produto.md) citam a ElevenLabs |
+| — | **Motion Control e Modo Take** *(era a 9)* — [`notas-modo-take.md`](notas-modo-take.md) | um ciclo | ⚠️ sim — é vídeo |
+| — | **Formatos IG 4:5 e 1:1 + node de legenda e hashtags** *(era a 3)*. **As proporções já existem** (§1.3); o que falta é o **pixel do canal** — `sharp` já está em casa — e o banco saber o pixel. A `cta_library` está pronta (§1.7) | um ciclo | ⚠️ sim, se a legenda sair do Gemini (§1.4) |
+| — | **Carrossel** *(era a 4)* — o texto por **template HTML, nunca pelo modelo** | um ciclo | ⚠️ sim nas imagens dos slides; o texto desenhado custa 0 ⚡ |
+| — | **MCP** *(era a 6)* | um ciclo | ⚠️ sim — o agente dispara geração |
+| — | **Passe de UI/UX** *(era a 10)* | um ciclo | não |
+| **por último** | **Módulo Publicação — sistema próprio do TKS** *(era a 5)*, com o ponto das URLs públicas e o segredo novo (§3). Pode nascer copiando o da Máquina de Conteúdo, que já publica no Instagram e no Facebook com agenda e aprovação | um ciclo, o maior | **não gasta Spark** — mas publicar é **público e irreversível**. ❓ A régua da regra 8 pergunta *"isto pode gastar?"*, e esta é a primeira frente em que a resposta é **não** e o gesto **ainda assim não tem volta**. **Pergunta para o dono quando a frente abrir:** a primeira publicação real é metade dele? *(E a confirmar: se a Meta exige revisão do app para publicar — um prazo que não é nosso.)* |
+| 🅿️ | **Modo Rápido** *(era a 2)* — **estacionado pelo dono em 13/12/2026**, até ele ver necessidade. *O que é:* a porta amigável do mesmo motor — um formulário (ou uma conversa) no lugar do canvas, que monta por baixo o que a pessoa montaria à mão (§3). O primeiro template previsto era o post estático com produto | — | — |
 
-**De 1 a 5 é o caminho até o primeiro post publicado.** De 6 a 10 vem depois, e nenhuma delas é
-pré-requisito das cinco primeiras.
+**As frentes 1 e 2 são o agora.** O plano de cada uma — ou um plano só, com as duas como fases —
+é escrito em `docs/` e conferido pelo dono **antes do primeiro código** (regra 9 do
+[`CLAUDE.md`](../CLAUDE.md)).
 
 ---
 
 ## 5 · Notas de leitura
 
-- **A lacuna mais barata do esboço fica na posição 8 — e isso é coerente com a régua.** GPT
-  Image 2 e Grok Imagine já têm linha e preço-base (§1.4); falta adapter e preço por tamanho.
-  Mas nenhum post precisa de um segundo fornecedor de imagem: o Nano Banana já desenha o post.
+- **A lacuna mais barata do esboço virou a frente 1.** Em 16/09 ela ficava na posição 8, e isso
+  era coerente com a régua de então — *nenhum post precisa de um segundo fornecedor de imagem*.
+  A frase continua verdadeira; o que mudou em 13/12 foi a pergunta: a régua passou a ser o dia a
+  dia de geração, e **poder escolher o modelo** é exatamente o que falta.
+- **No vídeo, a distância é maior do que «cadastrar mais linhas».** O adapter da fal foi
+  desenhado para modelo novo ser linha de catálogo, e para um modelo com o mesmo pedido do
+  Kling 2.1 é isso mesmo. Mas o que os modelos novos **vendem** — resolução, som, quadro final,
+  referências — não cabe no pedido de hoje, e a tabela de preços não tem a dimensão do áudio
+  (§1.4, «O vídeo, medido em 13/12»).
+- **Os estilos não começam do zero.** As duas listas, o campo no banco e a decisão de 13/08
+  existem. Falta a pessoa poder **escolher**, e a escolha **chegar** ao pedido da imagem e do
+  clipe.
 - **O Modo Rápido não é um sistema novo** — é o núcleo com outra porta. O precedente está no
-  código (§1.5); falta tirá-lo de dentro do canvas.
-- **A frente 3 é maior do que o nome dela.** "Formatos 4:5 e 1:1" soa como duas linhas no JSON,
-  e as duas linhas já estão lá. O trabalho é o que o §1.3 mediu: o arquivo sair no pixel do
-  canal, e o banco saber que pixel é esse.
+  código (§1.5); falta tirá-lo de dentro do canvas. **Estacionado em 13/12.**
+- **A frente de formatos IG é maior do que o nome dela.** "Formatos 4:5 e 1:1" soa como duas
+  linhas no JSON, e as duas linhas já estão lá. O trabalho é o que o §1.3 mediu: o arquivo sair
+  no pixel do canal, e o banco saber que pixel é esse.
 
 ---
 

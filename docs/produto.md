@@ -254,15 +254,35 @@ Um modelo só, na configuração mais barata: Kling 2.1 image-to-video, 5s, 720p
 
 ---
 
+### Frente 1 — O produto diz o que é ✅ concluída (11/12/2026)
+
+**O card de Produto passou a falar.** Ele tem Nome, Descrição e **«Ler a foto · N ⚡»** — a IA lê a primeira foto e escreve os dois, só no campo vazio, com o preço no botão —, e o que está escrito no card **vira palavra no pedido da imagem**.
+
+- **O aviso de público** é a rede depois da leitura: destaca, sem apagar, palavras de público, gênero ou tamanho, com um clique para tirar.
+- **A prova:** uma blusa lida (4 ⚡) apareceu numa imagem gerada (75 ⚡), com o veredito do dono. **Aberto:** a blusa **vestida** pela personagem.
+
+→ [`plano-produto-diz.md`](./plano-produto-diz.md)
+
+### Clientes e fluxos ✅ concluído (13/12/2026)
+
+**Um cliente por vez, e vários fluxos dentro dele.** Na tela, o nível de cima é o **Cliente** — o perfil pessoal também é cliente — e as abas são os **Fluxos** dele: criar, renomear, excluir (menos o último), cada um com a sua bolinha de estado. O «+» pergunta como começar: em branco ou Storyboard. No banco continua `projects` e `workflows`.
+
+→ [`plano-clientes-fluxos.md`](./plano-clientes-fluxos.md)
+
+---
+
 ## 7.1 A ordem daqui em diante — **mora no [`ROADMAP.md`](./ROADMAP.md) §4**
 
-**Decidida pelo dono em 16/09/2026**, e medida até um ponto novo: **o primeiro post publicado pelo
-sistema.** A fila vive num lugar só — o §4 do ROADMAP, que toda frente atualiza ao fechar —, e esta
+**Reordenada pelo dono em 13/12/2026.** De 16/09 até ali ela era medida até **o primeiro post publicado
+pelo sistema**; agora a régua é **o sistema pronto para o dia a dia de geração — vídeo primeiro, com
+escolha de modelo** —, com os estilos de vídeo logo atrás, a Publicação por último e o Modo Rápido
+estacionado. A fila vive num lugar só — o §4 do ROADMAP, que toda frente atualiza ao fechar —, e esta
 seção aponta para ela em vez de copiá-la: duas listas da mesma fila são duas chances de divergir, e
 foi exatamente o que aconteceu aqui entre 16/09 e 26/09, com esta seção mostrando a ordem velha.
 
-**Em curso:** a frente 1 — *o produto diz o que é* —, com plano em aprovação desde 26/09. →
-[`plano-produto-diz.md`](./plano-produto-diz.md)
+**Em curso:** nenhuma com plano. A próxima é o **catálogo aberto, vídeo primeiro** — mais modelos de
+vídeo da fal, à escolha —, e começa pelo plano em `docs/`, conferido pelo dono (regra 9 do
+[`CLAUDE.md`](../CLAUDE.md)).
 
 **O que a ordem de 02/09 virou** — ela ia de A a F:
 
@@ -276,6 +296,9 @@ foi exatamente o que aconteceu aqui entre 16/09 e 26/09, com esta seção mostra
   nenhum post precisa de um segundo fornecedor de imagem.
 - **F · Publicação** — em 16/09, de último para o **fim do caminho**: é ela que publica o post, e o
   caminho passou a ser medido até ele.
+- **13/12/2026 — a ordem mudou de novo:** o Catálogo aberto voltou para o começo (vídeo primeiro), os
+  **estilos de vídeo** (UGC, POV, unboxing, provador) entraram logo atrás, a Publicação foi para o fim —
+  com sistema próprio do TKS — e o Modo Rápido, que em 16/09 era a frente 2, ficou **estacionado**.
 
 **A visão registrada, sem data:** **Smart Edit** — uma campanha, N produtos: trocar o produto no vídeo sem regenerar —, edição por trecho, e modelo 3D como referência de movimento.
 

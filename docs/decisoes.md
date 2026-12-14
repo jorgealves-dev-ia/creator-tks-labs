@@ -7955,3 +7955,88 @@ endereço sem pedir a página de novo — recarregar não duplica (medido: reabr
 e o botão do menu lateral, em produção, faz igual (zoom 0,82, topo em 31 px). As alturas declaradas batem com o
 desenho; o desvio está no zoom. Foi para o backlog do ESTADO (item 12), em vez de entrar nesta fase: consertar o
 enquadramento é mexer num gesto que já existia, e a C3 só o reaproveita.
+
+### 13/12/2026 — A fila muda de régua: o sistema pronto para o dia a dia — vídeo e modelos primeiro; o Modo Rápido estacionado; a Publicação por último
+
+**O que aconteceu.** Com a C3 em produção, a próxima da fila era a frente 2 — o Modo Rápido. O dono perguntou o que
+era, ouviu, e decidiu no mesmo dia: **não agora.** E disse onde o foco passa a ficar. **0 ⚡, nenhuma linha de
+código** — só leitura do banco, do código e das páginas públicas da fal.
+
+**As palavras dele** *(ditadas; a pontuação é minha, e `[…]` marca o que pulei)*:
+
+> «Eu quero focar em ter o sistema funcionando perfeitamente, principalmente na parte de geração de vídeo. Então, até
+> onde eu sei, a gente não tem todo o ecossistema do FAL disponível para poder utilizar ali. […] O foco tem que ser
+> em deixar tudo funcionando, tudo perfeitamente funcionando, atendendo ali a gente no dia a dia, na geração de
+> vídeo, de imagem, de tudo. Utilizando ali, podendo selecionar os modelos, os melhores modelos, também os modelos
+> mais baratos.»
+
+> «Em relação à conectividade ali com a possibilidade de postar já nas redes, nós vamos deixar isso para as últimas
+> fases. E provavelmente o TKS ele vai ter um sistema próprio, tá? Talvez a gente dá um Ctrl+C e Ctrl+V lá do máquina
+> de conteúdo e traga para cá. Porque de fato vai ser 2 sistemas, não importa se vai ter 2 motores parecidos.»
+
+> «Vamos deixar essa parte aí do modo rápido para quando eu ver necessidade […]. Deixa ele anotado lá como pendente.
+> Depois, se em algum momento eu ver necessidade, a gente retoma.»
+
+> «Eu lembro que ainda falta coisas ali em relação à criação de vídeo UGC. Então são vários estilos, o UGC, POV,
+> unboxing, provador e outros mais. […] E também, claro, tudo vai estar interligado ali com a geração de imagem e
+> também com o storyboard.»
+
+#### O que isto decide
+
+1. **O foco é a geração, vídeo primeiro, com escolha de modelo** — o melhor e o mais barato, à escolha.
+2. **Os estilos de vídeo** — UGC, POV, unboxing, provador «e outros mais» — fazem parte do foco, interligados com a
+   geração de imagem e com o Roteiro.
+3. **A Publicação fica para as últimas fases**, e o TKS terá **o sistema próprio dele**, que pode nascer copiando o
+   da Máquina de Conteúdo.
+4. **O Modo Rápido fica estacionado**, até ele ver necessidade.
+
+**E o que isto NÃO decide:** a ordem das outras frentes (voz e lipsync, Motion Control e Modo Take, formatos IG e
+legenda, carrossel, MCP, UI/UX) **não foi rediscutida**; quais modelos entram primeiro, qual a lista de formatos e
+estilos, e o recorte de cada fase saem do **plano**, que ainda não existe (regra 9).
+
+#### O que muda no que estava escrito
+
+| o que estava | o que fica |
+|---|---|
+| **A régua de 16/09** — *o caminho mais curto até um post publicado* | deixa de ordenar a fila. Publicar não saiu do mapa: foi para o fim |
+| **O Catálogo aberto**, 8º desde 16/09 — *«nenhum post precisa de um segundo fornecedor de imagem»* | **1º, vídeo primeiro.** A frase de 16/09 continua verdadeira; o que mudou foi a pergunta — de *«o que falta para publicar?»* para *«o que falta para gerar bem, todo dia?»* |
+| **O Modo Rápido**, 2º | **estacionado.** O que ele é fica registrado no [`ROADMAP.md`](ROADMAP.md) §3 e §4, para a retomada não depender de lembrança |
+| **A junção de 21/11** — TKS, Máquina de Conteúdo e Máquina de Edição *num produto só* | o dono fala agora em **dois sistemas**, com motores parecidos se for o caso. *Leitura minha, não dele:* a junção deixa de pesar na ordem das frentes — «não construir aqui o que a Máquina de Conteúdo já faz» não é mais argumento. Ele **não** disse que desistiu de vender o TKS |
+| **A blusa vestida** — *«a medida é o primeiro post real da frente 2»* | a frente 2 de então era o Modo Rápido. **A medida passa a ser o estilo Provador**, na frente 2 nova |
+
+#### O que o inventário de hoje achou
+
+O detalhe está no [`ROADMAP.md`](ROADMAP.md) §1.4, relido em 13/12. O que pesa para o plano:
+
+1. **Vídeo é um modelo, um preço e um pedido estreito.** Kling 2.1 *standard*, 5 s, 720p, 210 ⚡. O pedido carrega
+   prompt, **uma** imagem e a duração — nada de resolução, som, quadro final ou referências.
+2. **O adapter foi desenhado para isto — até certo ponto.** `fal.ts` é do fornecedor, não do modelo: um modelo novo
+   da fal com o mesmo pedido é uma linha no catálogo. Mas o que os modelos novos **vendem** é justamente o que o
+   pedido de hoje não carrega.
+3. **A tabela de preços não tem a dimensão do som**, e o som encarece o segundo — em alguns modelos, o dobro
+   (preço citado, não verificado).
+4. **A Máquina não deixa escolher o modelo de vídeo** — usa o padrão. O bloco Gerar Vídeo deixa, mas só vende a
+   duração mais curta.
+5. **Formato e estilo existem como rótulo.** Oito formatos e quatro estilos, gravados no Roteiro — escolhidos pelo
+   modelo que escreve, sem lugar para a pessoa escolher, e sem efeito no pedido da imagem ou do clipe. **Unboxing não
+   está na lista.**
+6. **Chaves** (sonda de 13/12): Anthropic, Google, fal e **OpenAI** aceitas; **xAI não existe**. A OpenAI tem chave e
+   nenhum adapter.
+7. **A fal, hoje** (páginas públicas, 13/12 — hipótese até o cadastro ler a página de cada modelo): Kling 2.6, 3.0,
+   O3 e 4.0; Veo 3.1; Seedance 2.0 e 2.5; Sora 2; os baratos (Wan, LTX, Vidu); lipsync; avatar a partir de imagem e
+   áudio; Kling Motion Control; provador virtual (FASHN, Kling Kolors).
+
+#### Três coisas que o plano vai ter de responder — registradas, não decididas
+
+- **Voz é identidade** (13/08, item 6; [`notas-voz.md`](notas-voz.md) §5). Vários dos modelos novos **falam**. Um
+  clipe UGC com som nativo daria à personagem uma voz por clipe, e a casa já escreveu que *a regra vem antes do
+  primeiro `voice_id`*. O plano diz se o som nativo entra no primeiro recorte, e sob qual regra.
+- **Cada modelo novo é um clique pago.** Adapter só se prova gerando: um clipe por modelo, com o pior caso (R1)
+  escrito antes e o preço em Sparks **lido da página do modelo** — o erro de 8× de 29/08 nasceu de inferir custo.
+- **O Provador tem três caminhos candidatos:** o motor de imagem de hoje com o texto do produto (a F2 — e é a
+  pergunta aberta da blusa vestida); um modelo dedicado de provador virtual; ou a roupa como Input próprio (o item 9
+  do esboço). Medir antes de escolher.
+
+**Por que registrar a régua nova, e não só reordenar a fila.** Foi a régua de 16/09 — *preferir o que corta passos
+até o post ao que acrescenta poder* — que levou o Catálogo de 1º para 8º. Uma sessão que lesse só aquela entrada
+devolveria o Catálogo ao fim da fila com um argumento que, na época, estava certo.
