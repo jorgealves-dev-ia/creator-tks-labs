@@ -6,7 +6,14 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 14/12/2026 — **o dono aprovou o plano da frente 1** ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md))
+**Última reescrita:** 14/12/2026 — **🗺️ Frente nova, com prioridade sobre as outras: o Mapa do sistema**
+([`plano-mapa-sistema.md`](plano-mapa-sistema.md)). Pedido do dono no fim do dia: um mapa de *o que se liga a quê*,
+do que falta e do que vem, sincronizado com os docs — para ele e para os agentes —, no espírito do mapa da Central de
+Grupos. **Plano aprovado** («Sim, aprovo»): um arquivo-fonte (`docs/mapa/mapa.json`), o texto gerado dele
+(`docs/MAPA.md`), a trava `npm run mapa:conferir` no ritual da regra 8 e a tela `/mapa`, só para a conta do dono,
+em cinco camadas. **Próximo: a M0** — e a M1 em seguida. 0 ⚡ em todas as fases. **A frente de Voz espera o mapa.**
+
+*Antes, no mesmo dia —* **o dono aprovou o plano da frente 1** ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md))
 — «sim para as seis» —, **com três mudanças:** **nenhum clipe mudo pago — os testes pagos esperam o áudio pronto**;
 **a fal primeiro**, para vídeo e imagem, e o «direto na fonte» depois, sempre como opção; **a chave da xAI por
 último.** A ordem nova: **A0** (ler as páginas, inclusive ElevenLabs e sincronia labial) → os três modelos
@@ -18,8 +25,8 @@ Sparks. **Achado principal: o Wan não é o barato a 720p (375 ⚡ por 5 s); o b
 os cadastra desligados está em produção** (`20261214132021`): a coluna da família (8.7), os três modelos com
 `enabled = false` e 25 preços mudos, de 90 a 1.190 ⚡. Ensaio 23 de 23; produção conferida — 14 → 17 modelos, 12
 ligados antes e depois, 1 → 26 preços, ledger (116) e carteira (3.095 c) iguais. **Nada pode gastar com eles:** o
-banco recusa (`VD003`) e a tela não os mostra. **Próximo: o plano de Voz e sincronia labial** (`docs/plano-voz.md`,
-regra 9) — escrito e levado ao dono antes de qualquer código.
+banco recusa (`VD003`) e a tela não os mostra. **Depois do mapa: o plano de Voz e sincronia labial**
+(`docs/plano-voz.md`, regra 9) — escrito e levado ao dono antes de qualquer código.
 
 *Antes, 13/12 —* **o plano foi escrito e o catálogo completo registrado** no [`ROADMAP.md`](ROADMAP.md) §2.1 (os
 modelos, os 9 formatos e 4 estilos, e os 📌 que «não podem ficar de lado»: sincronia labial com a ElevenLabs, Motion
@@ -126,7 +133,7 @@ modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(
 só no disco com a migration já em produção — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`feat(catalogo): os três vídeos cadastrados desligados, e a família do modelo`. Se não for, o push falhou.
+`docs(mapa): o plano do Mapa do sistema, aprovado`. Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8

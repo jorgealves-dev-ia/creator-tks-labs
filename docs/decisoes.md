@@ -8275,3 +8275,23 @@ sair com o som desligado; quando a voz pedir o som nativo do modelo, isso é dec
 
 **Evidência:** `scratchpad\evidencias\catalogo-a2\` — `banco-a2-r1.md` (23 de 23), `numeros-antes.md`,
 `numeros-depois.md`.
+
+
+### 14/12/2026 — O Mapa do sistema: um plano novo, com prioridade — e o mapa que se confere sozinho
+
+**O pedido.** No fim do dia, antes da frente de Voz, o dono pediu um **mapa do sistema** no espírito do da Central de
+Grupos: *«o que se conecta com o que, o que está ligado a quê… o que falta, o que está pendente… projeção do que
+ainda podemos implementar… sincronizado com as documentações… como se fosse um Obsidian, só que no formato de um
+fluxo»*, para ele e para os agentes. *«Vamos dar prioridade para isso agora.»*
+
+**O que a Central ensinou** (`Gerenciador de Grupos\apps\web\src\lib\system-map.ts`): um arquivo de dados e uma tela
+que só desenha; jornadas que acendem o caminho; o ponto do que está ligado agora. **E o que não bastava:** lá o mapa
+se mantém por uma frase — *«acrescente a peça aqui: manual velho engana»*. Aqui, **frase não é trava**.
+
+**A proposta aprovada** ([`plano-mapa-sistema.md`](plano-mapa-sistema.md)): um arquivo-fonte, `docs/mapa/mapa.json`;
+o texto para os agentes, `docs/MAPA.md`, **gerado** dele; a tela `/mapa` no mesmo React Flow do canvas; cinco
+camadas — Uso, Por dentro, **Dinheiro** (todo caminho que pode gastar, aceso), Catálogo e Futuro —; e a trava
+**`npm run mapa:conferir`**, que fica vermelha quando o mapa cita arquivo, seção ou função que não existe, ou quando
+nasce tela, node, plano ou função de cobrança sem peça no mapa. **Ela entra no ritual de fechamento da regra 8**, ao
+lado do `git grep`. O dono aceitou as quatro recomendações: `/mapa` só para a conta dele; as cinco camadas; a trava
+no fechamento; M0 e M1 em sequência.
