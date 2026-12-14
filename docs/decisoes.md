@@ -8427,3 +8427,8 @@ barra desenhada a partir do catálogo, 20 de 20 (`scratchpad\evidencias\catalogo
 DevIA», porta 5599, sem clicar em Gerar: 12 combinações, o preço no botão igual ao do catálogo nas 12. Produção: 17 → 25 modelos,
 26 → 661 preços de vídeo, ledger 116 lançamentos e 3.095 nos dois lados, antes e depois. **Aberto: o primeiro clipe
 pago, com som** — é ele que prova o pedido de verdade, o preço cobrado e os 720 px.
+
+**Depois do push (`cafc4c8`, deploy da Vercel concluído): o Seedance ligado.** Era a condição escrita — só com o código
+novo no site. Antes de ligar, a barra foi desenhada com as três linhas: 12 de 12 (`tela-a3-seedance-r2.md`); as duas
+primeiras rodadas dessa prova caíram por expectativa errada **da prova** (o bloco nasce em 5 s, não na menor duração).
+Os 12 modelos estão ligados; nenhum modelo novo gerou clipe ainda.

@@ -28,7 +28,7 @@
 | [Gerar Vídeo](#gerar-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
 | [Máquina](#maquina) | 🟡 parcial | Escolher o modelo de vídeo na Máquina (A1) · A pergunta 0.3 — a aba escondida |
 | [Modelos de imagem](#modelos-imagem) | 🟡 parcial | Os geradores de imagem da fal (A4) · GPT Image 2 direto, depois · Grok por último (chave da xAI) |
-| [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · Ligar o Seedance quando o código novo estiver no site · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan e outros (A3) |
+| [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan e outros (A3) |
 | [Famílias de modelo](#familias) | 🟡 parcial | A escolha do caminho na tela (A5) |
 | [Formatos por canal](#presets) | 🟡 parcial | O pixel do canal (nada sai em 1080 × 1350) · TikTok Shop, Pinterest, capas, banners, anúncios |
 | [Voz](#voz) | ⏳ na fila | A fala vira áudio, com a lista de vozes (V1) · A seção «Voz» na ficha (V2) · Clonar uma voz (V5) · A ElevenLabs direto, com a chave do dono (V6) |
@@ -883,9 +883,9 @@
 <a id="modelos-video"></a>
 ### Modelos de vídeo — 🟡 parcial
 
-*12 em três linhas · 9 ligados* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+*12 em três linhas, todos ligados* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
 
-**O que é.** Doze modelos em três linhas, só os mais recentes: Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0). 661 preços por duração × qualidade × som, de 90 a 40.990 ⚡. Ligados desde 14/12: Kling e Veo; o padrão ainda é o Kling 2.1.
+**O que é.** Doze modelos em três linhas, só os mais recentes: Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0). 661 preços por duração × qualidade × som, de 90 a 40.990 ⚡. Todos ligados desde 14/12; o padrão ainda é o Kling 2.1.
 
 **Como usar.** Ligar ou desligar um modelo é um SQL de uma linha, dito antes. Modelo novo: migration com os preços + a forma do pedido no adaptador da fal.
 
@@ -893,7 +893,6 @@
 
 **Falta:**
 - O primeiro clipe pago de um modelo novo, com som
-- Ligar o Seedance quando o código novo estiver no site
 - Trocar o padrão — o Kling 2.1 está descontinuado na fal
 - A leva seguinte — Wan e outros (A3)
 

@@ -146,7 +146,7 @@ páginas 7 a 10.
 
 | o quê | hoje | onde vive |
 |---|---|---|
-| modelos de vídeo | **12 cadastrados, 9 ligados desde 14/12** — Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e, desligado, Seedance (2.5, 2.5 Flash, 2.0); em 13/12 era **1**, o Kling 2.1 | `ai_models` |
+| modelos de vídeo | **12 cadastrados e ligados desde 14/12** — Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0); em 13/12 era **1**, o Kling 2.1 | `ai_models` |
 | preços | **1 linha** — 5 s · 720p = 210 ⚡ | `ai_model_video_prices` — a tabela já tem duração × resolução, **e não tem áudio** |
 | o que o pedido carrega | **prompt + UMA imagem + duração.** Não há resolução, proporção, áudio, quadro final, imagens de referência, nem áudio ou vídeo de entrada | `VideoGenerationInput`, `src/lib/providers/types.ts` |
 | o bloco Gerar Vídeo | **tem seletor de modelo**; vende **só a duração mais curta** do modelo (`durations[0]`), sem escolha | `video-generator-node.tsx` |

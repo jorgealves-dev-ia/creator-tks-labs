@@ -6,7 +6,7 @@
 > **E a proposta 8.7 — um modelo, dois caminhos, pela fal ou direto na fonte — foi aprovada por ele no mesmo dia**
 > («Sim, aprovo»). **✅ A0 fechada.** **E em 14/12, à noite, por pedido direto do dono: o catálogo de vídeo completo —
 > 12 modelos em três linhas (Kling, Veo, Seedance), só os mais recentes — e a barra de configuração do Gerar Vídeo,
-> com tudo escolhido antes do clique (§10). Migration em produção, 9 modelos ligados, código provado sem rede e conferido na tela.
+> com tudo escolhido antes do clique (§10). Migration em produção, os 12 modelos ligados, código provado sem rede e conferido na tela.
 > Aberto: o primeiro clipe pago, com som.**
 >
 
@@ -408,7 +408,7 @@ Vercel quando a frente de Voz abrir.
 | A0 | a tabela «candidatos lidos» — vídeo, ElevenLabs, sincronia labial e avatar —, com o preço de cada um | ✅ **14/12** — 10 modelos de vídeo e 12 de voz, sincronia, avatar e Motion Control lidos; **os três escolhidos pelo dono: Veo 3.1 Lite, Kling 3.0 Standard, Veo 3.1** |
 | A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | 🟡 **o bloco Gerar Vídeo já escolhe tudo** (§10, 14/12): linha → versão, qualidade, duração, proporção e som. **Falta a Máquina** — hoje ela fica no modelo padrão, em 720p, muda (`src/lib/video/machine-model.ts`); levar a escolha até ela mexe no motorista (R2) |
 | A2 | os três primeiros modelos de vídeo; ligados no teste com voz | 🟡 **ligados em 14/12, com os outros cinco de Kling e Veo** (decisão do dono), e a entrada de pedido de cada um escrita e provada sem rede (§10). **Falta o clique pago, com som** |
-| A3 | a prateleira de vídeo cresce | 🟡 **12 modelos cadastrados em 14/12** (§10) — Kling 6, Veo 3, Seedance 3 (o Seedance desligado até o código novo estar no site). Leva seguinte: Wan e outros, quando o dono pedir |
+| A3 | a prateleira de vídeo cresce | 🟡 **12 modelos cadastrados em 14/12** (§10) — Kling 6, Veo 3, Seedance 3, **todos ligados** (o Seedance por último, depois de o código novo estar no site). Leva seguinte: Wan e outros, quando o dono pedir |
 | A4 | imagem — **os geradores da fal primeiro**; GPT Image 2 direto depois; xAI por último | ⏳ |
 
 | A5 | o painel de modelos — com a escolha do caminho, fal ou direto (8.7) | ⏳ |
@@ -450,9 +450,9 @@ Vercel quando a frente de Voz abrir.
 | **Veo 3.1** | 4 · 6 · 8 s | 720p · 1080p · 4K | sim | da imagem · 16:9 · 9:16 | 595 ⚡ · com som 1.190 ⚡ | ligado |
 | **Veo 3.1 Fast** | 4 · 6 · 8 s | 720p · 1080p · 4K | sim | da imagem · 16:9 · 9:16 | 300 ⚡ · com som 450 ⚡ | ligado |
 | **Veo 3.1 Lite** | 4 · 6 · 8 s | 720p · 1080p | sim | da imagem · 16:9 · 9:16 | 90 ⚡ · com som 150 ⚡ | ligado |
-| **Seedance 2.5** | 4 a 30 s | 480p a 4K | sim, no mesmo preço | da imagem | 1.410 ⚡ | desligado |
-| **Seedance 2.5 Flash** | 4 a 30 s | 480p · 720p | sim, no mesmo preço | da imagem | 900 ⚡ | desligado |
-| **Seedance 2.0** | 4 a 15 s | 720p · 1080p | sim, no mesmo preço | seis, de 21:9 a 9:16 | 905 ⚡ | desligado |
+| **Seedance 2.5** | 4 a 30 s | 480p a 4K | sim, no mesmo preço | da imagem | 1.410 ⚡ | ligado |
+| **Seedance 2.5 Flash** | 4 a 30 s | 480p · 720p | sim, no mesmo preço | da imagem | 900 ⚡ | ligado |
+| **Seedance 2.0** | 4 a 15 s | 720p · 1080p | sim, no mesmo preço | seis, de 21:9 a 9:16 | 905 ⚡ | ligado |
 
 **661 linhas de preço** (236 com som), todas na régua da casa — centavos = teto(US$ × 550); Sparks =
 teto(centavos × 1,35 ÷ 5) × 5. **O teto entre os ligados é 12.230 ⚡** (Kling 4.0, 30 s em 4K); o do catálogo inteiro,
@@ -499,8 +499,9 @@ teto(centavos × 1,35 ÷ 5) × 5. **O teto entre os ligados é 12.230 ⚡** (Kli
   mudo pago*. **Proposta: Veo 3.1 Lite · 4 s · 720p · com som = 150 ⚡.** Pior caso (R1): **um clique, uma submissão,
   150 ⚡**, debitados só na entrega. Precisa do túnel do webhook no comando de subida do dev.
 - **Medir o clipe que volta**: lado de 720 px ou mais (o piso da sincronia) e a faixa de áudio — com `ffprobe`.
-- **Ligar o Seedance** — quando o código novo estiver no site: o código antigo o pediria em 720p com som cobrando o
-  preço de 480p.
+- ~~**Ligar o Seedance**~~ ✅ **ligado em 14/12**, depois do commit `cafc4c8` no site (o código antigo o pediria em 720p
+  com som cobrando o preço de 480p — por isso esperou). A barra com as três linhas: 12 de 12, sem rede
+  (`tela-a3-seedance-r2.md`). **Nenhum clipe do Seedance foi gerado; os preços dele são os mais altos do catálogo.**
 - **Trocar o padrão**: o Kling 2.1 está descontinuado na fal. Só depois de um modelo novo provado com clipe.
 - **A mesma barra na Máquina** (A1) — mexe no motorista: simulações da R2 antes de qualquer commit.
 - **A escolha guardada acompanha a troca de modelo** — visto na tela: com «4K · 8s · som» guardados, clicar na linha
