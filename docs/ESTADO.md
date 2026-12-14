@@ -19,8 +19,15 @@ Alves - DevIA», porta 5599: as cinco camadas batem com o arquivo — cartões, 
 cartões por medir, 0 erros no console**, o link direto, o «Fechar» e um caminho conferidos
 (`scratchpad\evidencias\mapa-m1\numeros-tela-m1.md`). *(O chat anterior não conseguia abrir o navegador porque a
 extensão do Chrome estava desconectada — não era a porta; o dono reconectou e foi na primeira.)* **Abertas, sem
-pressa:** M2 (o ponto «ligado agora») e M3 (o «O que falta» ligado à fila). 0 ⚡ em todas as fases. **Próximo: o
-plano de Voz e sincronia labial** (`docs/plano-voz.md`, regra 9) — escrito e levado ao dono antes de qualquer código.
+pressa:** M2 (o ponto «ligado agora») e M3 (o «O que falta» ligado à fila). 0 ⚡ em todas as fases.
+
+**🗣️ E o plano de Voz e sincronia labial foi escrito e APROVADO no mesmo dia** ([`plano-voz.md`](plano-voz.md)) —
+«aprovo as 6», **com quatro ajustes do dono:** **a voz se escolhe no próprio bloco Gerar Vídeo** — qualquer voz da lista
+**e** um acordeão com a voz da personagem (que continua gravada na ficha); **a ElevenLabs pela fal primeiro**, a API
+direta depois (V6); **clonagem de voz é funcionalidade** (V5), para o cliente que quiser a própria voz; e **nenhuma
+regra nova de restrição**. Fases V0 a V6; **V0 a V4 ~225 ⚡ no pior caso, todas as provas pagas sobre clipes que já
+existem.** **Achado da leitura:** a montagem **recusa** juntar clipe com som e clipe sem som — a V4 resolve.
+**Próximo: a V0** — ler na fal as vozes, a clonagem e a sincronia, e os nossos clipes. 0 ⚡.
 
 *Antes, no mesmo dia —* **o dono aprovou o plano da frente 1** ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md))
 — «sim para as seis» —, **com três mudanças:** **nenhum clipe mudo pago — os testes pagos esperam o áudio pronto**;

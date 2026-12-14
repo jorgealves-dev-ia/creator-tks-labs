@@ -769,14 +769,14 @@
       "title": "Voz",
       "short": "A fala da personagem · ElevenLabs",
       "status": "queued",
-      "front": "docs/plano-catalogo-aberto.md",
+      "front": "docs/plano-voz.md",
       "what": "A voz como identidade da personagem, e o texto da fala virando áudio — pela ElevenLabs direta (créditos mensais) ou pela fal. A voz lembra por qual caminho fala.",
       "howToUse": "—",
       "notes": ["Antes dos testes pagos de vídeo: nenhum clipe mudo pago (decisão do dono, 14/12)."],
       "code": [],
       "db": [],
-      "docs": [{ "file": "docs/notas-voz.md" }, { "file": "docs/plano-catalogo-aberto.md" }],
-      "missing": ["O plano de Voz e sincronia labial (próximo depois do mapa)", "A chave direta da ElevenLabs (do dono)"]
+      "docs": [{ "file": "docs/plano-voz.md" }, { "file": "docs/notas-voz.md" }, { "file": "docs/plano-catalogo-aberto.md" }],
+      "missing": ["A leitura da fonte — as vozes e a clonagem pela fal (V0)", "A fala vira áudio, com a lista de vozes (V1)", "A seção «Voz» na ficha (V2)", "Clonar uma voz (V5)", "A ElevenLabs direto, com a chave do dono (V6)"]
     },
     {
       "id": "sincronia-labial",
@@ -785,13 +785,14 @@
       "title": "Sincronia labial 📌",
       "short": "A boca acompanha a fala",
       "status": "queued",
-      "front": "docs/plano-catalogo-aberto.md",
+      "front": "docs/plano-voz.md",
       "what": "Vídeo + áudio → a boca mexendo com a fala. Candidato lido: Kling LipSync, 55 ⚡ por bloco de 5 s, 720p ou 1080p.",
       "howToUse": "—",
       "notes": ["📌 «Não pode ficar de lado» — dono, 13/12."],
       "code": [],
       "db": [],
-      "docs": [{ "file": "docs/plano-catalogo-aberto.md", "section": "O que a A0 leu" }]
+      "docs": [{ "file": "docs/plano-voz.md" }, { "file": "docs/plano-catalogo-aberto.md", "section": "O que a A0 leu" }],
+      "missing": ["«Voz e fala» no Gerar Vídeo e «Dar voz» no Resultado (V3)", "A etapa na Máquina (V4)", "A montagem junta cena com som e cena sem som — hoje recusa (V4)"]
     },
     {
       "id": "avatar",

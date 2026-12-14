@@ -8323,3 +8323,46 @@ aceso.
 era: a lista de navegadores conectados vinha **vazia** — a extensão do Chrome tinha caído. O dono reconectou e a
 primeira navegação funcionou. **O sinal para a próxima vez:** antes de duvidar da porta, perguntar quais navegadores
 estão conectados; lista vazia é extensão, não porta.
+
+### 14/12/2026 — O plano de Voz escrito: a mesma voz em todo clipe, e um achado na montagem
+
+**O plano** ([`plano-voz.md`](plano-voz.md)) nasce do passo 3 da ordem do catálogo aberto — *nenhum clipe mudo
+pago* —, da decisão de 02/09 (*voz é identidade*) e da leitura das páginas da fal na A0. **O caminho escolhido para a
+fala:** a ElevenLabs transforma a fala em áudio com a voz da ficha, e a sincronia labial do Kling põe a boca no clipe.
+**Por que não o som nativo dos modelos de vídeo:** o Veo e o Kling 3.0 inventam uma voz por clipe, e a voz própria do
+Kling prende a personagem a um fabricante — os dois contra *voz é identidade*.
+
+**O que a leitura do código achou.** A voz tem lugar reservado em quatro pontos sem consumidor nenhum: o campo
+`narrativa.voz` na ficha (desde a v1, versionado), a `storyboard_scenes.fala` (dormente), o tipo `audio` em
+`assets` e a troca de clipe da D7. **E um achado que custaria um clique se aparecesse no meio da prova:** a montagem
+**recusa** juntar clipe com som e clipe sem som (`montagem.ts`, `mesmaAssinatura`) — ela copia os clipes sem
+recodificar, então um filme com uma cena falada e uma muda não monta. A V4 resolve, com a forma decidida pela leitura
+dos arquivos na V0.
+
+**Desenho do dinheiro:** a fala é cobrada por uma **função nova**, que entra na lista fechada do invariante 5 no mesmo
+commit (4 → 5); a sincronia é vídeo e cabe na `complete_video_generation`, sem função nova. **Todas as provas pagas
+são sobre clipes que já existem** — nenhum vídeo novo é pago para testar a voz. Pior caso da frente: ~225 ⚡.
+
+**Esperando o dono** — seis perguntas no §8, a principal: a voz fala direto na ElevenLabs (desenhada, só dele) ou
+pela fal (vozes prontas da biblioteca). E a 8.5 mexe numa invariante: **a fala caber no pedido**, como a imagem, seria a
+segunda exceção à invariante 1 — só depois de medida.
+
+### 14/12/2026 — O plano de Voz aprovado: «aprovo as 6», com quatro ajustes — a voz se escolhe no vídeo, e clonar é funcionalidade
+
+**Os ajustes, nas palavras do dono.** *«A voz de personagem deve ficar gravada sim, na ficha do personagem. No entanto,
+eu preciso de ter como selecionar qualquer tipo de voz na própria geração de vídeo […] para um cliente que não tem
+avatar.»* — então o **bloco Gerar Vídeo** ganha «Voz e fala»: **qualquer voz da lista**, e **um acordeão com a voz da
+personagem**. *«Pode começar fazendo com a Eleven Labs pelo fal primeiro. Depois a gente implementa a API direto.»* —
+a ElevenLabs direta virou a fase V6. E sobre a regra que eu propus (*só voz sintética, a v1 sem clonagem*): *«a gente
+vai clonar sim, a gente vai ter essa funcionalidade. Para de ficar criando regras aí, é para deixar o projeto bem
+completo e bem funcional.»* — **a regra saiu e a clonagem virou a fase V5.**
+
+**O que isso mudou no desenho.** *Voz é identidade* continua valendo **para a personagem** — a voz dela mora na ficha,
+versionada, e o acordeão a resolve pela versão congelada. **Mas o vídeo não exige personagem:** a voz é escolhida no
+vídeo, e a geração grava qual voz falou. Por isso **a lista de vozes vira dado** (uma tabela, com o caminho de cada voz
+— fal ou direto —, e as clonadas do usuário que as clonou). **E o «Dar voz» no Resultado de vídeo** — o mesmo seletor
+para um clipe que já existe — é o que deixa as provas pagas acontecerem sobre clipes da galeria.
+
+**A lição para mim** (guardada na memória): não propor regra de restrição de uso que o dono não pediu. As travas de
+**dinheiro** e de **segurança** continuam — elas protegem; uma regra de uso preventiva bloqueia trabalho que ele precisa
+entregar a cliente.

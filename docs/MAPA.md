@@ -31,8 +31,8 @@
 | [Modelos de vídeo](#modelos-video) | 🟡 parcial | A entrada de pedido de cada modelo novo (A2) · O clique pago com voz, um por modelo · A leva seguinte — Wan e outros (A3) |
 | [Famílias de modelo](#familias) | 🟡 parcial | A escolha do caminho na tela (A5) |
 | [Formatos por canal](#presets) | 🟡 parcial | O pixel do canal (nada sai em 1080 × 1350) · TikTok Shop, Pinterest, capas, banners, anúncios |
-| [Voz](#voz) | ⏳ na fila | O plano de Voz e sincronia labial (próximo depois do mapa) · A chave direta da ElevenLabs (do dono) |
-| [Sincronia labial 📌](#sincronia-labial) | ⏳ na fila | — |
+| [Voz](#voz) | ⏳ na fila | A leitura da fonte — as vozes e a clonagem pela fal (V0) · A fala vira áudio, com a lista de vozes (V1) · A seção «Voz» na ficha (V2) · Clonar uma voz (V5) · A ElevenLabs direto, com a chave do dono (V6) |
+| [Sincronia labial 📌](#sincronia-labial) | ⏳ na fila | «Voz e fala» no Gerar Vídeo e «Dar voz» no Resultado (V3) · A etapa na Máquina (V4) · A montagem junta cena com som e cena sem som — hoje recusa (V4) |
 | [Avatar falante](#avatar) | ◌ projeção | — |
 | [Motion Control 📌](#motion-control) | ◌ projeção | — |
 | [Estilos de vídeo](#estilos-video) | ⏳ na fila | — |
@@ -1005,7 +1005,7 @@
 <a id="voz"></a>
 ### Voz — ⏳ na fila
 
-*A fala da personagem · ElevenLabs* · camadas: Futuro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+*A fala da personagem · ElevenLabs* · camadas: Futuro · frente: [`docs/plano-voz.md`](plano-voz.md)
 
 **O que é.** A voz como identidade da personagem, e o texto da fala virando áudio — pela ElevenLabs direta (créditos mensais) ou pela fal. A voz lembra por qual caminho fala.
 
@@ -1014,17 +1014,20 @@
 - Antes dos testes pagos de vídeo: nenhum clipe mudo pago (decisão do dono, 14/12).
 
 **Falta:**
-- O plano de Voz e sincronia labial (próximo depois do mapa)
-- A chave direta da ElevenLabs (do dono)
+- A leitura da fonte — as vozes e a clonagem pela fal (V0)
+- A fala vira áudio, com a lista de vozes (V1)
+- A seção «Voz» na ficha (V2)
+- Clonar uma voz (V5)
+- A ElevenLabs direto, com a chave do dono (V6)
 
 **Ligações:** ← **Personagem (@)** (a identidade de voz) · ← **Roteiro** (a fala da cena) · → **Sincronia labial 📌** (o áudio) · → **Avatar falante** (o áudio)
 
-**Docs:** [`docs/notas-voz.md`](notas-voz.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+**Docs:** [`docs/plano-voz.md`](plano-voz.md) · [`docs/notas-voz.md`](notas-voz.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
 
 <a id="sincronia-labial"></a>
 ### Sincronia labial 📌 — ⏳ na fila
 
-*A boca acompanha a fala* · camadas: Futuro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+*A boca acompanha a fala* · camadas: Futuro · frente: [`docs/plano-voz.md`](plano-voz.md)
 
 **O que é.** Vídeo + áudio → a boca mexendo com a fala. Candidato lido: Kling LipSync, 55 ⚡ por bloco de 5 s, 720p ou 1080p.
 
@@ -1032,9 +1035,14 @@
 
 - 📌 «Não pode ficar de lado» — dono, 13/12.
 
+**Falta:**
+- «Voz e fala» no Gerar Vídeo e «Dar voz» no Resultado (V3)
+- A etapa na Máquina (V4)
+- A montagem junta cena com som e cena sem som — hoje recusa (V4)
+
 **Ligações:** ← **Voz** (o áudio) · ← **Gerar Vídeo** (o clipe) · → **Filme montado** (a cena falada)
 
-**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § O que a A0 leu
+**Docs:** [`docs/plano-voz.md`](plano-voz.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § O que a A0 leu
 
 <a id="avatar"></a>
 ### Avatar falante — ◌ projeção
