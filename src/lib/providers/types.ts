@@ -201,6 +201,23 @@ export type VideoGenerationInput = {
   image: ImagePayload;
   /** Priced by the catalogue, never chosen by the adapter. */
   durationSeconds: number;
+  /**
+   * The catalogue's label for the row being bought (`720p`, `1080p`, `4k`).
+   * Sent only to models whose request takes one; a model with a single fixed
+   * resolution ignores it. Never invented by the adapter.
+   */
+  resolution: string;
+  /**
+   * The model's own generated sound. **Always sent explicitly** to a model that
+   * has the switch: several of them default it to ON, and with sound costs more
+   * — leaving the field out would buy the dearer clip while charging the cheaper.
+   */
+  withAudio: boolean;
+  /**
+   * A proportion the person picked (`9:16`), or `null` to follow the image —
+   * which is what image-to-video does on its own.
+   */
+  aspectRatio: string | null;
 };
 
 /**

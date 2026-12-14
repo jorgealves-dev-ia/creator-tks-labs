@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { loadCatalog } from "@/lib/ai/catalog";
 import { textRealCostCents } from "@/lib/ai/pricing";
 import { isProviderConfigured } from "@/lib/providers/keys";
 import { findTextProvider } from "@/lib/providers/registry";
@@ -34,6 +35,7 @@ import {
 } from "@/lib/storyboard/recipe";
 import type { Json } from "@/lib/supabase/database.types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { machineVideoModel } from "@/lib/video/machine-model";
 
 /**
  * O motor do Roteiro — FRENTE STORYBOARD · CICLO 2 · Fase 2.
@@ -667,6 +669,18 @@ function generoDaFicha(sheet: unknown): string {
  * tabela, e o que interessa aqui é o conjunto de durações, não o de preços.
  *
  * ---------------------------------------------------------------------------
+ * As durações do modelo DA MÁQUINA, não as de qualquer modelo ligado (14/12/2026)
+ * ---------------------------------------------------------------------------
+ *
+ * Até o catálogo abrir, "as durações de todo modelo ligado" e "as durações do
+ * modelo que a Máquina usa" eram o mesmo conjunto, porque havia um modelo só.
+ * Com Kling 3 e 4, Seedance e Veo no catálogo, deixam de ser: o Veo vende 8
+ * segundos, e uma cena de 8 segundos é ficha morta para uma Máquina que anima
+ * com um modelo de 5. Quem anima a ficha é a Máquina, com o modelo de
+ * `machineVideoModel` — então é dele que a lista sai, pela mesma leitura de
+ * catálogo que a tela usa (`loadCatalog`).
+ *
+ * ---------------------------------------------------------------------------
  * O caso vazio, e por que ele NÃO recusa a geração
  * ---------------------------------------------------------------------------
  *
@@ -677,13 +691,9 @@ function generoDaFicha(sheet: unknown): string {
  * é verdade: no portão de vídeo, que lê o mesmo catálogo.
  */
 async function carregarDuracoesAnimaveis(supabase: Supabase): Promise<number[]> {
-  const { data } = await supabase
-    .from("ai_model_video_prices")
-    .select("duration_seconds, ai_models!inner (enabled, ai_providers!inner (enabled))")
-    .eq("ai_models.enabled", true)
-    .eq("ai_models.ai_providers.enabled", true);
+  const modelo = machineVideoModel(await loadCatalog(supabase, "video_gen"));
 
-  const distintas = [...new Set((data ?? []).map((row) => row.duration_seconds))].sort(
+  const distintas = [...new Set((modelo?.durations ?? []).map((duracao) => duracao.seconds))].sort(
     (a, b) => a - b,
   );
 

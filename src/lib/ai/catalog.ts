@@ -16,6 +16,7 @@ import {
   videoProviderStatus,
 } from "@/lib/providers/registry";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
+import { defaultDurations, type VideoOption } from "@/lib/video/video-options";
 
 /**
  * Reading the catalogue for one capability.
@@ -51,7 +52,7 @@ const CAPABILITY_READERS: Record<
     price: (model: {
       extraction_sparks: number | null;
       image_sparks: number | null;
-      ai_model_video_prices: { duration_seconds: number; sparks: number }[];
+      ai_model_video_prices: VideoPriceRow[];
       ai_model_text_prices: { job_kind: string; sparks: number }[];
     }) => number | null;
     /**
@@ -67,14 +68,8 @@ const CAPABILITY_READERS: Record<
      * outras duas que impede um seletor de duração de aparecer onde duração
      * não significa nada.
      */
-    durations: (model: {
-      ai_model_video_prices: {
-        duration_seconds: number;
-        resolution: string;
-        sparks: number;
-        sort_order: number;
-      }[];
-    }) => ModelVideoDuration[];
+    durations: (model: { ai_model_video_prices: VideoPriceRow[] }) => ModelVideoDuration[];
+    videoOptions: (model: { ai_model_video_prices: VideoPriceRow[] }) => VideoOption[];
     /**
      * Quais tipos de trabalho ela vende. Só texto tem algum — e, como as
      * resoluções e as durações, a lista é ao mesmo tempo o preço e a **oferta**:
@@ -91,6 +86,7 @@ const CAPABILITY_READERS: Record<
     price: (model) => model.extraction_sparks,
     sizes: () => [],
     durations: () => [],
+    videoOptions: () => [],
     jobs: () => [],
     status: extractionProviderStatus,
   },
@@ -105,6 +101,7 @@ const CAPABILITY_READERS: Record<
         .sort((a, b) => a.sort_order - b.sort_order)
         .map((price) => ({ size: price.image_size, sparks: price.sparks })),
     durations: () => [],
+    videoOptions: () => [],
     jobs: () => [],
     status: imageProviderStatus,
   },
@@ -121,16 +118,19 @@ const CAPABILITY_READERS: Record<
      * lista, que é o comportamento certo: um modelo que não sabemos precificar
      * não pode ser selecionável.
      */
-    price: (model) => cheapestDuration(model.ai_model_video_prices)?.sparks ?? null,
+    price: (model) => defaultDurations(toVideoOptions(model.ai_model_video_prices))[0]?.sparks ?? null,
     sizes: () => [],
+    // Muda, na resolução padrão, uma linha por duração — o que a Máquina lê para
+    // precificar uma cena só pela duração. Antes de 14/12/2026 o catálogo tinha
+    // uma linha por duração e isto era a tabela inteira; com resolução e som como
+    // dimensões, "a primeira pelo sort_order" passaria a ser um sorteio.
     durations: (model) =>
-      [...model.ai_model_video_prices]
-        .sort((a, b) => a.sort_order - b.sort_order)
-        .map((price) => ({
-          seconds: price.duration_seconds,
-          resolution: price.resolution,
-          sparks: price.sparks,
-        })),
+      defaultDurations(toVideoOptions(model.ai_model_video_prices)).map((option) => ({
+        seconds: option.seconds,
+        resolution: option.resolution,
+        sparks: option.sparks,
+      })),
+    videoOptions: (model) => toVideoOptions(model.ai_model_video_prices),
     jobs: () => [],
     status: videoProviderStatus,
   },
@@ -149,6 +149,7 @@ const CAPABILITY_READERS: Record<
     price: (model) => cheapestJob(model.ai_model_text_prices)?.sparks ?? null,
     sizes: () => [],
     durations: () => [],
+    videoOptions: () => [],
     jobs: (model) =>
       [...model.ai_model_text_prices]
         .sort((a, b) => a.sort_order - b.sort_order)
@@ -163,10 +164,23 @@ function cheapestJob(
   return [...prices].sort((a, b) => a.sparks - b.sparks)[0] ?? null;
 }
 
-function cheapestDuration(
-  prices: readonly { duration_seconds: number; sparks: number }[],
-): { sparks: number } | null {
-  return [...prices].sort((a, b) => a.duration_seconds - b.duration_seconds)[0] ?? null;
+type VideoPriceRow = {
+  duration_seconds: number;
+  resolution: string;
+  with_audio: boolean;
+  sparks: number;
+  sort_order: number;
+};
+
+function toVideoOptions(prices: readonly VideoPriceRow[]): VideoOption[] {
+  return [...prices]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((price) => ({
+      seconds: price.duration_seconds,
+      resolution: price.resolution,
+      withAudio: price.with_audio,
+      sparks: price.sparks,
+    }));
 }
 
 export async function loadCatalog(
@@ -181,7 +195,7 @@ export async function loadCatalog(
   const { data } = await supabase
     .from("ai_providers")
     .select(
-      "slug, display_name, enabled, env_var_name, sort_order, ai_models (id, slug, display_name, extraction_sparks, image_sparks, is_default, enabled, capabilities, sort_order, ai_model_image_prices (image_size, sparks, sort_order), ai_model_video_prices (duration_seconds, resolution, sparks, sort_order), ai_model_text_prices (job_kind, sparks, sort_order))",
+      "slug, display_name, enabled, env_var_name, sort_order, ai_models (id, slug, display_name, extraction_sparks, image_sparks, is_default, enabled, capabilities, sort_order, model_line, aspect_ratios, ai_model_image_prices (image_size, sparks, sort_order), ai_model_video_prices (duration_seconds, resolution, with_audio, sparks, sort_order), ai_model_text_prices (job_kind, sparks, sort_order))",
     )
     .eq("enabled", true)
     .order("sort_order");
@@ -207,6 +221,9 @@ export async function loadCatalog(
           isDefault: model.is_default,
           sizes: reader.sizes(model),
           durations: reader.durations(model),
+          videoOptions: reader.videoOptions(model),
+          line: model.model_line,
+          aspectRatios: model.aspect_ratios ?? [],
           jobs: reader.jobs(model),
         })),
     }))
@@ -265,6 +282,9 @@ export async function loadProductReadingCatalog(
           isDefault: model.is_product_reading_default,
           sizes: [],
           durations: [],
+          videoOptions: [],
+          line: null,
+          aspectRatios: [],
           jobs: [],
         })),
     }))

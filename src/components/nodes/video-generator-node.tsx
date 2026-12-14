@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { NodeHeader } from "@/components/nodes/node-header";
 import { useVideoCatalog } from "@/components/nodes/use-video-catalog";
+import { VideoConfig, videoChoiceSummary } from "@/components/nodes/video-config";
 import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
 import { signAssets } from "@/lib/assets/sign-batch";
 import { type LastFrameFailure } from "@/lib/assets/last-frame";
@@ -19,6 +20,7 @@ import {
 } from "@/lib/generation/video-contract";
 import { t } from "@/lib/i18n/pt-BR";
 import { useBalance } from "@/lib/sparks/balance-store";
+import { resolveVideoChoice } from "@/lib/video/video-options";
 
 const copy = t.videoNode;
 
@@ -57,21 +59,36 @@ const VIDEO_NODE_WIDTH = 672;
  * ---------------------------------------------------------------------------
  *
  * cabeçalho → configuração → imagem de partida → prompt → botão → custo e saldo
- * → resultado. **Sem quantidade, sem formato, sem qualidade e sem ajustes de
- * cena** — e nenhuma dessas é economia de trabalho:
+ * → resultado. **Sem quantidade e sem ajustes de cena** — e nenhuma das duas é
+ * economia de trabalho:
  *
- *   quantidade   um clique, um vídeo. 210 ⚡ cada, e uma grade de dezesseis
- *                seria 3.360 ⚡ de intenção numa tela
- *   formato      em image-to-video a proporção vem da imagem de partida. Pedir
- *                uma seria mandar cortar o que o usuário já enquadrou
- *   qualidade    a resolução é propriedade do endpoint, não parâmetro da API
+ *   quantidade   um clique, um vídeo. Um clipe custa centenas de Sparks, e uma
+ *                grade de dezesseis seria milhares de intenção numa tela
  *   ajustes      são vocabulário do compilador de personagem, e aqui a
  *                personagem entra pela imagem
+ *
+ * **Formato e qualidade ENTRARAM em 14/12/2026** (decisão do dono: «tudo precisa
+ * ser possível configurar antes de enviar para geração»). Até ali o bloco dizia
+ * que a resolução era propriedade do endpoint e a proporção, da imagem — verdade
+ * para o Kling 2.1, o único modelo de então. Com Kling 3 e 4, Seedance e Veo no
+ * catálogo, resolução, duração, som e (onde o modelo deixa) proporção são
+ * escolhas, e moram em `video-config.tsx`. «Da imagem» continua sendo o padrão
+ * da proporção: cortar o que a pessoa enquadrou só acontece se ela pedir.
  */
 
 export type VideoGeneratorNodeData = {
   prompt?: string;
   modelId?: string | null;
+  /**
+   * A configuração do clipe (14/12/2026). Guardada como a pessoa a escolheu, e
+   * **reencaixada** no que o modelo atual vende a cada leitura: trocar de modelo
+   * não apaga a vontade, e voltar a ele a devolve. Ausente = o padrão do modelo.
+   */
+  durationSeconds?: number | null;
+  resolution?: string | null;
+  withAudio?: boolean;
+  /** Nula = a proporção da imagem de partida. */
+  aspectRatio?: string | null;
   /** O still que será animado. Chega **por fio**, nunca por seletor interno. */
   sourceAssetId?: string | null;
   /** De qual card ele veio — para o bloco dizer a origem e o fio vivo achá-lo. */
@@ -137,10 +154,22 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   // -------------------------------------------------------------------------
   const models = providers.filter((provider) => provider.status === "ready").flatMap((p) => p.models);
   const model = models.find((entry) => entry.id === data.modelId) ?? models.find((m) => m.isDefault) ?? models[0] ?? null;
-  // A duração mais curta que o modelo vende. Uma só, na v1 — e é a **ausência**
-  // de uma segunda linha no catálogo que trava os 5 segundos, não esta linha.
-  const duration = model?.durations[0] ?? null;
-  const price = duration?.sparks ?? 0;
+  // A escolha guardada, reencaixada no que ESTE modelo vende: resolução que ele
+  // não tem vira a padrão, duração que ele não tem vira a mais próxima, som que
+  // ele não gera é desligado. O que sai daqui é sempre uma linha do catálogo —
+  // a mesma que o servidor vai procurar —, e o preço é o dela.
+  const option = model
+    ? resolveVideoChoice(model.videoOptions, {
+        seconds: data.durationSeconds ?? undefined,
+        resolution: data.resolution ?? undefined,
+        withAudio: data.withAudio ?? false,
+      })
+    : null;
+  const aspectRatio =
+    model && data.aspectRatio && model.aspectRatios.includes(data.aspectRatio)
+      ? data.aspectRatio
+      : null;
+  const price = option?.sparks ?? 0;
 
   // -------------------------------------------------------------------------
   // Os trabalhos, lidos do banco — e relidos quando o Realtime avisa
@@ -191,7 +220,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   const noBalance = price > 0 && balance !== null && balance < price;
 
   const blocked =
-    !model || !duration
+    !model || !option
       ? "no_model"
       : !sourceAssetId
         ? "no_still"
@@ -204,7 +233,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
               : null;
 
   async function generate() {
-    if (!projectId || !model || !duration || !sourceAssetId || blocked || submitting) return;
+    if (!projectId || !model || !option || !sourceAssetId || blocked || submitting) return;
 
     setSubmitting(true);
     setMessage(null);
@@ -216,7 +245,10 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
       prompt: prompt.trim(),
       modelId: model.id,
       sourceAssetId,
-      durationSeconds: duration.seconds,
+      durationSeconds: option.seconds,
+      resolution: option.resolution,
+      withAudio: option.withAudio,
+      aspectRatio,
     });
 
     setSubmitting(false);
@@ -347,36 +379,24 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
               {copy.configTitle}
             </p>
 
-            <label className="block">
-              <span className="mb-1 block text-[11px] text-ink-muted">{copy.modelLabel}</span>
-              <select
-                value={model?.id ?? ""}
-                onChange={(event) => updateNodeData(id, { modelId: event.target.value })}
-                className="nodrag w-full rounded-lg border border-line bg-surface px-1.5 py-1.5
-                           text-xs text-ink focus:border-accent focus:outline-none"
-              >
-                {models.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.displayName} · {entry.durations[0]?.sparks ?? entry.sparks} ⚡
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div>
-              <span className="mb-1 block text-[11px] text-ink-muted">{copy.durationLabel}</span>
-              {/*
-                Um valor, não um seletor — e não porque a tela decidiu: porque o
-                catálogo vende uma duração só. No dia em que vender duas, isto
-                vira um seletor sem migration de tela.
-              */}
-              <p
-                title={copy.durationFixedHint}
-                className="rounded-lg border border-line bg-surface px-1.5 py-1.5 text-xs text-ink"
-              >
-                {duration ? `${duration.seconds}s · ${duration.resolution}` : "—"}
-              </p>
-            </div>
+            {/* Modelo, qualidade, duração, proporção e som — tudo antes do clique
+                (decisão do dono, 14/12/2026). Cada troca grava a VONTADE no node;
+                a linha do catálogo que ela compra é recalculada acima. */}
+            <VideoConfig
+              models={models}
+              model={model}
+              option={option}
+              aspectRatio={aspectRatio}
+              onModel={(modelId) => updateNodeData(id, { modelId })}
+              onChoice={(patch) =>
+                updateNodeData(id, {
+                  ...(patch.seconds !== undefined ? { durationSeconds: patch.seconds } : {}),
+                  ...(patch.resolution !== undefined ? { resolution: patch.resolution } : {}),
+                  ...(patch.withAudio !== undefined ? { withAudio: patch.withAudio } : {}),
+                })
+              }
+              onAspectRatio={(value) => updateNodeData(id, { aspectRatio: value })}
+            />
           </section>
 
           {/* ----------------------------------------------------------
@@ -441,7 +461,16 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
                        disabled:bg-surface disabled:text-ink-faint"
           >
             {copy.generate}
+            {option ? ` · ${price} ⚡` : ""}
           </button>
+
+          {/* A escolha inteira numa linha, colada ao botão: o que este clique
+              compra, sem precisar reler a configuração lá em cima. */}
+          {model && option ? (
+            <p className="text-center text-[10px] leading-snug text-ink-faint">
+              {videoChoiceSummary(model, option, aspectRatio)}
+            </p>
+          ) : null}
 
           {/* Custo e saldo sob o botão, no futuro do indicativo — a anatomia da
               §3: um número no canto é rótulo, embaixo do botão é preço. */}

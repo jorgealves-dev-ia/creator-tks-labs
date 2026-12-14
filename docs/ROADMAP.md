@@ -123,7 +123,7 @@ páginas 7 a 10.
 | `image_gen` | Google | Nano Banana Pro (`gemini-3-pro-image`) | 1K 100 ⚡ · 2K 100 ⚡ · 4K 180 ⚡ | ✅ |
 | `image_gen` | OpenAI | GPT Image 2 | 125 ⚡ de base, **sem preço por tamanho** | ❌ «(em breve)» |
 | `image_gen` | xAI | Grok Imagine | 55 ⚡ de base, **sem preço por tamanho** | ❌ «(em breve)» — e sem chave |
-| `video_gen` | fal.ai | Kling 2.1 *standard*, image-to-video — padrão **e único** | 5 s · 720p = 210 ⚡ (custo real R$ 1,54) — a única linha de `ai_model_video_prices` | ✅ `fal.ts` |
+| `video_gen` | fal.ai | Kling 2.1 *standard*, image-to-video — padrão (**o único até 14/12**; desde então são 12 — [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10) | 5 s · 720p = 210 ⚡ (custo real R$ 1,54) — a única linha de `ai_model_video_prices` | ✅ `fal.ts` |
 
 **O que isso quer dizer:**
 
@@ -146,13 +146,13 @@ páginas 7 a 10.
 
 | o quê | hoje | onde vive |
 |---|---|---|
-| modelos de vídeo | **1** — Kling 2.1 *standard*, image-to-video | `ai_models` |
+| modelos de vídeo | **12 cadastrados, 9 ligados desde 14/12** — Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e, desligado, Seedance (2.5, 2.5 Flash, 2.0); em 13/12 era **1**, o Kling 2.1 | `ai_models` |
 | preços | **1 linha** — 5 s · 720p = 210 ⚡ | `ai_model_video_prices` — a tabela já tem duração × resolução, **e não tem áudio** |
 | o que o pedido carrega | **prompt + UMA imagem + duração.** Não há resolução, proporção, áudio, quadro final, imagens de referência, nem áudio ou vídeo de entrada | `VideoGenerationInput`, `src/lib/providers/types.ts` |
 | o bloco Gerar Vídeo | **tem seletor de modelo**; vende **só a duração mais curta** do modelo (`durations[0]`), sem escolha | `video-generator-node.tsx` |
 | a Máquina | usa **o modelo padrão**, sem seletor | `machine-node.tsx:461` |
 | o adapter | é **do fornecedor, não do modelo**: fila, assinatura do webhook, download e reconciliação não sabem o que é Kling. Um modelo novo da fal **com o mesmo pedido** é uma linha no catálogo — mais, no máximo, uma entrada em `ENDPOINT_OVERRIDES`, hoje vazio | `fal.ts`, `fal-queue.ts` |
-| som | **nenhum** — o Kling 2.1 é mudo, e o acervo tem zero áudios | §1.8 |
+| som | **nenhum clipe com som ainda** — o Kling 2.1 é mudo, e o acervo tem zero áudios; desde 14/12 o som nativo é uma chave no Gerar Vídeo (Kling 3.0, Veo, Seedance), à espera do primeiro clipe pago | §1.8 |
 
 **O que a fal oferece hoje e nós não usamos** — lido das páginas públicas dela em 13/12/2026.
 **Nome, rota e preço são hipótese até a página de cada modelo ser lida na hora do cadastro**

@@ -3,7 +3,9 @@
 > **Status: ✅ APROVADO pelo dono em 14/12/2026 — «aprovo as 6», com quatro ajustes** (§8): **a voz se escolhe no
 > próprio bloco de vídeo**, com qualquer voz da lista **e** um acordeão para a voz da personagem; **a ElevenLabs pela fal
 > primeiro**, a API direta depois; **clonagem de voz é funcionalidade do produto** — um cliente pode querer a própria voz;
-> e **nenhuma regra nova de restrição**. **A V0 é a próxima.**
+> e **nenhuma regra nova de restrição**. **✅ A V0 fechou no mesmo dia** (§5) — e trouxe uma pergunta nova, a 8.7: qual
+> sincronia. **Respondida pelo dono no mesmo dia: a do Kling — e é o motor que se ajusta para entregar clipes de
+> 720 px ou mais** ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10). **A V1 é a próxima.**
 >
 > **De onde vem.** É o passo 3 da ordem nova do [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) (§8): **nenhum
 > clipe mudo pago — os testes pagos dos três modelos de vídeo esperam o áudio pronto.** Então a voz vem antes deles. A
@@ -128,6 +130,59 @@ A regra da casa desde 29/08: **a página é a fonte, nunca a memória.** O que s
 
 **Entrega:** a tabela «lido na fonte», neste arquivo, com endereço e data de cada número — como a A0.
 
+#### O que a V0 leu — 14/12/2026 ✅
+
+**Fonte:** a busca de modelos da fal (`https://api.fal.ai/v1/models?q=…`) e a versão em texto de cada página
+(`https://fal.ai/models/<rota>/llms.txt`), lidas em 14/12 — cópias em `scratchpad\v0-voz\paginas\`. Os clipes,
+lidos do arquivo com `ffprobe` — `scratchpad\evidencias\voz-v0\clipes-lidos.md`. Sparks pela regra da casa (custo
+real × 1,35, para cima ao múltiplo de 5; US$ 1 = 550 c).
+
+**1 · A ElevenLabs pela fal só fala — não clona nem cria voz.** A fal tem 17 rotas da ElevenLabs: fala (v4, v4 Turbo,
+v3, Multilingual v2, Turbo v2.5), diálogo, música, efeitos, dublagem, transcrição. **Nenhuma de clonagem ou de voz
+desenhada.** A **Eleven v4** (`elevenlabs/tts/eleven-v4`, sem o `fal-ai/` na frente — por isso a A0 não a achou)
+custa **US$ 0,08 por mil caracteres**, menos que a v3 (0,10).
+
+| fala | US$ por mil caracteres | uma frase de 60 caracteres | uma fala de 150 |
+|---|---|---|---|
+| **Eleven v4** — `elevenlabs/tts/eleven-v4` | 0,08 | **5 ⚡** | **10 ⚡** |
+| Eleven v3 — `fal-ai/elevenlabs/tts/eleven-v3` | 0,10 | 5 ⚡ | 15 ⚡ |
+
+**A voz vai pelo nome** (`voice`, padrão «Rachel»). A página da v3 lista 20 nomes (Aria, Roger, Sarah, Laura…) — as
+vozes prontas da ElevenLabs, de origem inglesa; **falar português elas falam** (`language_code`), **o sotaque só se
+sabe ouvindo**. A página **não diz** se o campo aceita o identificador de uma voz da biblioteca pública — a conferir na
+primeira fala paga (V1), que custa centavos.
+
+**2 · A clonagem pela fal é de outros fabricantes.** **MiniMax** (`fal-ai/minimax/voice-clone`: **US$ 1,50 por clone ≈
+1.115 ⚡**, amostra de pelo menos 10 s; e a voz clonada **é apagada se não for usada numa fala em até 7 dias** — depois do
+primeiro uso, fica), Qwen3, HeyGen Voice, Zonos2. *O «some em 7 dias» que o plano citava é da MiniMax, não da ElevenLabs.*
+**Consequência para a V5:** clonar **com a ElevenLabs** é pelo caminho direto (V6); pela fal, a clonagem seria uma voz
+**MiniMax**, que fala pela fala da MiniMax.
+
+**3 · ⚠️ A sincronia do Kling não serve para os nossos clipes verticais.** Os clipes do Kling 2.1 têm **716 × 1284
+pixels**, e a página exige lado **de 720 a 1920** — **recusados por 4 pixels**. E «5 s» do Kling 2.1 são **5,04 s**
+(121 quadros a 24 por segundo): a sincronia cobra **em blocos de 5 s, para cima** — **um clipe nosso pagaria 10 s, 105 ⚡**,
+não os 55 ⚡ que a A0 calculou.
+
+| sincronia — rota | preço da página | um clipe nosso (5,04 s) | limites que a página diz |
+|---|---|---|---|
+| **VEED Lipsync** — `veed/lipsync` | US$ 0,40 por minuto | **25 ⚡** proporcional · **300 ⚡ se cobrar o minuto cheio** | nenhum |
+| Sync Lipsync 1.9 — `fal-ai/sync-lipsync` | US$ 0,70 por minuto | 45 ⚡ | `sync_mode` para fala e vídeo de durações diferentes |
+| Kling LipSync — `fal-ai/kling-video/lipsync/audio-to-video` | US$ 0,014 por s, blocos de 5 s | **105 ⚡ — e recusa os verticais** | 2 a 10 s · lado de 720 a 1920 px · áudio de 2 a 60 s |
+| LatentSync — `fal-ai/latentsync` | US$ 0,20 até 40 s | 150 ⚡ | — |
+| VEED Lipsync v2 — `veed/lipsync/v2` | US$ 0,07 por s | 265 ⚡ | — |
+
+**✅ Decisão do dono (8.7, 14/12): a sincronia é a do Kling.** A recomendação da V0 era a VEED, por ser a mais
+barata e sem limite de tamanho; ele recusou trocar de fornecedor por causa de 4 pixels — *«a gente ajusta então para
+ter 720, é só ajustar o motor»*. **O ajuste está feito:** o catálogo de vídeo completo de 14/12
+([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10) tem a qualidade escolhida antes do clique, e **o padrão
+de todo modelo nunca fica abaixo de 720p**. **A confirmar no primeiro clipe pago de um modelo novo:** que o lado
+menor sai com 720 px ou mais (`ffprobe`) — o Kling 2.1 dizia «720p» e entregava 716. **E o preço:** blocos de 5 s,
+para cima — **55 ⚡ para um clipe de até 5 s, 105 ⚡ para um de até 10 s**; os clipes antigos (716 px) seguem recusados.
+
+**4 · Os nossos clipes não têm faixa de áudio.** Todos são H.264, 24 quadros por segundo, **sem áudio** — 716 × 1284 os
+verticais, 960 × 960 o quadrado. Então o filme com uma cena falada **precisa dar silêncio às mudas** (V4): é a regra da
+montagem, medida em 14/12.
+
 ### V1 · A fala vira áudio — ⚠️ a primeira fala paga
 
 - **Uma migration:** o tipo `audio` em `generations.media_kind`; **a lista de vozes** (a tabela do §4.2), com as vozes da
@@ -154,8 +209,8 @@ vazio, sem lançamento. **A metade do dono:** **uma** amostra paga — pior caso
 
 ### V3 · O bloco de vídeo fala — ⚠️ uma sincronia paga
 
-- **A sincronia do Kling no catálogo** (`fal-ai/kling-video/lipsync/audio-to-video`), como modelo de vídeo — o preço é
-  por segundo **do clipe**, em blocos de 5 s, e cabe na tabela de preços de vídeo que já existe. Cobrada pela
+- **A sincronia no catálogo** — **a do Kling** (resposta 8.7 do dono), sobre clipes de 720 px ou mais —, como
+  modelo de vídeo: o preço é por segundo **do clipe** e cabe na tabela de preços de vídeo que já existe. Cobrada pela
   `complete_video_generation`, que já está na lista: **nenhuma função nova.**
 - **O pedido aprende a levar vídeo e áudio** no lugar da imagem.
 - **«Voz e fala» na configuração do Gerar Vídeo** — a lista e o acordeão da personagem (§3) —, e o encadeamento: o clipe
@@ -185,8 +240,9 @@ montado com som.
 
 - **Subir uma gravação, dar um nome, clonar** — a voz entra na lista, do usuário que a clonou, pronta para o bloco de
   vídeo, a Máquina e a ficha.
-- **Pela fal, se a V0 mostrar que a voz clonada fica**; se ela some depois de dias sem uso, a clonagem vai junto com a
-  **V6**, pelo caminho direto — uma voz de cliente que evapora não serve.
+- **A V0 mostrou: a ElevenLabs não clona pela fal.** Os dois caminhos são **a ElevenLabs direto** (com a V6) ou **a
+  MiniMax pela fal** (US$ 1,50 por clone ≈ 1.115 ⚡; a voz fica se for usada numa fala em até 7 dias — o clone já sai
+  com uma fala de amostra, que conta). Qual primeiro, o dono escolhe quando a V5 chegar.
 
 **A metade do dono:** um clone com uma gravação dele, e uma fala com a voz clonada.
 
@@ -216,11 +272,11 @@ Sparks pela regra da casa (custo real × 1,35, múltiplo de 5), com os preços d
 | V0 | não | 0 ⚡ |
 | V1 | ⚠️ sim | **uma amostra: um lançamento de ~5 a 15 ⚡** (US$ 0,10 por mil caracteres; uma frase de ~60 caracteres) |
 | V2 | não | 0 ⚡ — a amostra já está guardada |
-| V3 | ⚠️ sim | **uma fala (~15 ⚡) + uma sincronia até 5 s (55 ⚡) = ~70 ⚡**, sobre um clipe que já existe |
-| V4 | ⚠️ sim | **duas cenas × ~70 ⚡ = ~140 ⚡**, sobre clipes que já existem |
-| V5 | ⚠️ sim | **um clone + uma fala** — o preço do clone sai da V0 |
+| V3 | ⚠️ sim | **uma fala (10 ⚡) + uma sincronia do Kling** sobre um clipe de 720 px ou mais — 55 ⚡ se o clipe tiver até 5 s, 105 ⚡ se passar — **pior caso escrito: 10 + 105 = 115 ⚡** |
+| V4 | ⚠️ sim | **duas cenas × (10 ⚡ de fala + até 105 ⚡ de sincronia) = até 230 ⚡** |
+| V5 | ⚠️ sim | **um clone + uma fala** — MiniMax pela fal: 1.115 ⚡; ElevenLabs direto: o plano dela |
 | V6 | ⚠️ sim | **uma fala pelo caminho direto** — o custo real é o do plano da ElevenLabs |
-| **V0 a V4** | | **~225 ⚡ da carteira** (saldo de hoje: 3.095 ⚡) e **cerca de US$ 0,30 na fal** |
+| **V0 a V4** | | **~200 ⚡ esperados** (5 + 65 + 130), **com pior caso de ~360 ⚡** (15 + 115 + 230) — calculado dos preços das páginas; o clipe de 720 px ou mais vem do primeiro teste pago de um modelo novo, que é do catálogo aberto |
 
 **R1:** antes de cada clique, o número por escrito; se o portão mostrar outro, o clique não acontece. **R2:** a etapa
 da Máquina tem dois passos por cena — o teto vale para os dois. **R3:** o saldo pré-pago da fal continua sendo o teto
@@ -267,6 +323,7 @@ razão.
 | 8.5 | a fala cabe no pedido, como a imagem | ✅ **sim** — a segunda exceção da invariante 1, **só depois de medida na V1** |
 | 8.6 | a ordem | ✅ — reescrita no §5 por causa dos ajustes: V0 → V1 (a fala) → V2 (a ficha) → V3 (o bloco de vídeo fala) → V4 (a Máquina) → V5 (clonar) → V6 (direto) |
 | novo | onde se escolhe a voz | **no bloco Gerar Vídeo**: qualquer voz da lista **e** um acordeão com a voz da personagem; **a voz da personagem continua na ficha** (§3) |
+| 8.7 | **nova, da V0:** qual sincronia | ✅ **a do Kling** (14/12) — a VEED era a recomendação e foi recusada; **o motor se ajusta para 720 px ou mais**, e a qualidade se escolhe antes de gerar |
 
 *«Vozes aleatórias», lido aqui como **qualquer voz da lista, escolhida à mão** — a que combina com o vídeo daquele
 cliente. Se o dono quiser também um «sortear», é um botão a mais no mesmo seletor.*
@@ -278,7 +335,7 @@ cliente. Se o dono quiser também um «sortear», é um botão a mais no mesmo s
 | fase | o que entrega | status |
 |---|---|---|
 | plano | este arquivo | ✅ **aprovado em 14/12**, com os ajustes do §8 |
-| V0 | ler a fonte: as vozes e a clonagem pela fal, a sincronia e os nossos clipes | ⏳ **a próxima** |
+| V0 | ler a fonte: as vozes e a clonagem pela fal, a sincronia e os nossos clipes | ✅ **14/12** — a ElevenLabs pela fal só fala (v4 a US$ 0,08/mil); clonar é direto ou MiniMax; **a sincronia do Kling recusa os nossos verticais (716 px) e cobra 5,04 s como 10 s** → a VEED recomendada (8.7); os clipes não têm áudio **Depois, no mesmo dia: o dono escolheu o Kling e mandou ajustar o motor (8.7).** |
 | V1 | a fala vira áudio — migration, a lista de vozes, a função que cobra a fala, o adaptador, ouvir uma voz | ⏳ |
 | V2 | a seção «Voz» da ficha | ⏳ |
 | V3 | o bloco de vídeo fala — «Voz e fala» no Gerar Vídeo, «Dar voz» no Resultado, a sincronia | ⏳ |

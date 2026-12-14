@@ -1,3 +1,5 @@
+import type { VideoOption } from "@/lib/video/video-options";
+
 /**
  * What the model selector needs to know, for any capability.
  *
@@ -54,6 +56,16 @@ export type CatalogModel = {
    * linha de SQL, não um deploy — e nada nesta tela precisa mudar quando for.
    */
   durations: ModelVideoDuration[];
+  /**
+   * Tudo o que um modelo de vídeo vende — duração × resolução × som nativo —,
+   * para a barra de configuração do Gerar Vídeo. `durations`, logo acima, é a
+   * vista curta disto: muda, na resolução padrão, uma linha por duração.
+   */
+  videoOptions: VideoOption[];
+  /** A linha do modelo (`kling`, `seedance`, `veo`): a tela escolhe a linha e, dentro dela, a versão. */
+  line: string | null;
+  /** As proporções que o modelo deixa escolher. Vazia = segue a imagem de entrada. */
+  aspectRatios: string[];
   /**
    * Os trabalhos de texto que este modelo vende, com o preço de cada um.
    *

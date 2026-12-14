@@ -94,6 +94,7 @@ export type Database = {
           resolution: string
           sort_order: number
           sparks: number
+          with_audio: boolean
         }
         Insert: {
           created_at?: string
@@ -104,6 +105,7 @@ export type Database = {
           resolution: string
           sort_order?: number
           sparks: number
+          with_audio?: boolean
         }
         Update: {
           created_at?: string
@@ -114,6 +116,7 @@ export type Database = {
           resolution?: string
           sort_order?: number
           sparks?: number
+          with_audio?: boolean
         }
         Relationships: [
           {
@@ -127,6 +130,7 @@ export type Database = {
       }
       ai_models: {
         Row: {
+          aspect_ratios: string[] | null
           capabilities: string[]
           created_at: string
           display_name: string
@@ -137,11 +141,13 @@ export type Database = {
           is_default: boolean
           is_product_reading_default: boolean
           model_family: string | null
+          model_line: string | null
           provider_id: string
           slug: string
           sort_order: number
         }
         Insert: {
+          aspect_ratios?: string[] | null
           capabilities?: string[]
           created_at?: string
           display_name: string
@@ -152,11 +158,13 @@ export type Database = {
           is_default?: boolean
           is_product_reading_default?: boolean
           model_family?: string | null
+          model_line?: string | null
           provider_id: string
           slug: string
           sort_order?: number
         }
         Update: {
+          aspect_ratios?: string[] | null
           capabilities?: string[]
           created_at?: string
           display_name?: string
@@ -167,6 +175,7 @@ export type Database = {
           is_default?: boolean
           is_product_reading_default?: boolean
           model_family?: string | null
+          model_line?: string | null
           provider_id?: string
           slug?: string
           sort_order?: number
@@ -1440,6 +1449,7 @@ export type Database = {
           p_resolution: string
           p_scene_id?: string
           p_summary?: Json
+          p_with_audio?: boolean
           p_workflow_id?: string
         }
         Returns: {

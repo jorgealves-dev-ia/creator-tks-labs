@@ -4,7 +4,10 @@
 > clipe mudo pago — os testes pagos esperam o áudio pronto**; **a fal primeiro**, para vídeo e imagem, e o «direto na
 > fonte» depois, sempre como opção; **a chave da xAI por último**. A ordem das fases mudou por isso (§8 e §9).
 > **E a proposta 8.7 — um modelo, dois caminhos, pela fal ou direto na fonte — foi aprovada por ele no mesmo dia**
-> («Sim, aprovo»). **A A0 é a próxima.**
+> («Sim, aprovo»). **✅ A0 fechada.** **E em 14/12, à noite, por pedido direto do dono: o catálogo de vídeo completo —
+> 12 modelos em três linhas (Kling, Veo, Seedance), só os mais recentes — e a barra de configuração do Gerar Vídeo,
+> com tudo escolhido antes do clique (§10). Migration em produção, 9 modelos ligados, código provado sem rede e conferido na tela.
+> Aberto: o primeiro clipe pago, com som.**
 >
 
 > **É a frente 1 da fila de 13/12** — [`ROADMAP.md`](ROADMAP.md) §4. O porquê da fila nova e o registro do catálogo
@@ -403,9 +406,103 @@ Vercel quando a frente de Voz abrir.
 | fase | o que entrega | status |
 |---|---|---|
 | A0 | a tabela «candidatos lidos» — vídeo, ElevenLabs, sincronia labial e avatar —, com o preço de cada um | ✅ **14/12** — 10 modelos de vídeo e 12 de voz, sincronia, avatar e Motion Control lidos; **os três escolhidos pelo dono: Veo 3.1 Lite, Kling 3.0 Standard, Veo 3.1** |
-| A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | ⏳ construída perto dos testes com voz (§8) |
-| A2 | os três primeiros modelos de vídeo, **cadastrados desligados**; ligados no teste com voz | 🟡 **cadastrados desligados em 14/12** (migration em produção); falta a entrada de pedido de cada um e o clique pago com voz |
-| A3 | a prateleira de vídeo cresce | ⏳ |
+| A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | 🟡 **o bloco Gerar Vídeo já escolhe tudo** (§10, 14/12): linha → versão, qualidade, duração, proporção e som. **Falta a Máquina** — hoje ela fica no modelo padrão, em 720p, muda (`src/lib/video/machine-model.ts`); levar a escolha até ela mexe no motorista (R2) |
+| A2 | os três primeiros modelos de vídeo; ligados no teste com voz | 🟡 **ligados em 14/12, com os outros cinco de Kling e Veo** (decisão do dono), e a entrada de pedido de cada um escrita e provada sem rede (§10). **Falta o clique pago, com som** |
+| A3 | a prateleira de vídeo cresce | 🟡 **12 modelos cadastrados em 14/12** (§10) — Kling 6, Veo 3, Seedance 3 (o Seedance desligado até o código novo estar no site). Leva seguinte: Wan e outros, quando o dono pedir |
 | A4 | imagem — **os geradores da fal primeiro**; GPT Image 2 direto depois; xAI por último | ⏳ |
 
 | A5 | o painel de modelos — com a escolha do caminho, fal ou direto (8.7) | ⏳ |
+
+---
+
+## 10. O catálogo de vídeo completo e a barra de configuração — 14/12/2026, à noite
+
+> «Tudo precisa ser possível configurar na parte de configuração do vídeo. Antes de enviar para geração, a gente
+> precisa ter como configurar a questão da qualidade, a proporção, o tamanho do vídeo, que é o tempo ali dele, a
+> duração. […] Eu quero todos os modelos implementados. Os Kling, Seedance, todos os modelos do Seedance lá, os do
+> Veo. E dentro da parte de cada modelo, eu quero ter a possibilidade também de escolher qual o modelo.»
+>
+> «Só que, para não ficar aquela montoeira de modelos, a gente traz só os modelos mais recentes, os melhores e mais
+> recentes.»
+
+### 10.1 O que o dono decidiu
+
+1. **A sincronia labial é a do Kling** (resposta 8.7 do [`plano-voz.md`](plano-voz.md)). Ela exige lado de 720 px ou
+   mais, e os clipes do Kling 2.1 saem com 716: **quem se ajusta é o motor**, não a escolha do fornecedor.
+2. **Tudo se configura antes do clique**, no próprio bloco: modelo, qualidade, duração, proporção e som.
+3. **Linha → versão.** Escolhe-se a linha (Kling, Veo, Seedance) e, dentro dela, a versão.
+4. **Só os mais recentes e melhores** de cada linha. Das 22 páginas lidas, **12 entraram**; as outras 10 ficaram
+   marcadas «para depois» em `scratchpad\a3-fonte\tarifas.json` (Kling 3.0 4K, Turbo e O3, Kling 2.6 e 2.5,
+   Seedance 2.0 Fast e Mini).
+5. **Referência: Higgsfield e Magnific** — o que se levou de lá: o preço no botão de gerar, o resumo da escolha numa
+   linha, a proporção «da imagem» como padrão, e avisar o que muda o preço antes do clique.
+
+### 10.2 Os 12 modelos — lidos do banco de produção em 14/12
+
+| modelo | duração | qualidade | som do modelo | proporção | a partir de (720p ou mais) | no site |
+|---|---|---|---|---|---|---|
+| **Kling 4.5 Preview** | 3 a 45 s | 480p · 1080p | não | da imagem | 445 ⚡ | ligado |
+| **Kling 4.0** | 3 a 30 s | 720p · 1080p · 4K | não | da imagem | 355 ⚡ | ligado |
+| **Kling 4.0 Flash** | 3 a 20 s | 720p | não | da imagem | 215 ⚡ | ligado |
+| **Kling 3.0 Pro** | 3 a 15 s | 1080p | sim | da imagem | 250 ⚡ · com som 380 ⚡ | ligado |
+| **Kling 3.0 Standard** | 3 a 15 s | 720p | sim | da imagem | 190 ⚡ · com som 285 ⚡ | ligado |
+| **Kling 2.1** *(o padrão; descontinuado na fal)* | 5 s | 720p | não | da imagem | 210 ⚡ | ligado |
+| **Veo 3.1** | 4 · 6 · 8 s | 720p · 1080p · 4K | sim | da imagem · 16:9 · 9:16 | 595 ⚡ · com som 1.190 ⚡ | ligado |
+| **Veo 3.1 Fast** | 4 · 6 · 8 s | 720p · 1080p · 4K | sim | da imagem · 16:9 · 9:16 | 300 ⚡ · com som 450 ⚡ | ligado |
+| **Veo 3.1 Lite** | 4 · 6 · 8 s | 720p · 1080p | sim | da imagem · 16:9 · 9:16 | 90 ⚡ · com som 150 ⚡ | ligado |
+| **Seedance 2.5** | 4 a 30 s | 480p a 4K | sim, no mesmo preço | da imagem | 1.410 ⚡ | desligado |
+| **Seedance 2.5 Flash** | 4 a 30 s | 480p · 720p | sim, no mesmo preço | da imagem | 900 ⚡ | desligado |
+| **Seedance 2.0** | 4 a 15 s | 720p · 1080p | sim, no mesmo preço | seis, de 21:9 a 9:16 | 905 ⚡ | desligado |
+
+**661 linhas de preço** (236 com som), todas na régua da casa — centavos = teto(US$ × 550); Sparks =
+teto(centavos × 1,35 ÷ 5) × 5. **O teto entre os ligados é 12.230 ⚡** (Kling 4.0, 30 s em 4K); o do catálogo inteiro,
+40.990 ⚡ (Seedance 2.5, 30 s em 4K). O preço de cada escolha aparece no botão antes do clique.
+
+### 10.3 O que foi construído
+
+- **Banco** — `supabase/migrations/20261214182206_catalogo_video_completo.sql`, **em produção**: `ai_models.model_line`
+  e `ai_models.aspect_ratios`; `ai_model_video_prices.with_audio` — **o som do modelo é dimensão de preço**, e a
+  chave única passa a ser (modelo, duração, resolução, som); `submit_video_generation` ganha `p_with_audio` (grava em
+  `params`) e `complete_video_generation` relê o preço com ele. **Nenhuma função nova escreve no ledger.**
+- **O pedido de cada modelo** — `src/lib/providers/fal.ts`: uma forma por família de rota (Kling 4.x manda a duração
+  como número e a foto em `start_image_url`; Kling 3.0, duração em texto e `start_image_url`; Veo, `"4s"`; Seedance,
+  `image_url`). **`generate_audio` vai sempre por extenso** — os três provedores ligam o som sozinhos quando o campo
+  falta, e com som custa mais.
+- **Servidor** — `src/lib/generation/video-generate.ts`: o pedido traz qualidade, som e proporção; o preço é a
+  **linha exata** do catálogo (duração × qualidade × som) ou recusa, antes de qualquer ida ao provedor.
+- **As escolhas, num arquivo só** — `src/lib/video/video-options.ts`, puro, usado pela tela e pelo servidor: o que o
+  modelo vende, o padrão (**mudo e nunca abaixo de 720p** — o piso da sincronia do Kling), e o reencaixe quando se
+  troca de modelo com uma escolha guardada.
+- **A barra** — `src/components/nodes/video-config.tsx`, dentro do bloco Gerar Vídeo: linha → versão, qualidade,
+  duração (botões até seis opções, régua acima disso), proporção («Da imagem» + as do modelo) e a chave «Som do
+  modelo» com o acréscimo dito (`+155 ⚡`). O botão diz o preço e, embaixo, o resumo:
+  *«Veo 3.1 Lite · 720p · 4s · 9:16 · com som»*.
+- **A Máquina não mudou.** Ela e o Roteiro leem o modelo **padrão** (`src/lib/video/machine-model.ts`), em 720p, mudo.
+  Antes, o Roteiro lia as durações de **todo** modelo ligado — com nove ligados, escreveria cenas que a Máquina não
+  anima; o conserto está neste mesmo pacote.
+
+### 10.4 As provas — 0 ⚡, sem rede (`scratchpad\evidencias\catalogo-a3\`)
+
+| prova | resultado | arquivo |
+|---|---|---|
+| a migration no banco de ensaio — o que existia não muda, a régua, as recusas, um lançamento por clipe, os escritores do ledger | **38 de 38** | `banco-a3-r2-enxuto.md` |
+| a ação de servidor inteira, com o SDK da fal de verdade e a rede falsa — o corpo do pedido de cada modelo, o preço, as 8 recusas sem pedido | **37 de 37** | `servidor-a3-r2.md` |
+| a barra desenhada a partir do catálogo — cada modelo mostra só o que vende | **20 de 20** | `tela-a3-r2.md` |
+| **a barra no Chrome** (perfil «Jorge Alves - DevIA», porta 5599, sem imagem ligada e sem clicar em Gerar): o preço no botão contra o catálogo, o resumo, a régua, a chave de som | **12 combinações, 12 iguais** · 0 erros no console | `tela-chrome-a3.md` |
+
+**Produção, antes → depois da migration** (MCP, só leitura): modelos 17 → 25; de vídeo 4 → 12; preços de vídeo
+26 → 661; gerações 720 → 720; lançamentos 116 → 116; ledger = carteiras = 3.095 nos dois; migrations 43 → 44.
+
+### 10.5 O que está aberto
+
+- ⚠️ **O primeiro clipe pago de um modelo novo, com som** — é a metade do dono (regra 8) e respeita *nenhum clipe
+  mudo pago*. **Proposta: Veo 3.1 Lite · 4 s · 720p · com som = 150 ⚡.** Pior caso (R1): **um clique, uma submissão,
+  150 ⚡**, debitados só na entrega. Precisa do túnel do webhook no comando de subida do dev.
+- **Medir o clipe que volta**: lado de 720 px ou mais (o piso da sincronia) e a faixa de áudio — com `ffprobe`.
+- **Ligar o Seedance** — quando o código novo estiver no site: o código antigo o pediria em 720p com som cobrando o
+  preço de 480p.
+- **Trocar o padrão**: o Kling 2.1 está descontinuado na fal. Só depois de um modelo novo provado com clipe.
+- **A mesma barra na Máquina** (A1) — mexe no motorista: simulações da R2 antes de qualquer commit.
+- **A escolha guardada acompanha a troca de modelo** — visto na tela: com «4K · 8s · som» guardados, clicar na linha
+  Veo abre o Veo 3.1 em 4K, 8 s, com som (3.565 ⚡). O preço está no botão antes do clique; **se trocar de linha deve
+  voltar ao padrão é pergunta para o dono.**

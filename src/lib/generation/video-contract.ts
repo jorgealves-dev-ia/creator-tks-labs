@@ -33,6 +33,15 @@ export type VideoGenerationRequest = {
   /** Travado em 5 pelo catálogo, não por esta linha. */
   durationSeconds: number;
   /**
+   * A resolução escolhida (`720p`, `1080p`…). Ausente = a padrão do modelo
+   * — a menor a partir de 720p —, que é o que a Máquina pede.
+   */
+  resolution?: string;
+  /** O som nativo do modelo. Ausente = desligado. Com som pode custar mais: o catálogo diz. */
+  withAudio?: boolean;
+  /** A proporção escolhida (`9:16`). Ausente ou nula = a da imagem de partida. */
+  aspectRatio?: string | null;
+  /**
    * De qual ficha de cena este clipe é — Ciclo 3 · Fase 3.
    *
    * Só o **id** viaja, e é de propósito: é a divisão de 10/08 no seu caso mais

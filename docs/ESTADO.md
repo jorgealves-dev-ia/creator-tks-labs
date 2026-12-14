@@ -6,7 +6,24 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 14/12/2026 — **🗺️ Frente nova, com prioridade sobre as outras: o Mapa do sistema**
+**Última reescrita:** 14/12/2026, à noite — **🎬 O catálogo de vídeo completo e a barra de configuração do Gerar Vídeo**
+([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10). Pedido direto do dono: **a sincronia labial é a do
+Kling, e o motor é que se ajusta para 720 px ou mais**; **tudo se configura antes de gerar**; **todas as linhas, com a
+versão escolhível**; **só os modelos mais recentes**. **Feito:** 12 modelos em três linhas — Kling (4.5 Preview, 4.0,
+4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0) —, 661 preços
+por duração × qualidade × som; a migration `20261214182206` **em produção** (17 → 25 modelos, 26 → 661 preços de
+vídeo; gerações 720, lançamentos 116 e ledger = carteiras = 3.095, iguais antes e depois); **9 ligados** (Kling e
+Veo, decisão do dono; o Seedance espera o código no site); no bloco Gerar Vídeo, **linha → versão, qualidade,
+duração, proporção e som do modelo**, com o preço no botão e o resumo embaixo. **Provado sem rede, 0 ⚡:** banco 38
+de 38, servidor 37 de 37, barra 20 de 20 (`scratchpad\evidencias\catalogo-a3\`). **E conferido no Chrome** (perfil «Jorge Alves - DevIA», porta 5599,
+sem clicar em Gerar): 12 combinações de modelo, qualidade, duração e som — o preço no botão igual ao do catálogo nas
+12 —, 0 erros no console; o bloco de teste saiu do canvas no fim. **A Máquina não mudou** — modelo
+padrão (Kling 2.1), 720p, muda —, e o Roteiro passou a ler as durações só dele. **⚠️ ABERTO, e é do dono: o primeiro
+clipe pago de um modelo novo, com som** — proposta: Veo 3.1 Lite · 4 s · 720p · com som = **150 ⚡**, pior caso um
+clique, uma submissão, 150 ⚡ —, e medir que o clipe volta com 720 px ou mais. **Também abertos:** ligar o Seedance, trocar o padrão (o Kling 2.1 está descontinuado na fal) e a
+barra na Máquina (A1).
+
+*Antes, no mesmo dia —* **🗺️ Frente nova, com prioridade sobre as outras: o Mapa do sistema**
 ([`plano-mapa-sistema.md`](plano-mapa-sistema.md)). Pedido do dono no fim do dia: um mapa de *o que se liga a quê*,
 do que falta e do que vem, sincronizado com os docs — para ele e para os agentes —, no espírito do mapa da Central de
 Grupos. **Plano aprovado** («Sim, aprovo»): um arquivo-fonte (`docs/mapa/mapa.json`), o texto gerado dele
@@ -27,7 +44,10 @@ pressa:** M2 (o ponto «ligado agora») e M3 (o «O que falta» ligado à fila).
 direta depois (V6); **clonagem de voz é funcionalidade** (V5), para o cliente que quiser a própria voz; e **nenhuma
 regra nova de restrição**. Fases V0 a V6; **V0 a V4 ~225 ⚡ no pior caso, todas as provas pagas sobre clipes que já
 existem.** **Achado da leitura:** a montagem **recusa** juntar clipe com som e clipe sem som — a V4 resolve.
-**Próximo: a V0** — ler na fal as vozes, a clonagem e a sincronia, e os nossos clipes. 0 ⚡.
+**✅ A V0 fechou no mesmo dia** (0 ⚡, §5 do plano): **a ElevenLabs pela fal só fala** — a Eleven v4 a US$ 0,08 por
+mil caracteres, ~10 ⚡ por fala —, **não clona nem cria voz** (clonar é direto, ou a MiniMax pela fal); **a sincronia
+do Kling recusa os nossos clipes verticais** (716 px, ela pede 720) **e cobraria 5,04 s como 10 s** (105 ⚡) — **a VEED
+foi a recomendação, e o dono a recusou: a sincronia é a do Kling e o motor se ajusta** (resposta 8.7, acima); e **os nossos clipes não têm faixa de áudio.** **Próximo da Voz: a V1** — a fala vira áudio, com a lista de vozes e a função que cobra a fala.
 
 *Antes, no mesmo dia —* **o dono aprovou o plano da frente 1** ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md))
 — «sim para as seis» —, **com três mudanças:** **nenhum clipe mudo pago — os testes pagos esperam o áudio pronto**;
@@ -144,12 +164,14 @@ título 2», criado pelo dono.
 
 ### A árvore — limpa
 
-**Depois do commit da M0 + M1 do Mapa do sistema (14/12) não há trabalho que só exista em disco.** Se o `git status` mostrar arquivo
-modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(De 11/12 até esse commit, a C2 viveu
-só no disco com a migration já em produção — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
+**Depois do commit do catálogo de vídeo completo (14/12, à noite) não há trabalho que só exista em disco.** Se o
+`git status` mostrar arquivo modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(Naquele dia
+a migration `20261214182206` e os 8 modelos ligados ficaram algumas horas em produção antes do código; de 11/12 ao
+commit da C2 foi parecido — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`feat(mapa): M0 e M1 — o mapa que se confere sozinho e a tela /mapa`. Se não for, o push falhou.
+`feat(video): o catálogo de vídeo completo e a barra de configuração do Gerar Vídeo`. Se não for, o push falhou —
+ou o dono ainda não deu o ok, e então a árvore **não** está limpa: os arquivos do catálogo estão só no disco.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8
@@ -179,6 +201,9 @@ Do 6 em diante, é a fila que ele reordenou em 13/12 — [`ROADMAP.md`](ROADMAP.
    modelo, já com voz** — ⚠️ pior caso escrito antes de cada clique. **Nenhum clipe mudo pago** (decisão do dono).
    **A proposta 8.7 — *um modelo, dois caminhos* — aprovada em 14/12. ✅ A A0 fechou em 14/12, e o dono escolheu
    os três: Veo 3.1 Lite, Kling 3.0 Standard e Veo 3.1** (o Wan sai mais caro a 720p e vai para a leva seguinte).
+   **✅ Em 14/12, à noite: o catálogo completo — 12 modelos, 9 ligados — e a barra de configuração do Gerar Vídeo**
+   (§10 do plano). **O próximo gesto desta frente é do dono: um clipe pago com som** (Veo 3.1 Lite, 4 s, 720p,
+   150 ⚡), com o túnel do webhook no comando. Depois: medir os 720 px, ligar o Seedance, trocar o padrão, e a V1 da Voz.
 
 7. **Frente 2 — Estilos de vídeo.** Formato × estilo como receita: **9 formatos** (POV, Selfie, Review, Comercial,
    Demonstração, Provador, React, Rotina e Unboxing) **× 4 estilos** (UGC, Editorial, Cinematográfico,
@@ -321,6 +346,7 @@ evidência que não se sobrescreve.
 | 10 | **Duas perguntas para a frente de Publicação (a última da fila desde 13/12), antes de ela abrir:** publicar **não gasta e não tem volta**; **tokens da Meta por conta não cabem em variável de ambiente**. → [`ROADMAP.md`](ROADMAP.md) §3 e §4 | dono, quando a frente abrir |
 | 12 | **O enquadramento do template Storyboard** — **o enquadramento do par Roteiro + Máquina** deixa o topo do Roteiro sob o cabeçalho numa janela de 675 px (zoom 0,82, topo em 31 px, cabeçalho de 56) — **anterior à C3**: o botão «Fluxo de Storyboard» do menu lateral, em produção, faz igual; as alturas declaradas batem com o desenho, o desvio está no zoom do `addStoryboardFlow` (`node-sidebar.tsx`). Visual, 0 ⚡. → [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md), *O que a C3 fez* | plano |
 | 13 | **Dois restos da M1 do Mapa do sistema (14/12):** **a conta logada que não é dona** deveria receber 404 em `/mapa` — provado só pelo código (`page.tsx` → `notFound()`; `owner.ts` lê qualquer erro como «não»), porque não há segunda conta para entrar; o gatilho é o mesmo do item 9. **E a lista «O que falta» aberta continua por cima quando se acende um caminho**, cobrindo os dois primeiros cartões dele. Visual, 0 ⚡ | a segunda conta · plano |
+| 14 | **O catálogo de vídeo de 14/12, sem clipe pago:** os modelos novos foram provados **sem rede** (banco, servidor, barra) — nenhum gerou um clipe de verdade. Falta: **o primeiro clipe pago com som** (150 ⚡, Veo 3.1 Lite), **medir os 720 px e a faixa de áudio** do que volta, **ligar o Seedance**, **trocar o padrão** (Kling 2.1 descontinuado na fal) e **a barra na Máquina** (A1, mexe no motorista). → [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10.5 | o dono (o clique) · plano |
 | 11 | **Backlog nomeado:** cards **Pose, Character Sheet e Produto com a foto inteira** — ✅ confirmado ao vivo em 21/11; **«transporte do envio com progresso real»** — *gatilho: quando envios acima de 5 MB virarem rotina (vídeo, Take Mode)*; **detecção de formato** (1:1, 4:5, 9:16) — na frente de formatos IG; **a resposta perdida de uma leitura não sobrevive a recarregar a página** (a leitura fica gravada e cobrada; o card não a recebe); **o custo real do Roteiro pode estar subcontado** — o adaptador de texto grava só os tokens de resposta, e o Google reporta o pensamento à parte; é só o registro do custo, não o Spark; **investigar se a trava de navegador consegue ler o perfil realmente conectado**; o envio que **nunca responde no registro** deixa 2 objetos — de propósito; saem pela varredura depois de 24 h; arquivar/ocultar na galeria; filtros e busca; o glifo ⇥ com contraste fraco; três arestas órfãs; o «Reanimar» é tudo-ou-nada; **montar duas vezes o mesmo roteiro faz DOIS filmes idênticos**; **uma leitura de carteira que falha vira «você tem 0 ⚡»** — **mente sobre dinheiro** *(a leitura de produto já não faz isso; os outros caminhos, sim)*; **os outros `<dialog>`** com o buraco do `nowheel`; re-semear o canvas quando o HMR cria um store vazio; `edited_at` × `updated_at` em relógios diferentes; **`nanoid` < 3.3.18** (1 alta do `npm audit`, transitiva do Next 16.3.0); **a sonda de chaves na TELA**; o cadastro com confirmação por e-mail no dev local precisaria da 5599 nos redirecionamentos do Supabase; o card antigo do «Projeto teste Foto da Blusa» guarda como Nome o rótulo do arquivo, gravado antes da F1. | plano |
 
 ---

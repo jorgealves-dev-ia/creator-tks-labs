@@ -17,6 +17,7 @@ import { findVideoProvider } from "@/lib/providers/registry";
 import { ProviderError, providerErrorDetail } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { defaultResolution, findVideoOption, type VideoOption } from "@/lib/video/video-options";
 
 /**
  * Enfileirar um vídeo — docs/nodes-geracao.md, frente de vídeo.
@@ -59,6 +60,12 @@ const requestSchema = z.object({
   modelId: z.uuid(),
   sourceAssetId: z.uuid(),
   durationSeconds: z.number().int().positive().max(600),
+  /** A resolução escolhida. Ausente = a padrão do modelo (a menor a partir de 720p). */
+  resolution: z.string().regex(/^[A-Za-z0-9.]{1,16}$/).optional(),
+  /** O som nativo do modelo. Ausente = desligado. */
+  withAudio: z.boolean().default(false),
+  /** A proporção escolhida. Ausente ou nula = a da imagem de partida. */
+  aspectRatio: z.string().regex(/^\d{1,2}:\d{1,2}$/).nullish(),
   /** A ficha de cena, quando o pedido vem da Máquina de Storyboard. */
   scene: z.object({ id: z.uuid() }).nullish(),
 });
@@ -114,7 +121,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const { data: model } = await supabase
     .from("ai_models")
     .select(
-      "id, slug, enabled, capabilities, ai_providers (slug, env_var_name, enabled), ai_model_video_prices (duration_seconds, resolution, sparks, sort_order)",
+      "id, slug, enabled, capabilities, aspect_ratios, ai_providers (slug, env_var_name, enabled), ai_model_video_prices (duration_seconds, resolution, with_audio, sparks, sort_order)",
     )
     .eq("id", request.modelId)
     .maybeSingle();
@@ -137,17 +144,37 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     return fail("not_configured");
   }
 
-  // 2b. O preço **desta duração**, do catálogo — e com ele a resolução, que no
-  //     Kling não é parâmetro da API: é propriedade do endpoint. Enquanto um
-  //     modelo tiver uma linha só por duração, quem escolhe é o catálogo; no dia
-  //     em que houver duas, o node ganha um seletor e o pedido passa a nomeá-la.
-  const priced = (model.ai_model_video_prices ?? [])
-    .filter((price) => price.duration_seconds === request.durationSeconds)
-    .sort((a, b) => a.sort_order - b.sort_order);
-
-  const price = priced[0];
+  // 2b. O preço **desta escolha** — duração, resolução, som —, do catálogo. Tem
+  //     de ser UMA linha, e a função que a procura aqui é a mesma que a tela usou
+  //     para mostrar o preço sob o botão (`video-options`). Sem resolução no
+  //     pedido (a Máquina), vale a padrão do modelo. Nada é "aproximado" no
+  //     servidor: escolha que o catálogo não vende é recusada, nunca trocada.
+  //     (Era "a primeira linha da duração, pelo sort_order" até 14/12/2026 —
+  //     certo enquanto havia uma linha só por duração.)
+  const options: VideoOption[] = (model.ai_model_video_prices ?? []).map((row) => ({
+    seconds: row.duration_seconds,
+    resolution: row.resolution,
+    withAudio: row.with_audio,
+    sparks: row.sparks,
+  }));
+  const resolution = request.resolution ?? defaultResolution(options);
+  const price =
+    resolution === null
+      ? null
+      : findVideoOption(options, {
+          seconds: request.durationSeconds,
+          resolution,
+          withAudio: request.withAudio,
+        });
 
   if (!price) return fail("unsupported_duration");
+
+  // 2c. A proporção escolhida tem de estar na lista do modelo. Nula = a da imagem.
+  const aspectRatio = request.aspectRatio ?? null;
+
+  if (aspectRatio !== null && !(model.aspect_ratios ?? []).includes(aspectRatio)) {
+    return fail("invalid");
+  }
 
   // 3. A menção. Recusada aqui, que é antes do saldo, antes da tradução e antes
   //    do provedor — **zero Spark, e não "quase zero"**.
@@ -221,6 +248,8 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       fonte_asset_id: request.sourceAssetId,
       duracao_segundos: request.durationSeconds,
       resolucao: price.resolution,
+      som_nativo: price.withAudio,
+      proporcao: aspectRatio ?? "da imagem",
       endpoint: model.slug,
       // A auditoria bilíngue da invariante 13 ganha a procedência da ficha
       // quando o pedido vem da Máquina: qual cena, e o que a ficha dizia ao
@@ -240,15 +269,18 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       p_node_id: request.nodeId,
       p_duration_seconds: request.durationSeconds,
       p_resolution: price.resolution,
+      p_with_audio: price.withAudio,
       p_prompt_user_pt: scenePt === "" ? undefined : scenePt,
       p_prompt_compiled: promptCompiled,
       p_params: {
         source_asset_id: request.sourceAssetId,
         prompt_pt: scenePt,
+        aspect_ratio: aspectRatio,
       },
       p_summary: {
         duracao_segundos: request.durationSeconds,
         resolucao: price.resolution,
+        som_nativo: price.withAudio,
         cena_origem: promptCompiled.structure.cena_origem,
       },
       p_scene_id: request.scene?.id ?? undefined,
@@ -273,6 +305,9 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
         prompt: sceneEn,
         image: sourceImage,
         durationSeconds: request.durationSeconds,
+        resolution: price.resolution,
+        withAudio: price.withAudio,
+        aspectRatio,
       },
       webhookUrl,
     });

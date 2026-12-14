@@ -8366,3 +8366,64 @@ para um clipe que já existe — é o que deixa as provas pagas acontecerem sobr
 **A lição para mim** (guardada na memória): não propor regra de restrição de uso que o dono não pediu. As travas de
 **dinheiro** e de **segurança** continuam — elas protegem; uma regra de uso preventiva bloqueia trabalho que ele precisa
 entregar a cliente.
+
+### 14/12/2026 — ✅ A V0 da Voz: a ElevenLabs pela fal só fala, e a sincronia do Kling recusa os nossos clipes por 4 pixels
+
+**O que se leu** (busca de modelos da fal e as páginas em texto, cópias em `scratchpad\v0-voz\paginas\`; os clipes com
+`ffprobe`). **Três achados que mudam o plano:**
+
+1. **A ElevenLabs pela fal não clona nem cria voz** — são 17 rotas, todas de fala, música, efeito, dublagem ou
+   transcrição. Clonar com a ElevenLabs é pelo caminho direto; pela fal, a clonagem é da **MiniMax** (US$ 1,50). E o
+   «clone some em 7 dias» que o plano citava **é da MiniMax**, e só vale até o primeiro uso.
+2. **A sincronia do Kling, a que a A0 escolheu, recusaria os nossos clipes verticais:** eles têm **716 px** de largura,
+   e ela pede **720 a 1920**. E os «5 s» do Kling 2.1 duram **5,04 s**, que ela cobra em blocos de 5 s **para cima** —
+   **10 s, 105 ⚡**, o dobro do calculado. **A VEED** (US$ 0,40 por minuto, ~25 ⚡ por clipe, sem limite declarado) vira a
+   recomendada — pergunta 8.7 ao dono. **R1:** a página não diz se o minuto é proporcional; o pior caso escrito antes do
+   primeiro clique é o minuto cheio, 300 ⚡.
+3. **Os nossos clipes não têm faixa de áudio** — a montagem vai precisar dar silêncio às cenas mudas de um filme falado.
+
+**E um achado de leitura:** a **Eleven v4** existe na fal (US$ 0,08 por mil caracteres, mais barata que a v3), numa rota
+sem o `fal-ai/` na frente — por isso a A0, que adivinhava rotas, não a achou. **A busca de modelos da fal**
+(`api.fal.ai/v1/models?q=`) é a fonte certa para «o que existe»; adivinhar rota não prova ausência.
+
+### 14/12/2026 — O catálogo de vídeo completo: 12 modelos, linha → versão, e tudo escolhido antes do clique
+
+**O pedido.** O dono recusou a recomendação da V0 (trocar a sincronia do Kling pela VEED por causa dos 716 px) e
+mandou o contrário: **adaptar o motor** — *«a gente ajusta então para ter 720, é só ajustar o motor»* —, pôr **toda a
+configuração antes de gerar** (qualidade, proporção, duração), implementar **todas as linhas** (Kling, Seedance, Veo)
+com a **versão escolhível dentro de cada uma**, olhar Higgsfield e Magnific **e fazer melhor**. No meio do trabalho,
+enxugou: **só os mais recentes e melhores** — 22 páginas lidas, 12 modelos cadastrados.
+
+**O que se decidiu no desenho, e por quê.**
+
+- **O som do modelo é dimensão de preço** (`ai_model_video_prices.with_audio`), e não um multiplicador no código: o
+  Kling 3.0 e o Veo cobram mais com som, o Seedance cobra igual — só uma linha de catálogo por combinação diz a verdade
+  para os três, e o invariante 6 não deixa o preço morar fora do banco.
+- **`generate_audio` vai sempre por extenso no pedido.** Os três provedores ligam o som quando o campo falta; calar
+  o campo seria cobrar «mudo» e pagar «com som».
+- **O padrão nunca fica abaixo de 720p** e nasce mudo: 720 px é o piso da sincronia do Kling, e o som é escolha de quem
+  clica. No Kling 4.5 Preview, que não vende 720p, o padrão **sobe** para 1080p.
+- **O preço é a linha exata ou recusa.** O servidor não «aproxima» duração nem qualidade: combinação que o catálogo
+  não vende volta como recusa, antes de qualquer ida ao provedor. Quem reencaixa uma escolha guardada é a tela, à
+  vista de quem clica.
+- **Uma forma de pedido por família de rota**, no adaptador da fal: cada linha tem os seus nomes de campo e o seu
+  tipo de duração (número, texto, `"4s"`). Família desconhecida cai na forma antiga e **recusa** som e proporção em
+  vez de ignorá-los.
+- **A Máquina fica como estava** — modelo padrão, 720p, muda. O `machine-node.tsx` (o motorista) não foi tocado; a
+  barra na Máquina é a A1, com as simulações da R2.
+
+**Achado no caminho: o Roteiro lia as durações de todo modelo ligado.** Com um modelo só, era a mesma coisa que «o
+modelo da Máquina»; com nove, o Roteiro escreveria cenas de 3, 4, 8 ou 30 s que o Kling 2.1 (só 5 s) não anima.
+Consertado: Roteiro e Máquina leem o mesmo modelo, por `src/lib/video/machine-model.ts`.
+
+**⚠️ Ordem errada minha, registrada:** os 8 modelos de Kling e Veo foram **ligados no banco antes de o código novo
+estar no site**. O dono tinha aprovado ligar; o que faltou foi dizer a ele que, até publicar, o site (código antigo)
+mostraria modelos que não sabe pedir — manda `image_url` onde o Kling novo quer `start_image_url` e `"4"` onde o Veo
+quer `"4s"` — e teria o Roteiro escrevendo durações erradas. **A lição: ligar modelo é o último passo, depois do
+código que o entende estar publicado** — o mesmo motivo por que o Seedance ficou desligado.
+
+**As provas, 0 ⚡:** banco de ensaio 38 de 38; a ação de servidor inteira, com o SDK da fal e rede falsa, 37 de 37; a
+barra desenhada a partir do catálogo, 20 de 20 (`scratchpad\evidencias\catalogo-a3\`). **E na tela**, no Chrome do perfil «Jorge Alves -
+DevIA», porta 5599, sem clicar em Gerar: 12 combinações, o preço no botão igual ao do catálogo nas 12. Produção: 17 → 25 modelos,
+26 → 661 preços de vídeo, ledger 116 lançamentos e 3.095 nos dois lados, antes e depois. **Aberto: o primeiro clipe
+pago, com som** — é ele que prova o pedido de verdade, o preço cobrado e os 720 px.

@@ -27,9 +27,14 @@ import {
  *
  * O critério de prova, escrito para poder ser cobrado: **acrescentar um segundo
  * modelo da fal é uma linha em `ai_models` mais, no máximo, uma entrada em
- * `ENDPOINT_OVERRIDES` — nunca uma mudança no motor.** Hoje esse mapa está
- * vazio, e isso não é falta de conteúdo: é a afirmação de que o contrato padrão
- * da fal para image-to-video cobre o Kling inteiro.
+ * `ENDPOINT_OVERRIDES` — nunca uma mudança no motor.**
+ *
+ * Em 14/12/2026 o catálogo abriu (Kling 3 e 4, Seedance, Veo) e a afirmação de
+ * agosto — "o contrato padrão cobre o Kling inteiro" — deixou de valer: cada
+ * geração de modelo tem o seu pedido. Eles moram em `REQUEST_SHAPES`, logo
+ * abaixo, por **prefixo de rota** — uma família, uma entrada —, e o critério de
+ * prova continua o mesmo: modelo novo de uma família conhecida é uma linha no
+ * catálogo e nada aqui.
  *
  * O identificador do endpoint também não é decidido aqui. Ele vem de
  * `ai_models.slug`, que para a fal **é a própria rota** — o que faz o catálogo
@@ -56,16 +61,124 @@ const PROVIDER_SLUG = "fal";
  * **`duration` é string.** Mandar o número 5 é o tipo de erro que passa no
  * TypeScript, passa no lint, e volta como 422 do provedor depois do clique.
  */
-function defaultImageToVideoInput(input: {
-  prompt: string;
-  imageDataUri: string;
-  durationSeconds: number;
-}): Record<string, unknown> {
+function defaultImageToVideoInput(input: VideoRequestParts): Record<string, unknown> {
+  // O contrato padrão não tem chave de som nem de proporção. Pedir uma das duas
+  // a um modelo que não sabe recebê-la entregaria OUTRO clipe pelo preço deste —
+  // então o pedido é recusado aqui, antes de sair, em vez de ser ignorado.
+  if (input.withAudio || input.aspectRatio !== null) {
+    throw new ProviderError("provider", "this model takes neither native sound nor an aspect ratio");
+  }
+
   return {
     prompt: input.prompt,
     image_url: input.imageDataUri,
     duration: String(input.durationSeconds),
   };
+}
+
+/** What every request builder receives — the catalogue's choice, already validated upstream. */
+type VideoRequestParts = {
+  prompt: string;
+  imageDataUri: string;
+  durationSeconds: number;
+  resolution: string;
+  withAudio: boolean;
+  aspectRatio: string | null;
+};
+
+/**
+ * O pedido de cada família de modelo, lido da página de cada um em 14/12/2026
+ * (scratchpad\a3-fonte\paginas). As diferenças que custam dinheiro ou um 422:
+ *
+ *   família      imagem             duração        resolução   som
+ *   Kling 4.x    start_image_url    INTEIRO        sim         não tem
+ *   Kling 3.0    start_image_url    string "5"     não (fixa)  generate_audio, padrão LIGADO
+ *   Seedance     image_url          string "5"     sim         generate_audio, padrão LIGADO
+ *   Veo 3.x      image_url          string "8s"    sim         generate_audio, padrão LIGADO
+ *
+ * **`generate_audio` vai SEMPRE por extenso** onde existe. Nos três o provedor
+ * liga o som quando o campo falta, e no Kling e no Veo com som custa mais:
+ * omitir o campo compraria o clipe caro cobrando do usuário o barato.
+ *
+ * `aspect_ratio` só sai quando a pessoa escolheu uma proporção. Sem ele, o
+ * modelo segue a imagem — que é o que imagem-para-vídeo faz sozinho.
+ */
+const REQUEST_SHAPES: readonly {
+  /** The route prefix a family shares. First match wins. */
+  prefix: string;
+  buildInput: (input: VideoRequestParts) => Record<string, unknown>;
+}[] = [
+  {
+    prefix: "kling/v4",
+    buildInput: (input) => {
+      refuseUnsupported(input, { sound: false, aspectRatio: false });
+
+      return {
+        prompt: input.prompt,
+        start_image_url: input.imageDataUri,
+        duration: input.durationSeconds,
+        resolution: input.resolution,
+      };
+    },
+  },
+  {
+    prefix: "fal-ai/kling-video/v3/",
+    buildInput: (input) => {
+      refuseUnsupported(input, { sound: true, aspectRatio: false });
+
+      return {
+        prompt: input.prompt,
+        start_image_url: input.imageDataUri,
+        duration: String(input.durationSeconds),
+        generate_audio: input.withAudio,
+      };
+    },
+  },
+  {
+    prefix: "bytedance/seedance-",
+    buildInput: (input) => ({
+      prompt: input.prompt,
+      image_url: input.imageDataUri,
+      duration: String(input.durationSeconds),
+      resolution: input.resolution,
+      generate_audio: input.withAudio,
+      ...(input.aspectRatio !== null ? { aspect_ratio: input.aspectRatio } : {}),
+    }),
+  },
+  {
+    prefix: "fal-ai/veo3",
+    buildInput: (input) => ({
+      prompt: input.prompt,
+      image_url: input.imageDataUri,
+      duration: `${input.durationSeconds}s`,
+      resolution: input.resolution,
+      generate_audio: input.withAudio,
+      ...(input.aspectRatio !== null ? { aspect_ratio: input.aspectRatio } : {}),
+    }),
+  },
+];
+
+/** A choice the family cannot carry is refused before the request leaves — never dropped in silence. */
+function refuseUnsupported(
+  input: VideoRequestParts,
+  supports: { sound: boolean; aspectRatio: boolean },
+): void {
+  if (input.withAudio && !supports.sound) {
+    throw new ProviderError("provider", "this model has no native sound");
+  }
+
+  if (input.aspectRatio !== null && !supports.aspectRatio) {
+    throw new ProviderError("provider", "this model follows the image's aspect ratio");
+  }
+}
+
+/** The builder for a route: an exact override, then its family, then the standard contract. */
+function requestBuilderFor(slug: string): (input: VideoRequestParts) => Record<string, unknown> {
+  return (
+    ENDPOINT_OVERRIDES[slug]?.buildInput ??
+    REQUEST_SHAPES.find((shape) => slug.startsWith(shape.prefix))?.buildInput ??
+    defaultImageToVideoInput
+  );
 }
 
 /**
@@ -79,11 +192,7 @@ function defaultImageToVideoInput(input: {
 const ENDPOINT_OVERRIDES: Record<
   string,
   {
-    buildInput?: (input: {
-      prompt: string;
-      imageDataUri: string;
-      durationSeconds: number;
-    }) => Record<string, unknown>;
+    buildInput?: (input: VideoRequestParts) => Record<string, unknown>;
     readVideoUrl?: (payload: unknown) => string | null;
   }
 > = {};
@@ -92,8 +201,7 @@ export const falVideoProvider: VideoGenerationProvider = {
   slug: PROVIDER_SLUG,
 
   async submitVideo({ model, input, webhookUrl }): Promise<VideoSubmission> {
-    const override = ENDPOINT_OVERRIDES[model.slug];
-    const build = override?.buildInput ?? defaultImageToVideoInput;
+    const build = requestBuilderFor(model.slug);
 
     // A imagem viaja **dentro do corpo**, como data URI. É o que mantém o bucket
     // `assets` privado: entregar uma URL assinada publicaria, ainda que por uma
@@ -107,6 +215,9 @@ export const falVideoProvider: VideoGenerationProvider = {
         prompt: input.prompt,
         imageDataUri,
         durationSeconds: input.durationSeconds,
+        resolution: input.resolution,
+        withAudio: input.withAudio,
+        aspectRatio: input.aspectRatio,
       }),
       webhookUrl,
     });
@@ -215,6 +326,11 @@ function describe(payload: unknown): string {
 }
 
 /** Exposto só para o harness de sabotagem. */
-export const FAL_ADAPTER_INTERNALS = { readVideoUrl, looksRefused, defaultImageToVideoInput };
+export const FAL_ADAPTER_INTERNALS = {
+  readVideoUrl,
+  looksRefused,
+  defaultImageToVideoInput,
+  requestBuilderFor,
+};
 
 export { ProviderError };

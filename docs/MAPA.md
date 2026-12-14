@@ -25,13 +25,13 @@
 | [Mapa do sistema](#mapa) | 🟡 parcial | O ponto «ligado agora», lido do banco (M2) · «O que falta» ligado à ordem da fila do ROADMAP (M3) · A lista «O que falta» aberta cobre os primeiros cartões de um caminho aceso |
 | [Input de Produto](#input-produto) | ✅ feito | A blusa VESTIDA pela personagem — aberta, sem clique marcado |
 | [Personagem (@)](#personagem) | ✅ feito | A voz da personagem (identidade de voz na ficha) — frente de Voz |
-| [Gerar Vídeo](#gerar-video) | 🟡 parcial | Escolher o modelo, a duração e a resolução (A1) · Os três modelos novos estão cadastrados desligados — esperam a voz · Som e voz |
+| [Gerar Vídeo](#gerar-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
 | [Máquina](#maquina) | 🟡 parcial | Escolher o modelo de vídeo na Máquina (A1) · A pergunta 0.3 — a aba escondida |
 | [Modelos de imagem](#modelos-imagem) | 🟡 parcial | Os geradores de imagem da fal (A4) · GPT Image 2 direto, depois · Grok por último (chave da xAI) |
-| [Modelos de vídeo](#modelos-video) | 🟡 parcial | A entrada de pedido de cada modelo novo (A2) · O clique pago com voz, um por modelo · A leva seguinte — Wan e outros (A3) |
+| [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · Ligar o Seedance quando o código novo estiver no site · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan e outros (A3) |
 | [Famílias de modelo](#familias) | 🟡 parcial | A escolha do caminho na tela (A5) |
 | [Formatos por canal](#presets) | 🟡 parcial | O pixel do canal (nada sai em 1080 × 1350) · TikTok Shop, Pinterest, capas, banners, anúncios |
-| [Voz](#voz) | ⏳ na fila | A leitura da fonte — as vozes e a clonagem pela fal (V0) · A fala vira áudio, com a lista de vozes (V1) · A seção «Voz» na ficha (V2) · Clonar uma voz (V5) · A ElevenLabs direto, com a chave do dono (V6) |
+| [Voz](#voz) | ⏳ na fila | A fala vira áudio, com a lista de vozes (V1) · A seção «Voz» na ficha (V2) · Clonar uma voz (V5) · A ElevenLabs direto, com a chave do dono (V6) |
 | [Sincronia labial 📌](#sincronia-labial) | ⏳ na fila | «Voz e fala» no Gerar Vídeo e «Dar voz» no Resultado (V3) · A etapa na Máquina (V4) · A montagem junta cena com som e cena sem som — hoje recusa (V4) |
 | [Avatar falante](#avatar) | ◌ projeção | — |
 | [Motion Control 📌](#motion-control) | ◌ projeção | — |
@@ -379,17 +379,17 @@
 
 **Como usar.** Ligar um Resultado como quadro inicial, escrever o movimento, conferir o custo e gerar.
 
-- Hoje: um modelo (Kling 2.1), 5 s, 720p, mudo.
+- Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.
 - O túnel do webhook vive no comando, nunca no arquivo.
 
 **Falta:**
-- Escolher o modelo, a duração e a resolução (A1)
-- Os três modelos novos estão cadastrados desligados — esperam a voz
-- Som e voz
+- O primeiro clipe pago de um modelo novo, com som
+- A mesma configuração na Máquina (A1)
+- «Voz e fala»: a voz escolhida no bloco (V3)
 
 **Ligações:** ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
 
-**Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/use-video-catalog.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
+**Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
 
 **Banco:** `generations` · `submit_video_generation` · `attach_video_job` · `ai_model_video_prices`
 
@@ -816,7 +816,7 @@
 
 *Enfileira o vídeo — ainda sem débito* · camadas: Dinheiro, Por dentro
 
-**O que é.** Cria a geração de vídeo como `queued`, conferindo o modelo ligado (VD003), o preço da duração e resolução (VD004), o cliente e o fluxo. Não debita: o débito é na entrega.
+**O que é.** Cria a geração de vídeo como `queued`, conferindo o modelo ligado (VD003), o preço da duração, resolução e som (VD004), o cliente e o fluxo. Não debita: o débito é na entrega.
 
 **Como usar.** Chamada pela rota de vídeo e pelo motorista.
 
@@ -883,22 +883,23 @@
 <a id="modelos-video"></a>
 ### Modelos de vídeo — 🟡 parcial
 
-*1 ligado · 3 cadastrados desligados* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+*12 em três linhas · 9 ligados* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
 
-**O que é.** Kling 2.1 (ligado, padrão, 5 s, 210 ⚡) e, desde 14/12, Veo 3.1 Lite, Kling 3.0 Standard e Veo 3.1 — desligados, com 25 preços mudos, de 90 a 1.190 ⚡.
+**O que é.** Doze modelos em três linhas, só os mais recentes: Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0). 661 preços por duração × qualidade × som, de 90 a 40.990 ⚡. Ligados desde 14/12: Kling e Veo; o padrão ainda é o Kling 2.1.
 
-**Como usar.** Ligar um modelo é uma migration pequena, no dia do teste pago com voz.
+**Como usar.** Ligar ou desligar um modelo é um SQL de uma linha, dito antes. Modelo novo: migration com os preços + a forma do pedido no adaptador da fal.
 
 - Desligado: não aparece na tela e o banco recusa (VD003).
 
 **Falta:**
-- A entrada de pedido de cada modelo novo (A2)
-- O clique pago com voz, um por modelo
+- O primeiro clipe pago de um modelo novo, com som
+- Ligar o Seedance quando o código novo estiver no site
+- Trocar o padrão — o Kling 2.1 está descontinuado na fal
 - A leva seguinte — Wan e outros (A3)
 
 **Ligações:** ← **fal** (oferece) · ← **Famílias de modelo** (agrupa os caminhos) · → **submit_video_generation** (ligado? que preço?) · → **Roteiro** (as durações)
 
-**Código:** `src/lib/ai/catalog.ts` · `supabase/migrations/20261214132021_tres_videos_desligados.sql`
+**Código:** `src/lib/ai/catalog.ts` · `src/lib/video/video-options.ts` · `src/lib/video/machine-model.ts` · `src/lib/providers/fal.ts` · `supabase/migrations/20261214132021_tres_videos_desligados.sql` · `supabase/migrations/20261214182206_catalogo_video_completo.sql`
 
 **Banco:** `ai_models` · `ai_model_video_prices` · `enforce_video_price_capability`
 
@@ -1014,7 +1015,6 @@
 - Antes dos testes pagos de vídeo: nenhum clipe mudo pago (decisão do dono, 14/12).
 
 **Falta:**
-- A leitura da fonte — as vozes e a clonagem pela fal (V0)
 - A fala vira áudio, com a lista de vozes (V1)
 - A seção «Voz» na ficha (V2)
 - Clonar uma voz (V5)
@@ -1029,7 +1029,7 @@
 
 *A boca acompanha a fala* · camadas: Futuro · frente: [`docs/plano-voz.md`](plano-voz.md)
 
-**O que é.** Vídeo + áudio → a boca mexendo com a fala. Candidato lido: Kling LipSync, 55 ⚡ por bloco de 5 s, 720p ou 1080p.
+**O que é.** Vídeo + áudio → a boca mexendo com a fala. Decisão do dono (14/12): a sincronia do Kling — 55 ⚡ por bloco de 5 s, lado de 720 a 1920 px. Os clipes antigos (716 px) não servem; o motor passou a pedir 720p ou mais.
 
 **Como usar.** —
 

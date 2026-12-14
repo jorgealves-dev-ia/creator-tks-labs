@@ -1105,9 +1105,30 @@ export const t = {
     configTitle: "Configuração",
     modelLabel: "Modelo",
     durationLabel: "Duração",
-    /** Uma opção só, e ela vem do catálogo — ver a migration da Fase 1. */
-    durationFixedHint:
-      "Nesta versão o clipe é de 5 segundos. Outras durações chegam pelo catálogo, sem atualização da tela.",
+    /**
+     * A configuração do clipe — modelo, qualidade, duração, proporção e som.
+     * Tudo o que aparece ali vem do catálogo; estes são só os nomes das escolhas.
+     */
+    config: {
+      loading: "Carregando os modelos…",
+      modelLabel: "Modelo",
+      versionLabel: "Versão",
+      fromPrice: "a partir de",
+      resolutionLabel: "Qualidade",
+      durationLabel: "Duração",
+      secondsWord: "segundos",
+      aspectLabel: "Proporção",
+      aspectFromImage: "Da imagem",
+      aspectFixedHint: "Este modelo segue a proporção da imagem de partida.",
+      soundLabel: "Som do modelo",
+      soundOn: "Ligado — o modelo gera o som da cena",
+      soundOff: "Desligado — o clipe sai sem som",
+      soundUnavailable: "Este modelo gera o clipe sem som",
+      soundSamePrice: "mesmo preço",
+      soundHint: "É o som ambiente que o próprio modelo cria. A voz da personagem é outra etapa.",
+      summarySound: "com som",
+      summarySilent: "sem som",
+    },
     stillTitle: "Imagem de partida",
     stillEmpty: "Conecte uma imagem",
     stillEmptyHint:
@@ -1127,7 +1148,7 @@ export const t = {
     mentionRefused:
       "Neste bloco a personagem entra pela imagem, não pelo @. Tire a menção do texto — o vídeo já começa no rosto que você conectou.",
     generate: "Gerar Vídeo",
-    generatingHint: "Um clipe de 5 segundos leva de 1 a 3 minutos. Pode fechar a aba: o resultado fica salvo.",
+    generatingHint: "Um clipe leva de 1 a 5 minutos, conforme o modelo e a duração. Pode fechar a aba: o resultado fica salvo.",
     costWillPrefix: "Custará",
     balanceLabel: "Saldo",
     resultTitle: "Resultado",

@@ -283,11 +283,11 @@
       "front": "docs/plano-catalogo-aberto.md",
       "what": "O bloco que anima uma imagem num clipe. Assíncrono: a rota enfileira, a fal devolve pelo webhook, o débito só acontece na entrega.",
       "howToUse": "Ligar um Resultado como quadro inicial, escrever o movimento, conferir o custo e gerar.",
-      "notes": ["Hoje: um modelo (Kling 2.1), 5 s, 720p, mudo.", "O túnel do webhook vive no comando, nunca no arquivo."],
-      "code": ["src/components/nodes/video-generator-node.tsx", "src/components/nodes/use-video-catalog.ts", "src/lib/generation/video-generate.ts", "src/lib/generation/video-contract.ts", "src/app/api/generations/video/route.ts"],
+      "notes": ["Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.", "O túnel do webhook vive no comando, nunca no arquivo."],
+      "code": ["src/components/nodes/video-generator-node.tsx", "src/components/nodes/use-video-catalog.ts", "src/components/nodes/video-config.tsx", "src/lib/video/video-options.ts", "src/lib/generation/video-generate.ts", "src/lib/generation/video-contract.ts", "src/app/api/generations/video/route.ts"],
       "db": ["generations", "submit_video_generation", "attach_video_job", "ai_model_video_prices"],
       "docs": [{ "file": "docs/plano-catalogo-aberto.md" }, { "file": "docs/arquitetura.md", "section": "Decisão 1" }],
-      "missing": ["Escolher o modelo, a duração e a resolução (A1)", "Os três modelos novos estão cadastrados desligados — esperam a voz", "Som e voz"]
+      "missing": ["O primeiro clipe pago de um modelo novo, com som", "A mesma configuração na Máquina (A1)", "«Voz e fala»: a voz escolhida no bloco (V3)"]
     },
     {
       "id": "continuar",
@@ -622,7 +622,7 @@
       "title": "submit_video_generation",
       "short": "Enfileira o vídeo — ainda sem débito",
       "status": "done",
-      "what": "Cria a geração de vídeo como `queued`, conferindo o modelo ligado (VD003), o preço da duração e resolução (VD004), o cliente e o fluxo. Não debita: o débito é na entrega.",
+      "what": "Cria a geração de vídeo como `queued`, conferindo o modelo ligado (VD003), o preço da duração, resolução e som (VD004), o cliente e o fluxo. Não debita: o débito é na entrega.",
       "howToUse": "Chamada pela rota de vídeo e pelo motorista.",
       "notes": [],
       "code": [],
@@ -678,16 +678,16 @@
       "zone": "catalogo",
       "layers": ["catalogo", "dinheiro"],
       "title": "Modelos de vídeo",
-      "short": "1 ligado · 3 cadastrados desligados",
+      "short": "12 em três linhas · 9 ligados",
       "status": "partial",
       "front": "docs/plano-catalogo-aberto.md",
-      "what": "Kling 2.1 (ligado, padrão, 5 s, 210 ⚡) e, desde 14/12, Veo 3.1 Lite, Kling 3.0 Standard e Veo 3.1 — desligados, com 25 preços mudos, de 90 a 1.190 ⚡.",
-      "howToUse": "Ligar um modelo é uma migration pequena, no dia do teste pago com voz.",
+      "what": "Doze modelos em três linhas, só os mais recentes: Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0). 661 preços por duração × qualidade × som, de 90 a 40.990 ⚡. Ligados desde 14/12: Kling e Veo; o padrão ainda é o Kling 2.1.",
+      "howToUse": "Ligar ou desligar um modelo é um SQL de uma linha, dito antes. Modelo novo: migration com os preços + a forma do pedido no adaptador da fal.",
       "notes": ["Desligado: não aparece na tela e o banco recusa (VD003)."],
-      "code": ["src/lib/ai/catalog.ts", "supabase/migrations/20261214132021_tres_videos_desligados.sql"],
+      "code": ["src/lib/ai/catalog.ts", "src/lib/video/video-options.ts", "src/lib/video/machine-model.ts", "src/lib/providers/fal.ts", "supabase/migrations/20261214132021_tres_videos_desligados.sql", "supabase/migrations/20261214182206_catalogo_video_completo.sql"],
       "db": ["ai_models", "ai_model_video_prices", "enforce_video_price_capability"],
       "docs": [{ "file": "docs/plano-catalogo-aberto.md" }],
-      "missing": ["A entrada de pedido de cada modelo novo (A2)", "O clique pago com voz, um por modelo", "A leva seguinte — Wan e outros (A3)"]
+      "missing": ["O primeiro clipe pago de um modelo novo, com som", "Ligar o Seedance quando o código novo estiver no site", "Trocar o padrão — o Kling 2.1 está descontinuado na fal", "A leva seguinte — Wan e outros (A3)"]
     },
     {
       "id": "modelos-texto",
@@ -776,7 +776,7 @@
       "code": [],
       "db": [],
       "docs": [{ "file": "docs/plano-voz.md" }, { "file": "docs/notas-voz.md" }, { "file": "docs/plano-catalogo-aberto.md" }],
-      "missing": ["A leitura da fonte — as vozes e a clonagem pela fal (V0)", "A fala vira áudio, com a lista de vozes (V1)", "A seção «Voz» na ficha (V2)", "Clonar uma voz (V5)", "A ElevenLabs direto, com a chave do dono (V6)"]
+      "missing": ["A fala vira áudio, com a lista de vozes (V1)", "A seção «Voz» na ficha (V2)", "Clonar uma voz (V5)", "A ElevenLabs direto, com a chave do dono (V6)"]
     },
     {
       "id": "sincronia-labial",
@@ -786,7 +786,7 @@
       "short": "A boca acompanha a fala",
       "status": "queued",
       "front": "docs/plano-voz.md",
-      "what": "Vídeo + áudio → a boca mexendo com a fala. Candidato lido: Kling LipSync, 55 ⚡ por bloco de 5 s, 720p ou 1080p.",
+      "what": "Vídeo + áudio → a boca mexendo com a fala. Decisão do dono (14/12): a sincronia do Kling — 55 ⚡ por bloco de 5 s, lado de 720 a 1920 px. Os clipes antigos (716 px) não servem; o motor passou a pedir 720p ou mais.",
       "howToUse": "—",
       "notes": ["📌 «Não pode ficar de lado» — dono, 13/12."],
       "code": [],
