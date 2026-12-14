@@ -6,15 +6,18 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 13/12/2026 — **o plano da frente 1 está escrito, esperando a conferência do dono:**
-[`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) — seis fases (A0 ler a página de cada modelo · A1 duração,
-resolução e o modelo de vídeo na Máquina · A2 os três primeiros modelos · A3 a prateleira cresce · A4 imagem · A5 o
-painel) e **seis perguntas para ele** (§8). **E o catálogo que ele mandou registrar está no
-[`ROADMAP.md`](ROADMAP.md) §2.1:** os modelos (Kling, Veo, Wan e os geradores de imagem), os **9 formatos e 4
-estilos**, e os quatro **📌 que «não podem ficar de lado» — sincronia labial com a voz da ElevenLabs, Motion
-Control, carrossel e MCP**. Mais **dois princípios que atravessam tudo** (ROADMAP §3): **à mão e por MCP**, e
-**padrões ligados à personagem, sem obrigar**. 0 ⚡, nenhuma linha de código. **Próximo: as respostas dele às seis
-perguntas; só então a A0.**
+**Última reescrita:** 14/12/2026 — **o dono aprovou o plano da frente 1** ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md))
+— «sim para as seis» —, **com três mudanças:** **nenhum clipe mudo pago — os testes pagos esperam o áudio pronto**;
+**a fal primeiro**, para vídeo e imagem, e o «direto na fonte» depois, sempre como opção; **a chave da xAI por
+último.** A ordem nova: **A0** (ler as páginas, inclusive ElevenLabs e sincronia labial) → os três modelos
+**cadastrados desligados** → **Voz e sincronia labial** → A1 → **os testes pagos, já com voz**. **E ele aprovou a
+proposta 8.7** — *um modelo, dois caminhos*: pela fal ou direto na fonte, escolhidos na tela. 0 ⚡, nenhum código.
+**Próximo: a A0 — ler a página de cada candidato.**
+
+*Antes, 13/12 —* **o plano foi escrito e o catálogo completo registrado** no [`ROADMAP.md`](ROADMAP.md) §2.1 (os
+modelos, os 9 formatos e 4 estilos, e os 📌 que «não podem ficar de lado»: sincronia labial com a ElevenLabs, Motion
+Control, carrossel e MCP), com os dois princípios no §3 — *à mão e por MCP*; *padrões ligados à personagem, sem
+obrigar*.
 
 *Antes, no mesmo dia —* **a fila mudou de régua, por decisão do dono:** o foco é a geração no dia a dia — vídeo
 primeiro, com escolha de modelo (hoje a fal tem **um** modelo cadastrado aqui) — e os estilos de vídeo; **a
@@ -49,7 +52,7 @@ card de Produto vira palavra no prompt —, e a próxima é a **C2**.*
 
 | | o que é | estado |
 |---|---|---|
-| **Catálogo aberto — vídeo primeiro** *(nova, 13/12)* | a **frente 1** da fila reordenada: mais modelos de vídeo da fal no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e som; depois, imagem e texto de outros fornecedores e o painel de modelos. **Logo atrás, a frente 2 — estilos de vídeo:** formato × estilo como receita (UGC, POV, unboxing, provador) | 📝 **plano escrito em 13/12, esperando a conferência do dono:** [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) — fases A0 a A5 e seis perguntas (§8). **Nenhuma fase executa antes do ok dele** (regra 9). O catálogo completo que ele mandou registrar está no [`ROADMAP.md`](ROADMAP.md) §2.1 |
+| **Catálogo aberto — vídeo primeiro** *(nova, 13/12)* | a **frente 1** da fila reordenada: mais modelos de vídeo da fal no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e som; depois, imagem e texto de outros fornecedores e o painel de modelos. **Logo atrás, a frente 2 — estilos de vídeo:** formato × estilo como receita (UGC, POV, unboxing, provador) | ✅ **plano aprovado em 14/12, com mudanças:** [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §8 — os testes pagos só com áudio pronto; fal primeiro; xAI por último. **A proposta 8.7 (fal ou direto) aprovada no mesmo dia; a A0 é a próxima.** O catálogo completo que ele mandou registrar está no [`ROADMAP.md`](ROADMAP.md) §2.1 |
 | **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **✅ C1 fechada em 10/12** (evidência em `scratchpad\evidencias\clientes-fluxos-c1\`). **✅ F2 fechada em 10/12.** **✅ C2 fechada em 11/12** — provada com o clique da F3 (`scratchpad\evidencias\clientes-fluxos-c2\` e `produto-diz-f3\`). **✅ C3 fechada em 13/12 — o plano inteiro fechado** (`clientes-fluxos-c3\`) |
 | **item 0** | Pose, Character Sheet e Produto com a foto inteira e a prévia local pelo seletor | ✅ **em produção desde 21/11** — `8e4b456`, deploy `READY` |
 | **F1** | a leitura de produto: o card (Nome · Fotos · Descrição · seletor · «Ler a foto · N ⚡» · o aviso de público, lista v5), a ação, o adaptador do Google, a migration e `record_product_reading` | ✅ **fechada em 23/11** — provada sem rede, na tela (21/11) e com dinheiro (23/11). **Commitada em 24/11** — `feat(produto): F1 — o card de Produto lê a foto («Ler a foto · N ⚡»)` |
@@ -116,7 +119,7 @@ modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(
 só no disco com a migration já em produção — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`docs(catalogo): o plano da frente 1 — e o catálogo completo registrado`. Se não for, o push falhou.
+`docs(catalogo): as respostas do dono — testes só com áudio, fal primeiro`. Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8
@@ -138,13 +141,13 @@ Do 6 em diante, é a fila que ele reordenou em 13/12 — [`ROADMAP.md`](ROADMAP.
 3. ~~**C2 — vários fluxos.**~~ ✅ **fechada em 11/12** — provada com o clique do passo 4.
 4. ~~**F3 — a prova viva.**~~ ✅ **fechada em 11/12** — 4 ⚡ de leitura + 75 ⚡ de imagem, no Fluxo 2. **A Frente 1 fecha.**
 5. ~~**C3 — fluxo a partir de um modelo.**~~ ✅ **fechada em 13/12** — o «+» pergunta: em branco ou Storyboard. 0 ⚡.
-6. **Frente 1 — Catálogo aberto, vídeo primeiro.** 📝 **Plano escrito em 13/12:**
-   [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md). **Espera as respostas do dono às seis perguntas do §8:**
-   os três primeiros modelos (Wan, um Kling novo, Veo 3.1); Veo e Sora pela fal ou direto; o som (entrar mudo); a
-   regra do preço (custo × 1,35); a imagem (GPT Image 2 primeiro, quais geradores da fal, a chave da xAI); e a
-   ordem. **Depois do ok:** A0 (ler a página de cada candidato, 0 ⚡) → A1 (0 ⚡, fica aberta) → A2 (⚠️ **três
-   cliques, um por modelo**, com o pior caso escrito antes — ordem de grandeza **~1.040 ⚡ da carteira e ~US$ 1,40
-   na fal**, hipótese até a A0).
+6. **Frente 1 — Catálogo aberto, vídeo primeiro.** ✅ **Plano aprovado em 14/12** —
+   [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §8. **A ordem:** A0 (ler as páginas dos vídeos, da
+   ElevenLabs na fal, da sincronia labial e do avatar — 0 ⚡) → os três modelos (Wan, um Kling novo, Veo 3.1)
+   **cadastrados desligados** — 0 ⚡ → **Voz e sincronia labial** (plano próprio) → A1 → **os testes pagos, um por
+   modelo, já com voz** — ⚠️ pior caso escrito antes de cada clique. **Nenhum clipe mudo pago** (decisão do dono).
+   **A proposta 8.7 — *um modelo, dois caminhos* — aprovada em 14/12.**
+
 7. **Frente 2 — Estilos de vídeo.** Formato × estilo como receita: **9 formatos** (POV, Selfie, Review, Comercial,
    Demonstração, Provador, React, Rotina e Unboxing) **× 4 estilos** (UGC, Editorial, Cinematográfico,
    Publicitário) — [`ROADMAP.md`](ROADMAP.md) §2.1. Plano a escrever quando os três primeiros modelos estiverem
@@ -155,9 +158,10 @@ Do 6 em diante, é a fila que ele reordenou em 13/12 — [`ROADMAP.md`](ROADMAP.
 
 ### Pendente do Jorge
 
-- **conferir o [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) e responder as seis perguntas do §8** (13/12);
-- **antes da fase A2:** conferir o saldo pré-pago da fal (R3) — os três cliques precisam caber nele —, e decidir se
-  cria a chave da xAI (Grok Imagine);
+
+- **quando a frente de Voz abrir:** criar a chave da ElevenLabs direta (é dele: regra 9 de Segurança);
+- **antes dos testes pagos com voz:** conferir o saldo pré-pago da fal (R3);
+- **a chave da xAI (Grok Imagine): por último** — decisão dele, 14/12;
 - **o aviso de público:** a frase do quadro diz o bastante? **gênero** continua na lista? — ele viu o quadro em
   23/11 e não lembrava para que servia ([`decisoes.md`](decisoes.md), 23/11);
 - **«tamanho único»** e **«one size»** — seguem na lista até ele decidir;

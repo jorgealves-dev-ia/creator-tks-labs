@@ -280,7 +280,7 @@ estacionado. A fila vive num lugar só — o §4 do ROADMAP, que toda frente atu
 seção aponta para ela em vez de copiá-la: duas listas da mesma fila são duas chances de divergir, e
 foi exatamente o que aconteceu aqui entre 16/09 e 26/09, com esta seção mostrando a ordem velha.
 
-**Em curso:** o **catálogo aberto, vídeo primeiro**, com o plano escrito em 13/12 e esperando a conferência do dono
+**Em curso:** o **catálogo aberto, vídeo primeiro**, com o plano aprovado em 14/12 — os testes pagos esperam o áudio pronto
 ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md)) — mais modelos de
 vídeo da fal, à escolha —, e começa pelo plano em `docs/`, conferido pelo dono (regra 9 do
 [`CLAUDE.md`](../CLAUDE.md)).

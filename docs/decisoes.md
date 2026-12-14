@@ -8174,3 +8174,52 @@ modelo, que é o que a fase A0 lê)*:
 - imagem: `fal.ai/learn/tools/best-text-to-image-apis-2026` · `fal.ai/flux` · `fal.ai/gpt-image-2.5` ·
   `fal.ai/models/ideogram/v4.6`;
 - voz: `fal.ai/elevenlabs` · `fal.ai/learn/tools/best-text-to-speech-apis` · `elevenlabs.io/pricing`.
+
+### 14/12/2026 — O plano da frente 1 aprovado: «sim para as seis» — mas nenhum clipe mudo pago, a fal primeiro e a xAI por último
+
+**O que aconteceu.** O dono respondeu as seis perguntas do [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) com
+«sim», e mudou três coisas. **0 ⚡, nenhuma linha de código.**
+
+**As palavras dele** *(ditadas; a pontuação é minha, e `[…]` marca o que pulei)*:
+
+> «Pode ser sim para as 6. No entanto, não faz sentido a gente testar com um modelo para gerar um vídeo, ter custo
+> para gerar um vídeo mudo. […] A gente pode fazer toda a instalação, preparar todo o sistema e todas as
+> configurações necessárias, mas a gente só vai fazer teste quando tiver o áudio pronto para poder usar.»
+
+> «Sobre a chave […] da xAI, nós não vamos criar ela agora não […]. Nós vamos deixar ela por último.»
+
+> «Vamos utilizar, inicialmente, fazer toda a configuração para utilizar os modelos disponíveis na FAL e depois a
+> gente vê quais outros modelos a gente vai trazer de fora, diretamente da fonte. […] O Eleven Labs, eu sei que a
+> gente tem alguns créditos ali gratuitos mensalmente, dá para a gente iniciar os testes, mas eu sei também que tem o
+> Eleven Labs também dentro do ecossistema lá do FAL. Então a gente pode deixar tudo preparado e aí depois a gente tem
+> a opção ali de mudar o fornecedor […]. Os modelos direto da fonte que tiverem instalado, a gente sempre vai ter a
+> opção de usar deles, ou usar diretamente no FAL.»
+
+#### O que isto decide
+
+1. **Nenhum clipe mudo pago.** Tudo se instala e configura; **os testes pagos dos modelos de vídeo esperam o áudio
+   pronto.** Consequência: **Voz e sincronia labial** — um 📌 de 13/12 — passa a vir **antes** do primeiro teste pago
+   da frente 1.
+2. **A fal primeiro**, para vídeo e imagem. O «direto na fonte» vem depois e, onde existir, **fica sempre como opção**
+   ao lado da fal.
+3. **A chave da xAI por último.**
+4. As outras respostas seguem a recomendação: Wan, um Kling novo e o Veo 3.1; o preço por custo real × 1,35; a ordem
+   reescrita pela decisão 1.
+
+#### Como o plano mudou
+
+- **Os três modelos entram desligados** (`enabled = false`). Conferido no código em 14/12: o catálogo da tela lê só os
+  ligados (`src/lib/ai/catalog.ts`), o banco recusa vídeo em modelo desligado (`VD003`) e o Roteiro só escreve as
+  durações dos ligados — **cadastrar desligado não gasta e não abre a porta da «ficha morta».**
+- **A A1, que toca o portão, é construída por último na preparação**, perto dos testes com voz. A regra 8 a deixa sem
+  commit até o primeiro clique pago; construída cedo, esperaria semanas no disco.
+- **A imagem começa pelos geradores da fal**; o GPT Image 2 direto na OpenAI vira caminho «direto na fonte».
+
+#### A proposta que ele pediu — um modelo, dois caminhos *(minha — ✅ aprovada por ele no mesmo dia: «Sim, aprovo»)*
+
+Cada caminho já é uma linha do catálogo (endereço, chave e preço próprios); **um campo novo agrupa as linhas que são o
+mesmo modelo**, e a tela mostra um modelo só, com a escolha «pela fal / direto» ao lado. **As quatro funções que cobram
+não mudam** — o preço continua por linha, e a geração grava o caminho usado. Três regras: trocar de caminho é escolha
+antes do clique (R1); falhou num caminho, o sistema **não** tenta sozinho no outro (R2 — seria resubmissão); e **a voz
+guarda por qual caminho fala**, porque voz criada numa conta pode não existir na outra — e um clone pela fal some após
+7 dias sem uso *(citado, a confirmar na A0)*. Detalhe no §8.7 do plano.

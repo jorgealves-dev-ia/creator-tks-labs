@@ -1,9 +1,12 @@
 # Catálogo aberto — vídeo primeiro: escolher o melhor modelo e o mais barato
 
-> **Status:** 📝 **PLANO ESCRITO em 13/12/2026 — esperando a conferência do dono.** Nenhuma fase executa antes
-> (regra 9 do [`CLAUDE.md`](../CLAUDE.md)). O que ele já decidiu está no §2; as **seis perguntas** que faltam, cada
-> uma com a recomendação, estão no §8.
+> **Status:** ✅ **PLANO APROVADO em 14/12/2026 — «sim para as seis», com três mudanças do dono** (§8): **nenhum
+> clipe mudo pago — os testes pagos esperam o áudio pronto**; **a fal primeiro**, para vídeo e imagem, e o «direto na
+> fonte» depois, sempre como opção; **a chave da xAI por último**. A ordem das fases mudou por isso (§8 e §9).
+> **E a proposta 8.7 — um modelo, dois caminhos, pela fal ou direto na fonte — foi aprovada por ele no mesmo dia**
+> («Sim, aprovo»). **A A0 é a próxima.**
 >
+
 > **É a frente 1 da fila de 13/12** — [`ROADMAP.md`](ROADMAP.md) §4. O porquê da fila nova e o registro do catálogo
 > completo estão em [`decisoes.md`](decisoes.md), 13/12/2026 (duas entradas).
 
@@ -140,11 +143,17 @@ essa porta **antes** de o segundo modelo existir.
    modelo no meio de um lote não muda **quantas** submissões saem nem **quais**;
 3. **na tela**, em `localhost:5599`, com o único modelo de hoje: nada muda de lugar, e o custo continua 210 ⚡.
 
-**⚠️ Fica aberta e não commitada até o primeiro clique da A2.** A A1 mexe no portão e no pedido que o motorista
+**⚠️ Fica aberta e não commitada até o primeiro clique pago — que, desde 14/12, só acontece com o áudio pronto. Por
+isso a A1 é construída por último na preparação, perto dos testes com voz (§8), e não espera semanas no disco.** A A1 mexe no portão e no pedido que o motorista
 despacha — é «onde há dinheiro» (regra 8). Foi o desenho da C2, provada pelo clique da F3: **o primeiro clipe pago da
 A2 prova as duas.**
 
-### A2 · Os três primeiros modelos de vídeo — ⚠️ um clipe pago por modelo
+### A2 · Os três primeiros modelos de vídeo — cadastrados desligados; o clipe pago espera o áudio (14/12)
+
+> **Mudou em 14/12 (resposta 8.3):** a migration cadastra os três modelos **desligados** (`enabled = false`). Modelo
+> desligado não aparece em seletor nenhum (`src/lib/ai/catalog.ts` lê só os ligados), o banco recusa vídeo nele
+> (`VD003`) e o Roteiro não escreve as durações dele (`carregarDuracoesAnimaveis` também lê só os ligados) — **nada
+> pode gastar com ele.** O clique pago de cada um acontece **com voz**, e é a mesma migration pequena que o liga.
 
 **O que muda.**
 
@@ -177,6 +186,9 @@ precisar, prova sem rede e **um** clipe pago.
 entrada, áudio de entrada — **não entra por aqui**. É Modo Take, Motion Control ou Voz, cada um com o seu plano (§7).
 
 ### A4 · Imagem — ⚠️ uma imagem paga por modelo
+
+> **Mudou em 14/12 (resposta 8.5):** primeiro os geradores **da fal**; o GPT Image 2 direto na OpenAI entra depois,
+> como caminho «direto na fonte» (§8.7). **A chave da xAI fica por último.**
 
 - **GPT Image 2, direto na OpenAI** — a chave existe. Um adapter novo (`openai.ts`) pela mesma interface do Google, e
   a migration com o **preço por tamanho**, que hoje falta (`record_generation` recusa tamanho sem preço).
@@ -248,36 +260,74 @@ Nada aqui foi esquecido: cada linha tem o seu lugar na fila do [`ROADMAP.md`](RO
 
 ---
 
-## 8. Perguntas para o dono
+## 8. As respostas do dono — 14/12/2026: «sim para as seis», com três mudanças
 
-**8.1 · Os três primeiros modelos de vídeo.** Você nomeou Kling, Veo e Wan. **Recomendo exatamente os três, um por
-faixa:** Wan (o barato), um Kling novo (o intermediário) e o Veo 3.1 (o topo). A versão exata de cada um sai da A0,
-com o preço lido.
+> «Pode ser sim para as 6. No entanto, não faz sentido a gente testar com um modelo para gerar um vídeo, ter custo
+> para gerar um vídeo mudo. […] A gente pode fazer toda a instalação, preparar todo o sistema e todas as
+> configurações necessárias, mas a gente só vai fazer teste quando tiver o áudio pronto para poder usar.»
 
-**8.2 · Veo e Sora: pela fal ou direto no Google e na OpenAI?** A regra da casa (Decisão 2 da arquitetura) diz
-*direto na fonte quando a conta de desenvolvedor é viável* — e as duas são. **Recomendo pela fal, registrando a
-exceção:** todo o caminho de vídeo que foi provado com dinheiro (fila, retorno assinado, reconciliação, o teto do
-saldo pré-pago) é o da fal, e direto cada fornecedor pediria o seu próprio caminho. A troca depois é barata: mexe só
-na camada de adapters, modelo a modelo. **Se a resposta for «direto»:** o Veo sai da primeira leva e vira fase
-própria — pelo que se sabe da API do Google (*a confirmar na documentação*), o vídeo lá é uma operação que se
-consulta, sem retorno assinado: outro caminho assíncrono, a desenhar —, e o topo da primeira leva passa a ser um
-Kling de topo.
+> «Sobre a chave […] da xAI, nós não vamos criar ela agora não […]. Nós vamos deixar ela por último.»
 
-**8.3 · O som.** **Recomendo os modelos entrarem mudos nesta frente** — o som desligado no pedido —, e a fala vir
-pela frente de Voz, com ElevenLabs e sincronia labial, para a voz ser **da personagem**. É também mais barato: o som
-encarece o segundo.
+> «Vamos utilizar, inicialmente, fazer toda a configuração para utilizar os modelos disponíveis na FAL e depois a
+> gente vê quais outros modelos a gente vai trazer de fora, diretamente da fonte.»
 
-**8.4 · O preço em Sparks.** **Recomendo a regra de sempre:** custo real lido da página × 1,35, arredondado ao
-múltiplo de 5, com o câmbio fixo do código.
+> «[…] Os modelos direto da fonte que tiverem instalado, a gente sempre vai ter a opção de usar deles, ou usar
+> diretamente no FAL. Então eu preciso de ideia e sugestão da gente implementar isso da melhor forma possível.»
 
-**8.5 · A imagem.** **Recomendo o GPT Image 2 primeiro**, direto na OpenAI (a chave existe), e depois os geradores
-da fal que aceitam referência. Dois pedidos para você: **quais geradores da fal interessam** (FLUX, Seedream,
-Ideogram, Recraft, Qwen) e **se você cria a chave da xAI** para o Grok Imagine.
+| # | a pergunta de 13/12 | a resposta |
+|---|---|---|
+| 8.1 | os três primeiros modelos | ✅ **Wan** (o barato), **um Kling novo** (o intermediário), **Veo 3.1** (o topo) — as versões saem da A0 |
+| 8.2 | Veo e Sora pela fal ou direto | ✅ **pela fal** — e ele generalizou: **a fal primeiro para tudo**; o «direto na fonte» vem depois, **sempre como opção** (8.7) |
+| 8.3 | o som | ✅ entram **mudos no pedido** — **mas nenhum clipe mudo é pago para teste.** Tudo se instala e configura; **os testes pagos esperam o áudio pronto** |
+| 8.4 | o preço em Sparks | ✅ custo real × 1,35, arredondado ao múltiplo de 5 |
+| 8.5 | a imagem | **mudou:** primeiro os geradores **da fal** (quais, ele escolhe pela tabela de preços da A0); o GPT Image 2 direto na OpenAI depois; **a chave da xAI por último** |
+| 8.6 | a ordem | ✅ — reescrita abaixo, por causa da 8.3 |
 
-**8.6 · A ordem.** **Recomendo:** A0 → A1 → A2 (três modelos funcionando) → **a frente 2, Estilos de vídeo** → e só
-então A3, A4 e A5, intercaladas com **Voz e sincronia labial** e **Motion Control**, que você pediu para não ficarem
-de lado. Três modelos bem escolhidos já atendem o dia a dia; o que muda o resultado em seguida é o estilo chegar ao
-vídeo.
+### A ordem nova — a preparação vai até o fim; o primeiro gasto, só com voz
+
+| passo | o que entrega | gasta? |
+|---|---|---|
+| 1 · **A0** | ler as páginas dos vídeos **e também** da ElevenLabs na fal, da sincronia labial e do avatar — o áudio passou a vir antes do primeiro teste | 0 ⚡ |
+| 2 · **A2 preparada** | os três modelos **cadastrados desligados**, com preço e pedido; e o campo que agrupa os caminhos do mesmo modelo (8.7) | 0 ⚡ — desligado não gasta |
+| 3 · **Voz e sincronia labial** 📌 | plano próprio ([`notas-voz.md`](notas-voz.md)), com a ElevenLabs pelos dois caminhos | os primeiros testes de voz podem sair dos **créditos grátis do mês** da ElevenLabs, direto |
+| 4 · **A1** | duração, resolução e o modelo de vídeo na Máquina — construída perto do teste, para não esperar semanas sem commit | 0 ⚡, fica aberta até o passo 5 |
+| 5 · **Os testes pagos** | cada modelo de vídeo testado **uma vez, já com voz** — o clique que liga o modelo e fecha a A1 e a A2 | ⚠️ sim — pior caso escrito antes de cada clique |
+| 6 · depois | Estilos de vídeo (frente 2) · A3 · A4 (fal primeiro) · A5, com a escolha do caminho | — |
+
+### 8.7 · Um modelo, dois caminhos — ✅ aprovada pelo dono em 14/12 («Sim, aprovo»)
+
+**O pedido:** o mesmo modelo (Veo 3.1, Eleven v3, Nano Banana 2…) pode chegar por dois caminhos — **pela fal** ou
+**direto na fonte** —, e ele quer sempre poder escolher.
+
+**A proposta, em uma frase:** *cada caminho é uma linha do catálogo, e um campo novo diz «estas linhas são o mesmo
+modelo»; a tela mostra um modelo só, com a escolha do caminho ao lado.*
+
+- **Por que cada caminho é uma linha.** Já é assim hoje: cada linha de `ai_models` tem fornecedor, endereço, chave e
+  preço próprios — e os dois caminhos do mesmo modelo têm endereço, chave e preço diferentes. Separar «modelo» de
+  «caminho» em tabelas novas obrigaria a reescrever as quatro funções que cobram; **agrupar não muda nenhuma.**
+- **O que muda:** uma coluna de família em `ai_models` (por exemplo, `veo-3.1`), por migration, sem tocar no
+  dinheiro; e a tela agrupa — *«Veo 3.1 · pela fal 595 ⚡ · direto no Google —»*.
+- **O caminho padrão de cada modelo** se escolhe no painel (A5). **Caminho sem chave configurada aparece apagado**, com
+  o motivo — é o booleano «configurado» que já existe (invariante 11).
+- **O histórico fica exato:** a geração grava a linha usada, então sempre se sabe por qual caminho saiu e quanto
+  custou.
+
+**Três regras que a proposta traz** — as duas primeiras vêm das travas de dinheiro:
+
+1. **Trocar de caminho é escolha antes do clique**, com o preço daquele caminho na tela (R1). Nunca automática.
+2. **Se um caminho falhar, o sistema não tenta sozinho pelo outro** — seria resubmissão automática, o que a R2
+   proíbe. Ele mostra o erro e oferece o outro caminho, com o preço.
+3. **A voz tem dono de conta.** Uma voz criada direto na ElevenLabs mora naquela conta e pode não existir pela fal; e
+   um clone de voz feito pela fal **some depois de 7 dias sem uso** *(citado num guia da fal, a confirmar na A0)*.
+   Como *voz é identidade*, **a voz da personagem guarda por qual caminho ela fala**. As vozes prontas da biblioteca
+   da ElevenLabs talvez funcionem pelos dois — a A0 confirma.
+
+**O que fica para depois, por quê:** vídeo direto na fonte (o Veo no Google) não tem o retorno assinado da fal — pede
+outro jeito de esperar o vídeo ficar pronto. Por isso a fal vem primeiro, como ele decidiu, e o caminho direto de
+vídeo é fase própria quando chegar a vez.
+
+**A chave da ElevenLabs direta é do dono** (regra 9 de Segurança): ele cria na conta dele e põe no `.env.local` e na
+Vercel quando a frente de Voz abrir.
 
 ---
 
@@ -285,9 +335,10 @@ vídeo.
 
 | fase | o que entrega | status |
 |---|---|---|
-| A0 | a tabela «candidatos lidos», com o preço de cada um | ⏳ espera o plano aprovado |
-| A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | ⏳ |
-| A2 | os três primeiros modelos de vídeo | ⏳ |
+| A0 | a tabela «candidatos lidos» — vídeo, ElevenLabs, sincronia labial e avatar —, com o preço de cada um | ⏳ **próxima** — plano aprovado em 14/12 |
+| A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | ⏳ construída perto dos testes com voz (§8) |
+| A2 | os três primeiros modelos de vídeo, **cadastrados desligados**; ligados no teste com voz | ⏳ |
 | A3 | a prateleira de vídeo cresce | ⏳ |
-| A4 | imagem — GPT Image 2 e os geradores da fal | ⏳ |
-| A5 | o painel de modelos | ⏳ |
+| A4 | imagem — **os geradores da fal primeiro**; GPT Image 2 direto depois; xAI por último | ⏳ |
+
+| A5 | o painel de modelos — com a escolha do caminho, fal ou direto (8.7) | ⏳ |
