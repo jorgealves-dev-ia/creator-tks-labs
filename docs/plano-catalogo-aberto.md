@@ -211,6 +211,16 @@ A2 prova as duas.**
 > desligado não aparece em seletor nenhum (`src/lib/ai/catalog.ts` lê só os ligados), o banco recusa vídeo nele
 > (`VD003`) e o Roteiro não escreve as durações dele (`carregarDuracoesAnimaveis` também lê só os ligados) — **nada
 > pode gastar com ele.** O clique pago de cada um acontece **com voz**, e é a mesma migration pequena que o liga.
+>
+> **✅ A migration está em produção desde 14/12/2026** — `20261214132021_tres_videos_desligados.sql`: a coluna
+> `ai_models.model_family` (a 8.7, com CHECK de formato e um caminho por fornecedor dentro da família), os três
+> modelos **desligados** e **25 linhas de preço mudo** (Veo 3.1 Lite 6 · Kling 3.0 Standard 13 · Veo 3.1 6, de
+> 90 a 1.190 ⚡). Banco de ensaio **23 de 23**, com `submit_video_generation` recusando os três (`VD003`) sem
+> lançamento e o controle no Kling 2.1 passando; produção conferida por leitura — 17 modelos, 12 ligados, 26 preços,
+> ledger e carteira iguais. **Falta da A2, ainda 0 ⚡:** a entrada de pedido de cada um (o Veo manda a duração como
+> `"4s"`, o Kling 3.0 recebe a foto em `start_image_url`, os dois com `generate_audio: false` até a voz) e a prova
+> sem rede do corpo — vai junto com a A1, perto dos testes com voz. **O 720p do Kling 3.0 é a confirmar no clipe:**
+> a página não tem campo de resolução.
 
 **O que muda.**
 
@@ -394,7 +404,7 @@ Vercel quando a frente de Voz abrir.
 |---|---|---|
 | A0 | a tabela «candidatos lidos» — vídeo, ElevenLabs, sincronia labial e avatar —, com o preço de cada um | ✅ **14/12** — 10 modelos de vídeo e 12 de voz, sincronia, avatar e Motion Control lidos; **os três escolhidos pelo dono: Veo 3.1 Lite, Kling 3.0 Standard, Veo 3.1** |
 | A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | ⏳ construída perto dos testes com voz (§8) |
-| A2 | os três primeiros modelos de vídeo, **cadastrados desligados**; ligados no teste com voz | ⏳ |
+| A2 | os três primeiros modelos de vídeo, **cadastrados desligados**; ligados no teste com voz | 🟡 **cadastrados desligados em 14/12** (migration em produção); falta a entrada de pedido de cada um e o clique pago com voz |
 | A3 | a prateleira de vídeo cresce | ⏳ |
 | A4 | imagem — **os geradores da fal primeiro**; GPT Image 2 direto depois; xAI por último | ⏳ |
 

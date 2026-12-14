@@ -8248,3 +8248,30 @@ antes.
 **Recomendação levada ao dono — e aceita por ele no mesmo dia («Sim, esses três»):** Veo 3.1 Lite, Kling 3.0
 Standard e Veo 3.1; o Wan para a leva seguinte. Pior caso
 dos três testes com voz: **1.085 ⚡** (790 ⚡ com o Veo 3.1 Fast no topo).
+
+
+### 14/12/2026 — Os três vídeos cadastrados desligados, e a família do modelo
+
+**O que entrou.** A migration `20261214132021_tres_videos_desligados.sql`, aplicada pelo `db:push` com o ritual
+inteiro: os três modelos que o dono escolheu — Veo 3.1 Lite, Kling 3.0 Standard e Veo 3.1 — com **`enabled = false`**,
+25 linhas de preço **mudo** pela régua da casa, e a coluna `ai_models.model_family`.
+
+**Por que desligados.** A resposta 8.3 do dono: nenhum clipe mudo pago. Desligado, o modelo não aparece em seletor,
+o Roteiro não escreve as durações dele e o banco recusa o vídeo (`VD003`) — o ensaio provou as três recusas **sem
+lançamento**, com o controle (o mesmo pedido no Kling 2.1) passando, para provar que a recusa é pelo desligado e não
+por outro motivo. Cada um é ligado por uma migration pequena, no dia do teste com voz.
+
+**Por que a família agora, e não na A5.** É a 8.7 aprovada — *um modelo, dois caminhos* —, e ela é coluna, não
+código: nasce nula nas linhas que já existiam (nenhuma reescrita), com CHECK de formato e um índice único parcial que
+impede dois caminhos do mesmo modelo pelo mesmo fornecedor. Pôr a coluna junto dos três primeiros modelos evita uma
+segunda migration só para preenchê-la depois. **Nenhuma função que cobra mudou:** o preço continua por linha, e a
+lista dos escritores do ledger continua 12 de 12.
+
+**Só o preço mudo entrou.** A tabela de preço de vídeo não tem a dimensão do som, e não precisa ter enquanto o pedido
+sair com o som desligado; quando a voz pedir o som nativo do modelo, isso é decisão do plano de Voz.
+
+**Os tipos** regerados do banco pelo MCP e postos no formato de antes pelo normalizador da C2
+(`scratchpad\edicoes\c2-normaliza-tipos.mjs`): a diferença é só `model_family`, três linhas.
+
+**Evidência:** `scratchpad\evidencias\catalogo-a2\` — `banco-a2-r1.md` (23 de 23), `numeros-antes.md`,
+`numeros-depois.md`.

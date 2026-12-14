@@ -136,6 +136,7 @@ export type Database = {
           image_sparks: number | null
           is_default: boolean
           is_product_reading_default: boolean
+          model_family: string | null
           provider_id: string
           slug: string
           sort_order: number
@@ -150,6 +151,7 @@ export type Database = {
           image_sparks?: number | null
           is_default?: boolean
           is_product_reading_default?: boolean
+          model_family?: string | null
           provider_id: string
           slug: string
           sort_order?: number
@@ -164,6 +166,7 @@ export type Database = {
           image_sparks?: number | null
           is_default?: boolean
           is_product_reading_default?: boolean
+          model_family?: string | null
           provider_id?: string
           slug?: string
           sort_order?: number

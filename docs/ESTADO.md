@@ -14,8 +14,12 @@
 proposta 8.7** — *um modelo, dois caminhos*: pela fal ou direto na fonte, escolhidos na tela. 0 ⚡, nenhum código.
 **E a A0 fechou no mesmo dia** (§5 do plano, «O que a A0 leu»): a página de cada candidato lida, com o preço em
 Sparks. **Achado principal: o Wan não é o barato a 720p (375 ⚡ por 5 s); o barato é o Veo 3.1 Lite (90 ⚡ por 4 s).**
-**O dono escolheu os três:** Veo 3.1 Lite, Kling 3.0 Standard e Veo 3.1 — o Wan para a leva seguinte. **Próximo: a
-migration que os cadastra desligados**, com o campo da família (8.7) — 0 ⚡.
+**O dono escolheu os três:** Veo 3.1 Lite, Kling 3.0 Standard e Veo 3.1 — o Wan para a leva seguinte. **E a migration que
+os cadastra desligados está em produção** (`20261214132021`): a coluna da família (8.7), os três modelos com
+`enabled = false` e 25 preços mudos, de 90 a 1.190 ⚡. Ensaio 23 de 23; produção conferida — 14 → 17 modelos, 12
+ligados antes e depois, 1 → 26 preços, ledger (116) e carteira (3.095 c) iguais. **Nada pode gastar com eles:** o
+banco recusa (`VD003`) e a tela não os mostra. **Próximo: o plano de Voz e sincronia labial** (`docs/plano-voz.md`,
+regra 9) — escrito e levado ao dono antes de qualquer código.
 
 *Antes, 13/12 —* **o plano foi escrito e o catálogo completo registrado** no [`ROADMAP.md`](ROADMAP.md) §2.1 (os
 modelos, os 9 formatos e 4 estilos, e os 📌 que «não podem ficar de lado»: sincronia labial com a ElevenLabs, Motion
@@ -122,7 +126,7 @@ modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(
 só no disco com a migration já em produção — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`docs(catalogo): A0 — a página de cada candidato lida, com o preço`. Se não for, o push falhou.
+`feat(catalogo): os três vídeos cadastrados desligados, e a família do modelo`. Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8
