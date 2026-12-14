@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isPlatformOwner } from "@/lib/system-map/owner";
 
 /**
  * A concha do vestíbulo — a faixa de cima e a navegação entre suas telas.
@@ -37,9 +38,12 @@ export default async function DashboardLayout({
     .eq("user_id", claims.claims.sub)
     .maybeSingle();
 
+  // O Mapa do sistema é tela de bastidor: o link só aparece para a conta dona.
+  const owner = await isPlatformOwner(supabase, claims.claims.sub);
+
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
-      <DashboardHeader balanceCents={wallet?.balance_cents ?? 0} />
+      <DashboardHeader balanceCents={wallet?.balance_cents ?? 0} isOwner={owner} />
       {children}
     </div>
   );

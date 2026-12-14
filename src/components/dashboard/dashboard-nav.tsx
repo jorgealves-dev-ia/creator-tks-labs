@@ -18,12 +18,16 @@ const LINKS = [
   { href: "/conta", label: t.dashboard.nav.account },
 ] as const;
 
-export function DashboardNav() {
+/** A tela de bastidor — só a conta dona da plataforma a vê (docs/plano-mapa-sistema.md). */
+const MAP_LINK = { href: "/mapa", label: t.systemMap.navLabel } as const;
+
+export function DashboardNav({ showMap }: { showMap: boolean }) {
   const pathname = usePathname();
+  const links = showMap ? [...LINKS, MAP_LINK] : LINKS;
 
   return (
     <nav aria-label={t.dashboard.nav.label} className="flex items-center gap-1">
-      {LINKS.map((link) => {
+      {links.map((link) => {
         // Comparação exata: com `startsWith`, "/" seria considerado ativo em
         // toda tela do grupo, e as duas abas acenderiam ao mesmo tempo.
         const active = pathname === link.href;

@@ -8295,3 +8295,31 @@ camadas — Uso, Por dentro, **Dinheiro** (todo caminho que pode gastar, aceso),
 nasce tela, node, plano ou função de cobrança sem peça no mapa. **Ela entra no ritual de fechamento da regra 8**, ao
 lado do `git grep`. O dono aceitou as quatro recomendações: `/mapa` só para a conta dele; as cinco camadas; a trava
 no fechamento; M0 e M1 em sequência.
+
+### 14/12/2026 — ✅ M0 e M1 do Mapa do sistema: o mapa que se confere sozinho, e a tela só do dono
+
+**O que fechou.** A **M0** — `docs/mapa/mapa.json` (63 peças, 94 ligações, 4 caminhos, 5 camadas), o
+`docs/MAPA.md` gerado dele e a trava `npm run mapa:conferir`, que cobre 15 rotas, 11 nodes, 22 tabelas e as 4
+funções que escrevem no ledger; vermelho→verde 16 de 16. **A trava entrou no ritual da regra 8 no mesmo dia** — é o
+que faz o mapa não envelhecer. A **M1** — a tela `/mapa`, com as cinco leituras, o painel de cada peça, os caminhos
+e «O que falta».
+
+**O «dono» virou dado: `platform_owners`.** Até hoje todo usuário era igual, e o mapa mostra caminhos de dinheiro e
+de código — a resposta 1 do plano o quer só para o dono. **Por que uma tabela, e não um e-mail no código ou numa
+variável:** o repositório é público, então o identificador do dono não entra nele; a migration cadastra a única conta
+que existe e **para** se houver mais de uma (escolher é do Jorge, não de um script). O usuário lê **só a própria
+linha** (RLS) — a pergunta «sou dono?» se responde sem a service role e não revela ninguém —, e **não há política de
+escrita**: virar dono é migration ou SQL do Jorge. **Falha fechada:** qualquer erro na pergunta lê como «não», e quem
+não é dono recebe **404**, não «sem permissão» — tela de bastidor não anuncia que existe. Serve também para o painel
+de modelos (A5 do catálogo aberto).
+
+**A prova de tela** (Chrome, perfil «Jorge Alves - DevIA», porta 5599): o número que cada camada deveria mostrar foi
+tirado do `mapa.json` com as regras do `layout.ts` e comparado com o DOM — as cinco batem em cartões, ligações,
+zonas e «O que falta», com 0 cartões por medir e 0 erros no console. **Não provado na tela:** a conta que não é dona —
+não há segunda conta; fica pelo código. **Achado visual:** a lista «O que falta» aberta fica por cima de um caminho
+aceso.
+
+**E por que a validação demorou.** O chat anterior não conseguia abrir o navegador, e a suspeita foi a porta. Não
+era: a lista de navegadores conectados vinha **vazia** — a extensão do Chrome tinha caído. O dono reconectou e a
+primeira navegação funcionou. **O sinal para a próxima vez:** antes de duvidar da porta, perguntar quais navegadores
+estão conectados; lista vazia é extensão, não porta.

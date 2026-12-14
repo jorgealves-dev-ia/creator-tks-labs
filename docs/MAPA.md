@@ -1,0 +1,1225 @@
+# MAPA DO SISTEMA
+
+> **Gerado de [`docs/mapa/mapa.json`](mapa/mapa.json) por `npm run mapa:conferir -- --escrever`. Não editar à mão** —
+> editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
+> mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
+
+**Atualizado em 2026-12-14** · 63 peças · 94 ligações · 4 jornadas.
+
+**Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
+
+## As camadas
+
+| camada | o que mostra | peças |
+|---|---|---|
+| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 23 |
+| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 36 |
+| **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 25 |
+| **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 9 |
+| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 12 |
+
+## O que falta
+
+| peça | status | o que falta |
+|---|---|---|
+| [Mapa do sistema](#mapa) | 🟡 parcial | O ponto «ligado agora», lido do banco (M2) · «O que falta» ligado à ordem da fila do ROADMAP (M3) · A lista «O que falta» aberta cobre os primeiros cartões de um caminho aceso |
+| [Input de Produto](#input-produto) | ✅ feito | A blusa VESTIDA pela personagem — aberta, sem clique marcado |
+| [Personagem (@)](#personagem) | ✅ feito | A voz da personagem (identidade de voz na ficha) — frente de Voz |
+| [Gerar Vídeo](#gerar-video) | 🟡 parcial | Escolher o modelo, a duração e a resolução (A1) · Os três modelos novos estão cadastrados desligados — esperam a voz · Som e voz |
+| [Máquina](#maquina) | 🟡 parcial | Escolher o modelo de vídeo na Máquina (A1) · A pergunta 0.3 — a aba escondida |
+| [Modelos de imagem](#modelos-imagem) | 🟡 parcial | Os geradores de imagem da fal (A4) · GPT Image 2 direto, depois · Grok por último (chave da xAI) |
+| [Modelos de vídeo](#modelos-video) | 🟡 parcial | A entrada de pedido de cada modelo novo (A2) · O clique pago com voz, um por modelo · A leva seguinte — Wan e outros (A3) |
+| [Famílias de modelo](#familias) | 🟡 parcial | A escolha do caminho na tela (A5) |
+| [Formatos por canal](#presets) | 🟡 parcial | O pixel do canal (nada sai em 1080 × 1350) · TikTok Shop, Pinterest, capas, banners, anúncios |
+| [Voz](#voz) | ⏳ na fila | O plano de Voz e sincronia labial (próximo depois do mapa) · A chave direta da ElevenLabs (do dono) |
+| [Sincronia labial 📌](#sincronia-labial) | ⏳ na fila | — |
+| [Avatar falante](#avatar) | ◌ projeção | — |
+| [Motion Control 📌](#motion-control) | ◌ projeção | — |
+| [Estilos de vídeo](#estilos-video) | ⏳ na fila | — |
+| [Carrossel 📌](#carrossel) | ◌ projeção | — |
+| [MCP do TKS 📌](#mcp) | ◌ projeção | — |
+| [Publicação](#publicacao) | ◌ projeção | — |
+| [Modo Rápido](#modo-rapido) | ⏸ estacionado | — |
+| [Modo Take](#modo-take) | ◌ projeção | — |
+| [Painel de modelos](#painel-modelos) | ◌ projeção | — |
+| [Direto na fonte](#direto-na-fonte) | ◌ projeção | — |
+
+## Entrar e acompanhar
+
+<a id="login"></a>
+### Login — ✅ feito
+
+*Entrar com e-mail* · camadas: Uso, Por dentro · tela: `/login`
+
+**O que é.** A porta do sistema. O cadastro cria sozinho o perfil e a carteira, por gatilho no banco.
+
+**Como usar.** Entrar com a conta. Quem não está logado cai aqui, em qualquer tela.
+
+- O TKS só fica logado no perfil do Chrome «Jorge Alves - DevIA» (regra (f) do navegador).
+
+**Ligações:** → **Clientes** (entra)
+
+**Código:** `src/app/login/page.tsx` · `src/app/login/login-form.tsx` · `src/app/auth/callback/route.ts` · `src/lib/auth/actions.ts` · `src/lib/supabase/proxy.ts`
+
+**Banco:** `profiles` · `handle_new_user`
+
+**Docs:** [`CLAUDE.md`](../CLAUDE.md) § Navegador
+
+<a id="clientes"></a>
+### Clientes — ✅ feito
+
+*A tela inicial: um cartão por cliente* · camadas: Uso, Por dentro · tela: `/`
+
+**O que é.** O nível de cima: cada cliente (o perfil pessoal também é cliente) é um cartão com capa e a bolinha do estado. No banco, continua sendo `projects`.
+
+**Como usar.** Criar um cliente ou abrir um existente — ele abre no Studio, com os fluxos dele.
+
+- A bolinha pisca nos quatro estados: parado, gerando, gerado, erro.
+
+**Ligações:** ← **Login** (entra) · → **Fluxos (abas)** (abre o cliente)
+
+**Código:** `src/app/(dashboard)/page.tsx` · `src/app/(dashboard)/layout.tsx` · `src/components/dashboard/project-card.tsx` · `src/components/dashboard/dashboard-header.tsx` · `src/components/dashboard/dashboard-nav.tsx` · `src/components/projects/status-dot.tsx` · `src/lib/projects/actions.ts` · `src/lib/projects/queries.ts`
+
+**Banco:** `projects` · `project_status_now` · `refresh_project_status`
+
+**Docs:** [`docs/plano-clientes-fluxos.md`](plano-clientes-fluxos.md)
+
+<a id="galeria"></a>
+### Galeria — ✅ feito
+
+*Tudo o que foi gerado ou enviado* · camadas: Uso · tela: `/galeria`
+
+**O que é.** O histórico de imagens e vídeos do usuário, por cliente. É também de onde se reaproveita uma referência sem subir de novo.
+
+**Como usar.** Abrir pelo menu do topo; filtrar por cliente.
+
+**Ligações:** ← **Resultado** (fica guardado) · ← **Filme montado** (o filme) · ← **Publicação** (o que sai)
+
+**Código:** `src/app/(dashboard)/galeria/page.tsx` · `src/components/dashboard/gallery-browser.tsx`
+
+**Banco:** `assets`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 4. O seletor de referências
+
+<a id="conta"></a>
+### Conta e extrato — ✅ feito
+
+*Saldo em Sparks e cada lançamento* · camadas: Uso, Dinheiro · tela: `/conta`
+
+**O que é.** O saldo da carteira e o extrato, linha a linha, lido do ledger.
+
+**Como usar.** Abrir pelo menu do topo para conferir o que cada clique custou.
+
+- 1 Spark = 1 centavo de real. O saldo é projeção do ledger, nunca um número solto.
+
+**Ligações:** ← **Ledger** (o extrato)
+
+**Código:** `src/app/(dashboard)/conta/page.tsx` · `src/components/dashboard/ledger-table.tsx`
+
+**Banco:** `wallets` · `ledger_transactions`
+
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § Decisão 5
+
+<a id="mapa"></a>
+### Mapa do sistema — 🟡 parcial
+
+*Este mapa: o que se liga a quê* · camadas: Uso, Por dentro · tela: `/mapa` · frente: [`docs/plano-mapa-sistema.md`](plano-mapa-sistema.md)
+
+**O que é.** O mapa vivo do sistema, para o dono e para os agentes. A fonte é `docs/mapa/mapa.json`; o texto `docs/MAPA.md` e esta tela saem dela, e `npm run mapa:conferir` acusa quando ele envelhece.
+
+**Como usar.** Dono: o link «Mapa» no topo; trocar a leitura, clicar num cartão, acender um caminho, abrir «O que falta». Agentes: ler `docs/MAPA.md` depois do ESTADO e do ROADMAP, e citar `/mapa?camada=…&peca=…` para mostrar uma peça. Mudou tela, node, tabela, função de cobrança ou plano? Atualizar o mapa no mesmo commit.
+
+- Só a conta dona da plataforma vê a tela (`platform_owners`); as outras recebem 404.
+
+**Falta:**
+- O ponto «ligado agora», lido do banco (M2)
+- «O que falta» ligado à ordem da fila do ROADMAP (M3)
+- A lista «O que falta» aberta cobre os primeiros cartões de um caminho aceso
+
+**Ligações:** ← **MCP do TKS 📌** (a primeira ferramenta)
+
+**Código:** `docs/mapa/mapa.json` · `scripts/mapa-conferir.mts` · `src/app/mapa/page.tsx` · `src/components/system-map/system-map-screen.tsx` · `src/components/system-map/piece-node.tsx` · `src/components/system-map/piece-detail.tsx` · `src/lib/system-map/schema.ts` · `src/lib/system-map/layout.ts` · `src/lib/system-map/load.ts` · `src/lib/system-map/owner.ts`
+
+**Banco:** `platform_owners`
+
+**Docs:** [`docs/plano-mapa-sistema.md`](plano-mapa-sistema.md)
+
+## O que entra no canvas
+
+<a id="fluxos"></a>
+### Fluxos (abas) — ✅ feito
+
+*Vários canvas por cliente* · camadas: Uso, Por dentro · tela: `/studio` · frente: [`docs/plano-clientes-fluxos.md`](plano-clientes-fluxos.md)
+
+**O que é.** Cada cliente tem um ou mais fluxos — um canvas infinito de nodes cada. O «+» pergunta como começar: em branco ou Storyboard.
+
+**Como usar.** Abrir um cliente; trocar de fluxo pelas abas; o canvas salva sozinho.
+
+- O cliente nunca fica sem fluxo: o banco recusa apagar o último.
+
+**Ligações:** ← **Clientes** (abre o cliente) · → **Prateleira de tipos** (no canvas)
+
+**Código:** `src/app/studio/page.tsx` · `src/components/canvas/studio.tsx` · `src/components/canvas/studio-header.tsx` · `src/components/canvas/flow-tabs.tsx` · `src/components/canvas/project-tab.tsx` · `src/components/canvas/flow-canvas.tsx` · `src/components/canvas/save-indicator.tsx` · `src/lib/workflows/actions.ts` · `src/lib/canvas/store.ts` · `src/lib/canvas/use-autosave.ts` · `src/lib/canvas/actions.ts` · `src/lib/canvas/graph.ts`
+
+**Banco:** `workflows` · `create_default_workflow` · `keep_last_workflow` · `number_new_workflow` · `workflow_status_now` · `flow_status_now`
+
+**Docs:** [`docs/plano-clientes-fluxos.md`](plano-clientes-fluxos.md)
+
+<a id="prateleira"></a>
+### Prateleira de tipos — ✅ feito
+
+*O menu lateral que cria os cards* · camadas: Uso
+
+**O que é.** O trilho recolhível do canvas: dá o tipo, o card guarda tudo. Daqui nascem os Inputs, os geradores, o Roteiro e a Máquina.
+
+**Como usar.** Passar o ponteiro no trilho e arrastar ou clicar no tipo.
+
+**Ligações:** ← **Fluxos (abas)** (no canvas) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card)
+
+**Código:** `src/components/canvas/node-sidebar.tsx` · `src/lib/canvas/drag.ts`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3.1 Os nodes de Input
+
+<a id="input-imagem"></a>
+### Input de Imagem — ✅ feito
+
+*Uma referência qualquer* · camadas: Uso
+
+**O que é.** Card que entrega uma imagem a um gerador, pelo fio. Aceita enviar, colar (Ctrl+V) e soltar arquivo.
+
+**Como usar.** Criar pela prateleira, pôr a imagem, ligar o fio ao gerador e ligar a chave «Input Referências».
+
+- A chave nasce desligada: sem ela, a referência fica conectada mas muda.
+
+**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (referência pelo fio)
+
+**Código:** `src/components/nodes/input-image-node.tsx` · `src/components/nodes/use-input-picture.ts` · `src/lib/canvas/picker-upload.ts` · `src/lib/canvas/pasted-address.ts`
+
+**Banco:** `assets`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3.1 Os nodes de Input
+
+<a id="input-produto"></a>
+### Input de Produto — ✅ feito
+
+*Nome, até 5 fotos e a descrição* · camadas: Uso · frente: [`docs/plano-produto-diz.md`](plano-produto-diz.md)
+
+**O que é.** O produto como uma unidade: as fotos entram juntas no gerador, e a descrição vira palavra no prompt.
+
+**Como usar.** Criar pela prateleira, pôr as fotos, escrever ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.
+
+- O nome do arquivo nunca preenche o Nome nem entra no prompt.
+
+**Falta:**
+- A blusa VESTIDA pela personagem — aberta, sem clique marcado
+
+**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Máquina** (o slot do produto)
+
+**Código:** `src/components/nodes/input-product-node.tsx` · `src/components/nodes/legacy-product-node.tsx` · `src/lib/generation/product-text.ts`
+
+**Banco:** `assets`
+
+**Docs:** [`docs/plano-produto-diz.md`](plano-produto-diz.md) · [`docs/plano-fix-produto.md`](plano-fix-produto.md)
+
+<a id="leitura-produto"></a>
+### Ler a foto — ✅ feito
+
+*A IA escreve Nome e Descrição · cobra* · camadas: Uso, Por dentro, Dinheiro · frente: [`docs/plano-produto-diz.md`](plano-produto-diz.md)
+
+**O que é.** A IA lê a primeira foto do produto e escreve Nome e Descrição — só no campo vazio —, com o preço no botão. O aviso de público destaca palavras de gênero, idade ou tamanho.
+
+**Como usar.** No card de Produto, escolher o modelo e clicar «Ler a foto · N ⚡».
+
+- Cobra por `record_product_reading`, com o preço do catálogo. Falha não cobra.
+
+**Ligações:** ← **Input de Produto** (a primeira foto) · → **Input de Produto** (Nome e Descrição) · → **record_product_reading** (cobra) · → **Camada de adapters** (lê a foto)
+
+**Código:** `src/lib/product-reading/actions.ts` · `src/lib/product-reading/read-card.ts` · `src/lib/product-reading/contract.ts` · `src/lib/product-reading/audience-terms.ts` · `src/lib/product-reading/gate.ts` · `src/components/nodes/use-product-reading-catalog.ts`
+
+**Banco:** `extractions` · `record_product_reading` · `assert_product_reading_catalog`
+
+**Docs:** [`docs/motor-extracao.md`](motor-extracao.md) · [`docs/plano-produto-diz.md`](plano-produto-diz.md)
+
+<a id="input-pose"></a>
+### Input de Pose/Ângulo — ✅ feito
+
+*A pose ou o enquadramento* · camadas: Uso
+
+**O que é.** Card que entrega uma imagem de pose ou de ângulo de câmera ao gerador.
+
+**Como usar.** Criar pela prateleira e ligar ao gerador.
+
+**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (pose ou ângulo)
+
+**Código:** `src/components/nodes/input-pose-node.tsx`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3.1 Os nodes de Input
+
+<a id="input-sheet"></a>
+### Input de Character Sheet — ✅ feito
+
+*A folha da personagem como referência* · camadas: Uso
+
+**O que é.** Card que entrega a folha de uma personagem como imagem de referência.
+
+**Como usar.** Criar pela prateleira e ligar ao gerador.
+
+**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (a folha)
+
+**Código:** `src/components/nodes/input-sheet-node.tsx`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3.1 Os nodes de Input
+
+<a id="personagem"></a>
+### Personagem (@) — ✅ feito
+
+*A ficha, as versões e a menção @* · camadas: Uso, Por dentro
+
+**O que é.** A influencer de IA: ficha em três camadas (DNA visual, padrões, narrativa), versões congeladas e a menção `@` que a põe numa cena.
+
+**Como usar.** Criar pelo assistente, preencher (à mão ou por extração), salvar uma versão e mencionar com `@` no prompt.
+
+- `@` só resolve versão congelada; rascunho não se menciona.
+- Personagens 100% sintéticos: nada de rosto de pessoa real.
+
+**Falta:**
+- A voz da personagem (identidade de voz na ficha) — frente de Voz
+
+**Ligações:** ← **Extração** (preenche os vazios) · ← **Imagens canônicas** (a folha completa) · → **Gerar Imagem** (@ — versão congelada) · → **Roteiro** (a protagonista) · → **Voz** (a identidade de voz)
+
+**Código:** `src/components/nodes/character-node.tsx` · `src/components/character-sheet/sheet-editor.tsx` · `src/components/character-sheet/character-wizard.tsx` · `src/components/character-sheet/version-controls.tsx` · `src/lib/character-sheet/schema.ts` · `src/lib/character-sheet/dictionary.ts` · `src/lib/entities/actions.ts` · `src/lib/entities/queries.ts`
+
+**Banco:** `entities` · `entity_versions` · `entity_images` · `project_entities` · `save_entity_version` · `assign_entity_version_number` · `reject_entity_version_update` · `reject_entity_version_delete` · `reject_canonical_entity_image_delete`
+
+**Docs:** [`docs/character-sheet.md`](character-sheet.md) · [`docs/versionamento-entidades.md`](versionamento-entidades.md) · [`docs/tela-character-sheet.md`](tela-character-sheet.md)
+
+<a id="extracao"></a>
+### Extração — ✅ feito
+
+*Preencher a ficha por foto ou texto · cobra* · camadas: Uso, Por dentro, Dinheiro
+
+**O que é.** A IA lê uma foto ou um texto colado e preenche o DNA visual — só os campos vazios, com estados honestos (observado, inferido).
+
+**Como usar.** No editor da personagem, painel de extração: escolher o modelo, mandar a foto ou o texto.
+
+- Nunca sobrescreve campo preenchido. Cobra por `record_extraction`.
+
+**Ligações:** → **Personagem (@)** (preenche os vazios) · → **record_extraction** (cobra) · → **Camada de adapters** (lê a foto)
+
+**Código:** `src/lib/extraction/actions.ts` · `src/lib/extraction/prompt.ts` · `src/lib/extraction/apply.ts` · `src/lib/extraction/contract.ts` · `src/components/character-sheet/extraction-panel.tsx`
+
+**Banco:** `extractions` · `record_extraction`
+
+**Docs:** [`docs/motor-extracao.md`](motor-extracao.md)
+
+<a id="canonicas"></a>
+### Imagens canônicas — ✅ feito
+
+*A folha completa e as vistas · cobra* · camadas: Uso, Por dentro, Dinheiro
+
+**O que é.** A folha completa (todas as vistas numa grade) e as vistas avulsas: a âncora visual da personagem, imagem 1 de toda geração que a menciona.
+
+**Como usar.** No editor da personagem, coluna de imagens canônicas: gerar a folha e escolher a canônica.
+
+- Imagem citada por uma versão não pode ser apagada.
+
+**Ligações:** → **Personagem (@)** (a folha completa) · → **record_generation** (cobra a folha)
+
+**Código:** `src/lib/prompt/canonical.ts` · `src/components/character-sheet/canonical-images-column.tsx` · `src/components/character-sheet/compiled-prompt-panel.tsx` · `src/lib/entities/image-actions.ts`
+
+**Banco:** `entity_images` · `record_generation`
+
+**Docs:** [`docs/geracao-canonica.md`](geracao-canonica.md)
+
+## Gerar
+
+<a id="gerar-imagem"></a>
+### Gerar Imagem — ✅ feito
+
+*Prompt + referências → 1 a 4 imagens · cobra* · camadas: Uso, Por dentro, Dinheiro
+
+**O que é.** O bloco gerador de imagem: modelo, formato, qualidade e quantidade; a chave de inputs; o prompt em português com `@`; o custo multiplicado antes do clique.
+
+**Como usar.** Ligar os Inputs pelo fio, escrever o prompt, conferir o custo e gerar. Cada imagem é uma requisição e um débito.
+
+- A anatomia é normativa (invariante 12).
+- Imagem cabe no request (exceção N5); vídeo nunca.
+
+**Ligações:** ← **Input de Imagem** (referência pelo fio) · ← **Input de Produto** (fotos + descrição) · ← **Input de Pose/Ângulo** (pose ou ângulo) · ← **Input de Character Sheet** (a folha) · ← **Personagem (@)** (@ — versão congelada) · ← **Formatos por canal** (o formato) · ← **Carrossel 📌** (a sequência) · ← **Modo Rápido** (o mesmo núcleo) · → **Resultado** (a imagem) · → **Compilador de prompt** (prompt em português)
+
+**Código:** `src/components/nodes/generator-node.tsx` · `src/components/nodes/prompt-field.tsx` · `src/components/nodes/reference-strip.tsx` · `src/components/nodes/reference-picker.tsx` · `src/components/nodes/use-image-catalog.ts` · `src/lib/generation/canvas-generate.ts` · `src/lib/generation/canvas-contract.ts` · `src/lib/generation/references.ts` · `src/app/api/generations/canvas/route.ts`
+
+**Banco:** `generations` · `record_generation` · `ai_model_image_prices`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3. O node Gerar Imagem
+
+<a id="resultado"></a>
+### Resultado — ✅ feito
+
+*A imagem ou o vídeo, com o prompt compilado* · camadas: Uso
+
+**O que é.** O node que recebe o que foi gerado, com a grade, o lightbox e o inspetor do prompt (o português e o inglês compilado).
+
+**Como usar.** Ver, ampliar, conferir o prompt; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo.
+
+**Ligações:** ← **Gerar Imagem** (a imagem) · ← **Gerar Vídeo** (o clipe) · ← **Tempo real** (aparece no canvas) · → **Gerar Vídeo** (quadro inicial) · → **Continuar pelo último quadro** (último quadro) · → **Galeria** (fica guardado)
+
+**Código:** `src/components/nodes/result-node.tsx` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts`
+
+**Banco:** `generations`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5. O node Resultado
+
+<a id="gerar-video"></a>
+### Gerar Vídeo — 🟡 parcial
+
+*Imagem → clipe · cobra quando entrega* · camadas: Uso, Por dentro, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+**O que é.** O bloco que anima uma imagem num clipe. Assíncrono: a rota enfileira, a fal devolve pelo webhook, o débito só acontece na entrega.
+
+**Como usar.** Ligar um Resultado como quadro inicial, escrever o movimento, conferir o custo e gerar.
+
+- Hoje: um modelo (Kling 2.1), 5 s, 720p, mudo.
+- O túnel do webhook vive no comando, nunca no arquivo.
+
+**Falta:**
+- Escolher o modelo, a duração e a resolução (A1)
+- Os três modelos novos estão cadastrados desligados — esperam a voz
+- Som e voz
+
+**Ligações:** ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
+
+**Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/use-video-catalog.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
+
+**Banco:** `generations` · `submit_video_generation` · `attach_video_job` · `ai_model_video_prices`
+
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/arquitetura.md`](arquitetura.md) § Decisão 1
+
+<a id="continuar"></a>
+### Continuar pelo último quadro — ✅ feito
+
+*O fim de um clipe vira o começo do próximo* · camadas: Uso
+
+**O que é.** Tira o último quadro de um vídeo e o põe como quadro inicial de um novo gerador de vídeo.
+
+**Como usar.** No Resultado de vídeo, «Continuar deste vídeo».
+
+- O veredito humano do elo segue não medido (ESTADO).
+
+**Ligações:** ← **Resultado** (último quadro) · → **Gerar Vídeo** (o próximo clipe)
+
+**Código:** `src/lib/assets/last-frame.ts` · `src/lib/assets/derive-frame.ts`
+
+**Banco:** `assets`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5.5 O elo
+
+## Roteiro e filme
+
+<a id="roteiro"></a>
+### Roteiro — ✅ feito
+
+*A história cena a cena · cobra o texto* · camadas: Uso, Por dentro, Dinheiro · frente: [`docs/plano-storyboard-c2.md`](plano-storyboard-c2.md)
+
+**O que é.** O node de Storyboard: a IA escreve o roteiro em cenas (fala, ação, duração, chamada para ação), que viram fichas editáveis.
+
+**Como usar.** Criar um fluxo «Storyboard» ou o node pela prateleira, descrever a ideia, gerar e ajustar as fichas.
+
+- As durações vêm dos modelos de vídeo LIGADOS — um modelo novo muda o que o Roteiro escreve.
+
+**Ligações:** ← **Personagem (@)** (a protagonista) · ← **Modelos de vídeo** (as durações) · ← **Estilos de vídeo** (a receita) · → **Máquina** (as cenas) · → **record_generation** (cobra o texto) · → **Camada de adapters** (escreve o roteiro) · → **Voz** (a fala da cena)
+
+**Código:** `src/components/nodes/storyboard-node.tsx` · `src/components/nodes/storyboard-scene-dialog.tsx` · `src/components/nodes/use-text-catalog.ts` · `src/lib/storyboard/generate.ts` · `src/lib/storyboard/actions.ts` · `src/lib/storyboard/contract.ts` · `src/lib/storyboard/recipe.ts` · `src/lib/storyboard/scene-edits.ts` · `src/app/api/storyboards/generate/route.ts`
+
+**Banco:** `storyboards` · `storyboard_scenes` · `cta_library` · `enforce_storyboard_scene_limit` · `record_generation` · `ai_model_text_prices`
+
+**Docs:** [`docs/plano-storyboard-c2.md`](plano-storyboard-c2.md)
+
+<a id="maquina"></a>
+### Máquina — 🟡 parcial
+
+*Do roteiro aos clipes, num lote* · camadas: Uso, Por dentro, Dinheiro · frente: [`docs/plano-storyboard-c3.md`](plano-storyboard-c3.md)
+
+**O que é.** Rege o caminho inteiro: imagem de cada cena, clipe de cada cena e o filme — com o pior caso dito antes de cada lote.
+
+**Como usar.** Ligar o Roteiro, a personagem e o produto; conferir o plano e o custo; disparar o lote.
+
+- O lote é uma lista fechada: só despacha o que o clique autorizou (R2.4).
+
+**Falta:**
+- Escolher o modelo de vídeo na Máquina (A1)
+- A pergunta 0.3 — a aba escondida
+
+**Ligações:** ← **Roteiro** (as cenas) · ← **Input de Produto** (o slot do produto) · → **Filme montado** (os clipes) · → **Motorista de lote** (o lote fechado)
+
+**Código:** `src/components/nodes/machine-node.tsx` · `src/lib/storyboard/machine-actions.ts` · `src/lib/storyboard/machine-state.ts` · `src/lib/storyboard/machine-produto.ts` · `src/lib/storyboard/scene-prompt.ts`
+
+**Banco:** `storyboard_scenes`
+
+**Docs:** [`docs/plano-storyboard-c3.md`](plano-storyboard-c3.md) · [`docs/nodes-geracao.md`](nodes-geracao.md) § 3.2 A Máquina de Storyboard
+
+<a id="filme"></a>
+### Filme montado — ✅ feito
+
+*Os clipes viram um vídeo · 0 ⚡* · camadas: Uso, Por dentro · frente: [`docs/plano-video-final.md`](plano-video-final.md)
+
+**O que é.** Junta os clipes das cenas num só vídeo, no servidor, sem provedor e sem Spark — com a linhagem de quais partes o formam.
+
+**Como usar.** Na Máquina, depois dos clipes, «Montar».
+
+**Ligações:** ← **Máquina** (os clipes) · ← **Sincronia labial 📌** (a cena falada) · → **Galeria** (o filme)
+
+**Código:** `src/lib/video/montagem.ts` · `src/lib/video/montar-storyboard.ts` · `src/lib/video/linhagem.ts` · `src/lib/video/linhagem-actions.ts` · `src/app/api/storyboards/montar/route.ts`
+
+**Banco:** `asset_montage_parts` · `record_montage` · `asset_montage_parts_owner_matches` · `reject_asset_montage_parts_update`
+
+**Docs:** [`docs/plano-video-final.md`](plano-video-final.md)
+
+## No servidor
+
+<a id="compilador"></a>
+### Compilador de prompt — ✅ feito
+
+*Português + ficha → inglês estruturado* · camadas: Por dentro
+
+**O que é.** Função pura (sem rede, relógio ou acaso) que monta o JSON em inglês: estilo, identidade da personagem, cena, diretivas de referência. Toda geração grava o que ele produziu.
+
+**Como usar.** Não se usa direto: o gerador chama. A prévia ao vivo está no editor da personagem e no inspetor do Resultado.
+
+- Invariantes 10 e 13: dicionário literal; nenhuma geração sem âncora de estilo.
+
+**Ligações:** ← **Gerar Imagem** (prompt em português) · ← **Menções @** (@ vira sujeito) · ← **Tradução com cache** (o inglês) · → **Fila de imagens** (o pedido compilado)
+
+**Código:** `src/lib/prompt/compile.ts` · `src/lib/prompt/canvas.ts` · `src/lib/generation/prompt-structure.ts` · `src/lib/generation/reference-labels.ts`
+
+**Docs:** [`docs/geracao-canonica.md`](geracao-canonica.md) · [`docs/character-sheet.md`](character-sheet.md) · [`docs/nodes-geracao.md`](nodes-geracao.md) § 6. Compilação de canvas
+
+<a id="mencoes"></a>
+### Menções @ — ✅ feito
+
+*@ vira sujeito antes da tradução* · camadas: Por dentro
+
+**O que é.** Resolve a menção no servidor, sempre para a versão congelada, e troca o `@` por «ela/ele/a pessoa» antes de traduzir — com as contrações do português.
+
+**Como usar.** Escrever `@nome` no prompt.
+
+- O navegador manda a frase, nunca a versão.
+
+**Ligações:** → **Compilador de prompt** (@ vira sujeito)
+
+**Código:** `src/lib/generation/mentions.ts` · `src/lib/generation/possessive.ts` · `src/lib/entities/handle.ts`
+
+**Banco:** `entity_versions`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md)
+
+<a id="traducao"></a>
+### Tradução com cache — ✅ feito
+
+*Campo livre traduzido ao salvar* · camadas: Por dentro
+
+**O que é.** Traduz o prompt e os campos livres da ficha; os da ficha ficam num cache gravado no salvamento, para a compilação nunca chamar a rede.
+
+**Como usar.** Automático.
+
+**Ligações:** → **Compilador de prompt** (o inglês)
+
+**Código:** `src/lib/prompt/translate.ts` · `src/lib/prompt/translator.ts` · `src/lib/character-sheet/translation.ts`
+
+**Docs:** [`docs/geracao-canonica.md`](geracao-canonica.md)
+
+<a id="fila-imagem"></a>
+### Fila de imagens — ✅ feito
+
+*Fila é intenção; ledger é fato* · camadas: Por dentro, Dinheiro
+
+**O que é.** Ordena as imagens pedidas e confere o saldo na vez de cada uma; o débito acontece quando a imagem entra em execução, nunca no enfileirar.
+
+**Como usar.** Automático, a partir do gerador.
+
+- Quem sai da fila sem saldo é recusado, sem lançamento, e a fila segue.
+
+**Ligações:** ← **Compilador de prompt** (o pedido compilado) · → **Camada de adapters** (na vez dela) · → **record_generation** (débito na execução) · → **Ingestão e miniaturas** (a imagem)
+
+**Código:** `src/lib/generation/queue.ts` · `src/lib/generation/capacity.ts`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5.3 A fila de gerações
+
+<a id="motorista"></a>
+### Motorista de lote — ✅ feito
+
+*Uma submissão por cena, por clique* · camadas: Por dentro, Dinheiro
+
+**O que é.** Despacha os vídeos do lote da Máquina obedecendo R2: uma submissão por cena, o lote limitado ao tamanho dele, nunca resubmissão automática, só o que o clique autorizou.
+
+**Como usar.** Automático, a partir da Máquina.
+
+- Nascido do incidente de 29/08 (626 submissões).
+- As simulações vermelho→verde rodam antes de qualquer commit que o toque.
+
+**Ligações:** ← **Máquina** (o lote fechado) · ← **R1–R4** (R2: o teto) · → **submit_video_generation** (uma por cena)
+
+**Código:** `src/lib/storyboard/machine-video.ts`
+
+**Banco:** `submit_video_generation`
+
+**Docs:** [`CLAUDE.md`](../CLAUDE.md) § R2 · Teto absoluto no motorista · [`docs/plano-storyboard-c3.md`](plano-storyboard-c3.md)
+
+<a id="trava-vida"></a>
+### Trava de vida do webhook — ✅ feito
+
+*Ninguém atende? Não gasta* · camadas: Por dentro, Dinheiro
+
+**O que é.** Antes de cada clique de vídeo, uma ida à rede confere que o túnel do webhook responde (só 401 ou 405 contam). Sem resposta, recusa antes do primeiro Spark.
+
+**Como usar.** Automático. O túnel entra no comando que sobe o dev, nunca no arquivo.
+
+**Ligações:** ← **Gerar Vídeo** (o túnel responde?)
+
+**Código:** `src/app/api/generations/video/webhook-alive/route.ts`
+
+**Docs:** [`CLAUDE.md`](../CLAUDE.md) § O túnel do webhook vive no COMANDO
+
+<a id="webhook"></a>
+### Webhook da fal — ✅ feito
+
+*A entrega do vídeo, assinada* · camadas: Por dentro, Dinheiro
+
+**O que é.** Recebe a resposta da fal, confere a assinatura ED25519 sobre o corpo bruto, ingere o vídeo e chama a função que cobra.
+
+**Como usar.** Automático.
+
+- Assinatura inválida: 401, sem tocar no banco.
+
+**Ligações:** ← **fal** (a entrega, assinada) · → **complete_video_generation** (cobra) · → **Ingestão e miniaturas** (o vídeo)
+
+**Código:** `src/app/api/webhooks/fal/route.ts` · `src/lib/generation/video-complete.ts`
+
+**Banco:** `complete_video_generation`
+
+**Docs:** [`CLAUDE.md`](../CLAUDE.md) § Segurança
+
+<a id="reconciliacao"></a>
+### Reconciliação — ✅ feito
+
+*O vídeo que não voltou, buscado* · camadas: Por dentro, Dinheiro
+
+**O que é.** Pergunta à fal pelos vídeos que ficaram sem resposta e conclui pelo mesmo caminho do webhook. E o runbook confere painel da fal × banco, por id.
+
+**Como usar.** Ao fim de toda sessão que submeteu vídeo: o runbook da conta fal.
+
+**Ligações:** → **complete_video_generation** (o que não voltou)
+
+**Código:** `src/app/api/generations/video/reconcile/route.ts` · `src/lib/generation/video-reconcile.ts`
+
+**Banco:** `complete_video_generation`
+
+**Docs:** [`docs/runbook-conta-fal.md`](runbook-conta-fal.md)
+
+<a id="ingestao"></a>
+### Ingestão e miniaturas — ✅ feito
+
+*Todo resultado vai para o nosso Storage* · camadas: Por dentro
+
+**O que é.** Copia todo resultado do provedor para o Supabase Storage na hora (URL de provedor expira), registra em `assets`, gera miniatura e assina URLs com cache.
+
+**Como usar.** Automático. Envio do usuário também passa por aqui, com o tipo lido nos bytes.
+
+- A varredura de órfãos: `npm run sweep:orphans`, só relatório.
+
+**Ligações:** ← **Webhook da fal** (o vídeo) · ← **Fila de imagens** (a imagem) · → **Gerações** (o asset)
+
+**Código:** `src/lib/assets/actions.ts` · `src/lib/assets/signing.ts` · `src/lib/assets/sign-batch.ts` · `src/lib/assets/upload-client.ts` · `src/lib/assets/upload-path.ts` · `src/lib/assets/image-bytes.ts` · `src/lib/assets/thumbnail.ts` · `src/lib/assets/thumbnail-backfill.ts` · `src/app/api/assets/thumbnails/backfill/route.ts`
+
+**Banco:** `assets` · `assets_herdar_projeto`
+
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § Decisão 3 · [`docs/plano-egress.md`](plano-egress.md)
+
+<a id="tempo-real"></a>
+### Tempo real — ✅ feito
+
+*O banco avisa a tela* · camadas: Por dentro
+
+**O que é.** Assinaturas do Supabase Realtime que levam ao canvas o estado das gerações, do cliente e da carteira.
+
+**Como usar.** Automático.
+
+**Ligações:** ← **Gerações** (mudou) · → **Resultado** (aparece no canvas)
+
+**Código:** `src/lib/supabase/realtime.ts` · `src/lib/generation/generation-feed.ts` · `src/lib/projects/status-feed.ts` · `src/lib/sparks/wallet-feed.ts`
+
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § Decisão 1
+
+## Provedores
+
+<a id="adapters"></a>
+### Camada de adapters — ✅ feito
+
+*Nenhum código chama modelo direto* · camadas: Por dentro, Catálogo
+
+**O que é.** A interface `GenerationProvider`: o produto pede, o adapter do fornecedor traduz. Modelo novo = linha em `ai_models` por migration + adapter.
+
+**Como usar.** Para um modelo novo: migration no catálogo e, se o pedido for diferente, uma entrada no adapter.
+
+- Chave só em variável de ambiente; a tela recebe só «configurado: sim/não».
+
+**Ligações:** ← **Fila de imagens** (na vez dela) · ← **Roteiro** (escreve o roteiro) · ← **Extração** (lê a foto) · ← **Ler a foto** (lê a foto) · → **Google (Gemini)** (Gemini) · → **Anthropic (Claude)** (Claude) · → **fal** (vídeo)
+
+**Código:** `src/lib/providers/registry.ts` · `src/lib/providers/types.ts` · `src/lib/providers/keys.ts`
+
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § Decisão 2
+
+<a id="fal"></a>
+### fal — ✅ feito
+
+*Vídeo hoje; imagem e voz no catálogo* · camadas: Por dentro, Dinheiro, Catálogo
+
+**O que é.** O fornecedor de vídeo. Fila, assinatura, status e download em `fal-queue.ts`; o mapeamento por modelo em `fal.ts`. Saldo pré-pago: é o teto de estrago.
+
+**Como usar.** Recarga automática: NUNCA. O dono confere o saldo antes de testes pagos.
+
+- R3: compras pequenas; alerta não é limite.
+
+**Ligações:** ← **Camada de adapters** (vídeo) · ← **submit_video_generation** (o job) · ← **R1–R4** (R3: saldo pré-pago) · → **Webhook da fal** (a entrega, assinada) · → **Modelos de vídeo** (oferece)
+
+**Código:** `src/lib/providers/fal.ts` · `src/lib/providers/fal-queue.ts`
+
+**Banco:** `ai_providers`
+
+**Docs:** [`CLAUDE.md`](../CLAUDE.md) § R3 · fal · [`docs/runbook-conta-fal.md`](runbook-conta-fal.md)
+
+<a id="google"></a>
+### Google (Gemini) — ✅ feito
+
+*Imagem, leitura e tradução* · camadas: Por dentro, Catálogo
+
+**O que é.** Os modelos de imagem Gemini, a leitura de produto padrão (Gemini Flash) e a tradução.
+
+**Como usar.** Pelo catálogo; nada chama direto.
+
+**Ligações:** ← **Camada de adapters** (Gemini) · → **Modelos de imagem** (oferece) · → **Modelos de texto e visão** (oferece)
+
+**Código:** `src/lib/providers/google.ts`
+
+**Banco:** `ai_providers`
+
+**Docs:** [`docs/motor-extracao.md`](motor-extracao.md)
+
+<a id="anthropic"></a>
+### Anthropic (Claude) — ✅ feito
+
+*Extração e roteiro* · camadas: Por dentro, Catálogo
+
+**O que é.** Os modelos de texto e visão da Anthropic: extração da ficha, leitura de produto (no seletor) e o roteiro.
+
+**Como usar.** Pelo catálogo; nada chama direto.
+
+**Ligações:** ← **Camada de adapters** (Claude) · → **Modelos de texto e visão** (oferece)
+
+**Código:** `src/lib/providers/anthropic.ts`
+
+**Banco:** `ai_providers`
+
+**Docs:** [`docs/motor-extracao.md`](motor-extracao.md)
+
+## Carteira e cobrança
+
+<a id="carteira"></a>
+### Carteira — ✅ feito
+
+*O saldo é projeção do ledger* · camadas: Dinheiro, Por dentro
+
+**O que é.** `wallets.balance_cents`, mantido pelo banco a cada lançamento, com saldo negativo bloqueado.
+
+**Como usar.** Só leitura para o usuário.
+
+**Ligações:** ← **Ledger** (o saldo)
+
+**Código:** `src/lib/sparks/index.ts` · `src/lib/sparks/balance-store.ts`
+
+**Banco:** `wallets` · `apply_ledger_transaction`
+
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § Decisão 5
+
+<a id="ledger"></a>
+### Ledger — ✅ feito
+
+*Append-only · lista fechada de quem escreve* · camadas: Dinheiro, Por dentro
+
+**O que é.** Cada débito e crédito em centavos. Ninguém faz UPDATE nem DELETE; correção é estorno novo. Só quatro funções do banco escrevem nele — conferidas por `escritores-do-ledger.sql`.
+
+**Como usar.** Função nova que cobra entra na lista no MESMO commit da migration que a cria.
+
+- Estorno: só o dono autoriza e roda (R4).
+
+**Ligações:** ← **record_generation** (o débito) · ← **record_extraction** (o débito) · ← **record_product_reading** (o débito) · ← **complete_video_generation** (o débito) · ← **R1–R4** (R4: estorno) · ← **RLS e travas do banco** (recusa UPDATE e DELETE) · → **Conta e extrato** (o extrato) · → **Carteira** (o saldo)
+
+**Código:** `src/lib/sparks/ledger.ts` · `supabase/travas/escritores-do-ledger.sql`
+
+**Banco:** `ledger_transactions` · `reject_ledger_update` · `reject_ledger_delete`
+
+**Docs:** [`CLAUDE.md`](../CLAUDE.md) § R4 · Estorno · [`docs/arquitetura.md`](arquitetura.md) § Decisão 5
+
+<a id="record-generation"></a>
+### record_generation — ✅ feito
+
+*Grava e cobra imagem e texto* · camadas: Dinheiro, Por dentro
+
+**O que é.** Grava a geração e debita numa transação, com o preço lido do catálogo (por tamanho, quando nomeado) e a carteira travada. Confere cliente e fluxo.
+
+**Como usar.** Chamada pelo servidor; nunca recebe preço por argumento.
+
+- Recusa: GN001 a GN005.
+
+**Ligações:** ← **Fila de imagens** (débito na execução) · ← **Imagens canônicas** (cobra a folha) · ← **Roteiro** (cobra o texto) · ← **Modelos de imagem** (o preço) · → **Gerações** (a linha) · → **Ledger** (o débito)
+
+**Banco:** `record_generation`
+
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § Invariantes garantidas pelo banco
+
+<a id="record-extraction"></a>
+### record_extraction — ✅ feito
+
+*Grava e cobra a extração* · camadas: Dinheiro, Por dentro
+
+**O que é.** Grava a extração e debita, com o preço do catálogo. Falha não cobra.
+
+**Como usar.** Chamada pelo servidor.
+
+- Recusa: EX001 a EX003.
+
+**Ligações:** ← **Extração** (cobra) · ← **Modelos de texto e visão** (o preço) · → **Ledger** (o débito)
+
+**Banco:** `record_extraction`
+
+**Docs:** [`docs/motor-extracao.md`](motor-extracao.md)
+
+<a id="record-product-reading"></a>
+### record_product_reading — ✅ feito
+
+*Grava e cobra a leitura de produto* · camadas: Dinheiro, Por dentro
+
+**O que é.** A irmã de `record_extraction` para o produto: confere projeto, foto, modelo e saldo, grava e debita numa transação.
+
+**Como usar.** Chamada pelo servidor.
+
+- Recusa: EX001, EX003, EX004, EX005.
+
+**Ligações:** ← **Ler a foto** (cobra) · ← **Modelos de texto e visão** (o preço) · → **Ledger** (o débito)
+
+**Banco:** `record_product_reading` · `enforce_product_reading_ownership`
+
+**Docs:** [`docs/plano-produto-diz.md`](plano-produto-diz.md)
+
+<a id="submit-video"></a>
+### submit_video_generation — ✅ feito
+
+*Enfileira o vídeo — ainda sem débito* · camadas: Dinheiro, Por dentro
+
+**O que é.** Cria a geração de vídeo como `queued`, conferindo o modelo ligado (VD003), o preço da duração e resolução (VD004), o cliente e o fluxo. Não debita: o débito é na entrega.
+
+**Como usar.** Chamada pela rota de vídeo e pelo motorista.
+
+**Ligações:** ← **Gerar Vídeo** (enfileira) · ← **Motorista de lote** (uma por cena) · ← **Modelos de vídeo** (ligado? que preço?) · → **fal** (o job)
+
+**Banco:** `submit_video_generation` · `attach_video_job`
+
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+<a id="complete-video"></a>
+### complete_video_generation — ✅ feito
+
+*Cobra quando o provedor entrega* · camadas: Dinheiro, Por dentro
+
+**O que é.** Conclui o vídeo e debita, relendo o preço do catálogo pelos parâmetros gravados. Falha não cobra.
+
+**Como usar.** Chamada pelo webhook e pela reconciliação.
+
+**Ligações:** ← **Webhook da fal** (cobra) · ← **Reconciliação** (o que não voltou) · → **Ledger** (o débito)
+
+**Banco:** `complete_video_generation`
+
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § Decisão 1
+
+<a id="regras-dinheiro"></a>
+### R1–R4 — ✅ feito
+
+*Pior caso, teto, saldo da fal, estorno* · camadas: Dinheiro
+
+**O que é.** As regras nascidas do incidente de 29/08: todo clique pago declara o pior caso antes (R1); o motorista tem teto (R2); o saldo pré-pago da fal é o teto de estrago (R3); estorno só pelo dono, um por geração (R4).
+
+**Como usar.** Antes de qualquer clique pago: escrever o pior caso e comparar com o portão.
+
+**Ligações:** → **Motorista de lote** (R2: o teto) · → **fal** (R3: saldo pré-pago) · → **Ledger** (R4: estorno)
+
+**Código:** `supabase/correcoes/20260829_estorno_incidente_laco_reanimacao.sql`
+
+**Docs:** [`CLAUDE.md`](../CLAUDE.md) § Dinheiro e limites de estrago
+
+## Catálogo
+
+<a id="modelos-imagem"></a>
+### Modelos de imagem — 🟡 parcial
+
+*Gemini, com preço por resolução* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+**O que é.** Os modelos com `image_gen` e o preço de cada resolução em `ai_model_image_prices`. O seletor do gerador lê só os ligados.
+
+**Como usar.** Modelo novo: migration com o preço por resolução + adapter.
+
+**Falta:**
+- Os geradores de imagem da fal (A4)
+- GPT Image 2 direto, depois
+- Grok por último (chave da xAI)
+
+**Ligações:** ← **Google (Gemini)** (oferece) · → **record_generation** (o preço)
+
+**Código:** `src/lib/ai/catalog.ts` · `src/lib/ai/catalog-types.ts` · `src/lib/ai/pricing.ts` · `src/components/ui/model-select.tsx`
+
+**Banco:** `ai_models` · `ai_model_image_prices` · `enforce_image_price_capability`
+
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/ROADMAP.md`](ROADMAP.md) § 1.4 Catálogo de modelos
+
+<a id="modelos-video"></a>
+### Modelos de vídeo — 🟡 parcial
+
+*1 ligado · 3 cadastrados desligados* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+**O que é.** Kling 2.1 (ligado, padrão, 5 s, 210 ⚡) e, desde 14/12, Veo 3.1 Lite, Kling 3.0 Standard e Veo 3.1 — desligados, com 25 preços mudos, de 90 a 1.190 ⚡.
+
+**Como usar.** Ligar um modelo é uma migration pequena, no dia do teste pago com voz.
+
+- Desligado: não aparece na tela e o banco recusa (VD003).
+
+**Falta:**
+- A entrada de pedido de cada modelo novo (A2)
+- O clique pago com voz, um por modelo
+- A leva seguinte — Wan e outros (A3)
+
+**Ligações:** ← **fal** (oferece) · ← **Famílias de modelo** (agrupa os caminhos) · → **submit_video_generation** (ligado? que preço?) · → **Roteiro** (as durações)
+
+**Código:** `src/lib/ai/catalog.ts` · `supabase/migrations/20261214132021_tres_videos_desligados.sql`
+
+**Banco:** `ai_models` · `ai_model_video_prices` · `enforce_video_price_capability`
+
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+<a id="modelos-texto"></a>
+### Modelos de texto e visão — ✅ feito
+
+*Extração, leitura e roteiro* · camadas: Catálogo, Dinheiro
+
+**O que é.** Os modelos de extração, leitura de produto e roteiro, com os preços de texto por tipo de trabalho.
+
+**Como usar.** Pelo seletor de cada tela.
+
+- O padrão da leitura de produto é o Gemini Flash; o Sonnet nunca é ele.
+
+**Ligações:** ← **Google (Gemini)** (oferece) · ← **Anthropic (Claude)** (oferece) · → **record_extraction** (o preço) · → **record_product_reading** (o preço)
+
+**Código:** `src/lib/ai/catalog.ts`
+
+**Banco:** `ai_models` · `ai_model_text_prices` · `enforce_text_price_capability`
+
+**Docs:** [`docs/motor-extracao.md`](motor-extracao.md)
+
+<a id="familias"></a>
+### Famílias de modelo — 🟡 parcial
+
+*Um modelo, dois caminhos* · camadas: Catálogo · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+**O que é.** `ai_models.model_family` diz quais linhas são o mesmo modelo por caminhos diferentes — pela fal ou direto na fonte. Cada caminho tem endereço, chave e preço próprios.
+
+**Como usar.** Ao cadastrar o caminho direto de um modelo, usar a mesma família.
+
+- Um caminho por fornecedor dentro da família (índice único).
+
+**Falta:**
+- A escolha do caminho na tela (A5)
+
+**Ligações:** ← **Painel de modelos** (escolhe o caminho) · ← **Direto na fonte** (o segundo caminho) · → **Modelos de vídeo** (agrupa os caminhos)
+
+**Código:** `supabase/migrations/20261214132021_tres_videos_desligados.sql`
+
+**Banco:** `ai_models`
+
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § Um modelo, dois caminhos
+
+<a id="presets"></a>
+### Formatos por canal — 🟡 parcial
+
+*Proporção por canal* · camadas: Catálogo, Uso
+
+**O que é.** Os presets de proporção e resolução por canal (Instagram, TikTok, YouTube…), em arquivo de dados.
+
+**Como usar.** No gerador, escolher o formato.
+
+**Falta:**
+- O pixel do canal (nada sai em 1080 × 1350)
+- TikTok Shop, Pinterest, capas, banners, anúncios
+
+**Ligações:** → **Gerar Imagem** (o formato)
+
+**Código:** `src/config/format-presets.json` · `src/lib/generation/presets.ts`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 7. Formatos por canal
+
+## Banco e arquivos
+
+<a id="geracoes"></a>
+### Gerações — ✅ feito
+
+*Cada execução, com custo e prompt* · camadas: Por dentro
+
+**O que é.** A tabela `generations`: modelo, status, custo real e cobrado, o português e o inglês compilado, cliente, fluxo e cena. Só as funções de cobrança escrevem.
+
+**Como usar.** Só leitura para o usuário.
+
+**Ligações:** ← **Ingestão e miniaturas** (o asset) · ← **record_generation** (a linha) · ← **RLS e travas do banco** (só as funções escrevem) · → **Tempo real** (mudou)
+
+**Código:** `src/lib/generation/history.ts` · `src/lib/generation/asset-payloads.ts`
+
+**Banco:** `generations` · `generations_carimbar_projeto_do_asset` · `workflow_stays_in_project`
+
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 22 tabelas
+
+<a id="seguranca-banco"></a>
+### RLS e travas do banco — ✅ feito
+
+*Default-deny nas 22 tabelas* · camadas: Por dentro
+
+**O que é.** Toda tabela com RLS e nada acessível sem política explícita; as invariantes moram em gatilhos e CHECKs, não em código que precisa lembrar. Exclusão de conta abre a cascata (LGPD).
+
+**Como usar.** Mudança de schema: só migration + `npm run db:push`, com o ritual.
+
+**Ligações:** → **Ledger** (recusa UPDATE e DELETE) · → **Gerações** (só as funções escrevem)
+
+**Código:** `scripts/db-push.mts` · `supabase/travas/escritores-do-ledger.sql`
+
+**Banco:** `set_updated_at` · `enforce_product_image_limit` · `profiles`
+
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § Invariantes garantidas pelo banco
+
+## O que vem
+
+<a id="voz"></a>
+### Voz — ⏳ na fila
+
+*A fala da personagem · ElevenLabs* · camadas: Futuro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+**O que é.** A voz como identidade da personagem, e o texto da fala virando áudio — pela ElevenLabs direta (créditos mensais) ou pela fal. A voz lembra por qual caminho fala.
+
+**Como usar.** —
+
+- Antes dos testes pagos de vídeo: nenhum clipe mudo pago (decisão do dono, 14/12).
+
+**Falta:**
+- O plano de Voz e sincronia labial (próximo depois do mapa)
+- A chave direta da ElevenLabs (do dono)
+
+**Ligações:** ← **Personagem (@)** (a identidade de voz) · ← **Roteiro** (a fala da cena) · → **Sincronia labial 📌** (o áudio) · → **Avatar falante** (o áudio)
+
+**Docs:** [`docs/notas-voz.md`](notas-voz.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+<a id="sincronia-labial"></a>
+### Sincronia labial 📌 — ⏳ na fila
+
+*A boca acompanha a fala* · camadas: Futuro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+**O que é.** Vídeo + áudio → a boca mexendo com a fala. Candidato lido: Kling LipSync, 55 ⚡ por bloco de 5 s, 720p ou 1080p.
+
+**Como usar.** —
+
+- 📌 «Não pode ficar de lado» — dono, 13/12.
+
+**Ligações:** ← **Voz** (o áudio) · ← **Gerar Vídeo** (o clipe) · → **Filme montado** (a cena falada)
+
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § O que a A0 leu
+
+<a id="avatar"></a>
+### Avatar falante — ◌ projeção
+
+*Foto + fala → a pessoa falando* · camadas: Futuro
+
+**O que é.** Um caminho sem vídeo antes: a imagem e o áudio viram a personagem falando (Kling AI Avatar v2, OmniHuman).
+
+**Como usar.** —
+
+**Ligações:** ← **Voz** (o áudio)
+
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § O que a A0 leu
+
+<a id="motion-control"></a>
+### Motion Control 📌 — ◌ projeção
+
+*O movimento de um vídeo noutro* · camadas: Futuro
+
+**O que é.** Transferir o movimento de um vídeo de referência para a personagem (Kling Motion Control 2.6).
+
+**Como usar.** —
+
+- 📌 «Não pode ficar de lado» — dono, 13/12.
+
+**Ligações:** → **Gerar Vídeo** (o movimento)
+
+**Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer
+
+<a id="estilos-video"></a>
+### Estilos de vídeo — ⏳ na fila
+
+*UGC, Editorial, Cinematográfico, Publicitário* · camadas: Futuro
+
+**O que é.** Receitas de vídeo — os 9 formatos (POV, Selfie, Review, Comercial, Demonstração, Provador, React, Rotina, Unboxing) × 4 estilos —, ligadas à personagem sem obrigar.
+
+**Como usar.** —
+
+- Frente 2 da fila de 13/12.
+
+**Ligações:** → **Roteiro** (a receita)
+
+**Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer · [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
+
+<a id="carrossel"></a>
+### Carrossel 📌 — ◌ projeção
+
+*Várias imagens que contam uma história* · camadas: Futuro
+
+**O que é.** Uma sequência de imagens com a mesma personagem e produto, para Instagram e TikTok.
+
+**Como usar.** —
+
+- 📌 «Não pode ficar de lado» — dono, 13/12.
+
+**Ligações:** → **Gerar Imagem** (a sequência)
+
+**Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer
+
+<a id="mcp"></a>
+### MCP do TKS 📌 — ◌ projeção
+
+*Criar pelo chat, como à mão* · camadas: Futuro
+
+**O que é.** Um servidor MCP para que agentes criem no TKS pelo chat o mesmo que se cria à mão — e a primeira ferramenta dele é este mapa.
+
+**Como usar.** —
+
+- Princípio de 13/12: à mão e por MCP.
+
+**Ligações:** → **Mapa do sistema** (a primeira ferramenta)
+
+**Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § Os dois princípios de 13/12/2026
+
+<a id="publicacao"></a>
+### Publicação — ◌ projeção
+
+*Do TKS para as redes* · camadas: Futuro
+
+**O que é.** Publicar o que foi criado, com sistema próprio — por último na fila.
+
+**Como usar.** —
+
+**Ligações:** → **Galeria** (o que sai)
+
+**Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
+
+<a id="modo-rapido"></a>
+### Modo Rápido — ⏸ estacionado
+
+*Criar sem montar o canvas* · camadas: Futuro
+
+**O que é.** Uma superfície simples sobre o mesmo núcleo. Estacionado pelo dono em 13/12.
+
+**Como usar.** —
+
+**Ligações:** → **Gerar Imagem** (o mesmo núcleo)
+
+**Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 3 · A nova arquitetura
+
+<a id="modo-take"></a>
+### Modo Take — ◌ projeção
+
+*Papéis de referência numa linha do tempo* · camadas: Futuro
+
+**O que é.** A ideia vinda do Seedance 2.5: referências com papel e uma linha do tempo de tomadas. Só registro.
+
+**Como usar.** —
+
+**Ligações:** → **Gerar Vídeo** (as tomadas)
+
+**Docs:** [`docs/notas-modo-take.md`](notas-modo-take.md)
+
+<a id="painel-modelos"></a>
+### Painel de modelos — ◌ projeção
+
+*Ligar, desligar e escolher o caminho* · camadas: Futuro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+**O que é.** A tela que gerencia o catálogo — modelos, preços e o caminho de cada família — sem migration à mão (A5).
+
+**Como usar.** —
+
+**Ligações:** → **Famílias de modelo** (escolhe o caminho)
+
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+<a id="direto-na-fonte"></a>
+### Direto na fonte — ◌ projeção
+
+*O segundo caminho de cada modelo* · camadas: Futuro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+
+**O que é.** Os adapters diretos (ElevenLabs, Google Veo, OpenAI…) como segundo caminho das famílias — sempre opção, nunca troca automática.
+
+**Como usar.** —
+
+- Sem retentativa automática pelo outro caminho (R2).
+
+**Ligações:** → **Famílias de modelo** (o segundo caminho)
+
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § Um modelo, dois caminhos
+
+## Jornadas
+
+### Criar uma influencer
+
+*Uma personagem com ficha, versão congelada e folha completa, pronta para ser mencionada.*
+
+1. **Personagem (@)** — Criar pelo assistente, com o nome e o gênero.
+2. **Extração** — Preencher o DNA visual por foto ou texto colado — só os campos vazios.
+3. **Personagem (@)** — Revisar os amarelos e salvar uma versão.
+4. **Imagens canônicas** — Gerar a folha completa e escolher a canônica.
+
+**Depois:** Ela aparece no `@` de todo gerador do cliente.
+
+### Imagem com produto
+
+*A personagem com o produto numa cena, no formato do canal.*
+
+1. **Prateleira de tipos** — Criar um Input de Produto.
+2. **Input de Produto** — Pôr as fotos.
+3. **Ler a foto** — Pedir «Ler a foto» — ou escrever a descrição.
+4. **Gerar Imagem** — Ligar o produto, ligar a chave de inputs, escrever a cena com `@` e gerar.
+5. **Resultado** — Conferir a imagem e o prompt compilado.
+
+**Depois:** A imagem fica na Galeria e pode virar quadro inicial de vídeo.
+
+### Do roteiro ao filme
+
+*Um vídeo montado a partir de uma ideia, cena a cena.*
+
+1. **Fluxos (abas)** — Abrir um fluxo novo «Storyboard».
+2. **Roteiro** — Descrever a ideia e gerar as cenas.
+3. **Máquina** — Ligar personagem e produto, conferir o plano e o pior caso, disparar.
+4. **Motorista de lote** — Uma submissão por cena, só as autorizadas.
+5. **Filme montado** — Montar os clipes num vídeo, 0 ⚡.
+
+**Depois:** O filme fica na Galeria, com a linhagem das partes.
+
+### Vídeo com voz (o que vem)
+
+*A personagem falando a fala do roteiro, com a boca certa.*
+
+1. **Voz** — A identidade de voz da personagem e a fala da cena.
+2. **Gerar Vídeo** — O clipe da cena.
+3. **Sincronia labial 📌** — A boca acompanhando a fala.
+4. **Filme montado** — As cenas faladas num filme.
+
+**Depois:** É o primeiro teste pago dos três modelos novos — nenhum clipe mudo pago.

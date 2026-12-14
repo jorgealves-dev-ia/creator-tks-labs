@@ -2518,4 +2518,45 @@ export const t = {
       failed: "Não foi possível gerar a imagem.",
     },
   },
+
+  /**
+   * O Mapa do sistema (/mapa) — só a moldura. O conteúdo dos cartões vem de
+   * docs/mapa/mapa.json, que já é escrito em português. Plano: docs/plano-mapa-sistema.md.
+   */
+  systemMap: {
+    title: "Mapa do sistema",
+    navLabel: "Mapa",
+    back: "Clientes",
+    layersLabel: "Leituras do mapa",
+    howToRead: "Como ler este mapa",
+    howToReadText:
+      "Cada cartão é uma peça do sistema, e as linhas mostram o que passa de uma para outra. Clique num cartão para ver o que ele faz, onde mora no código e o que falta.",
+    legend: "Legenda",
+    moneyMark: "Encosta em dinheiro",
+    journeysTitle: "Caminhos",
+    journeysHint: "Clique num caminho para acender as peças, passo a passo.",
+    clearJourney: "Limpar o caminho",
+    after: "Depois",
+    missingButton: "O que falta",
+    missingTitle: "O que falta nesta leitura",
+    missingEmpty: "Nada pendente nesta leitura.",
+    close: "Fechar",
+    open: "Abrir a tela",
+    viewSource: "Ver no GitHub",
+    sections: {
+      what: "O que é",
+      how: "Como usar",
+      notes: "Saber antes",
+      missing: "Falta",
+      incoming: "Recebe de",
+      outgoing: "Entrega para",
+      code: "Código",
+      db: "Banco",
+      docs: "Documentos",
+      front: "Frente",
+      layers: "Aparece em",
+    },
+    counts: (pieces: number, edges: number) => `${pieces} peças · ${edges} ligações`,
+    source: "Fonte: docs/mapa/mapa.json · conferida por npm run mapa:conferir",
+  },
 } as const;

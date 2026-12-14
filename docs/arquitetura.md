@@ -259,7 +259,7 @@ A única exceção prevista: a exclusão da conta. Durante o cascade, a linha em
 
 ## 4. Modelo de dados
 
-**Postgres no Supabase, RLS habilitado em todas as 21 tabelas, com política default-deny.**
+**Postgres no Supabase, RLS habilitado em todas as 22 tabelas, com política default-deny.**
 
 ### O que "default-deny" significa aqui
 
@@ -267,7 +267,7 @@ Com RLS ligado e nenhuma política que case, o Postgres **nega** a operação. N
 
 Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 permission denied`. A décima (`entity_versions`) segue o mesmo padrão e é verificada junto com a migration que a cria.
 
-### As 21 tabelas
+### As 22 tabelas
 
 *Conferido no banco em 10/12/2026: eram 16 nesta tabela e 21 no banco — as cinco que faltavam entraram no fim. Na tela, desde 10/12, `projects` se chama **Cliente** e `workflows`, **Fluxo** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)).*
 
@@ -293,6 +293,7 @@ Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 perm
 | `storyboards` | um **roteiro** de um node de Roteiro: `project_id` + `node_id` (um por node, `storyboards_one_per_node`), `ideia`, `canal`, `titulo`, `formato`, `estilo`, `genero`, `entity_id` — o node guarda a pergunta, esta tabela guarda a resposta |
 | `storyboard_scenes` | uma **ficha de cena**, dado estruturado e editável (rascunho de trabalho, não retrato congelado): `ordem`, `acao`, `personagem_handle`, `produto`, `cenario`, `enquadramento`, `movimento`, `fala`, `cta_id`/`cta_texto`, `duracao_segundos`, `transicao`, `status`, `imagem_aprovada_asset_id` |
 | `cta_library` | catálogo curado de **chamadas para ação** por canal (`canal`, `momento`, `texto_pt`, `hint`) — sugestão, não lista fechada, por isso `storyboard_scenes.cta_id` não tem FK para cá |
+| `platform_owners` | **as contas donas da plataforma** — quem vê as telas de bastidor (o Mapa do sistema, `/mapa`; depois o painel de modelos). Uma linha por conta (`user_id`, `created_at`); o usuário lê **só a própria linha** (RLS) e **não há política de escrita** — virar dono é migration ou SQL do Jorge. Nasceu em 14/12/2026 cadastrando a única conta existente sem escrever o identificador no repositório; com mais de uma conta, a migration para. Cascata na exclusão de conta. → [`plano-mapa-sistema.md`](plano-mapa-sistema.md) |
 | `asset_montage_parts` | de quais clipes um **filme montado** foi feito, e em que ordem (`montage_asset_id`, `ordem`, `part_asset_id`). Somente-leitura para o usuário: só `record_montage` escreve. Montar não é geração e não custa Spark |
 
 O `handle` é um slug minúsculo, **único por usuário**, validado por constraint no formato `^[a-z0-9][a-z0-9_-]{0,47}$`.

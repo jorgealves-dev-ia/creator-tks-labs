@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "probe:keys": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/probe-provider-keys.mts",
     "sweep:orphans": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/sweep-storage-orphans.mts",
-    "db:push": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/db-push.mts"
+    "db:push": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/db-push.mts",
+    "mapa:conferir": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/mapa-conferir.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.116.0",

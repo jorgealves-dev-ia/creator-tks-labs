@@ -11,7 +11,16 @@
 do que falta e do que vem, sincronizado com os docs — para ele e para os agentes —, no espírito do mapa da Central de
 Grupos. **Plano aprovado** («Sim, aprovo»): um arquivo-fonte (`docs/mapa/mapa.json`), o texto gerado dele
 (`docs/MAPA.md`), a trava `npm run mapa:conferir` no ritual da regra 8 e a tela `/mapa`, só para a conta do dono,
-em cinco camadas. **Próximo: a M0** — e a M1 em seguida. 0 ⚡ em todas as fases. **A frente de Voz espera o mapa.**
+em cinco camadas. **✅ M0 e M1 fechadas e commitadas em 14/12.** A M0: `docs/mapa/mapa.json` (63 peças, 94
+ligações), `docs/MAPA.md` gerado e a trava `npm run mapa:conferir`, vermelho→verde 16 de 16 — **e a trava já está
+no ritual da regra 8.** A M1: a tela `/mapa`, só para a conta dona (tabela nova `platform_owners`, migration
+`20261214140009` em produção: 21 → 22 tabelas, 1 dona, ledger 116 igual), **validada no Chrome do perfil «Jorge
+Alves - DevIA», porta 5599: as cinco camadas batem com o arquivo — cartões, ligações, zonas e «O que falta» —, 0
+cartões por medir, 0 erros no console**, o link direto, o «Fechar» e um caminho conferidos
+(`scratchpad\evidencias\mapa-m1\numeros-tela-m1.md`). *(O chat anterior não conseguia abrir o navegador porque a
+extensão do Chrome estava desconectada — não era a porta; o dono reconectou e foi na primeira.)* **Abertas, sem
+pressa:** M2 (o ponto «ligado agora») e M3 (o «O que falta» ligado à fila). 0 ⚡ em todas as fases. **Próximo: o
+plano de Voz e sincronia labial** (`docs/plano-voz.md`, regra 9) — escrito e levado ao dono antes de qualquer código.
 
 *Antes, no mesmo dia —* **o dono aprovou o plano da frente 1** ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md))
 — «sim para as seis» —, **com três mudanças:** **nenhum clipe mudo pago — os testes pagos esperam o áudio pronto**;
@@ -128,12 +137,12 @@ título 2», criado pelo dono.
 
 ### A árvore — limpa
 
-**Depois do commit da C2 + F3 (11/12) não há trabalho que só exista em disco.** Se o `git status` mostrar arquivo
+**Depois do commit da M0 + M1 do Mapa do sistema (14/12) não há trabalho que só exista em disco.** Se o `git status` mostrar arquivo
 modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(De 11/12 até esse commit, a C2 viveu
 só no disco com a migration já em produção — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`docs(mapa): o plano do Mapa do sistema, aprovado`. Se não for, o push falhou.
+`feat(mapa): M0 e M1 — o mapa que se confere sozinho e a tela /mapa`. Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8
@@ -155,6 +164,7 @@ Do 6 em diante, é a fila que ele reordenou em 13/12 — [`ROADMAP.md`](ROADMAP.
 3. ~~**C2 — vários fluxos.**~~ ✅ **fechada em 11/12** — provada com o clique do passo 4.
 4. ~~**F3 — a prova viva.**~~ ✅ **fechada em 11/12** — 4 ⚡ de leitura + 75 ⚡ de imagem, no Fluxo 2. **A Frente 1 fecha.**
 5. ~~**C3 — fluxo a partir de um modelo.**~~ ✅ **fechada em 13/12** — o «+» pergunta: em branco ou Storyboard. 0 ⚡.
+   ~~**Mapa do sistema — M0 e M1.**~~ ✅ **fechadas em 14/12** — pedido do dono com prioridade, fora da fila. 0 ⚡.
 6. **Frente 1 — Catálogo aberto, vídeo primeiro.** ✅ **Plano aprovado em 14/12** —
    [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §8. **A ordem:** A0 (ler as páginas dos vídeos, da
    ElevenLabs na fal, da sincronia labial e do avatar — 0 ⚡) → os três modelos (Wan, um Kling novo, Veo 3.1)
@@ -303,6 +313,7 @@ evidência que não se sobrescreve.
 | 9 | **Perguntas com gatilho:** a **0.3** (a aba escondida trava o elo?); **recusa × concorrência** (n ≥ 30); **a trava de dono da linhagem, provada de um lado só** — o gatilho é a segunda conta. | medição |
 | 10 | **Duas perguntas para a frente de Publicação (a última da fila desde 13/12), antes de ela abrir:** publicar **não gasta e não tem volta**; **tokens da Meta por conta não cabem em variável de ambiente**. → [`ROADMAP.md`](ROADMAP.md) §3 e §4 | dono, quando a frente abrir |
 | 12 | **O enquadramento do template Storyboard** — **o enquadramento do par Roteiro + Máquina** deixa o topo do Roteiro sob o cabeçalho numa janela de 675 px (zoom 0,82, topo em 31 px, cabeçalho de 56) — **anterior à C3**: o botão «Fluxo de Storyboard» do menu lateral, em produção, faz igual; as alturas declaradas batem com o desenho, o desvio está no zoom do `addStoryboardFlow` (`node-sidebar.tsx`). Visual, 0 ⚡. → [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md), *O que a C3 fez* | plano |
+| 13 | **Dois restos da M1 do Mapa do sistema (14/12):** **a conta logada que não é dona** deveria receber 404 em `/mapa` — provado só pelo código (`page.tsx` → `notFound()`; `owner.ts` lê qualquer erro como «não»), porque não há segunda conta para entrar; o gatilho é o mesmo do item 9. **E a lista «O que falta» aberta continua por cima quando se acende um caminho**, cobrindo os dois primeiros cartões dele. Visual, 0 ⚡ | a segunda conta · plano |
 | 11 | **Backlog nomeado:** cards **Pose, Character Sheet e Produto com a foto inteira** — ✅ confirmado ao vivo em 21/11; **«transporte do envio com progresso real»** — *gatilho: quando envios acima de 5 MB virarem rotina (vídeo, Take Mode)*; **detecção de formato** (1:1, 4:5, 9:16) — na frente de formatos IG; **a resposta perdida de uma leitura não sobrevive a recarregar a página** (a leitura fica gravada e cobrada; o card não a recebe); **o custo real do Roteiro pode estar subcontado** — o adaptador de texto grava só os tokens de resposta, e o Google reporta o pensamento à parte; é só o registro do custo, não o Spark; **investigar se a trava de navegador consegue ler o perfil realmente conectado**; o envio que **nunca responde no registro** deixa 2 objetos — de propósito; saem pela varredura depois de 24 h; arquivar/ocultar na galeria; filtros e busca; o glifo ⇥ com contraste fraco; três arestas órfãs; o «Reanimar» é tudo-ou-nada; **montar duas vezes o mesmo roteiro faz DOIS filmes idênticos**; **uma leitura de carteira que falha vira «você tem 0 ⚡»** — **mente sobre dinheiro** *(a leitura de produto já não faz isso; os outros caminhos, sim)*; **os outros `<dialog>`** com o buraco do `nowheel`; re-semear o canvas quando o HMR cria um store vazio; `edited_at` × `updated_at` em relógios diferentes; **`nanoid` < 3.3.18** (1 alta do `npm audit`, transitiva do Next 16.3.0); **a sonda de chaves na TELA**; o cadastro com confirmação por e-mail no dev local precisaria da 5599 nos redirecionamentos do Supabase; o card antigo do «Projeto teste Foto da Blusa» guarda como Nome o rótulo do arquivo, gravado antes da F1. | plano |
 
 ---

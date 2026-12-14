@@ -17,7 +17,7 @@ import { formatBRL, formatSparks } from "@/lib/sparks";
  * O que **não** se repete é a chama: aqui ela não é link, porque já estamos em
  * casa. No canvas ela é o caminho de volta.
  */
-export function DashboardHeader({ balanceCents }: { balanceCents: number }) {
+export function DashboardHeader({ balanceCents, isOwner }: { balanceCents: number; isOwner: boolean }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-canvas/80 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-5">
@@ -32,7 +32,7 @@ export function DashboardHeader({ balanceCents }: { balanceCents: number }) {
 
         <div className="ml-4 h-6 w-px shrink-0 bg-line" />
 
-        <DashboardNav />
+        <DashboardNav showMap={isOwner} />
 
         <div className="ml-auto flex shrink-0 items-center gap-3">
           <div

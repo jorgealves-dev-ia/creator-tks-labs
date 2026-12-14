@@ -3,6 +3,7 @@
 > **Status: ✅ aprovado pelo dono em 14/12/2026** («Sim, aprovo»), **com as quatro recomendações do §5**: o mapa
 > mora no app, em `/mapa`, só para a conta do dono; as cinco camadas como estão; o `mapa:conferir` entra no ritual
 > de fechamento da regra 8; e M0 e M1 em sequência, sem parar entre elas.
+> **✅ M0 e M1 fechadas em 14/12/2026.** Abertas: M2 e M3 (§6).
 > Pedido do dono, 14/12/2026, com prioridade sobre as outras frentes: *«um mapa que instrui o que se conecta com o
 > que, o que está ligado a quê… para facilitar consultas, instrução, uso e visualização do que falta, do que está
 > pendente, e ter uma ideia de projeção do que ainda podemos implementar… sincronizado com as documentações… como se
@@ -156,7 +157,7 @@ de tela, e vai para produção no mesmo dia (regra 8).
 | fase | status |
 |---|---|
 | plano | ✅ aprovado em 14/12/2026, com as quatro recomendações |
-| M0 | ⏳ **próxima** |
-| M1 | — |
+| M0 | ✅ **14/12** — `docs/mapa/mapa.json` (63 peças, 94 ligações, 4 jornadas, 5 camadas), `docs/MAPA.md` gerado, `npm run mapa:conferir` (cobre 15 rotas, 11 nodes, 22 tabelas e as 4 funções do ledger); vermelho→verde **16 de 16**, duas rodadas |
+| M1 | ✅ **14/12** — `/mapa` com as cinco leituras, o painel do cartão, os caminhos e «O que falta»; só para a conta dona (`platform_owners`, migration em produção, ensaio 12 de 12); build verde; a Futuro mostra, em segundo plano, onde cada projeção encaixa. **Validada no Chrome, perfil «Jorge Alves - DevIA», porta 5599**: esperado (do `mapa.json`, pelas regras do `layout.ts`) = tela nas cinco camadas — Uso 23 cartões · 28 ligações · 5 zonas · falta 6; Por dentro 36 · 44 · 8 · 4; Dinheiro 25 · 29 · 8 · 4; Catálogo 9 · 8 · 2 · 4; Futuro 20 (8 de contexto) · 18 · 6 · 12 —, 0 por medir, 0 erros no console; `?camada=dinheiro&peca=gerar-video` abre o painel certo; «Fechar» tira a peça do endereço; o caminho «Imagem com produto» acende 5 cartões numerados e 4 ligações; sem login, 307 para `/login`. **Não provado na tela:** a conta que não é dona (404) — não há segunda conta. **Achado visual:** a lista «O que falta» aberta fica por cima de um caminho aceso. Evidência: `scratchpad\evidencias\mapa-m1\numeros-tela-m1.md` |
 | M2 | — |
-| M3 | — |
+| M3 | 🟡 o `mapa:conferir` já está no ritual da regra 8 e nos Comandos do `CLAUDE.md` (14/12); falta ligar «O que falta» à ordem da fila do ROADMAP |
