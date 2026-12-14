@@ -6,13 +6,20 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 13/12/2026 — **a fila mudou de régua, por decisão do dono.** Com a C3 em produção, ele decidiu:
-**o foco agora é a geração no dia a dia — vídeo primeiro, com escolha de modelo** (hoje a fal tem **um** modelo
-cadastrado aqui) — **e os estilos de vídeo** (UGC, POV, unboxing, provador…); **a Publicação fica por último**, com
-sistema próprio do TKS; **o Modo Rápido fica estacionado.** 0 ⚡, nenhum código: o inventário relido (catálogo,
-vídeo, estilos) está no [`ROADMAP.md`](ROADMAP.md) §1.4, a fila nova no §4, e o porquê em
-[`decisoes.md`](decisoes.md), 13/12. **Próximo: escrever o plano da frente 1 — catálogo aberto, vídeo primeiro —,
-em `docs/`, para o dono conferir antes de qualquer código.**
+**Última reescrita:** 13/12/2026 — **o plano da frente 1 está escrito, esperando a conferência do dono:**
+[`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) — seis fases (A0 ler a página de cada modelo · A1 duração,
+resolução e o modelo de vídeo na Máquina · A2 os três primeiros modelos · A3 a prateleira cresce · A4 imagem · A5 o
+painel) e **seis perguntas para ele** (§8). **E o catálogo que ele mandou registrar está no
+[`ROADMAP.md`](ROADMAP.md) §2.1:** os modelos (Kling, Veo, Wan e os geradores de imagem), os **9 formatos e 4
+estilos**, e os quatro **📌 que «não podem ficar de lado» — sincronia labial com a voz da ElevenLabs, Motion
+Control, carrossel e MCP**. Mais **dois princípios que atravessam tudo** (ROADMAP §3): **à mão e por MCP**, e
+**padrões ligados à personagem, sem obrigar**. 0 ⚡, nenhuma linha de código. **Próximo: as respostas dele às seis
+perguntas; só então a A0.**
+
+*Antes, no mesmo dia —* **a fila mudou de régua, por decisão do dono:** o foco é a geração no dia a dia — vídeo
+primeiro, com escolha de modelo (hoje a fal tem **um** modelo cadastrado aqui) — e os estilos de vídeo; **a
+Publicação fica por último**, com sistema próprio do TKS; **o Modo Rápido fica estacionado.** O inventário relido
+está no [`ROADMAP.md`](ROADMAP.md) §1.4, a fila nova no §4, e o porquê em [`decisoes.md`](decisoes.md), 13/12.
 
 *Antes, no mesmo dia —* **a C3 fechou, e com ela o plano Clientes e fluxos inteiro.** O «+» da barra
 pergunta como começar: em branco ou Storyboard (Roteiro + Máquina, já conectados). 0 ⚡, sem migration, provada na
@@ -42,7 +49,7 @@ card de Produto vira palavra no prompt —, e a próxima é a **C2**.*
 
 | | o que é | estado |
 |---|---|---|
-| **Catálogo aberto — vídeo primeiro** *(nova, 13/12)* | a **frente 1** da fila reordenada: mais modelos de vídeo da fal no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e som; depois, imagem e texto de outros fornecedores e o painel de modelos. **Logo atrás, a frente 2 — estilos de vídeo:** formato × estilo como receita (UGC, POV, unboxing, provador) | 📝 **sem plano ainda.** A decisão é de 13/12; o inventário está no [`ROADMAP.md`](ROADMAP.md) §1.4. **Escrever o plano é a próxima tarefa** (regra 9), e ele volta para o dono antes de qualquer código |
+| **Catálogo aberto — vídeo primeiro** *(nova, 13/12)* | a **frente 1** da fila reordenada: mais modelos de vídeo da fal no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e som; depois, imagem e texto de outros fornecedores e o painel de modelos. **Logo atrás, a frente 2 — estilos de vídeo:** formato × estilo como receita (UGC, POV, unboxing, provador) | 📝 **plano escrito em 13/12, esperando a conferência do dono:** [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) — fases A0 a A5 e seis perguntas (§8). **Nenhuma fase executa antes do ok dele** (regra 9). O catálogo completo que ele mandou registrar está no [`ROADMAP.md`](ROADMAP.md) §2.1 |
 | **Clientes e fluxos** *(nova, 10/12)* | o nível de cima vira **Cliente**; as abas viram os **Fluxos** daquele cliente (vários canvas por cliente). **C1** — um cliente por vez na barra, a palavra «Cliente», a capa quebrada do cartão (era vídeo numa tag de imagem), dívidas de documentação — 0 ⚡ · **C2** — vários fluxos; **toca `record_generation` e `submit_video_generation`**, metade do dono · **C3** — fluxo a partir de um modelo | ✅ **plano aprovado em 10/12** — as 4 perguntas do §8 respondidas. A ordem: **C1 → F2 → C2 → F3 como a metade das duas**. **✅ C1 fechada em 10/12** (evidência em `scratchpad\evidencias\clientes-fluxos-c1\`). **✅ F2 fechada em 10/12.** **✅ C2 fechada em 11/12** — provada com o clique da F3 (`scratchpad\evidencias\clientes-fluxos-c2\` e `produto-diz-f3\`). **✅ C3 fechada em 13/12 — o plano inteiro fechado** (`clientes-fluxos-c3\`) |
 | **item 0** | Pose, Character Sheet e Produto com a foto inteira e a prévia local pelo seletor | ✅ **em produção desde 21/11** — `8e4b456`, deploy `READY` |
 | **F1** | a leitura de produto: o card (Nome · Fotos · Descrição · seletor · «Ler a foto · N ⚡» · o aviso de público, lista v5), a ação, o adaptador do Google, a migration e `record_product_reading` | ✅ **fechada em 23/11** — provada sem rede, na tela (21/11) e com dinheiro (23/11). **Commitada em 24/11** — `feat(produto): F1 — o card de Produto lê a foto («Ler a foto · N ⚡»)` |
@@ -109,7 +116,7 @@ modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(
 só no disco com a migration já em produção — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`docs(roadmap): a fila muda de régua — vídeo e modelos primeiro`. Se não for, o push falhou.
+`docs(catalogo): o plano da frente 1 — e o catálogo completo registrado`. Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8
@@ -131,19 +138,26 @@ Do 6 em diante, é a fila que ele reordenou em 13/12 — [`ROADMAP.md`](ROADMAP.
 3. ~~**C2 — vários fluxos.**~~ ✅ **fechada em 11/12** — provada com o clique do passo 4.
 4. ~~**F3 — a prova viva.**~~ ✅ **fechada em 11/12** — 4 ⚡ de leitura + 75 ⚡ de imagem, no Fluxo 2. **A Frente 1 fecha.**
 5. ~~**C3 — fluxo a partir de um modelo.**~~ ✅ **fechada em 13/12** — o «+» pergunta: em branco ou Storyboard. 0 ⚡.
-6. **Frente 1 — Catálogo aberto, vídeo primeiro.** **Começa pelo plano em `docs/`** (regra 9), conferido pelo dono
-   antes de qualquer código. O que o plano leva para ele decidir: **quais modelos de vídeo entram primeiro** (um
-   barato, um intermediário, um de topo?); **se o som nativo entra já** (*voz é identidade* — a regra vem antes); e
-   **a regra de preço em Sparks** dos modelos novos. ⚠️ A frente gasta: **um clipe pago por modelo novo**, com o
-   pior caso (R1) escrito antes.
-7. **Frente 2 — Estilos de vídeo** (formato × estilo como receita: UGC, POV, unboxing, provador…). Pode ser fase do
-   mesmo plano; a decisão dele é **a lista** — os 8 formatos e 4 estilos que o Roteiro já grava, mais o unboxing, ou
-   outra. O **Provador** é onde se mede a blusa vestida (aberto 1).
-8. *Sem ordem rediscutida:* voz e lipsync · Motion Control e Modo Take · formatos IG e legenda · carrossel · MCP ·
-   passe de UI/UX. **Por último:** Publicação, com sistema próprio. **🅿️ Estacionado:** Modo Rápido.
+6. **Frente 1 — Catálogo aberto, vídeo primeiro.** 📝 **Plano escrito em 13/12:**
+   [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md). **Espera as respostas do dono às seis perguntas do §8:**
+   os três primeiros modelos (Wan, um Kling novo, Veo 3.1); Veo e Sora pela fal ou direto; o som (entrar mudo); a
+   regra do preço (custo × 1,35); a imagem (GPT Image 2 primeiro, quais geradores da fal, a chave da xAI); e a
+   ordem. **Depois do ok:** A0 (ler a página de cada candidato, 0 ⚡) → A1 (0 ⚡, fica aberta) → A2 (⚠️ **três
+   cliques, um por modelo**, com o pior caso escrito antes — ordem de grandeza **~1.040 ⚡ da carteira e ~US$ 1,40
+   na fal**, hipótese até a A0).
+7. **Frente 2 — Estilos de vídeo.** Formato × estilo como receita: **9 formatos** (POV, Selfie, Review, Comercial,
+   Demonstração, Provador, React, Rotina e Unboxing) **× 4 estilos** (UGC, Editorial, Cinematográfico,
+   Publicitário) — [`ROADMAP.md`](ROADMAP.md) §2.1. Plano a escrever quando os três primeiros modelos estiverem
+   funcionando (pergunta 8.6). O **Provador** é onde se mede a blusa vestida (aberto 1).
+8. **📌 Não podem ficar de lado** *(dono, 13/12)*: **voz e sincronia labial** (ElevenLabs) · **Motion Control** (e
+   Modo Take) · **carrossel** · **MCP**. *Sem ordem rediscutida:* formatos IG e legenda · passe de UI/UX. **Por
+   último:** Publicação, com sistema próprio. **🅿️ Estacionado:** Modo Rápido.
 
 ### Pendente do Jorge
 
+- **conferir o [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) e responder as seis perguntas do §8** (13/12);
+- **antes da fase A2:** conferir o saldo pré-pago da fal (R3) — os três cliques precisam caber nele —, e decidir se
+  cria a chave da xAI (Grok Imagine);
 - **o aviso de público:** a frase do quadro diz o bastante? **gênero** continua na lista? — ele viu o quadro em
   23/11 e não lembrava para que servia ([`decisoes.md`](decisoes.md), 23/11);
 - **«tamanho único»** e **«one size»** — seguem na lista até ele decidir;
@@ -196,8 +210,10 @@ dono ofereceu o navegador para a conferência; não foi preciso — o banco e o 
 | b | **Vários navegadores com a extensão conectados à conta**, com nomes que não dizem o perfil | o dono escolhe a cada sessão, pelo pedido de conexão dentro do Chrome — regra «Navegador» (a) |
 | c | **O navegador embutido do aplicativo desktop** | a trava só vigia as ferramentas da extensão do Chrome; o painel do desktop **não passa por ela**. Até o dono decidir, vale a regra do bastão para os dois, por frase |
 | d | **A junção dos três sistemas** — TKS, Máquina de Conteúdo e Máquina de Edição num produto só, à venda, com modo por chat e modo canvas | **intenção declarada em 21/11; em 13/12 o dono fala em DOIS sistemas** — o TKS com Publicação própria, que pode nascer copiando a da Máquina de Conteúdo, *«não importa se vai ter 2 motores parecidos»*. A junção deixa de pesar na ordem das frentes *(leitura do Claude)*. → [`decisoes.md`](decisoes.md), 21/11 e 13/12/2026 |
-| e | **O painel de modelos** — escolher numa tela o fornecedor e o modelo de cada tarefa, OpenAI inclusive | **pedido do dono, 21/11 — promovido em 13/12: é parte da frente 1 da fila nova (catálogo aberto, vídeo primeiro); plano a escrever.** Hoje a escolha mora no catálogo (o padrão é uma marca numa linha) e muda por migration; fornecedor novo precisa de adaptador (`gpt-5`, `gpt-5-mini` e `grok-4` estão no catálogo sem adaptador); a tarifa real do texto está no código (`src/lib/ai/pricing.ts`) |
+| e | **O painel de modelos** — escolher numa tela o fornecedor e o modelo de cada tarefa, OpenAI inclusive | **pedido do dono, 21/11 — promovido em 13/12: é a fase A5 do [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md), escrito em 13/12.** Hoje a escolha mora no catálogo (o padrão é uma marca numa linha) e muda por migration; fornecedor novo precisa de adaptador (`gpt-5`, `gpt-5-mini` e `grok-4` estão no catálogo sem adaptador); a tarifa real do texto está no código (`src/lib/ai/pricing.ts`) |
 | f | **Dívidas de documentação** — *as do `arquitetura.md` (21 tabelas) e do ROADMAP (item 9) pagas na C1, 10/12* | o `.env.example` lista `GOOGLE_AI_API_KEY` e `FAL_WEBHOOK_SECRET` (o código lê `GEMINI_API_KEY`, e o segredo não existe) e não lista `XAI_API_KEY` nem `FAL_WEBHOOK_URL` *(e falta conferir se traz o `SUPABASE_DB_URL`, que o `db:push` lê)*; o `arquitetura.md` §4 fala em 15 e 16 tabelas (são **21**), descreve 29 das 40 migrations e a árvore de pastas do §5 ainda traz `config/models.json`; o inventário do `ROADMAP.md` é de 16/09 — **o §1.4 (catálogo) e os números do §1.2 e do §1.7 foram relidos em 13/12**; o §1.3 (presets) e as referências de linha fora do §1.5 seguem de 16/09 |
+| g | **Os dois princípios de 13/12** — *à mão e por MCP*; *padrões ligados à personagem, sem obrigar* | **decisão do dono, registrada** ([`ROADMAP.md`](ROADMAP.md) §3). Valem como regra de construção desde já: catálogo como dado, ação de servidor com contrato, preço dito antes. O MCP em si continua frente própria |
+| h | **A palavra «estilo» tem dois donos** — a âncora de estilo da ficha (`fotorrealista`…, invariante 10) e o estilo do Roteiro (UGC, editorial…) | *observação de 13/12, sem decisão:* o plano da frente 2 nomeia os dois eixos sem confundir |
 
 ## 2 · O gasto real — 11/12
 

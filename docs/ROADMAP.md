@@ -28,6 +28,10 @@
 **estilos de vídeo** (UGC, POV, unboxing, provador…). **Por último:** o módulo Publicação, com
 sistema próprio do TKS. **Estacionado:** o Modo Rápido, até o dono ver necessidade.
 
+**📌 Não podem ficar de lado** *(dono, 13/12)*: a **sincronia labial**, com a voz da ElevenLabs; o **Motion
+Control**; o **carrossel**; e o **MCP** — §2.1. **O plano da frente 1 está escrito e espera a conferência dele:**
+[`plano-catalogo-aberto.md`](plano-catalogo-aberto.md).
+
 *De 16/09 a 13/12 a régua era o caminho até o primeiro post publicado — produto → Modo Rápido
 → formatos IG + legenda → carrossel → Publicação.*
 
@@ -172,6 +176,22 @@ Preço **citado, não verificado**, só pela ordem de grandeza: de **~US$ 0,04 p
 som, ele **encarece** o segundo — em alguns, o dobro. As páginas da própria fal **divergem entre si** — mais um
 motivo para o cadastro ler a página do modelo, e não um guia.
 
+**E a imagem e a voz, na mesma leitura** — o dono pediu em 13/12 que ficassem registrados *«também os geradores de
+imagem»*, e a voz da ElevenLabs. **Hipótese até a página de cada um ser lida, como acima:**
+
+| família | o que foi lido | observação |
+|---|---|---|
+| **GPT Image 2 · 2.5** (OpenAI) | preço por qualidade e por tamanho; anunciado pela fal como o primeiro do ranking em junho/2026, com texto quase perfeito dentro da imagem | o GPT Image 2 **já está cadastrado aqui, sem adapter**, e a OpenAI tem chave: pela Decisão 2 da arquitetura, entra **direto na fonte** |
+| **Nano Banana 2 · Pro** (Google) | os dois que usamos | **já funcionam, direto no Google** — a fal é só outra porta para os mesmos |
+| **FLUX 3 · FLUX 3 Klein · FLUX.2** (Black Forest Labs) | do mais barato (Klein) ao topo (*max*); o preço sobe com o tamanho | candidato a «o barato» da imagem |
+| **Seedream 5.0** (ByteDance) · **Ideogram V3 · 4.6** · **Recraft V4** · **Krea 2** · **Qwen Image 2** | geradores e editores de imagem | só entram os que **aceitam imagem de referência** — sem ela não há personagem |
+| **Grok Imagine** (xAI) | — | cadastrado aqui sem adapter; **a xAI não tem chave** |
+| **ElevenLabs** — Eleven v4 · v3 · Turbo · Multilingual · diálogo · clone de voz · dublagem | fala a partir de texto, cobrada por mil caracteres | a Decisão 2 já previa a ElevenLabs **direto na fonte**. Pela fal, foi citado que **um clone de voz some depois de 7 dias sem uso** — e *voz é identidade*: `voice_id` que evapora não serve. Decisão do plano de Voz ([`notas-voz.md`](notas-voz.md)) |
+
+Preço **citado, não verificado**: imagem de **~US$ 0,01** (FLUX 3 Klein, 1K) a **~US$ 0,15** (Nano Banana Pro, 1K,
+pela fal); fala de **~US$ 0,08 a 0,10 por mil caracteres**; sincronia labial a **~US$ 0,014 por 5 s** (Kling
+LipSync). As páginas divergem aqui também — o Nano Banana 2 aparece a US$ 0,06 numa e a US$ 0,08 noutra.
+
 #### Os estilos de vídeo — existem como rótulo, não como receita
 
 | | hoje |
@@ -265,8 +285,8 @@ repositório**. Os 15 itens são os que o pedido de 16/09 enumerou.
 | 2 | Escolha de modelo por tarefa | **PARCIAL** | §1.4 | 3 dos 9 nomes produzem; GPT Image 2 e Grok Imagine precisam de adapter **e** de preço por tamanho; Sora, Seedance 2.0 e Dreamina nem estão cadastrados. **→ é a frente 1 da fila de 13/12** (§4) |
 | 3 | Saldo e uma unidade com nome próprio | **FEITO** | Spark ⚡ — `wallets` + `ledger_transactions` (append-only, com trava no banco); `CENTS_PER_SPARK` em `src/lib/sparks/index.ts:6` | — |
 | 4 | Vídeos lifestyle | **PARCIAL** | `video-generator` (§1.1) · Kling 2.1 (§1.4) | a geração de vídeo é genérica — 1 modelo, 5 s, 720p. Nada de receita ou preset *lifestyle*, nem o "react, comparação, ranking" que o esboço dá como objetivo. **→ frente 2 da fila de 13/12** (estilos de vídeo, §4) |
-| 5 | Motion Control | **NÃO** | §1.8 | tudo |
-| 6 | Lipsync — e a voz que ele pressupõe | **NÃO** | §1.8 | tudo: fornecedor de voz, identidade de voz na ficha, fala, sincronia labial. *A configuração de voz que o esboço pede no setup da influencer conta aqui, e não no item 7* |
+| 5 | Motion Control 📌 | **NÃO** | §1.8 | tudo. **📌 «Não pode ficar de lado»** — dono, 13/12 (§2.1) |
+| 6 | Lipsync (sincronia labial) 📌 — e a voz que ele pressupõe | **NÃO** | §1.8 | tudo: fornecedor de voz, identidade de voz na ficha, fala, sincronia labial. *A configuração de voz que o esboço pede no setup da influencer conta aqui, e não no item 7* |
 | 7 | Influencer de IA com character sheet | **FEITO** | [`character-sheet.md`](character-sheet.md); as três camadas em `schema.ts` — DNA visual, padrões variáveis, narrativa (com relações, objetivos, medos, personalidade); extração por foto ou texto; versões congeladas em `entity_versions`; os **8 slots canônicos com receita** em `src/lib/prompt/canonical.ts:86-145` — folha completa (×2), turnaround (×4), expressões, paleta de cores | — *(a voz está no item 6)* |
 | 8 | Storyboard cena a cena, com roteiro e narrativa | **FEITO** | Ciclo 2 — `storyboard` (§1.1), `storyboards` + `storyboard_scenes`; Ciclo 3 — a Máquina | — |
 | 9 | Inputs de cena, produto, roupa e acessório | **PARCIAL** | §1.1 — Imagem, Produto, Pose/Ângulo, Character Sheet | os inputs que o esboço nomeia um a um: **Cena**, **roupa** (provador), **colar**, **anel** e **produto na mão**. Hoje tudo isso cai em «Produto» ou «Imagem» genéricos, e `scene`/`outfit`/`accessory` existem só como enum (§1.8). *(A **leitura da descrição do produto a partir da foto** existe desde 23/11/2026 — «Ler a foto · N ⚡» — e a descrição **vira palavra no prompt** desde a F2, 10/12; a Frente 1 fechou em 11/12.)* |
@@ -278,6 +298,40 @@ repositório**. Os 15 itens são os que o pedido de 16/09 enumerou.
 | 15 | Sidebar recolhível com o arsenal | **FEITO** | `src/components/canvas/node-sidebar.tsx` — trilho recolhido que alarga com o ponteiro (`hover:w-64`) | — |
 
 **6 FEITOS · 7 PARCIAIS · 2 NÃO.**
+
+### 2.1 O catálogo a estabelecer — pedido do dono, 13/12/2026
+
+> «A gente precisa ter todo esse catálogo lá estabelecido.»
+
+> «Temos que deixar isso bem frisado para não esquecer, não pode ficar de lado, não pode ficar esquecido.»
+
+**📌 marca o que ele mandou não deixar de lado.** Toda reescrita deste arquivo e do [`ESTADO.md`](ESTADO.md) mantém
+essas linhas à vista. A marca **não muda a ordem** da fila (§4) — impede o esquecimento.
+
+**O que se escolhe.** Na fala dele, tudo isto é «template» — coisa que se seleciona. No desenho são famílias
+diferentes *(leitura registrada em [`decisoes.md`](decisoes.md), 13/12 — a conferir no plano da frente 2)*:
+
+| família | itens | hoje | onde entra |
+|---|---|---|---|
+| **Formato** — 9 | POV · Selfie · Review · Comercial · Demonstração · Provador · React · Rotina · **Unboxing** | 8 são rótulo no Roteiro (§1.4); **o Unboxing não existe** | frente 2 — receita de prompt, como dado |
+| **Estilo** — 4 | UGC · Editorial · Cinematográfico · Publicitário | rótulo no Roteiro | frente 2 |
+| **Capacidade** 📌 | **Sincronia labial** — com a voz da **ElevenLabs**, que ele vai usar bastante · **Motion Control** | não existem (§1.8) | frentes próprias (§4) |
+| **Tipo de peça** 📌 | **Carrossel** | não existe | frente própria (§4) |
+| **Porta** 📌 | **MCP** — tudo o que está acima, guiado por uma IA de fora | não existe | frente própria; **o princípio já vale** (§3) |
+
+**Os modelos.** Os nomes que ele disse: **Kling, Veo e Wan** — *«também os geradores de imagem»*. O que a fal
+anuncia e o que pede do nosso lado está no §1.4; a escolha dos primeiros é do plano
+([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §8).
+
+| | funcionando | cadastrado sem adapter | anunciado, a cadastrar |
+|---|---|---|---|
+| **vídeo** | Kling 2.1 | — | **Kling** 2.6 · 3.0 · O3 · 4.0 · **Veo** 3.1 · **Wan** 2.2 · 2.5 · Seedance · Sora 2 · LTX · Vidu |
+| **imagem** | Nano Banana 2 · Nano Banana Pro | GPT Image 2 · Grok Imagine | GPT Image 2.5 · FLUX · Seedream · Ideogram · Recraft · Krea · Qwen Image |
+| **sincronia labial e avatar** 📌 | — | — | Kling LipSync · Sync · VEED · LatentSync · Kling AI Avatar · OmniHuman |
+| **Motion Control** 📌 | — | — | Kling Motion Control |
+| **provador** | — | — | FASHN · Kling Kolors |
+| **voz** 📌 | — | — | **ElevenLabs** |
+| **texto** | Gemini 3.7 Flash · Claude Sonnet, Opus e Haiku | GPT-5 · GPT-5 mini · Grok 4 | — |
 
 ---
 
@@ -292,6 +346,36 @@ repositório**. Os 15 itens são os que o pedido de 16/09 enumerou.
 | **Modo Rápido** — templates de post, carrossel e reel, rodando o mesmo motor **sem mostrar nós** | ❌ | adapters, catálogo, presets, ledger e compilador, **sem cópia**. O mecanismo é o do «Fluxo de Storyboard» (§1.5): o template monta o que uma pessoa montaria à mão — só que atrás de um formulário, e não num canvas. **🅿️ Estacionado pelo dono em 13/12/2026** — *«deixa ele anotado lá como pendente; se em algum momento eu ver necessidade, a gente retoma»* |
 | **MCP server** — o agente | ❌ | as mesmas ações de servidor que a tela chama; falta a autenticação de agente. ⚠️ **Um agente é um motorista novo:** as travas R1 e R2 do `CLAUDE.md` valem para ele desde o primeiro commit — o incidente de 29/08 foi um motorista repetindo sozinho |
 | **Módulo Publicação** — contas sociais por projeto, fila do aprovado, calendário, Meta Graph API | ❌ | **só os assets.** Tabelas e RLS próprias, e **nunca escreve em `generations`** — `generations` é *"uma execução de modelo"* (o comentário da própria tabela) e só recebe escrita por `record_generation`, na mesma transação da cobrança. Publicar não executa modelo e não cobra. **13/12/2026 — decisão do dono: fica para as últimas fases, e o TKS terá o sistema próprio dele**, que pode nascer copiando o da Máquina de Conteúdo (*«de fato vai ser 2 sistemas»*) |
+
+### Os dois princípios de 13/12/2026 — valem para toda frente daqui em diante
+
+**Princípio 1 · À mão e por MCP.** *«[…] além de poder utilizar nativamente, diretamente no nosso próprio sistema,
+a gente também vai ter essa opção dele ser guiado por uma inteligência artificial de fora, via MCP.»* Tudo o que a
+pessoa escolhe e configura na tela — modelo, duração, resolução, formato, estilo, personagem, produto —, uma IA de
+fora (o próprio Claude, por exemplo) tem de poder escolher e configurar também. O MCP continua sendo uma frente
+própria (§4); o que muda **já** é como as frentes de antes dele são construídas *(regras derivadas do princípio —
+[`decisoes.md`](decisoes.md), 13/12)*:
+
+| regra de construção | por quê |
+|---|---|
+| **Todo catálogo é dado** — modelos, preços, durações, resoluções, formatos, estilos, receitas | a tela monta os seletores lendo o catálogo, e o MCP oferece as mesmas escolhas lendo o mesmo lugar. Lista escrita dentro de componente é lista que o agente não enxerga. *É a invariante 6, com um segundo motivo* |
+| **Toda ação é ação de servidor com contrato** | é a porta que o MCP vai chamar — a mesma da tela, sem caminho paralelo |
+| **O preço é dito antes de executar** | a R1 vale para o agente: ele declara o pior caso com o número que a tela mostraria |
+| **As travas do motorista valem para o agente** | um agente é um motorista novo (R2) |
+
+**Princípio 2 · Padrões ligados à personagem — sem obrigar.** *«Tudo isso vai estar vinculado a um personagem, ou
+não também, não precisa obrigatoriamente estar ligado a um personagem […]. Mas o objetivo é sempre ter padrões, para
+a gente conseguir ter consistência, tanto de visual, estilo, voz e tudo mais.»*
+
+| padrão | onde mora hoje | o que falta |
+|---|---|---|
+| **visual** | a ficha da personagem — DNA visual, folha completa, versão congelada | nada: é o que já funciona |
+| **estilo** — formato × estilo | só rótulo no Roteiro (§1.4) | a receita (frente 2) e onde a personagem guarda o dela |
+| **voz** | `narrativa.voz` na ficha, **só o nome** (§1.8) | a frente de Voz — com a regra do `voice_id` antes do primeiro |
+| **modelo** | o padrão do catálogo, mudado por migration | o painel — fase A5 do [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) |
+
+**Sem obrigar:** toda receita roda com personagem ou sem — um unboxing só de mãos, uma demonstração só do produto.
+No gerador de imagem já é assim: a menção `@` é opcional.
 
 ### O ponto de arquitetura das URLs públicas
 
@@ -350,20 +434,24 @@ frente fecha com prova estrutural + validação de tela.
 | ✅ | **Este ROADMAP** | 16/09 | não — 0 ⚡ |
 | ✅ | **O produto diz o que é** — o nome e a descrição do Input de Produto viram palavra no prompt. **FECHADA em 11/12/2026** ([`plano-produto-diz.md`](plano-produto-diz.md)): **F0 · F1a · item 0 · F1 (23/11)** — o card lê a foto — · **F2 (10/12)** — o texto chega ao prompt — · **F3 (11/12)** — a blusa apareceu, num segundo fluxo. **Aberto:** a blusa **vestida** pela personagem, sem prova — a medida passa a ser o estilo **Provador** da frente 2 | previsto «um dia» em 16/09; **virou um ciclo** — a F0 mostrou que a leitura pedia contrato medido, migration própria e o aviso de público | ⚠️ sim — **gasto da frente inteira: 95 ⚡ da carteira** (16 da F1 + 4 da leitura da blusa + 75 da F3); a F0 mediu 5 leituras pelo harness, fora da carteira |
 | ✅ | **Clientes e fluxos** — pedido do dono em 10/12, fora da fila de 16/09: na tela, o nível de cima é o **Cliente** e as abas são os **Fluxos** dele. **FECHADA em 13/12/2026** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)): C1 (10/12) · C2 (11/12) · C3 (13/12) | três fases, quatro dias | a C2 tocou as duas funções que gravam geração e foi provada com o clique da F3 — os 75 ⚡ já contados na linha de cima |
-| **1** | **Catálogo aberto — vídeo primeiro** *(era a 8)*. Mais modelos de vídeo da fal, escolhidos no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e, onde o modelo tiver, som. Depois, os modelos de imagem e de texto dos outros fornecedores e **o painel de modelos** — pedido do dono de 21/11: uma tela onde ele escolhe o fornecedor e o modelo de **cada tarefa** (Roteiro, leitura de produto, imagem…), OpenAI inclusive; **nenhum fornecedor é regra da casa** ([`decisoes.md`](decisoes.md), 21/11/2026). O que existe e o que falta: §1.4, «O vídeo, medido em 13/12». **Plano ainda não escrito** (regra 9) | um ciclo — talvez dois, se imagem e painel ficarem para um segundo | ⚠️ sim — *"modelo novo = linha no catálogo + adaptador"* ([`produto.md`](produto.md) §7.1), e **cada modelo só se prova gerando nele**: um clipe pago por modelo novo, com o pior caso (R1) escrito antes do clique e o preço lido da página do modelo |
-| **2** | **Estilos de vídeo — formato × estilo como receita.** UGC, POV, unboxing, provador… A base existe e é só rótulo (§1.4, «Os estilos de vídeo»): o Roteiro grava `formato` e `estilo`, mas quem escolhe é o modelo que escreve, e nenhum dos dois muda o pedido da imagem nem o do clipe. A decisão de 13/08 já dizia como: **receita de prompt, como dado de catálogo — não código**. Cobre os itens 4 e 11 do esboço (§2), e o **Provador** é onde a pergunta da blusa vestida se mede. **Plano ainda não escrito** | um ciclo | ⚠️ sim — receita só se prova vendo o vídeo |
-| — | **Voz e lipsync** *(era a 7)* — [`notas-voz.md`](notas-voz.md). ⚠️ **Encosta na frente 1:** vários modelos de vídeo da fal já **falam**, e *voz é identidade* — a regra do `voice_id` vem antes do primeiro clipe falado | um ciclo | ⚠️ sim — capacidade nova; o esboço e a Fase 3 do [`produto.md`](produto.md) citam a ElevenLabs |
-| — | **Motion Control e Modo Take** *(era a 9)* — [`notas-modo-take.md`](notas-modo-take.md) | um ciclo | ⚠️ sim — é vídeo |
+| **1** | **Catálogo aberto — vídeo primeiro** *(era a 8)*. Mais modelos de vídeo da fal, escolhidos no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e, onde o modelo tiver, som. Depois, os modelos de imagem e de texto dos outros fornecedores e **o painel de modelos** — pedido do dono de 21/11: uma tela onde ele escolhe o fornecedor e o modelo de **cada tarefa** (Roteiro, leitura de produto, imagem…), OpenAI inclusive; **nenhum fornecedor é regra da casa** ([`decisoes.md`](decisoes.md), 21/11/2026). O que existe e o que falta: §1.4, «O vídeo, medido em 13/12». 📝 **Plano escrito em 13/12, esperando a conferência do dono:** [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) — fases A0 a A5, seis perguntas | um ciclo — talvez dois, se imagem e painel ficarem para um segundo | ⚠️ sim — *"modelo novo = linha no catálogo + adaptador"* ([`produto.md`](produto.md) §7.1), e **cada modelo só se prova gerando nele**: um clipe pago por modelo novo, com o pior caso (R1) escrito antes do clique e o preço lido da página do modelo |
+| **2** | **Estilos de vídeo — formato × estilo como receita.** UGC, POV, unboxing, provador… A base existe e é só rótulo (§1.4, «Os estilos de vídeo»): o Roteiro grava `formato` e `estilo`, mas quem escolhe é o modelo que escreve, e nenhum dos dois muda o pedido da imagem nem o do clipe. A decisão de 13/08 já dizia como: **receita de prompt, como dado de catálogo — não código**. Cobre os itens 4 e 11 do esboço (§2), e o **Provador** é onde a pergunta da blusa vestida se mede. **O catálogo que o dono mandou estabelecer está no §2.1** — 9 formatos × 4 estilos. **Plano ainda não escrito** | um ciclo | ⚠️ sim — receita só se prova vendo o vídeo |
+| 📌 | **Voz e sincronia labial** *(era a 7)* — **«não pode ficar de lado»** (dono, 13/12); a voz vem pela **ElevenLabs**, que ele vai usar bastante. [`notas-voz.md`](notas-voz.md). ⚠️ **Encosta na frente 1:** vários modelos de vídeo da fal já **falam**, e *voz é identidade* — a regra do `voice_id` vem antes do primeiro clipe falado | um ciclo | ⚠️ sim — capacidade nova; o esboço e a Fase 3 do [`produto.md`](produto.md) citam a ElevenLabs |
+| 📌 | **Motion Control e Modo Take** *(era a 9)* — **«não pode ficar de lado»** (dono, 13/12). [`notas-modo-take.md`](notas-modo-take.md) | um ciclo | ⚠️ sim — é vídeo |
 | — | **Formatos IG 4:5 e 1:1 + node de legenda e hashtags** *(era a 3)*. **As proporções já existem** (§1.3); o que falta é o **pixel do canal** — `sharp` já está em casa — e o banco saber o pixel. A `cta_library` está pronta (§1.7) | um ciclo | ⚠️ sim, se a legenda sair do Gemini (§1.4) |
-| — | **Carrossel** *(era a 4)* — o texto por **template HTML, nunca pelo modelo** | um ciclo | ⚠️ sim nas imagens dos slides; o texto desenhado custa 0 ⚡ |
-| — | **MCP** *(era a 6)* | um ciclo | ⚠️ sim — o agente dispara geração |
+| 📌 | **Carrossel** *(era a 4)* — nomeado pelo dono em 13/12 entre o que tem de existir. O texto por **template HTML, nunca pelo modelo** | um ciclo | ⚠️ sim nas imagens dos slides; o texto desenhado custa 0 ⚡ |
+| 📌 | **MCP** *(era a 6)* — **o princípio de 13/12:** tudo o que se faz à mão na tela pode ser guiado por uma IA de fora (§3). O que as frentes de antes já entregam para ele: catálogo como dado e ação de servidor com contrato | um ciclo | ⚠️ sim — o agente dispara geração |
 | — | **Passe de UI/UX** *(era a 10)* | um ciclo | não |
 | **por último** | **Módulo Publicação — sistema próprio do TKS** *(era a 5)*, com o ponto das URLs públicas e o segredo novo (§3). Pode nascer copiando o da Máquina de Conteúdo, que já publica no Instagram e no Facebook com agenda e aprovação | um ciclo, o maior | **não gasta Spark** — mas publicar é **público e irreversível**. ❓ A régua da regra 8 pergunta *"isto pode gastar?"*, e esta é a primeira frente em que a resposta é **não** e o gesto **ainda assim não tem volta**. **Pergunta para o dono quando a frente abrir:** a primeira publicação real é metade dele? *(E a confirmar: se a Meta exige revisão do app para publicar — um prazo que não é nosso.)* |
 | 🅿️ | **Modo Rápido** *(era a 2)* — **estacionado pelo dono em 13/12/2026**, até ele ver necessidade. *O que é:* a porta amigável do mesmo motor — um formulário (ou uma conversa) no lugar do canvas, que monta por baixo o que a pessoa montaria à mão (§3). O primeiro template previsto era o post estático com produto | — | — |
 
-**As frentes 1 e 2 são o agora.** O plano de cada uma — ou um plano só, com as duas como fases —
-é escrito em `docs/` e conferido pelo dono **antes do primeiro código** (regra 9 do
-[`CLAUDE.md`](../CLAUDE.md)).
+**As frentes 1 e 2 são o agora.** O plano da frente 1 está escrito —
+[`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) — e **espera a conferência do dono** antes do primeiro
+código (regra 9 do [`CLAUDE.md`](../CLAUDE.md)). O da frente 2 é escrito quando os três primeiros modelos de vídeo
+estiverem funcionando — a ordem é a pergunta 8.6 do plano.
+
+**📌 marca o que o dono mandou não deixar de lado** (13/12 — §2.1). As quatro linhas ficam à vista em toda
+reescrita desta fila; a **posição** de cada uma continua sendo dele.
 
 ---
 

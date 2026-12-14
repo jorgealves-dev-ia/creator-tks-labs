@@ -8040,3 +8040,137 @@ O detalhe está no [`ROADMAP.md`](ROADMAP.md) §1.4, relido em 13/12. O que pesa
 **Por que registrar a régua nova, e não só reordenar a fila.** Foi a régua de 16/09 — *preferir o que corta passos
 até o post ao que acrescenta poder* — que levou o Catálogo de 1º para 8º. Uma sessão que lesse só aquela entrada
 devolveria o Catálogo ao fim da fila com um argumento que, na época, estava certo.
+
+### 13/12/2026 — O catálogo completo registrado — modelos, capacidades, formatos e estilos — e os dois princípios: à mão e por MCP; padrões ligados à personagem, sem obrigar
+
+**O que aconteceu.** Com a fila nova no ar (`221d851`), o dono aprovou escrever o plano da frente 1 e mandou
+**registrar tudo o que tem de existir**, para nada ficar esquecido. **0 ⚡, nenhuma linha de código** — leitura do
+código, do banco e das páginas públicas da fal e da ElevenLabs. O plano está em
+[`plano-catalogo-aberto.md`](plano-catalogo-aberto.md), **esperando a conferência dele**.
+
+**As palavras dele** *(ditadas; a pontuação é minha, e `[…]` marca o que pulei)*:
+
+> «Deixa registrado todas essas opções aí, ó, o Kling, o Veo, o Wan, também os geradores de imagem. E é exatamente
+> isso mesmo, a questão do lip sync, né, que é a sincronia labial, o Motion Control também, temos que deixar isso bem
+> frisado para não esquecer, não pode ficar de lado, não pode ficar esquecido.»
+
+> «Todos esses, digamos, templates […] de UGC, POV, Unbox, provador, a sincronia labial, que inclusive a gente vai
+> usar bastante do Eleven Labs, também a questão do carrossel, e isso tudo a gente tem que ter essas opções de fazer
+> manualmente, para poder selecionar ali e configurar manualmente, mas também tendo em vista que foi solicitado também
+> um planejamento para a gente poder conectar o nosso sistema via MCP a outras IAs, por exemplo, ao próprio Claude
+> aqui mesmo. Então, além de poder utilizar nativamente, diretamente no nosso próprio sistema, a gente também vai ter
+> essa opção dele ser guiado por uma inteligência artificial de fora, via MCP.»
+
+> «A gente precisa ter todo esse catálogo lá estabelecido, o POV, o Self[ie], Review, Comercial, Demonstração,
+> Provador, React, Rotina, UGC, Editorial, Cinematográfico, Publicitário […]. E tudo ligado ao personagem. […] Tudo
+> isso vai estar vinculado a um personagem, ou não também, não precisa obrigatoriamente estar ligado a um personagem
+> […]. Mas o objetivo é sempre ter padrões, para a gente conseguir ter consistência, tanto de visual, estilo, voz e
+> tudo mais.»
+
+#### O que isto decide
+
+1. **Princípio 1 · À mão e por MCP.** Tudo o que se seleciona e configura na tela tem de poder ser guiado por uma IA
+   de fora. O MCP continua sendo uma frente própria; o que muda **já** é como as frentes de antes dele são
+   construídas (abaixo).
+2. **Princípio 2 · Padrões ligados à personagem — sem obrigar.** O objetivo é consistência de **visual, estilo e
+   voz**; a personagem é onde o padrão mora, e nada obriga uma peça a ter personagem.
+3. **O que não pode ficar de lado — 📌:** a **sincronia labial**, com a voz da **ElevenLabs** (que ele vai usar
+   bastante); o **Motion Control**; o **carrossel**; e o **MCP**.
+4. **O catálogo de formatos e estilos a estabelecer:** os 8 formatos e os 4 estilos que o Roteiro já grava como
+   rótulo — POV, Selfie, Review, Comercial, Demonstração, Provador, React e Rotina; UGC, Editorial, Cinematográfico e
+   Publicitário —, **mais o Unboxing**, que ele nomeou duas vezes e o código não tem.
+5. **Os nomes de modelo que ele quer na prateleira:** Kling, Veo e Wan — e os geradores de imagem.
+
+**E o que isto NÃO decide:** a versão de cada modelo e quais entram primeiro (perguntas 8.1 e 8.5 do plano); a
+**posição** dos quatro 📌 na fila — *«não pode ficar de lado»* não é *«vem agora»*, e a ordem é a pergunta 8.6; e
+onde cada padrão da personagem é guardado, que é desenho da frente 2 e da frente de Voz.
+
+#### O que 📌 quer dizer, daqui em diante
+
+Uma marca na fila do [`ROADMAP.md`](ROADMAP.md) §4 e no [`ESTADO.md`](ESTADO.md): **toda reescrita dos dois mantém
+as quatro linhas à vista**, com a frase dele. A fila tem frentes sem número, e uma sessão que lesse só a ordem
+poderia tratá-las como «um dia». A marca não muda a ordem — impede o esquecimento.
+
+#### Na fala dele, tudo é «template». No desenho, são famílias diferentes — *leitura minha, a conferir no plano da frente 2*
+
+| o que ele nomeou | o que é, no desenho | por quê |
+|---|---|---|
+| POV · Selfie · Review · Comercial · Demonstração · Provador · React · Rotina · Unboxing | **formato** — receita de prompt, como dado | muda o que se pede ao modelo, não o caminho do pedido |
+| UGC · Editorial · Cinematográfico · Publicitário | **estilo** — o segundo eixo da mesma receita | *UGC é estilo, nunca formato* (13/08/2026) |
+| Sincronia labial · Motion Control | **capacidade** — outro pedido, outro modelo, outro bloco | pedem áudio ou vídeo de entrada; nenhuma receita de texto as produz |
+| Carrossel | **tipo de peça** — várias imagens, e o texto por template HTML | já registrado na fila: o texto do slide sai de template, nunca do modelo |
+| MCP | **porta** — o mesmo motor, guiado de fora | não é uma coisa a mais para escolher: é outro jeito de escolher todas |
+
+Para quem usa, as cinco aparecem do mesmo jeito: **uma coisa que se escolhe**. O «+» que pergunta *«Como começar o
+fluxo»* (C3, 13/12) é onde um modelo pronto de cada uma pode aparecer — possibilidade, não decisão.
+
+#### O que o princípio 1 muda já — regras de construção *(derivadas por mim; o princípio é dele)*
+
+| regra | por quê |
+|---|---|
+| **Todo catálogo é dado** — modelos, preços, durações, resoluções, formatos, estilos, receitas | a tela monta os seletores lendo o catálogo, e o MCP oferece as mesmas escolhas lendo o mesmo lugar. Lista escrita dentro de componente é lista que o agente não enxerga. *Já é a invariante 6; passa a ter um segundo motivo* |
+| **Toda ação é ação de servidor com contrato** | é a porta que o MCP vai chamar — a mesma da tela, sem caminho paralelo |
+| **O preço é dito antes de executar** | a R1 vale para o agente: ele declara o pior caso com o número que a tela mostraria |
+| **As travas do motorista valem para o agente** | um agente é um motorista novo (R2) — o incidente de 29/08 foi um motorista repetindo sozinho |
+
+**Um caso que o princípio já pegou:** quantas imagens de referência cada modelo aceita está **no código**, por nome
+de modelo (`src/lib/generation/presets.ts`). Vira dado do catálogo na fase A4 do plano.
+
+#### O que o princípio 2 encontra pronto
+
+| padrão | onde mora hoje | o que falta |
+|---|---|---|
+| **visual** | a ficha da personagem — DNA visual, folha completa, versão congelada | nada: é o que já funciona |
+| **estilo** — formato × estilo | só rótulo no Roteiro | a receita (frente 2) e onde a personagem guarda o dela |
+| **voz** | `narrativa.voz` na ficha, **só o nome** | a frente de Voz — com a regra do `voice_id` antes do primeiro |
+| **modelo** | o padrão do catálogo, mudado por migration | o painel (fase A5 do plano) |
+
+**Sem obrigar:** toda receita roda com personagem ou sem — um unboxing só de mãos, uma demonstração só do produto.
+No gerador de imagem já é assim: a menção `@` é opcional.
+
+**Um cuidado para o plano da frente 2** *(observação minha)*: a palavra **«estilo» já tem dono na ficha** — a âncora
+de estilo da invariante 10 (`fotorrealista`…). O estilo do Roteiro (UGC, editorial…) é **outro eixo**. O plano nomeia
+os dois sem confundir.
+
+#### Os modelos, registrados — hipótese até a página de cada um ser lida (fase A0 do plano)
+
+| | funcionando | cadastrado sem adapter | anunciado, a cadastrar |
+|---|---|---|---|
+| **vídeo** | Kling 2.1 *standard* | — | **Kling** 2.6 · 3.0 · O3 · 4.0 · **Veo** 3.1 (*lite*, *fast*, *standard*) · **Wan** 2.2 · 2.5 · Seedance 2.0 · 2.5 · Sora 2 · LTX-2 · Vidu Q3 |
+| **imagem** | Nano Banana 2 · Nano Banana Pro (Google, direto) | GPT Image 2 (OpenAI — **tem chave**) · Grok Imagine (xAI — **sem chave**) | GPT Image 2.5 · FLUX 3 · FLUX 3 Klein · FLUX.2 · Seedream 5.0 · Ideogram V3 · 4.6 · Recraft V4 · Krea 2 · Qwen Image 2 |
+| **sincronia labial e avatar** 📌 | — | — | Kling LipSync · Sync Lipsync 2 · VEED · LatentSync · Kling AI Avatar v2 · OmniHuman |
+| **Motion Control** 📌 | — | — | Kling Motion Control (*standard*, *pro*) |
+| **provador** | — | — | FASHN · Kling Kolors — *é imagem, com duas entradas de papel fixo* |
+| **voz** 📌 | — | — | **ElevenLabs** — Eleven v4 · v3 · Turbo · Multilingual · diálogo · clone de voz · dublagem |
+| **texto** | Gemini 3.7 Flash · Claude Sonnet, Opus e Haiku | GPT-5 · GPT-5 mini · Grok 4 | — |
+
+O detalhe — o que cada família pede do nosso lado, e os preços citados — está no [`ROADMAP.md`](ROADMAP.md) §1.4.
+
+**Duas coisas que esta leitura achou, para os planos que vêm:**
+
+- **A ElevenLabs, pela fal, apaga um clone de voz que fique 7 dias sem uso** *(citado num guia da fal, não
+  verificado)*. *Voz é identidade*: um `voice_id` que evapora não serve de identidade. A Decisão 2 da arquitetura já
+  previa a ElevenLabs **direto na fonte** — o plano de Voz decide, com isto na mesa.
+- **Veo e Sora, pela fal, são exceção à Decisão 2** — Google e OpenAI têm conta de desenvolvedor viável, e a regra
+  manda ir direto. O plano recomenda a fal, **com a exceção registrada**, porque todo o caminho de vídeo provado com
+  dinheiro é o dela (pergunta 8.2). **Não está decidido.**
+
+**E um achado de código, que mudou a ordem do plano:** o Roteiro escreve durações tiradas da **união** de todos os
+modelos de vídeo habilitados (`carregarDuracoesAnimaveis`, `src/lib/storyboard/generate.ts`). Com um modelo só, isso
+é o que a Máquina vende; **no instante em que um segundo modelo com outras durações for cadastrado, o Roteiro passa a
+poder escrever cena que o modelo padrão não anima** — a «ficha morta» que a decisão de 28/08 proibiu. Por isso, no
+plano, a fase que ensina a Máquina a escolher o modelo (A1) vem **antes** da migration que cadastra os modelos (A2).
+
+**O que já existia e o plano aproveita** — medido no código em 13/12: os blocos **já têm seletor de modelo** (Gerar
+Imagem, Gerar Vídeo, Roteiro, leitura de produto, e a Máquina para a imagem); as duas funções de vídeo do banco **já
+recebem duração e resolução**; e **a regra do preço já existe** — custo real × 1,35, arredondado ao múltiplo de 5,
+com o câmbio fixo do código. *Os seletores existem; a prateleira é que está vazia.*
+
+**Fontes** *(páginas públicas, lidas em 13/12 — guias da própria fal, que divergem entre si; nenhuma é a página do
+modelo, que é o que a fase A0 lê)*:
+
+- vídeo: `fal.ai/explore` · `fal.ai/learn/tools/best-image-to-video-apis-2026` · `fal.ai/learn/tools/ai-video-generators`
+  · `fal.ai/kling-3` · `fal.ai/kling-motion-control` · `fal.ai/explore/virtual-try-on-apis`;
+- imagem: `fal.ai/learn/tools/best-text-to-image-apis-2026` · `fal.ai/flux` · `fal.ai/gpt-image-2.5` ·
+  `fal.ai/models/ideogram/v4.6`;
+- voz: `fal.ai/elevenlabs` · `fal.ai/learn/tools/best-text-to-speech-apis` · `elevenlabs.io/pricing`.
