@@ -108,6 +108,63 @@ pior caso de cada clique da A2.
 
 **Prova:** a própria tabela — cada número com a página de onde veio.
 
+#### O que a A0 leu — 14/12/2026 ✅
+
+**Fonte:** a versão em texto da página de cada modelo, `https://fal.ai/models/<rota>/llms.txt`, lida em 14/12/2026 —
+cópias em `scratchpad\a0-fonte\paginas\`. Sparks pela regra do §3.1, calculados por `scratchpad\a0-fonte\sparks.mjs`
+— **a regra reproduz os 210 ⚡ do Kling 2.1 de hoje** (US$ 0,28 → 154 c → 210 ⚡), conferida.
+
+**Vídeo — imagem para vídeo, o clipe mais curto, mudo:**
+
+| modelo — rota | durações | resoluções | som nativo | quadro final | US$ por s — mudo · com som | clipe mais curto |
+|---|---|---|---|---|---|---|
+| **Veo 3.1 Lite** — `fal-ai/veo3.1/lite/image-to-video` | 4 · 6 · 8 s | 720p · 1080p | sim | — | 0,03 · 0,05 *(720p)* | **4 s · 720p = 90 ⚡** |
+| Kling 2.1 Standard *(o de hoje)* — `fal-ai/kling-video/v2.1/standard/image-to-video` | 5 · 10 s | do endpoint | não | — | 0,056 | 5 s = 210 ⚡ |
+| Kling 2.6 Pro — `fal-ai/kling-video/v2.6/pro/image-to-video` | 5 · 10 s | do endpoint | sim, e voz da Kling (`voice_ids`) | sim | 0,07 · 0,14 | 5 s = 265 ⚡ |
+| **Kling 3.0 Standard** — `fal-ai/kling-video/v3/standard/image-to-video` | 3 a 15 s | do endpoint | sim | sim, e «elementos» | 0,084 · 0,126 | **3 s = 190 ⚡** |
+| Kling 3.0 Pro — `fal-ai/kling-video/v3/pro/image-to-video` | 3 a 15 s | do endpoint | sim | sim, e «elementos» | 0,112 · 0,168 | 3 s = 250 ⚡ |
+| Wan 2.2 A14B — `fal-ai/wan/v2.2-a14b/image-to-video` | por quadros (16 por s) | 480p · 580p · 720p | não | sim | 0,04 *(480p)* · 0,08 *(720p)* | 5 s · 720p = 300 ⚡ |
+| Wan 2.5 — `fal-ai/wan-25-preview/image-to-video` | 5 · 10 s | 480p · 720p · 1080p | música de fundo (`audio_url`) | — | 0,05 *(480p)* · 0,10 *(720p)* | 5 s · 720p = 375 ⚡ |
+| Wan 2.6 — `wan/v2.6/image-to-video` | 5 · 10 · 15 s | 720p · 1080p | música de fundo (`audio_url`) | — | 0,10 *(720p)* | 5 s · 720p = 375 ⚡ |
+| Veo 3.1 Fast — `fal-ai/veo3.1/fast/image-to-video` | 4 · 6 · 8 s | 720p · 1080p · 4k | sim | — | 0,10 · 0,15 | 4 s = 300 ⚡ |
+| **Veo 3.1** — `fal-ai/veo3.1/image-to-video` | 4 · 6 · 8 s | 720p · 1080p · 4k | sim | — | 0,20 · 0,40 | **4 s = 595 ⚡** |
+
+**Voz, sincronia labial, avatar e Motion Control:**
+
+| modelo — rota | preço | em Sparks | o que a página diz que importa |
+|---|---|---|---|
+| ElevenLabs v3 — `fal-ai/elevenlabs/tts/eleven-v3` | US$ 0,10 por mil caracteres | uma fala de 150 caracteres ≈ 15 ⚡ | a voz vai **pelo nome** (`voice`, padrão «Rachel») |
+| ElevenLabs Multilingual v2 · Turbo v2.5 · diálogo v3 | 0,10 · 0,05 · 0,10 por mil caracteres | — | — |
+| **Kling LipSync** — `fal-ai/kling-video/lipsync/audio-to-video` | US$ 0,014 por s de vídeo, cobrado em blocos de 5 s | **até 5 s = 55 ⚡** | vídeo de 2 a 10 s, 720p ou 1080p, lado de 720 a 1920 px; áudio de 2 a 60 s, até 5 MB |
+| LatentSync — `fal-ai/latentsync` | US$ 0,20 até 40 s | 150 ⚡ | — |
+| Sync Lipsync 2 · 2 Pro · VEED | US$ 3 · 5 · 0,40 por minuto | — | — |
+| Kling AI Avatar v2 Standard · Pro | US$ 0,0562 · 0,115 por s | 5 s (Standard) = 210 ⚡ | **imagem + áudio → a pessoa falando**, sem vídeo antes |
+| OmniHuman v2 · v1.5 | US$ 0,105 · 0,16 por s | — | idem |
+| Kling Motion Control 2.6 Standard · Pro | US$ 0,07 · 0,112 por s | 5 s (Standard) = 265 ⚡ | — |
+
+**Não achadas pelas rotas tentadas:** Kling O3 e 4.0, ElevenLabs v4. Rota adivinhada que dá 404 não prova que o
+modelo não exista — fica para quando alguém pedir.
+
+**O que a leitura muda — cinco achados:**
+
+1. **O Wan não é o barato na resolução que usamos.** A 720p, 5 s custam 375 ⚡ — mais que qualquer Kling. Ele só é
+   barato a 480p, e a sincronia labial da Kling não aceita 480p. **O barato é o Veo 3.1 Lite:** 4 s a 720p por 90 ⚡.
+2. **O `audio_url` do Wan é música de fundo**, não fala: não mexe a boca.
+3. **A ElevenLabs pela fal escolhe a voz pelo nome** — as vozes da biblioteca. A voz **própria** da personagem
+   (desenhada ou clonada numa conta) tende a só existir pelo caminho direto — *a confirmar no plano de Voz*. Reforça a
+   regra 3 do §8.7.
+4. **Kling 2.6 e 3.0 têm voz própria** (`voice_ids`, criadas no `create-voice` da Kling): um terceiro caminho de voz,
+   preso à Kling.
+5. **O teste com voz custa o vídeo, a fala e a sincronia:** ~15 ⚡ + 55 ⚡ a mais por clipe, pelo Kling LipSync. E o
+   **avatar** (imagem + áudio → a pessoa falando) é um caminho alternativo, sem vídeo antes.
+
+**✅ Os três primeiros — escolha do dono, 14/12 («Sim, esses três»), a recomendação abaixo:** **Veo 3.1 Lite** (o barato), **Kling 3.0 Standard** (o intermediário: 3 a 15 s, quadro final, elementos) e
+**Veo 3.1** (o topo). O Wan vai para a leva seguinte (A3).
+
+**Pior caso dos três testes com voz**, cada um o clipe mais curto a 720p + uma fala + a sincronia: Veo 3.1 Lite 90 +
+70 = **160 ⚡** · Kling 3.0 Standard 190 + 70 = **260 ⚡** · Veo 3.1 595 + 70 = **665 ⚡** — **1.085 ⚡ no total**
+(com o Veo 3.1 Fast no topo, 300 + 70 = 370 ⚡, e o total cai para 790 ⚡).
+
 ### A1 · O pedido aprende resolução e duração; a Máquina escolhe o modelo — 0 ⚡, sem migration, sem modelo novo
 
 **O que muda.**
@@ -335,7 +392,7 @@ Vercel quando a frente de Voz abrir.
 
 | fase | o que entrega | status |
 |---|---|---|
-| A0 | a tabela «candidatos lidos» — vídeo, ElevenLabs, sincronia labial e avatar —, com o preço de cada um | ⏳ **próxima** — plano aprovado em 14/12 |
+| A0 | a tabela «candidatos lidos» — vídeo, ElevenLabs, sincronia labial e avatar —, com o preço de cada um | ✅ **14/12** — 10 modelos de vídeo e 12 de voz, sincronia, avatar e Motion Control lidos; **os três escolhidos pelo dono: Veo 3.1 Lite, Kling 3.0 Standard, Veo 3.1** |
 | A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | ⏳ construída perto dos testes com voz (§8) |
 | A2 | os três primeiros modelos de vídeo, **cadastrados desligados**; ligados no teste com voz | ⏳ |
 | A3 | a prateleira de vídeo cresce | ⏳ |

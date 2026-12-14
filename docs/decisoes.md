@@ -8223,3 +8223,28 @@ não mudam** — o preço continua por linha, e a geração grava o caminho usad
 antes do clique (R1); falhou num caminho, o sistema **não** tenta sozinho no outro (R2 — seria resubmissão); e **a voz
 guarda por qual caminho fala**, porque voz criada numa conta pode não existir na outra — e um clone pela fal some após
 7 dias sem uso *(citado, a confirmar na A0)*. Detalhe no §8.7 do plano.
+
+### 14/12/2026 — ✅ A A0: a página de cada candidato lida — e o Wan não é o barato
+
+**O que aconteceu.** Com o plano aprovado, li a página de cada modelo candidato na fal, na versão em texto que ela
+publica (`fal.ai/models/<rota>/llms.txt`): 10 de vídeo e 12 de voz, sincronia labial, avatar e Motion Control.
+**0 ⚡.** A tabela está no [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md), §5, «O que a A0 leu»; as cópias
+das páginas, em `scratchpad\a0-fonte\paginas\`.
+
+**A regra do preço foi conferida antes de ser usada:** custo × 550 centavos por dólar × 1,35, arredondado ao múltiplo
+de 5, reproduz os 210 ⚡ do Kling 2.1 de hoje.
+
+**O achado que muda a resposta 8.1.** O dono nomeou Wan, Kling e Veo com a ideia de que o Wan seria o barato — e o
+guia de 13/12 dizia ~US$ 0,05 por segundo. **A página diz que isso é a 480p.** A 720p, que é o mínimo da sincronia
+labial da Kling, o Wan custa US$ 0,10 por segundo — 375 ⚡ por 5 s, mais que qualquer Kling. **O barato é o Veo 3.1
+Lite:** 4 s a 720p por 90 ⚡. *É o mesmo erro de 29/08 visto de outro ângulo: um preço citado sem a resolução ao lado
+não é um preço.*
+
+**Outros quatro achados:** o `audio_url` do Wan é **música de fundo**, não fala; a ElevenLabs pela fal escolhe a voz
+**pelo nome** (biblioteca) — a voz própria da personagem tende a ser só pelo caminho direto; Kling 2.6 e 3.0 têm
+**voz própria** (`voice_ids`); e o **avatar** (imagem + áudio → a pessoa falando) é um caminho que dispensa o vídeo
+antes.
+
+**Recomendação levada ao dono — e aceita por ele no mesmo dia («Sim, esses três»):** Veo 3.1 Lite, Kling 3.0
+Standard e Veo 3.1; o Wan para a leva seguinte. Pior caso
+dos três testes com voz: **1.085 ⚡** (790 ⚡ com o Veo 3.1 Fast no topo).

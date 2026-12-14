@@ -12,7 +12,10 @@
 último.** A ordem nova: **A0** (ler as páginas, inclusive ElevenLabs e sincronia labial) → os três modelos
 **cadastrados desligados** → **Voz e sincronia labial** → A1 → **os testes pagos, já com voz**. **E ele aprovou a
 proposta 8.7** — *um modelo, dois caminhos*: pela fal ou direto na fonte, escolhidos na tela. 0 ⚡, nenhum código.
-**Próximo: a A0 — ler a página de cada candidato.**
+**E a A0 fechou no mesmo dia** (§5 do plano, «O que a A0 leu»): a página de cada candidato lida, com o preço em
+Sparks. **Achado principal: o Wan não é o barato a 720p (375 ⚡ por 5 s); o barato é o Veo 3.1 Lite (90 ⚡ por 4 s).**
+**O dono escolheu os três:** Veo 3.1 Lite, Kling 3.0 Standard e Veo 3.1 — o Wan para a leva seguinte. **Próximo: a
+migration que os cadastra desligados**, com o campo da família (8.7) — 0 ⚡.
 
 *Antes, 13/12 —* **o plano foi escrito e o catálogo completo registrado** no [`ROADMAP.md`](ROADMAP.md) §2.1 (os
 modelos, os 9 formatos e 4 estilos, e os 📌 que «não podem ficar de lado»: sincronia labial com a ElevenLabs, Motion
@@ -119,7 +122,7 @@ modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(
 só no disco com a migration já em produção — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`docs(catalogo): as respostas do dono — testes só com áudio, fal primeiro`. Se não for, o push falhou.
+`docs(catalogo): A0 — a página de cada candidato lida, com o preço`. Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8
@@ -146,7 +149,8 @@ Do 6 em diante, é a fila que ele reordenou em 13/12 — [`ROADMAP.md`](ROADMAP.
    ElevenLabs na fal, da sincronia labial e do avatar — 0 ⚡) → os três modelos (Wan, um Kling novo, Veo 3.1)
    **cadastrados desligados** — 0 ⚡ → **Voz e sincronia labial** (plano próprio) → A1 → **os testes pagos, um por
    modelo, já com voz** — ⚠️ pior caso escrito antes de cada clique. **Nenhum clipe mudo pago** (decisão do dono).
-   **A proposta 8.7 — *um modelo, dois caminhos* — aprovada em 14/12.**
+   **A proposta 8.7 — *um modelo, dois caminhos* — aprovada em 14/12. ✅ A A0 fechou em 14/12, e o dono escolheu
+   os três: Veo 3.1 Lite, Kling 3.0 Standard e Veo 3.1** (o Wan sai mais caro a 720p e vai para a leva seguinte).
 
 7. **Frente 2 — Estilos de vídeo.** Formato × estilo como receita: **9 formatos** (POV, Selfie, Review, Comercial,
    Demonstração, Provador, React, Rotina e Unboxing) **× 4 estilos** (UGC, Editorial, Cinematográfico,
