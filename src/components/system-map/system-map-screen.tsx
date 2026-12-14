@@ -6,23 +6,39 @@ import {
   Controls,
   MarkerType,
   ReactFlow,
+  getViewportForBounds,
+  useReactFlow,
+  useStore,
   type Edge,
   type NodeMouseHandler,
   type NodeTypes,
 } from "@xyflow/react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { t } from "@/lib/i18n/pt-BR";
 import { CARD, layoutLayer } from "@/lib/system-map/layout";
 import { STATUS_LABEL, type Journey, type SystemMap } from "@/lib/system-map/schema";
 
 import { PieceDetail } from "./piece-detail";
-import { PieceNode, STATUS_DOT, ZoneLabel, type PieceFlowNode, type PieceState, type ZoneFlowNode } from "./piece-node";
+import {
+  BACK_HANDLE,
+  PieceNode,
+  SIDE_HANDLE,
+  STATUS_DOT,
+  ZoneLabel,
+  type PieceFlowNode,
+  type PieceState,
+  type ZoneFlowNode,
+} from "./piece-node";
 
 const nodeTypes: NodeTypes = { piece: PieceNode, zone: ZoneLabel };
 
 const JOURNEY_GAP = 96;
+
+/** The camera never shows a card larger than life, nor smaller than the board allows. */
+const CAMERA_MIN_ZOOM = 0.2;
+const CAMERA_MAX_ZOOM = 1;
 
 type Board = { nodes: (PieceFlowNode | ZoneFlowNode)[]; edges: Edge[] };
 
@@ -63,8 +79,19 @@ export function SystemMapScreen({
     [map, journey, layer, selected],
   );
 
+  const allSpots = useMemo(() => board.nodes.map((n) => `${n.position.x},${n.position.y}`).join("|"), [board]);
+
+  const litSpots = useMemo(
+    () =>
+      board.nodes
+        .filter((n) => "state" in n.data && n.data.state === "selected")
+        .map((n) => `${n.position.x},${n.position.y}`)
+        .join("|"),
+    [board],
+  );
+
   const onNodeClick: NodeMouseHandler = (_, node) => {
-    if (node.type === "piece") setSelected(node.id);
+    if (node.type === "piece") setSelected((node as PieceFlowNode).data.piece.id);
   };
 
   const missing = map.nodes.filter(
@@ -207,12 +234,11 @@ export function SystemMapScreen({
             nodesDraggable={false}
             nodesConnectable={false}
             edgesFocusable={false}
-            fitView
-            fitViewOptions={{ padding: 0.12 }}
             minZoom={0.2}
             maxZoom={1.6}
             proOptions={{ hideAttribution: true }}
           >
+            <Camera all={allSpots} lit={litSpots} />
             <Background variant={BackgroundVariant.Dots} gap={22} size={1.5} />
             <Controls position="bottom-right" showInteractive={false} className="!bottom-4 !right-4" />
           </ReactFlow>
@@ -270,6 +296,53 @@ export function SystemMapScreen({
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The camera of the board. On arrival it frames the whole layer; when a piece is
+ * selected (a click, or a `?peca=` link) it goes to that piece, at a size one can
+ * read, with the cards around it — a layer with eight columns fits the screen only
+ * at a zoom nobody can read. Framing "the piece and its neighbours" was tried and
+ * measured: the ledger's neighbours span the whole board, and the zoom barely moved.
+ *
+ * It is computed from our own layout on purpose: the board is read-only and never
+ * reports node measurements back, so the library's "nodes initialized" flag stays
+ * false and its own fit-these-nodes call would wait forever.
+ */
+function Camera({ all, lit }: { all: string; lit: string }) {
+  const { setViewport, viewportInitialized } = useReactFlow();
+  const width = useStore((s) => s.width);
+  const height = useStore((s) => s.height);
+  const arrived = useRef(false);
+
+  useEffect(() => {
+    if (!viewportInitialized || width === 0 || height === 0) return;
+
+    const first = !arrived.current;
+    // Clearing the selection leaves the camera where the person put it.
+    const target = lit !== "" ? lit : first ? all : "";
+    if (target === "") return;
+    arrived.current = true;
+
+    const points = target.split("|").map((spot) => spot.split(",").map(Number));
+    const left = Math.min(...points.map(([x]) => x));
+    const top = Math.min(...points.map(([, y]) => y));
+    // Around a selected piece: a column and a half to each side, two rows above and below.
+    const marginX = lit !== "" ? CARD.width * 1.5 : 0;
+    const marginY = lit !== "" ? CARD.height * 2 : 0;
+    const bounds = {
+      x: left - marginX,
+      y: top - marginY,
+      width: Math.max(...points.map(([x]) => x)) - left + CARD.width + marginX * 2,
+      height: Math.max(...points.map(([, y]) => y)) - top + CARD.height + marginY * 2,
+    };
+    const padding = lit !== "" ? 0 : 0.12;
+    void setViewport(getViewportForBounds(bounds, width, height, CAMERA_MIN_ZOOM, CAMERA_MAX_ZOOM, padding), {
+      duration: first ? 0 : 300,
+    });
+  }, [viewportInitialized, width, height, all, lit, setViewport]);
+
+  return null;
+}
 
 function edgeStyle(lit: boolean, dimmed: boolean): Pick<Edge, "style" | "animated" | "markerEnd" | "zIndex"> {
   const color = lit ? "var(--color-accent)" : "var(--color-line-strong)";
@@ -329,12 +402,19 @@ function layerBoard(map: SystemMap, layerId: string, selected: string | null): B
     })),
   ];
 
+  const columnOf = new Map(cards.map((c) => [c.node.id, c.x]));
+
   const flowEdges: Edge[] = edges.map((e) => {
     const lit = selected !== null && (e.from === selected || e.to === selected);
+    const from = columnOf.get(e.from) ?? 0;
+    const to = columnOf.get(e.to) ?? 0;
     return {
       id: `${e.from}->${e.to}`,
       source: e.from,
       target: e.to,
+      // Forward: right side → left side. Same column: a bracket by the right. Back: left → right.
+      ...(to > from ? {} : { targetHandle: SIDE_HANDLE }),
+      ...(to < from ? { sourceHandle: BACK_HANDLE } : {}),
       ...(lit ? { label: e.label, ...labelProps } : {}),
       ...edgeStyle(lit, selected !== null && !lit),
     };
@@ -343,26 +423,21 @@ function layerBoard(map: SystemMap, layerId: string, selected: string | null): B
   return { nodes, edges: flowEdges };
 }
 
-/** One journey: its pieces in step order, left to right, linked step by step. */
+/**
+ * One journey: a queue, one card per step. A piece that takes part in two steps is
+ * drawn twice — deduplicating it made the arrows loop back over the cards and left
+ * the second step without a number.
+ */
 function journeyBoard(map: SystemMap, journey: Journey, selected: string | null): Board {
-  const order: string[] = [];
-  const stepOf = new Map<string, number>();
-  journey.steps.forEach((step, i) => {
-    if (!stepOf.has(step.node)) {
-      stepOf.set(step.node, i + 1);
-      order.push(step.node);
-    }
-  });
-
-  const nodes: PieceFlowNode[] = order.flatMap((id, i) => {
-    const piece = map.nodes.find((n) => n.id === id);
+  const nodes: PieceFlowNode[] = journey.steps.flatMap((step, i) => {
+    const piece = map.nodes.find((n) => n.id === step.node);
     if (!piece) return [];
     return [
       {
-        id,
+        id: journeyNodeId(i, step.node),
         type: "piece" as const,
         position: { x: i * (CARD.width + JOURNEY_GAP), y: i % 2 === 0 ? 0 : 70 },
-        data: { piece, state: (selected === id ? "selected" : "normal") as PieceState, step: stepOf.get(id) },
+        data: { piece, state: (selected === piece.id ? "selected" : "normal") as PieceState, step: i + 1 },
         width: CARD.width,
         height: CARD.height,
       },
@@ -371,12 +446,14 @@ function journeyBoard(map: SystemMap, journey: Journey, selected: string | null)
 
   const edges: Edge[] = [];
   for (let i = 1; i < journey.steps.length; i += 1) {
-    const from = journey.steps[i - 1].node;
-    const to = journey.steps[i].node;
-    if (from === to) continue;
-    const id = `${from}->${to}-${i}`;
-    edges.push({ id, source: from, target: to, label: `${i + 1}`, ...labelProps, ...edgeStyle(true, false) });
+    const source = journeyNodeId(i - 1, journey.steps[i - 1].node);
+    const target = journeyNodeId(i, journey.steps[i].node);
+    edges.push({ id: `${source}->${target}`, source, target, ...edgeStyle(true, false) });
   }
 
   return { nodes, edges };
+}
+
+function journeyNodeId(index: number, pieceId: string): string {
+  return `passo-${index + 1}-${pieceId}`;
 }

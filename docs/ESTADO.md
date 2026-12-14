@@ -35,7 +35,10 @@ no ritual da regra 8.** A M1: a tela `/mapa`, só para a conta dona (tabela nova
 Alves - DevIA», porta 5599: as cinco camadas batem com o arquivo — cartões, ligações, zonas e «O que falta» —, 0
 cartões por medir, 0 erros no console**, o link direto, o «Fechar» e um caminho conferidos
 (`scratchpad\evidencias\mapa-m1\numeros-tela-m1.md`). *(O chat anterior não conseguia abrir o navegador porque a
-extensão do Chrome estava desconectada — não era a porta; o dono reconectou e foi na primeira.)* **Abertas, sem
+extensão do Chrome estava desconectada — não era a porta; o dono reconectou e foi na primeira.)* **Segunda passada
+na tela, 14/12 à tarde, três consertos (0 ⚡):** a câmera vai à peça escolhida (zoom 0,27 → 0,81 no clique e no
+link `?peca=`), o caminho guiado virou fila com um cartão por passo, e a ligação dentro da mesma coluna chega pelo
+lado do cartão (`scratchpad\evidencias\mapa-m1\tela-validada.md`). **Abertas, sem
 pressa:** M2 (o ponto «ligado agora») e M3 (o «O que falta» ligado à fila). 0 ⚡ em todas as fases.
 
 **🗣️ E o plano de Voz e sincronia labial foi escrito e APROVADO no mesmo dia** ([`plano-voz.md`](plano-voz.md)) —
@@ -170,8 +173,8 @@ a migration `20261214182206` e os 8 modelos ligados ficaram algumas horas em pro
 commit da C2 foi parecido — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`docs(catalogo): o Seedance ligado, depois de o código novo estar no site` — e, logo abaixo dele,
-`feat(video): o catálogo de vídeo completo e a barra de configuração do Gerar Vídeo` (`cafc4c8`). Se não for, o push falhou.
+`fix(mapa): a câmera vai à peça escolhida, o caminho vira fila e a ligação chega pelo lado` — e, logo abaixo dele,
+`docs(catalogo): o Seedance ligado, depois de o código novo estar no site` (`7f1b7bd`). Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8

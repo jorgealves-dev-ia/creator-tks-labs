@@ -8432,3 +8432,26 @@ pago, com som** — é ele que prova o pedido de verdade, o preço cobrado e os 
 novo no site. Antes de ligar, a barra foi desenhada com as três linhas: 12 de 12 (`tela-a3-seedance-r2.md`); as duas
 primeiras rodadas dessa prova caíram por expectativa errada **da prova** (o bloco nasce em 5 s, não na menor duração).
 Os 12 modelos estão ligados; nenhum modelo novo gerou clipe ainda.
+
+
+### 14/12/2026 — O Mapa, segunda passada na tela: a câmera é nossa, o caminho é uma fila
+
+A tela `/mapa` já estava fechada e em produção (M1). Uma segunda validação no Chrome (perfil «Jorge Alves - DevIA»,
+porta 5599) confirmou os números — as cinco camadas iguais ao layout, 0 por medir — e achou três defeitos de uso,
+consertados no mesmo dia, 0 ⚡:
+
+- **A câmera não ia à peça escolhida.** Numa camada de 8 colunas o quadro inteiro cabe a zoom 0,27: o painel abria
+  e ninguém lia o cartão. A primeira tentativa (`fitView` nos nodes acesos) **não se movia**, e a causa é do nosso
+  desenho: o quadro é só-leitura e nunca devolve a medida dos nodes ao React Flow, então a bandeira «nodes
+  inicializados» fica falsa para sempre e o pedido espera sem fim. **A câmera passou a ser calculada do nosso
+  layout** (`getViewportForBounds` + `setViewport`), inclusive o enquadramento da chegada.
+- **Enquadrar «a peça e os vizinhos» foi medido e descartado:** os vizinhos do Ledger ocupam o quadro inteiro (0,27
+  → 0,30). Ficou: ir à peça, com uma coluna e meia de cada lado e duas linhas acima e abaixo (0,81).
+- **Caminho com peça repetida:** a Personagem está nos passos 1 e 3 de «Criar uma influencer»; o cartão único
+  mostrava só o «1» e a seta de volta passava por cima dos cartões. **Um cartão por passo, em fila.**
+- **Ligação na mesma coluna, ou para trás,** dava a volta por cima dos cartões. Dois encaixes escondidos a mais no
+  cartão: quem não vai para a frente chega pela direita; quem volta sai pela esquerda.
+
+**Registro de processo:** esta passada começou num chat que não sabia que a M0 e a M1 já tinham sido fechadas e
+commitadas por outro chat — o resumo de contexto dele era da manhã. Quem acusou foi o `docs/ESTADO.md`, lido antes
+de reescrever. *Antes de mexer em documento de estado numa sessão retomada, `git log` e `git status` primeiro.*

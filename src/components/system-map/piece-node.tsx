@@ -9,6 +9,11 @@ import { STATUS_LABEL, type MapNode, type NodeStatus } from "@/lib/system-map/sc
 
 export type PieceState = "normal" | "selected" | "related" | "dimmed" | "context";
 
+/** Target handle on the right side of a card, for a link that does not go forward. */
+export const SIDE_HANDLE = "side";
+/** Source handle on the left side of a card, for a link that goes back a column. */
+export const BACK_HANDLE = "back";
+
 export type PieceNodeData = {
   piece: MapNode;
   state: PieceState;
@@ -52,6 +57,22 @@ function PieceNodeView({ data }: NodeProps<PieceFlowNode>) {
     >
       <Handle type="target" position={Position.Left} isConnectable={false} className="!size-1 !border-0 !bg-transparent" />
       <Handle type="source" position={Position.Right} isConnectable={false} className="!size-1 !border-0 !bg-transparent" />
+      {/* The two below keep a link from crossing its own cards: one that stays in the
+          column arrives by the right side, and one that goes back leaves by the left. */}
+      <Handle
+        id={SIDE_HANDLE}
+        type="target"
+        position={Position.Right}
+        isConnectable={false}
+        className="!size-1 !border-0 !bg-transparent"
+      />
+      <Handle
+        id={BACK_HANDLE}
+        type="source"
+        position={Position.Left}
+        isConnectable={false}
+        className="!size-1 !border-0 !bg-transparent"
+      />
 
       {step !== undefined ? (
         <span className="absolute -left-2.5 -top-2.5 flex size-6 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">
