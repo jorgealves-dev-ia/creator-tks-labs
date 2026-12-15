@@ -6,7 +6,7 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 15/12/2026, à noite — **📚 A biblioteca de estilos (E4), pronta no computador, 0 ⚡**
+**Última reescrita:** 15/12/2026, à noite — **📚 A biblioteca de estilos (E4), publicada (`9f10243`), 0 ⚡**
 ([`plano-estilos-video.md`](plano-estilos-video.md) §9, «O desenho da E4» e «O que a E4 fez»). **O que existe agora:**
 uma grade com os 11 estilos da casa e os salvos, aberta por «Ver a biblioteca» (sob o seletor de Estilo dos dois
 blocos) e pela «Biblioteca de estilos» do menu; **«Usar»** marca o estilo no bloco, ou põe o fluxo pronto (Produto →
@@ -20,8 +20,9 @@ de propósito acusados, as provas antigas verdes e a varredura de órfãos aceit
 (`scratchpad\evidencias\estilos-e4\`). **Conferido no Chrome** (perfil «Jorge Alves - DevIA», porta 5599, sem
 clicar em Gerar): os 11 cartões, o fluxo pronto, o «Usar» num bloco, um filme salvo, publicado — o exemplo tocando no
 cartão Provador — e apagado; 0 erros no console; no fim, 0 estilos e 0 arquivos no balde novo, o fluxo de teste
-apagado. **Não publicado ainda:** falta o ok do dono para o commit. **Próximo gesto:** publicar a E4; depois, **a E5 —
-o primeiro vídeo para valer, do dono** (pior caso escrito antes do clique), que vira o primeiro exemplo da biblioteca.
+apagado. **Publicada no mesmo dia** (a Vercel concluiu; o site publicado não foi aberto). **Próximo gesto:** **a E5 —
+o primeiro vídeo para valer, do dono** (pior caso escrito antes do clique, e o túnel do webhook no comando), que,
+publicado, vira o primeiro exemplo da biblioteca.
 
 *Antes, no mesmo dia —* **🎬 O Diretor (E3) e o conserto do fio** — **publicados** (`6f15ee2`) ([`plano-estilos-video.md`](plano-estilos-video.md) §9, «O que a E3 fez»). **O que existe agora:** no Gerar
 Vídeo com estilo, um modelo de texto (o Gemini 3.7 Flash do catálogo) olha a imagem de partida e o texto do produto e
@@ -253,8 +254,8 @@ Do 6 em diante, é a fila que ele reordenou em 13/12 — [`ROADMAP.md`](ROADMAP.
    (§10 do plano). **O próximo gesto desta frente é do dono: um clipe pago com som** (Veo 3.1 Lite, 4 s, 720p,
    150 ⚡), com o túnel do webhook no comando. Depois: medir os 720 px, trocar o padrão, e a V1 da Voz.
 
-7. **Frente 2 — Estilos de vídeo, puxada à frente pelo dono em 14/12.** ✅ E0, E1 e E2 (15/12). **A ordem:** **E3**
-   (o Diretor) → E4 (a biblioteca, com migration) → ⚠️ **E5, o primeiro vídeo para valer, do dono** → E6 (o Input de
+7. **Frente 2 — Estilos de vídeo, puxada à frente pelo dono em 14/12.** ✅ E0 a E4 (15/12), no ar.
+   **A ordem:** ⚠️ **E5, o primeiro vídeo para valer, do dono** → E6 (o Input de
    Movimento, com dinheiro) → E7 (Roteiro e Máquina) → E8 (o padrão na personagem). O **Provador** é onde se mede a
    blusa vestida (aberto 1).
 8. **📌 Não podem ficar de lado** *(dono, 13/12)*: **voz e sincronia labial** (ElevenLabs) · **Motion Control** (e

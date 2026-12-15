@@ -753,7 +753,7 @@
       "zone": "dados",
       "layers": ["dentro"],
       "title": "RLS e travas do banco",
-      "short": "Default-deny nas 22 tabelas",
+      "short": "Default-deny em todas as tabelas",
       "status": "done",
       "what": "Toda tabela com RLS e nada acessível sem política explícita; as invariantes moram em gatilhos e CHECKs, não em código que precisa lembrar. Exclusão de conta abre a cascata (LGPD).",
       "howToUse": "Mudança de schema: só migration + `npm run db:push`, com o ritual.",

@@ -1019,7 +1019,7 @@
 <a id="seguranca-banco"></a>
 ### RLS e travas do banco — ✅ feito
 
-*Default-deny nas 22 tabelas* · camadas: Por dentro
+*Default-deny em todas as tabelas* · camadas: Por dentro
 
 **O que é.** Toda tabela com RLS e nada acessível sem política explícita; as invariantes moram em gatilhos e CHECKs, não em código que precisa lembrar. Exclusão de conta abre a cascata (LGPD).
 

@@ -241,17 +241,19 @@ pessoa está — `addInputNode` (o «+» que cria um Input conectado, `store.ts:
 
 ### 1.7 Banco e armazenamento
 
-**22 tabelas, todas com RLS:** `profiles`, `wallets`, `projects`, `workflows`, `assets`,
+**23 tabelas, todas com RLS:** `profiles`, `wallets`, `projects`, `workflows`, `assets`,
 `entities`, `entity_images`, `entity_versions`, `project_entities`, `generations`,
 `ledger_transactions`, `extractions`, `ai_providers`, `ai_models`, `ai_model_image_prices`,
 `ai_model_video_prices`, `ai_model_text_prices`, `storyboards`, `storyboard_scenes`,
-`cta_library`, `asset_montage_parts`, `platform_owners` *(14/12/2026 — o dono da plataforma, para o Mapa do sistema)*.
+`cta_library`, `asset_montage_parts`, `platform_owners` *(14/12/2026 — o dono da plataforma, para o Mapa do sistema)*,
+`saved_styles` *(15/12/2026 — a biblioteca de estilos)*.
 
 📌 **`cta_library`** (17 linhas) é um catálogo curado de chamadas para ação por canal, já usado
 pela ficha de cena do Roteiro (`storyboard_scenes.cta_id`). **Peça pronta para a legenda da
 frente 3.**
 
-**Armazenamento:** um bucket, `assets`, **privado** (`public = false`, 50 MB por arquivo). A
+**Armazenamento:** dois buckets privados — o `style-library` *(15/12/2026)*, com as cópias dos exemplos da
+biblioteca de estilos, e o da galeria, `assets`, **privado** (`public = false`, 50 MB por arquivo). A
 tela recebe **URL assinada de 7 dias** (`TTL_SECONDS`, `src/lib/assets/signing.ts:77`). Acervo
 em 13/12: **53 imagens geradas · 35 imagens enviadas · 37 vídeos** *(em 16/09: 52 · 15 · 37)*. *É o dado de partida do
 ponto de arquitetura da Publicação (§3).*
