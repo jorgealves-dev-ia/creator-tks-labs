@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { Studio } from "@/components/canvas/studio";
 import { parseGraph, type CanvasGraph } from "@/lib/canvas/graph";
+import { openCanvas } from "@/lib/canvas/open-canvas";
 import { loadCharacters, loadProjectCharacterIds } from "@/lib/entities/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isPlatformOwner } from "@/lib/system-map/owner";
@@ -127,6 +128,10 @@ export default async function StudioPage(props: PageProps<"/studio">) {
   const graph: CanvasGraph = workflow ? parseGraph(workflow.graph) : EMPTY_GRAPH;
   const version = workflow?.version ?? 1;
 
+  // Started here and NOT awaited: the canvas is drawn without waiting for its
+  // pictures, and they arrive in the same response (`lib/canvas/opening.ts`).
+  const opening = openCanvas({ projectId: activeProject.id, graph, characters });
+
   return (
     <Studio
       project={activeProject}
@@ -135,6 +140,7 @@ export default async function StudioPage(props: PageProps<"/studio">) {
       userId={userId}
       graph={graph}
       version={version}
+      opening={opening}
       balanceCents={walletResult.data?.balance_cents ?? 0}
       characters={characters}
       linkedCharacterIds={linkedCharacterIds}

@@ -11,6 +11,7 @@ import { VideoConfig, videoChoiceSummary } from "@/components/nodes/video-config
 import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
 import { signAssets } from "@/lib/assets/sign-batch";
 import { type LastFrameFailure } from "@/lib/assets/last-frame";
+import { openingVideos } from "@/lib/canvas/opening";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { useGenerationTick } from "@/lib/generation/generation-feed";
 import { listNodeVideos, type VideoJobRow } from "@/lib/generation/history";
@@ -200,11 +201,28 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   }, [projectId, id]);
 
   useEffect(() => {
-    reload();
+    if (tick > 0) {
+      reload();
+      return;
+    }
+
+    // The first read came with the page (`lib/canvas/opening.ts`).
+    let cancelled = false;
+
+    void openingVideos(id).then((opened) => {
+      if (cancelled) return;
+
+      if (opened) setJobs(opened);
+      else reload();
+    });
+
+    return () => {
+      cancelled = true;
+    };
     // `tick` é a dependência que importa: ele sobe quando o banco avisa que
     // nasceu ou mudou uma geração deste node — que é exatamente quando a
     // resposta desta consulta pode ter mudado, e nunca antes.
-  }, [reload, tick]);
+  }, [reload, tick, id]);
 
   // -------------------------------------------------------------------------
   // O still conectado

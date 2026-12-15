@@ -1,5 +1,7 @@
 "use client";
 
+import { openingUrls } from "@/lib/canvas/opening";
+
 import { signAssetUrls, type SignedAssetUrls } from "./actions";
 
 /**
@@ -45,6 +47,10 @@ import { signAssetUrls, type SignedAssetUrls } from "./actions";
  * saber quando o arquivo sumiu — e `forgetSignedUrls`, que é o que impede
  * moldura quebrada, não alcança o navegador de ninguém. **Dois caches para um
  * dado, e só um deles sabe esquecer.**
+ *
+ * O que chega com a página (`lib/canvas/opening.ts`, 15/12/2026) não é esse
+ * segundo cache: é a primeira resposta, vinda do servidor, válida só enquanto o
+ * canvas abre. Id que não veio nela segue pelo caminho de sempre.
  */
 
 /**
@@ -98,7 +104,8 @@ async function flush(): Promise<void> {
 
   if (!batch) return;
 
-  const all = [...batch.ids];
+  const opened = (await openingUrls()) ?? {};
+  const all = [...batch.ids].filter((id) => !opened[id]);
   const chunks: string[][] = [];
 
   for (let i = 0; i < all.length; i += MAX_IDS) chunks.push(all.slice(i, i + MAX_IDS));
@@ -108,13 +115,13 @@ async function flush(): Promise<void> {
   try {
     const pages = await Promise.all(chunks.map((chunk) => signAssetUrls(chunk)));
 
-    signed = Object.assign({}, ...pages) as SignedAssetUrls;
+    signed = Object.assign({}, opened, ...pages) as SignedAssetUrls;
   } catch {
     // Falha não pendura ninguém. Todo mundo recebe vazio — que é exatamente o
     // que cada chamador já sabe tratar hoje, porque é o que `signAssetUrls`
     // devolve para um id sem linha. Um lote que falhasse em silêncio deixaria
-    // nove cards girando para sempre.
-    signed = {};
+    // nove cards girando para sempre. O que já tinha vindo com a página fica.
+    signed = opened;
   }
 
   for (const waiter of batch.waiters) {

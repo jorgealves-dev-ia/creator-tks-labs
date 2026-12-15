@@ -29,6 +29,7 @@ import {
   EXPRESSAO,
   ILUMINACAO,
 } from "@/lib/character-sheet/dictionary";
+import { openingGenerations } from "@/lib/canvas/opening";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
 import { findGoverningScene, useCanvasStore } from "@/lib/canvas/store";
 import { useEntitiesStore } from "@/lib/entities/store";
@@ -384,9 +385,15 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
 
     let cancelled = false;
 
-    void listNodeGenerations({ projectId, nodeId: id }).then((items) => {
+    // The first read came with the page (`lib/canvas/opening.ts`); every later
+    // one — a batch that ended, a word from the database — goes to the server.
+    const first = historyKey === 0 && feedTick === 0 ? openingGenerations(id) : null;
+
+    void (async () => {
+      const items = (await first) ?? (await listNodeGenerations({ projectId, nodeId: id }));
+
       if (!cancelled) setRecent(items);
-    });
+    })();
 
     return () => {
       cancelled = true;

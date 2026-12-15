@@ -159,6 +159,7 @@ mudança nos originais, e qualquer coisa que acrescente passo ao fluxo.
 | **3** | A URL estável e o cache imutável, que só funcionam juntos | ✅ **fechada — 27/08/2026** (§3.3) |
 | **4** | A prova consolidada e o fechamento | ✅ **§4.4 fechada — 27/08/2026**; 🟡 **§4.5 aberta** — aguarda o gráfico de Usage |
 | **5** | **A assinatura em lote no canvas** — 66 chamadas em fila, 13,17 s | ✅ **fechada — 27/08/2026** (§5.4) |
+| **6** | **A abertura do canvas** — as imagens chegam com a página, e o site passa a rodar em São Paulo | 🟡 **15/12/2026** — publicada, provada sem rede e na tela (§6.3); falta a medida em produção |
 
 ---
 
@@ -984,6 +985,59 @@ metade do ganho** — e só apareceu porque a contagem de ids distintos foi feit
 em vez de confiar em que "1 chamada" já bastava como prova.
 
 `lint`, `typecheck` e `build` — **exit 0** nos três, com a porta 3000 livre.
+
+---
+
+## Fase 6 · a abertura do canvas — 15/12/2026
+
+O dono, na tela: *«toda vez que eu entro no nosso sistema, elas demoram um pouco para carregar»* — também no F5.
+É o «prefetch no servidor» que a §5.2 registrou e deixou para uma fase própria.
+
+### 6.1 O que a medida achou — no log do Supabase, numa carga dele em produção
+
+Canvas «Primeiros Testes · Fluxo 1», 29 nodes, 15/12, horário UTC:
+
+| instante | o que saiu |
+|---|---|
+| 20:00:56 → 20:00:59 | a página lê o banco, em quatro idas uma atrás da outra |
+| 20:01:03 | a primeira pergunta dos blocos (o catálogo) |
+| 20:01:05 | a primeira assinatura |
+| **20:01:26** | **o lote com a maioria das imagens — a última da fila** |
+
+**Duas causas, e elas se multiplicam:**
+
+1. **A fila.** O lote da Fase 5 é uma chamada só, mas é uma Server Action, e o navegador manda uma por vez. Ela
+   esperava atrás das leituras de cada Gerar Imagem, Gerar Vídeo, Roteiro e Máquina.
+2. **A distância.** O site rodava em Washington e o banco está no Brasil. **A mesma consulta: 440 ms de lá, 26 a
+   30 ms daqui** (mediana de `/rest/v1/generations` no dia: 33 idas de IAD; 96 de GRU e CNF, do `localhost`).
+   Cada pergunta da fila são duas a quatro consultas.
+
+### 6.2 O que muda
+
+- **`lib/canvas/open-canvas.ts`** — a página, que já lê o grafo, dispara junto as assinaturas das imagens dele, dos
+  rostos das personagens e as listas de cada Gerar Imagem e Gerar Vídeo. **Todas ao mesmo tempo, e sem esperar:** vão
+  como promessas na mesma resposta, e o canvas é desenhado antes.
+- **`lib/canvas/opening.ts`** — no navegador, os cartões olham primeiro o que veio com a página.
+- **`vercel.json`** — `regions: ["gru1"]`: o site passa a rodar em São Paulo, ao lado do banco. Vale para as rotas
+  de geração também; as idas aos provedores, que levam de segundos a minutos, ganham ~0,1 s.
+
+**Não é o segundo cache que a §5.2 recusou.** É a primeira resposta, vinda do servidor, válida por 30 s contados da
+primeira vez que foi vista. Faltou, falhou, venceu ou demorou mais de 4 s: o cartão pergunta como sempre perguntou —
+**o pior caso é o comportamento de ontem.** O Roteiro e a Máquina ficaram como estavam: a leitura da Máquina alimenta
+o motorista de lote.
+
+### 6.3 Provado sem rede, 0 ⚡
+
+`scratchpad/evidencias/abertura-canvas/` — **13 de 13**, e **6 de 6** estragos de propósito acusados. Num canvas do
+formato do dele (12 Resultados, 5 Inputs, 4 Gerar Imagem, 4 Gerar Vídeo): **idas do navegador para as imagens e as
+listas, de 9 para 0.**
+
+**E na tela** (`localhost:5599`, mesmo canvas, F5): 18 das 24 imagens começam a vir em 1,8 s, logo que o canvas monta;
+a fila de 15 perguntas segue até 4,1 s sem segurá-las. **As 6 últimas, em 3,8 s, são as miniaturas da Máquina**, que
+continua no caminho antigo. 50 imagens, 0 quebradas, 0 erros no console; trocar de fluxo e Voltar, certos.
+
+**Falta:** medir em produção pelo mesmo log — o instante do último lote de imagens, e as idas do
+servidor saindo de GRU em vez de IAD.
 
 ---
 

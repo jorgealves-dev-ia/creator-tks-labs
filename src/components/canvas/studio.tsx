@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactFlowProvider } from "@xyflow/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { SheetEditor } from "@/components/character-sheet/sheet-editor";
 import { Lightbox } from "@/components/nodes/lightbox";
@@ -9,6 +9,7 @@ import { PromptInspector } from "@/components/nodes/prompt-inspector";
 import { ReferencePicker } from "@/components/nodes/reference-picker";
 import { StyleLibrary } from "@/components/styles/style-library";
 import type { CanvasGraph } from "@/lib/canvas/graph";
+import { receiveOpening, type CanvasOpening } from "@/lib/canvas/opening";
 import { usePromptInspector } from "@/lib/canvas/prompt-inspector-store";
 import { useEntitiesStore } from "@/lib/entities/store";
 import type { CharacterEntity } from "@/lib/entities/types";
@@ -34,6 +35,8 @@ type StudioProps = {
   userId: string;
   graph: CanvasGraph;
   version: number;
+  /** The canvas's first answers, still on their way — `lib/canvas/opening.ts`. */
+  opening: CanvasOpening;
   balanceCents: number;
   characters: CharacterEntity[];
   /** Quais delas trabalham no projeto aberto — `project_entities`. */
@@ -49,12 +52,18 @@ export function Studio({
   userId,
   graph,
   version,
+  opening,
   balanceCents,
   characters,
   linkedCharacterIds,
   isOwner,
 }: StudioProps) {
   useSeedArsenal(characters, linkedCharacterIds, balanceCents);
+
+  // A layout effect, and it has to be: effects run children first, so by the time
+  // a plain effect ran here every card would already have asked the server. All
+  // layout effects of a commit run before any of its plain effects.
+  useLayoutEffect(() => receiveOpening(opening), [opening]);
 
   const allowInspector = usePromptInspector((state) => state.setAllowed);
 

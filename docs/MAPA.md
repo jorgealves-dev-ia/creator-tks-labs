@@ -654,7 +654,7 @@
 
 *Todo resultado vai para o nosso Storage* · camadas: Por dentro
 
-**O que é.** Copia todo resultado do provedor para o Supabase Storage na hora (URL de provedor expira), registra em `assets`, gera miniatura e assina URLs com cache.
+**O que é.** Copia todo resultado do provedor para o Supabase Storage na hora (URL de provedor expira), registra em `assets`, gera miniatura e assina URLs com cache. Ao abrir o canvas, os endereços das imagens vêm com a página, fora da fila.
 
 **Como usar.** Automático. Envio do usuário também passa por aqui, com o tipo lido nos bytes.
 
@@ -662,7 +662,7 @@
 
 **Ligações:** ← **Webhook da fal** (o vídeo) · ← **Fila de imagens** (a imagem) · → **Gerações** (o asset)
 
-**Código:** `src/lib/assets/actions.ts` · `src/lib/assets/signing.ts` · `src/lib/assets/sign-batch.ts` · `src/lib/assets/upload-client.ts` · `src/lib/assets/upload-path.ts` · `src/lib/assets/image-bytes.ts` · `src/lib/assets/thumbnail.ts` · `src/lib/assets/thumbnail-backfill.ts` · `src/app/api/assets/thumbnails/backfill/route.ts`
+**Código:** `src/lib/assets/actions.ts` · `src/lib/assets/signing.ts` · `src/lib/assets/sign-batch.ts` · `src/lib/canvas/open-canvas.ts` · `src/lib/canvas/opening.ts` · `src/lib/assets/upload-client.ts` · `src/lib/assets/upload-path.ts` · `src/lib/assets/image-bytes.ts` · `src/lib/assets/thumbnail.ts` · `src/lib/assets/thumbnail-backfill.ts` · `src/app/api/assets/thumbnails/backfill/route.ts`
 
 **Banco:** `assets` · `assets_herdar_projeto`
 

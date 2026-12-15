@@ -8615,3 +8615,23 @@ preço certo. Quem responde pela qualidade é a E5, com um vídeo que o dono vai
   quando nasce, liga-se a ele pelo `onConnect` — o mesmo caminho do fio à mão.
 - **Os tipos do banco foram regerados por um gerador mais novo**, que marca `jsonb not null` como
   `NonNullable<Json>`; `graphToJson` e `sheetToJson` passaram a dizer isso (um objeto nunca vira `null`).
+
+---
+
+## 15/12/2026 — As imagens chegam com a página, e o site muda para São Paulo
+
+Pergunta do dono: as imagens do canvas demoram segundos a aparecer, ao entrar e no F5. Os números e o desenho estão no
+[`plano-egress.md`](plano-egress.md) §6.
+
+- **O site roda ao lado do banco** (`gru1`, no `vercel.json`). Estava em Washington, o padrão da Vercel, e ninguém
+  tinha escolhido: cada consulta atravessava o continente (~440 ms contra ~30). Vale para o produto inteiro, não só
+  para o canvas. *Por `vercel.json` e não por painel:* a escolha fica no repositório, com histórico. O
+  `preferredRegion` do Next está descontinuado.
+- **`localhost` escondia isso.** Daqui, o banco está perto: toda medida de desenvolvimento saía boa. Quem mostrou foi
+  o log de produção, pela cidade de onde cada consulta saiu. *Tempo de tela se mede em produção.*
+- **As imagens do canvas saem da fila de Server Actions**, que o navegador manda uma por vez. A página as pede no
+  servidor, todas juntas, e as entrega como promessas, sem atrasar o desenho do canvas.
+- **Primeira resposta, não cache:** vale 30 s, e qualquer falha cai no caminho de antes. A regra da Fase 5 — o cache de
+  endereços mora só no servidor, que é quem sabe quando um arquivo some — continua de pé.
+- **O Roteiro e a Máquina ficaram de fora:** a leitura da Máquina alimenta o motorista de lote, e velocidade de tela
+  não é motivo para encostar nele.
