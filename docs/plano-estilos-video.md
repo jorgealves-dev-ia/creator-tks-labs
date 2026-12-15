@@ -347,7 +347,7 @@ falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é co
 | E2 | ✅ **15/12** — o Estilo no Gerar Imagem, o Provador e o estilo no fio; 43 de 43, e os blocos desenhados, 20 de 20. **Tela conferida no Chrome em 15/12** (das três), sem clicar em Gerar |
 | E3 | ✅ **15/12** — o Diretor e o conserto do fio; sem rede 52 de 52 (5 estragos de propósito, todos acusados), o fio 6 de 6; **a qualidade medida com o modelo de verdade: 30 chamadas, R$ 0,14 conhecidos**. Sem tela nova |
 | E4 | ✅ **15/12** — a biblioteca: migration `20261215162523` em produção (22 → 23 tabelas, um balde novo); banco 28 de 28, salvar e ler 24 de 24, o canvas 15 de 15, 5 estragos acusados; **tela conferida no Chrome** |
-| E5 | — do dono |
+| E5 | 🟡 **15/12** — o primeiro vídeo do dono saiu e ele aprovou («ficou top»); abertos: o que a E5 ensinou (abaixo), a conferência por id no painel da fal e publicar o exemplo |
 | E6 | — metade do dono |
 | E7 | — |
 | E8 | — |
@@ -491,3 +491,58 @@ intocado.
 **O que a tela não mostrou:** o Resultado ligando-se sozinho ao vídeo depende de uma imagem gerada — provado no
 store, não visto. **Aberto:** o balde `style-library` ainda não é varrido pela varredura de órfãos (as colunas
 estão declaradas; uma remoção que falhe ao apagar um estilo deixa o arquivo lá).
+
+### O que a E5 ensinou (15/12/2026, o primeiro vídeo para valer)
+
+Macaquinho bege, @luna, Provador, feito pelo dono no site: leitura 4 ⚡ + imagem 75 ⚡ (`518cc5b9`) + vídeo 315 ⚡
+(`2c086520`, Kling 3.0 Standard, 5 s, 720p, sem som) = **394 ⚡**, um lançamento por gesto; saldo 3.095 → 2.701.
+**Veredito do dono: o vídeo está bom para postar.** O que ele apontou, e a causa:
+
+1. **A imagem saiu cortada no meio da coxa.** O pedido mandava corpo inteiro duas vezes («from head to shoes», «no
+   cropping of… feet») e o modelo não obedeceu. **Causa provável (uma imagem só, não provada):** a foto do produto
+   (240 × 338 px) é cortada no mesmo lugar, e nada no pedido diz para tirar dela só a roupa, não o enquadramento; e o
+   formato era 4:5, que é o **padrão do bloco**, não uma escolha dele. O vídeo segue a imagem de partida: nasceu cortado.
+2. **O inglês do produto foi trocado por um pior.** A leitura escreveu «women's short romper… draped cowl neckline»,
+   certo. O aviso de público achou «women's», o texto inteiro foi descartado (condição de 02/10) e a tradução do campo
+   devolveu «short **sweatshirt**… **off-shoulder** neckline». A foto salvou a peça; o texto estava errado.
+3. **📌 Radar — o espelho (pedido do dono).** O modelo pôs um espelho no provador por conta própria, e ele não mostra a
+   personagem. Com espelho, o reflexo tem de existir e bater. **O cuidado:** o reflexo mostra as **costas** da peça; sem
+   foto das costas no card de Produto, elas seriam inventadas. Caminho: sem foto das costas, provador sem espelho; com
+   ela, espelho com o reflexo pedido no texto.
+4. **O tempo**, medido no log do banco e nas linhas da geração:
+
+| etapa | tempo |
+|---|---|
+| imagem, do clique à tela (Nano Banana 2, 2K, 2 referências) | ~28 s (~23 s no modelo) |
+| vídeo, antes do envio — inclui o Diretor, 11,5 s | ~14 s |
+| vídeo, na fal (Kling 3.0 Standard, 5 s, 720p) até o arquivo guardado | 2 min 23 s |
+| **vídeo, do clique ao resultado** | **~2 min 37 s** |
+
+   Para comparar: o Kling 2.1 Standard, 5 s, tem mediana de 71 s em 35 clipes. **O que falta registrar:** a imagem não
+   grava quando começou (0 de todas as imagens têm `started_at`), e o vídeo não grava o instante do clique.
+
+### E5b · o que a E5 pediu — aprovado pelo dono em 15/12/2026, à noite (0 ⚡, nenhuma chamada paga)
+
+**As decisões do dono:** o bloco **continua nascendo em 4:5** (ele escolhe o formato à mão); as fotos de **frente, costas e
+lado** são **opcionais** e valem para qualquer produto (vestido, blusa, calça, calçado); o espelho entra já, mas **sem foto
+das costas nada mostra as costas**; mostrar os pés **não é regra** — sem um calçado ligado, o modelo inventaria o calçado;
+e entram um **Input de Cenário** e um **Input de Prompt**. Sem gastar Sparks nem crédito de API: tudo provado por dentro.
+
+**O que já existia, conferido no código:** vários Inputs no mesmo bloco — cada card de Produto é uma peça, e a receita diz
+«all the products together, as one complete outfit». **O Input de Cenário nunca existiu como card:** era a etiqueta
+«Cenário» dentro do Input de Imagem (que continua valendo).
+
+| # | o que muda | como |
+|---|---|---|
+| 1 | **O card de Produto ganha lugares para Frente, Costas e Lado** | três lugares opcionais e «Outras fotos»; até 5 no total. A frente vai primeiro (é a que a leitura lê). O pedido diz que foto mostra que lado. Card antigo, sem lado marcado: o pedido não muda |
+| 2 | **Da foto, só a peça** | com estilo, o pedido diz para não copiar o corte, o fundo nem a pessoa da foto do produto |
+| 3 | **Enquadramento, no Provador** | «Corpo inteiro · Do joelho para cima · Da cintura para cima». **O motor escolhe:** corpo inteiro com um calçado ligado; sem, do joelho para cima. Corpo inteiro sem calçado ligado pede um calçado neutro, sem marca |
+| 4 | **Espelho, no Provador** | com a foto das costas, o espelho mostra as costas da peça, igual à foto; sem ela, provador sem espelho. Ajuste «Espelho» para desligar |
+| 5 | **O vídeo não inventa as costas** | sem foto das costas, nenhum gesto da casa nem do Diretor vira de costas. Se a pessoa escrever para virar, vale o que ela escreveu |
+| 6 | **A câmera não briga com o quadro** | o Provador deixa de exigir «corpo inteiro» no vídeo e passa a manter a peça inteira à vista. Começar longe e chegar perto = imagem de corpo inteiro + câmera «Aproxima» |
+| 7 | **Input de Cenário** | card próprio, uma foto do lugar, ligável a vários blocos; copia o lugar, nunca pessoas ou produtos da foto |
+| 8 | **Input de Prompt** | card de texto, ligável ao Gerar Imagem e ao Gerar Vídeo; soma-se ao que está escrito no bloco, com fio vivo |
+| 9 | **O inglês da leitura não é mais jogado fora** | sai só a palavra de público, e o resto entra. Ajusta a condição de 02/10: o que entra continua passando limpo pelo aviso |
+| 10 | **O tempo de cada geração** | gravado em toda imagem e todo vídeo, e a tela mostra a estimativa pela mediana das últimas do mesmo modelo. É controle, não regra |
+
+**O que estas provas não dizem:** se o modelo obedece. Isso só uma imagem paga mostra, e quem decide quando é o dono.

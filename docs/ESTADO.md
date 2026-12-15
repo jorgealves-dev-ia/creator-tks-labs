@@ -6,14 +6,21 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 15/12/2026, mais tarde — **🖼️ As imagens do canvas demoravam a aparecer: causa achada e
+**Última reescrita:** 15/12/2026, à noite — **🎬 E5: o primeiro vídeo para valer saiu, e o dono aprovou** (394 ⚡; saldo
+2.701) ([`plano-estilos-video.md`](plano-estilos-video.md), «O que a E5 ensinou»). **Aberto:** a imagem de Provador saiu
+cortada na coxa (causa provável: a foto do produto tem o mesmo corte, e o bloco nasce em 4:5); o inglês da leitura
+descartado por uma palavra de público; o espelho sem reflexo (radar do dono); o tempo de cada geração, que a imagem não
+grava. **Próximo gesto:** o ok do dono às mudanças propostas ali (0 ⚡); depois, conferir o vídeo por id no painel da fal e
+publicá-lo como primeiro exemplo da biblioteca.
+
+*Antes, no mesmo dia —* **🖼️ As imagens do canvas demoravam a aparecer: causa achada e
 conserto publicado, 0 ⚡** ([`plano-egress.md`](plano-egress.md) §6). Pedido do dono, antes da E5. **A causa, no log de
 uma carga dele:** o lote com a maioria das imagens era o último de uma fila de ~20 perguntas (20:01:03 → 20:01:26), e
 cada consulta custava ~440 ms porque o site rodava em Washington e o banco está no Brasil (daqui, ~30 ms). **O
 conserto:** as imagens e as listas dos blocos vêm com a página, fora da fila; e o `vercel.json` põe o site em São
 Paulo. **Provado sem rede:** 13 de 13, 6 de 6 estragos acusados; tipos, lint e build verdes. **Na tela:** 18 das 24
-imagens começam a vir em 1,8 s, 0 quebradas, 0 erros (as 6 da Máquina seguem na fila). **Aberto:** medir em produção,
-pelo log, na próxima entrada do dono. **Depois disso, o próximo gesto é a E5** — o primeiro vídeo para valer, do dono.
+imagens começam a vir em 1,8 s, 0 quebradas, 0 erros (as 6 da Máquina seguem na fila). **Medido em
+produção, na entrada seguinte do dono: de 30 s para 4 s.**
 
 *Antes, no mesmo dia —* **📚 A biblioteca de estilos (E4), publicada (`9f10243`), 0 ⚡**
 ([`plano-estilos-video.md`](plano-estilos-video.md) §9, «O desenho da E4» e «O que a E4 fez»). **O que existe agora:**

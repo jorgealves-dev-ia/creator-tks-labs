@@ -159,7 +159,7 @@ mudança nos originais, e qualquer coisa que acrescente passo ao fluxo.
 | **3** | A URL estável e o cache imutável, que só funcionam juntos | ✅ **fechada — 27/08/2026** (§3.3) |
 | **4** | A prova consolidada e o fechamento | ✅ **§4.4 fechada — 27/08/2026**; 🟡 **§4.5 aberta** — aguarda o gráfico de Usage |
 | **5** | **A assinatura em lote no canvas** — 66 chamadas em fila, 13,17 s | ✅ **fechada — 27/08/2026** (§5.4) |
-| **6** | **A abertura do canvas** — as imagens chegam com a página, e o site passa a rodar em São Paulo | 🟡 **15/12/2026** — publicada, provada sem rede e na tela (§6.3); falta a medida em produção |
+| **6** | **A abertura do canvas** — as imagens chegam com a página, e o site passa a rodar em São Paulo | 🟡 **15/12/2026** — publicada, provada sem rede, na tela e **em produção: de 30 s para 4 s** (§6.3) |
 
 ---
 
@@ -1036,8 +1036,8 @@ listas, de 9 para 0.**
 a fila de 15 perguntas segue até 4,1 s sem segurá-las. **As 6 últimas, em 3,8 s, são as miniaturas da Máquina**, que
 continua no caminho antigo. 50 imagens, 0 quebradas, 0 erros no console; trocar de fluxo e Voltar, certos.
 
-**Falta:** medir em produção pelo mesmo log — o instante do último lote de imagens, e as idas do
-servidor saindo de GRU em vez de IAD.
+**✅ Medido em produção**, na entrada do dono de 15/12 (22:32 UTC, o mesmo canvas, pelo mesmo log): da página às
+últimas imagens, **de 30 s (20:00:56 → 20:01:26) para 4 s (22:32:52 → 22:32:56)**; as idas do servidor saem de GRU.
 
 ---
 
