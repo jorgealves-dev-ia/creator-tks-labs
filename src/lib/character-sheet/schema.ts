@@ -422,8 +422,8 @@ export function parseSheet(value: unknown): CharacterSheet {
  * Narrows a sheet to the plain JSON the column accepts. The schema already
  * proved every leaf is a JSON primitive; this only restates it for the types.
  */
-export function sheetToJson(sheet: CharacterSheet): Json {
-  return JSON.parse(JSON.stringify(sheet)) as Json;
+export function sheetToJson(sheet: CharacterSheet): NonNullable<Json> {
+  return JSON.parse(JSON.stringify(sheet)) as NonNullable<Json>;
 }
 
 /** The canonical image slots, in the order the interface shows them. */

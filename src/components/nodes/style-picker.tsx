@@ -4,6 +4,7 @@ import { ChoiceRow, Collapsible } from "@/components/nodes/choice-controls";
 import { useEntitiesStore } from "@/lib/entities/store";
 import { distinctHandles, findMentions, withMentionedHandle } from "@/lib/generation/mentions";
 import { t } from "@/lib/i18n/pt-BR";
+import { useStyleLibrary } from "@/lib/styles/library-store";
 import {
   ANGLE_LABELS,
   BODY_KEYS,
@@ -42,10 +43,13 @@ export function StyleSelect({
   id,
   value,
   note,
+  libraryFor,
   onChange,
 }: {
   id: string;
   value: StyleKey | null;
+  /** O bloco que a biblioteca marca no «Usar» (E4). Sem ele, o link não aparece. */
+  libraryFor?: string;
   /** Where the choice came from, when it was not made in this block. */
   note?: string | null;
   onChange: (value: StyleKey | null) => void;
@@ -74,6 +78,15 @@ export function StyleSelect({
       <p className="mt-1 text-[10px] leading-snug text-ink-faint">
         {value ? STYLE_MENU[value].hint : copy.noneHint}
       </p>
+      {libraryFor ? (
+        <button
+          type="button"
+          onClick={() => useStyleLibrary.getState().open({ mode: "block", nodeId: libraryFor })}
+          className="nodrag mt-1 text-[10px] font-medium text-accent hover:underline"
+        >
+          {t.styleLibrary.open}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -271,6 +284,7 @@ export function VideoStylePanel({
       <StyleSelect
         id={`video-style-${nodeId}`}
         value={style?.key ?? null}
+        libraryFor={nodeId}
         note={style && fromImage ? copy.fromImage : null}
         onChange={(key) => onChange(withVideoStyleKey(style, key))}
       />

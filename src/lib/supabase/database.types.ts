@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           sort_order: number
           sparks: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -58,6 +59,7 @@ export type Database = {
           sort_order: number
           sparks: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -96,6 +98,7 @@ export type Database = {
           sparks: number
           with_audio: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_seconds: number
@@ -146,6 +149,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           aspect_ratios?: string[] | null
           capabilities?: string[]
@@ -200,6 +204,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -228,6 +233,7 @@ export type Database = {
           part_asset_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           montage_asset_id: string
@@ -278,6 +284,7 @@ export type Database = {
           user_id: string
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           byte_size?: number | null
           created_at?: string
@@ -342,6 +349,7 @@ export type Database = {
           sort_order: number
           texto_pt: string
         }
+        ComputedFields: never
         Insert: {
           canal: string
           created_at?: string
@@ -374,11 +382,12 @@ export type Database = {
           handle: string
           id: string
           kind: Database["public"]["Enums"]["entity_kind"]
-          sheet: Json
+          sheet: NonNullable<Json>
           updated_at: string
           user_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           active_version_id?: string | null
           archived_at?: string | null
@@ -388,7 +397,7 @@ export type Database = {
           handle: string
           id?: string
           kind: Database["public"]["Enums"]["entity_kind"]
-          sheet?: Json
+          sheet?: NonNullable<Json>
           updated_at?: string
           user_id: string
           version?: number
@@ -402,7 +411,7 @@ export type Database = {
           handle?: string
           id?: string
           kind?: Database["public"]["Enums"]["entity_kind"]
-          sheet?: Json
+          sheet?: NonNullable<Json>
           updated_at?: string
           user_id?: string
           version?: number
@@ -433,6 +442,7 @@ export type Database = {
           sort_order: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_id: string
           created_at?: string
@@ -472,16 +482,17 @@ export type Database = {
           entity_id: string
           id: string
           label: string | null
-          sheet: Json
+          sheet: NonNullable<Json>
           user_id: string
           version_number: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity_id: string
           id?: string
           label?: string | null
-          sheet: Json
+          sheet: NonNullable<Json>
           user_id: string
           version_number: number
         }
@@ -490,7 +501,7 @@ export type Database = {
           entity_id?: string
           id?: string
           label?: string | null
-          sheet?: Json
+          sheet?: NonNullable<Json>
           user_id?: string
           version_number?: number
         }
@@ -526,6 +537,7 @@ export type Database = {
           summary: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity_id?: string | null
@@ -615,7 +627,7 @@ export type Database = {
           model_id: string | null
           node_id: string | null
           output_tokens: number | null
-          params: Json
+          params: NonNullable<Json>
           project_id: string | null
           prompt_compiled: Json | null
           prompt_user_pt: string | null
@@ -632,6 +644,7 @@ export type Database = {
           user_id: string
           workflow_id: string | null
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           cost_charged_cents?: number
@@ -647,7 +660,7 @@ export type Database = {
           model_id?: string | null
           node_id?: string | null
           output_tokens?: number | null
-          params?: Json
+          params?: NonNullable<Json>
           project_id?: string | null
           prompt_compiled?: Json | null
           prompt_user_pt?: string | null
@@ -679,7 +692,7 @@ export type Database = {
           model_id?: string | null
           node_id?: string | null
           output_tokens?: number | null
-          params?: Json
+          params?: NonNullable<Json>
           project_id?: string | null
           prompt_compiled?: Json | null
           prompt_user_pt?: string | null
@@ -761,6 +774,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["ledger_kind"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           cost_charged_cents?: number | null
@@ -807,6 +821,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -825,6 +840,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -848,6 +864,7 @@ export type Database = {
           project_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity_id: string
@@ -881,7 +898,7 @@ export type Database = {
         Row: {
           archived_at: string | null
           created_at: string
-          flow_status: Json
+          flow_status: NonNullable<Json>
           id: string
           name: string
           sort_order: number
@@ -889,10 +906,11 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
-          flow_status?: Json
+          flow_status?: NonNullable<Json>
           id?: string
           name: string
           sort_order?: number
@@ -903,7 +921,7 @@ export type Database = {
         Update: {
           archived_at?: string | null
           created_at?: string
-          flow_status?: Json
+          flow_status?: NonNullable<Json>
           id?: string
           name?: string
           sort_order?: number
@@ -912,6 +930,72 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      saved_styles: {
+        Row: {
+          base_style: string
+          before_path: string | null
+          created_at: string
+          example_mime: string
+          example_path: string
+          from_generation_id: string | null
+          id: string
+          image_choice: Json | null
+          image_extra_pt: string | null
+          published: boolean
+          published_at: string | null
+          recipe_version: string | null
+          title: string
+          user_id: string
+          video_choice: Json | null
+          video_extra_pt: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          base_style: string
+          before_path?: string | null
+          created_at?: string
+          example_mime: string
+          example_path: string
+          from_generation_id?: string | null
+          id?: string
+          image_choice?: Json | null
+          image_extra_pt?: string | null
+          published?: boolean
+          published_at?: string | null
+          recipe_version?: string | null
+          title: string
+          user_id: string
+          video_choice?: Json | null
+          video_extra_pt?: string | null
+        }
+        Update: {
+          base_style?: string
+          before_path?: string | null
+          created_at?: string
+          example_mime?: string
+          example_path?: string
+          from_generation_id?: string | null
+          id?: string
+          image_choice?: Json | null
+          image_extra_pt?: string | null
+          published?: boolean
+          published_at?: string | null
+          recipe_version?: string | null
+          title?: string
+          user_id?: string
+          video_choice?: Json | null
+          video_extra_pt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_styles_from_generation_id_fkey"
+            columns: ["from_generation_id"]
+            isOneToOne: false
+            referencedRelation: "generations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       storyboard_scenes: {
         Row: {
@@ -936,6 +1020,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acao: string
           cenario: string
@@ -1015,6 +1100,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ajuste?: string | null
           canal: string
@@ -1073,6 +1159,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance_cents?: number
           created_at?: string
@@ -1090,7 +1177,7 @@ export type Database = {
       workflows: {
         Row: {
           created_at: string
-          graph: Json
+          graph: NonNullable<Json>
           id: string
           name: string
           project_id: string
@@ -1099,9 +1186,10 @@ export type Database = {
           user_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          graph?: Json
+          graph?: NonNullable<Json>
           id?: string
           name?: string
           project_id: string
@@ -1112,7 +1200,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          graph?: Json
+          graph?: NonNullable<Json>
           id?: string
           name?: string
           project_id?: string
@@ -1136,7 +1224,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      assert_product_reading_catalog: { Args: never; Returns: undefined }
+      assert_product_reading_catalog: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       attach_video_job: {
         Args: {
           p_generation_id: string
@@ -1158,7 +1249,7 @@ export type Database = {
           model_id: string | null
           node_id: string | null
           output_tokens: number | null
-          params: Json
+          params: NonNullable<Json>
           project_id: string | null
           prompt_compiled: Json | null
           prompt_user_pt: string | null
@@ -1182,7 +1273,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      cents_per_spark: { Args: never; Returns: number }
+      cents_per_spark: { Args: Record<PropertyKey, never>; Returns: number }
       complete_video_generation: {
         Args: {
           p_error_message?: string
@@ -1207,7 +1298,7 @@ export type Database = {
           model_id: string | null
           node_id: string | null
           output_tokens: number | null
-          params: Json
+          params: NonNullable<Json>
           project_id: string | null
           prompt_compiled: Json | null
           prompt_user_pt: string | null
@@ -1317,7 +1408,7 @@ export type Database = {
           model_id: string | null
           node_id: string | null
           output_tokens: number | null
-          params: Json
+          params: NonNullable<Json>
           project_id: string | null
           prompt_compiled: Json | null
           prompt_user_pt: string | null
@@ -1426,7 +1517,7 @@ export type Database = {
           entity_id: string
           id: string
           label: string | null
-          sheet: Json
+          sheet: NonNullable<Json>
           user_id: string
           version_number: number
         }
@@ -1436,6 +1527,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      set_style_published: {
+        Args: { p_published: boolean; p_style_id: string }
+        Returns: boolean
       }
       submit_video_generation: {
         Args: {
@@ -1467,7 +1562,7 @@ export type Database = {
           model_id: string | null
           node_id: string | null
           output_tokens: number | null
-          params: Json
+          params: NonNullable<Json>
           project_id: string | null
           prompt_compiled: Json | null
           prompt_user_pt: string | null

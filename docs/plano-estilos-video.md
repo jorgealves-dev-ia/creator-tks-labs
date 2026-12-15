@@ -346,7 +346,7 @@ falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é co
 | E1 | ✅ **15/12** — o Estilo no Gerar Vídeo; a ação inteira sem rede, 21 de 21 |
 | E2 | ✅ **15/12** — o Estilo no Gerar Imagem, o Provador e o estilo no fio; 43 de 43, e os blocos desenhados, 20 de 20. **Tela conferida no Chrome em 15/12** (das três), sem clicar em Gerar |
 | E3 | ✅ **15/12** — o Diretor e o conserto do fio; sem rede 52 de 52 (5 estragos de propósito, todos acusados), o fio 6 de 6; **a qualidade medida com o modelo de verdade: 30 chamadas, R$ 0,14 conhecidos**. Sem tela nova |
-| E4 | — |
+| E4 | ✅ **15/12** — a biblioteca: migration `20261215162523` em produção (22 → 23 tabelas, um balde novo); banco 28 de 28, salvar e ler 24 de 24, o canvas 15 de 15, 5 estragos acusados; **tela conferida no Chrome** |
 | E5 | — do dono |
 | E6 | — metade do dono |
 | E7 | — |
@@ -435,3 +435,59 @@ de entrar na fila. O navegador não tem limite de tempo nesse pedido, e o servid
 muda** (a prova da E1 segue byte a byte), e **a Máquina não manda estilo** — o Diretor não entra no lote.
 
 **O que estas provas não dizem:** se o vídeo sai melhor com os gestos do Diretor. Isso é a E5.
+
+### O desenho da E4 — a biblioteca (15/12/2026, antes do código)
+
+O §3.5 diz o que a pessoa vê; isto diz onde cada coisa mora. **0 ⚡: nenhuma chamada a provedor, nenhum lançamento.**
+
+| peça | como fica |
+|---|---|
+| **a tabela** | `saved_styles` — dono, nome (1 a 60), estilo de base, os ajustes da imagem e do vídeo (chaves, nunca frases), o texto a mais de cada um, o caminho do exemplo e do «antes», a geração de onde saiu (`on delete set null`) e a versão da receita. **Sem política de UPDATE:** o que muda depois de salvo é só «publicado», e isso passa por uma função |
+| **quem lê** | o dono lê os seus; **todo mundo lê os publicados**. Salvar já publicado é recusado pelo banco |
+| **publicar** | `set_style_published` — `security definer`, só para quem está em `platform_owners`, e só no estilo que é dele. Não toca em dinheiro |
+| **os arquivos** | um balde novo, `style-library`, privado. O exemplo e o «antes» são **cópias** (decisão 10): o dono grava na pasta dele; **lê quem é dono do arquivo ou quando um estilo publicado aponta para ele**. Apagar a geração, o projeto ou o arquivo da galeria não leva o exemplo |
+| **a varredura de órfãos** | as duas colunas novas entram em `PATH_COLUMNS`. O balde novo ainda não é varrido — fica aberto |
+| **o «antes»** | a primeira foto de produto da geração que fez a imagem de partida; sem produto, a própria imagem de partida |
+| **o exemplo da casa** | o cartão de cada um dos 11 mostra o **último estilo publicado** com aquela base. *O primeiro vídeo para valer de cada estilo, publicado, vira o exemplo dele* — sem campo a mais |
+| **«Salvar como estilo»** | no Resultado de **vídeo**. Pergunta o nome (ou o motor dá: «Provador · Blusa azul-marinho») e o estilo de base, que já vem marcado quando o vídeo nasceu de um. **Um vídeo de antes dos estilos também pode virar exemplo** — os 37 da galeria; é por aí que a tela se prova sem gastar |
+| **«Usar», aberta de um bloco** | marca o estilo (e os ajustes do salvo) naquele bloco; o texto a mais entra **só se o campo estiver vazio** — o que a pessoa escreveu não se apaga |
+| **«Usar», aberta pelo menu** | põe **Produto → Gerar Imagem** ligados e o **Gerar Vídeo** ao lado, os dois com o estilo marcado. O Resultado ainda não existe (nasce no «Usar no fluxo» da moldura); **quando nasce, liga-se sozinho ao vídeo que o espera**, pelo mesmo caminho do fio à mão. A chave de referências **continua nascendo desligada** (invariante 12): o aviso de sempre oferece o toque |
+| **onde abre** | um link «Ver a biblioteca» sob o seletor de Estilo dos dois blocos, e um item na seção «Fluxos» do menu |
+
+**A prova (0 ⚡):** no banco de ensaio, cada conta lê os seus e os publicados e nada mais; salvar publicado é recusado;
+só a dona publica, e só o que é dela; apagar a geração não leva a linha; os arquivos seguem as mesmas regras. Sem rede, a
+ação de salvar com um Supabase falso: as cópias, a linha, e a limpeza das cópias quando a linha falha. Na tela: os 11
+cartões sem exemplo, um exemplo de ensaio feito de um clipe da galeria, e o fluxo pronto — apagados no fim.
+
+### O que a E4 fez (15/12/2026, 0 ⚡)
+
+O desenho acima virou código sem mudança de rumo: `supabase/migrations/20261215162523_biblioteca_estilos.sql`
+(a tabela, a função de publicar e o balde `style-library`), `src/lib/styles/library.ts` (a regra) e
+`library-actions.ts` (as portas), a janela `src/components/styles/style-library.tsx` e o
+`save-as-style.tsx` no Resultado de vídeo; no store, `applyStylePick`, `addStyleFlow` e o fio que o
+`attachResultCard` liga sozinho.
+
+**Escolhas que a prova ou a tela decidiram:**
+
+- **O texto a mais só vai junto quando o estilo de base é o mesmo** do vídeo — a prova pegou o meu código
+  levando o texto de um Provador para um POV.
+- **O «antes» é a miniatura** da foto do produto (`.thumb.webp`), e só sem ela a original: o cartão é pequeno e
+  a biblioteca é aberta muitas vezes.
+- **A URL do exemplo vale uma hora** (a da galeria, sete dias): a biblioteca abre, mostra e fecha.
+- **O cartão sem exemplo mostra só a marca** «sem exemplo ainda»; a explicação fica uma vez, embaixo — na tela
+  ela aparecia duas vezes.
+- **A segunda imagem do mesmo bloco não troca a do vídeo sozinha**: o fio automático vale para o vídeo que
+  ainda espera; depois, trocar é gesto da pessoa.
+
+**Na tela, no Chrome** (perfil «Jorge Alves - DevIA», porta 5599, sem clicar em Gerar): a biblioteca pelo menu com
+os 11 cartões sem exemplo; o fluxo pronto do Provador (Produto → Gerar Imagem ligados, o Gerar Vídeo com o aviso
+de espera, os dois em Provador, salvo depois de recarregar); o «Ver a biblioteca» de um bloco marcando POV só nele;
+o filme montado de outro cliente salvo como estilo (cópia de 11 MB, sem «antes», porque o filme não tem foto de
+produto), publicado — o cartão da casa «Provador» ganhou o exemplo, que toca mudo ao passar o mouse e para ao
+sair — e apagado pela tela. 0 erros no console. **No fim:** 0 estilos, 0 arquivos no balde novo, a galeria com os
+mesmos 125 assets e 213 arquivos, 720 gerações, 116 lançamentos, 3.095 ⚡; o fluxo de teste apagado e o do filme
+intocado.
+
+**O que a tela não mostrou:** o Resultado ligando-se sozinho ao vídeo depende de uma imagem gerada — provado no
+store, não visto. **Aberto:** o balde `style-library` ainda não é varrido pela varredura de órfãos (as colunas
+estão declaradas; uma remoção que falhe ao apagar um estilo deixa o arquivo lá).

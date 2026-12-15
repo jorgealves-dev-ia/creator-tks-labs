@@ -106,6 +106,11 @@ export type VideoGeneratorNodeData = {
    * da imagem é trocado quando a imagem troca — o que a pessoa marcou fica.
    */
   styleFrom?: "image" | "user" | null;
+  /**
+   * O fluxo pronto da biblioteca (E4): o Gerar Imagem cujo Resultado este bloco
+   * espera. Quando o Resultado nasce, o store o liga aqui e limpa o campo.
+   */
+  awaitsResultOf?: string | null;
 };
 
 export type VideoGeneratorNodeType = Node<VideoGeneratorNodeData, "video-generator">;
@@ -398,6 +403,12 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             fromImage={data.styleFrom === "image"}
             onChange={(next) => updateNodeData(id, { style: next, styleFrom: "user" })}
           />
+
+          {data.awaitsResultOf && !data.sourceAssetId ? (
+            <p className="rounded-md bg-accent-soft px-2 py-1.5 text-[10px] leading-snug text-ink-muted" data-awaits-result>
+              {t.styleLibrary.flowWaiting}
+            </p>
+          ) : null}
 
           <section className="space-y-2">
             <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">

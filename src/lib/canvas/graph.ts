@@ -76,8 +76,8 @@ export function parseGraph(value: unknown): CanvasGraph {
  * schema above already proved every field is a JSON primitive, so this only
  * restates that fact for the type system.
  */
-export function graphToJson(graph: z.infer<typeof graphSchema>): Json {
-  return JSON.parse(JSON.stringify(graph)) as Json;
+export function graphToJson(graph: z.infer<typeof graphSchema>): NonNullable<Json> {
+  return JSON.parse(JSON.stringify(graph)) as NonNullable<Json>;
 }
 
 /**

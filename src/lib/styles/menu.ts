@@ -359,6 +359,30 @@ function field(value: unknown, name: string): unknown {
  * reads as «o motor escolhe», and that is also how swapping styles keeps every
  * answer that still makes sense and quietly lets go of the ones that do not.
  */
+/**
+ * O que a biblioteca entrega a um bloco ou ao fluxo pronto (E4): o estilo de base
+ * e, de um estilo salvo, os ajustes e o texto a mais de cada bloco.
+ */
+export type StylePick = {
+  key: StyleKey;
+  imageChoice: ImageStyleChoice | null;
+  videoChoice: VideoStyleChoice | null;
+  imageExtraPt: string | null;
+  videoExtraPt: string | null;
+};
+
+export function imageChoiceOf(pick: StylePick): ImageStyleChoice {
+  return pick.imageChoice?.key === pick.key
+    ? pick.imageChoice
+    : { key: pick.key, angle: null, scenario: null, body: null, finish: null };
+}
+
+export function videoChoiceOf(pick: StylePick): VideoStyleChoice {
+  return pick.videoChoice?.key === pick.key
+    ? pick.videoChoice
+    : { key: pick.key, movement: null, camera: null, finish: null };
+}
+
 export function readImageStyle(value: unknown): ImageStyleChoice | null {
   const key = memberOf(STYLE_KEYS, field(value, "key"));
 

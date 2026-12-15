@@ -15,6 +15,7 @@ import { useCanvasStore } from "@/lib/canvas/store";
 import { useEntitiesStore } from "@/lib/entities/store";
 import { useCharacterPortraits } from "@/lib/entities/use-portraits";
 import { t } from "@/lib/i18n/pt-BR";
+import { useStyleLibrary } from "@/lib/styles/library-store";
 
 /**
  * Collapsed rail that widens when the pointer gets close. `focus-within` gives
@@ -565,6 +566,38 @@ export function NodeSidebar() {
                 </span>
                 <span className="block truncate text-[11px] text-ink-faint">
                   {t.studio.templateStoryboard.hint}
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <div className="px-3">
+            <button
+              type="button"
+              onClick={() => useStyleLibrary.getState().open({ mode: "flow" })}
+              title={t.styleLibrary.sidebarHint}
+              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
+                         transition-colors hover:bg-surface-hover"
+            >
+              <span
+                aria-hidden
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg
+                           border border-line bg-accent-soft text-ink-muted"
+              >
+                {/* Uma grade de quatro cartões: a biblioteca. */}
+                <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
+                  <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
+                  <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
+                  <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
+                  <path d="M10.6 10.2v3.2l2.6-1.6z" fill="currentColor" />
+                </svg>
+              </span>
+              <span className={revealed("min-w-0 flex-1")}>
+                <span className="block truncate text-xs font-medium text-ink">
+                  {t.styleLibrary.sidebarTitle}
+                </span>
+                <span className="block truncate text-[11px] text-ink-faint">
+                  {t.styleLibrary.sidebarHint}
                 </span>
               </span>
             </button>

@@ -7,6 +7,7 @@ import { SheetEditor } from "@/components/character-sheet/sheet-editor";
 import { Lightbox } from "@/components/nodes/lightbox";
 import { PromptInspector } from "@/components/nodes/prompt-inspector";
 import { ReferencePicker } from "@/components/nodes/reference-picker";
+import { StyleLibrary } from "@/components/styles/style-library";
 import type { CanvasGraph } from "@/lib/canvas/graph";
 import { usePromptInspector } from "@/lib/canvas/prompt-inspector-store";
 import { useEntitiesStore } from "@/lib/entities/store";
@@ -89,6 +90,7 @@ export function Studio({
             sits inside a CSS transform, which would position it against the
             canvas and scale it with the zoom. */}
         <ReferencePicker />
+        <StyleLibrary />
         {isOwner ? <PromptInspector /> : null}
         <Lightbox />
       </div>

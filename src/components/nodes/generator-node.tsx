@@ -745,6 +745,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             <StyleSelect
               id={`content-style-${id}`}
               value={style?.key ?? null}
+              libraryFor={id}
               onChange={(key) => updateNodeData(id, { style: withImageStyleKey(style, key) })}
             />
             <CharacterSelect

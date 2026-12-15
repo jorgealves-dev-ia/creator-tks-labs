@@ -35,7 +35,7 @@
 | [Sincronia labial 📌](#sincronia-labial) | ⏳ na fila | «Voz e fala» no Gerar Vídeo e «Dar voz» no Resultado (V3) · A etapa na Máquina (V4) · A montagem junta cena com som e cena sem som — hoje recusa (V4) |
 | [Avatar falante](#avatar) | ◌ projeção | — |
 | [Motion Control 📌](#motion-control) | ⏳ na fila | E6 do plano de estilos: o card, o modo «copiar o movimento», o modelo no catálogo (desligado), o adaptador e o preço por segundo no portão · A metade do dono: um vídeo para valer |
-| [Estilos de vídeo](#estilos-video) | 🟡 parcial | E4: a biblioteca de estilos · E5: o primeiro vídeo para valer · E6: o Input de Movimento · E7: Roteiro e Máquina · E8: o padrão na personagem |
+| [Estilos de vídeo](#estilos-video) | 🟡 parcial | E5: o primeiro vídeo para valer — e ele vira o primeiro exemplo da biblioteca · A varredura de órfãos ainda não varre o balde style-library · E6: o Input de Movimento · E7: Roteiro e Máquina · E8: o padrão na personagem |
 | [Agentes de venda](#agentes-venda) | ◌ projeção | — |
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
@@ -424,7 +424,8 @@
 
 **Como usar.** No Gerar Imagem, escolher um Estilo, ligar o produto e gerar; ligar o Resultado a um Gerar Vídeo — o estilo vai junto.
 
-- E0, E1, E2 e E3 prontas em 15/12: o Estilo nos dois blocos, o provador, o estilo no fio e o Diretor. Sem estilo, o pedido é o de antes, byte a byte.
+- E0 a E4 prontas em 15/12: o Estilo nos dois blocos, o provador, o estilo no fio, o Diretor e a biblioteca. Sem estilo, o pedido é o de antes, byte a byte.
+- A biblioteca (E4): os 11 da casa e os salvos; «Usar» marca no bloco ou põe o fluxo pronto; «Salvar como estilo» no Resultado de vídeo copia o vídeo para o balde style-library; só a conta dona publica, e o último publicado de cada estilo é o exemplo do cartão da casa.
 - O Diretor (E3): no Gerar Vídeo com estilo, o modelo de texto do catálogo lê a imagem e o texto do produto e escreve os gestos; nunca portão, nunca cobra; o clique espera até 30 s por ele.
 - A tela conhece só as chaves (menu.ts); as frases em inglês (style-recipes.json) só o servidor lê. Melhorar uma receita = editar o JSON e subir a versão.
 - Frente 2 da fila de 13/12, puxada pelo dono em 14/12 à frente da Voz.
@@ -432,15 +433,17 @@
 - Sem dinheiro até a E5, por prova interna; a E5 é o primeiro vídeo para valer, do dono; a E6 é o Input de Movimento.
 
 **Falta:**
-- E4: a biblioteca de estilos
-- E5: o primeiro vídeo para valer
+- E5: o primeiro vídeo para valer — e ele vira o primeiro exemplo da biblioteca
+- A varredura de órfãos ainda não varre o balde style-library
 - E6: o Input de Movimento
 - E7: Roteiro e Máquina
 - E8: o padrão na personagem
 
 **Ligações:** ← **Motion Control 📌** (o movimento salvo) · → **Roteiro** (a receita) · → **Gerar Imagem** (o quadro de partida) · → **Gerar Vídeo** (o movimento)
 
-**Código:** `src/lib/styles/menu.ts` · `src/config/style-recipes.json` · `src/lib/styles/recipes.ts` · `src/lib/styles/compose-image.ts` · `src/lib/styles/compose-video.ts` · `src/lib/styles/director.ts` · `src/components/nodes/style-picker.tsx` · `src/components/nodes/choice-controls.tsx`
+**Código:** `src/lib/styles/menu.ts` · `src/config/style-recipes.json` · `src/lib/styles/recipes.ts` · `src/lib/styles/compose-image.ts` · `src/lib/styles/compose-video.ts` · `src/lib/styles/director.ts` · `src/components/nodes/style-picker.tsx` · `src/components/nodes/choice-controls.tsx` · `src/lib/styles/library.ts` · `src/lib/styles/library-actions.ts` · `src/components/styles/style-library.tsx` · `src/components/styles/save-as-style.tsx`
+
+**Banco:** `saved_styles` · `set_style_published`
 
 **Docs:** [`docs/plano-estilos-video.md`](plano-estilos-video.md) · [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer · [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
 
@@ -1011,7 +1014,7 @@
 
 **Banco:** `generations` · `generations_carimbar_projeto_do_asset` · `workflow_stays_in_project`
 
-**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 22 tabelas
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 23 tabelas
 
 <a id="seguranca-banco"></a>
 ### RLS e travas do banco — ✅ feito

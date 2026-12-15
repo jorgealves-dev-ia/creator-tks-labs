@@ -8593,3 +8593,25 @@ preço certo. Quem responde pela qualidade é a E5, com um vídeo que o dono vai
   longo tem o mesmo buraco.
 - **A conferência de cor olha só os gestos.** Detalhe pequeno pode ter outra cor (a etiqueta branca da blusa azul).
 - **O fio de imagem do Gerar Vídeo é um só:** ligar uma imagem nova tira a anterior.
+
+---
+
+## 15/12/2026 — A biblioteca de estilos (E4): cópia com dono, publicar é da dona, e o exemplo nasce do uso
+
+- **O exemplo é cópia, num balde próprio** (`style-library`), com linha em `saved_styles`. Apagar a geração, o
+  projeto ou o arquivo da galeria não leva o exemplo, e o exemplo não abre caminho para o projeto de onde saiu.
+- **Quem lê o arquivo é decidido pelo banco:** o dono da pasta, ou qualquer conta quando um estilo **publicado** do
+  dono da pasta aponta para ele. A linha não pode apontar para a pasta de outra conta (CHECK) — senão publicar
+  exporia o arquivo alheio.
+- **Publicar não é UPDATE:** a tabela não tem política de UPDATE, e salvar já publicado é recusado. Publicar passa
+  por `set_style_published` (security definer, só `platform_owners`, só no que é dela). Não toca no ledger — a
+  trava dos escritores segue 12 de 12.
+- **O exemplo da casa não tem campo:** o cartão de cada um dos 11 mostra o último estilo publicado daquela base. O
+  primeiro vídeo para valer de cada estilo, publicado, vira o exemplo — nenhum vídeo é gerado para vitrine.
+- **Um vídeo de antes dos estilos também vira estilo**, dizendo de qual é. É útil (os 37 da galeria) e foi o que
+  deixou a tela ser provada sem gastar.
+- **O fluxo pronto não liga a chave de referências** (invariante 12): o aviso de sempre oferece o toque. E o
+  Resultado que ainda não existe é resolvido por espera: o Gerar Vídeo guarda `awaitsResultOf`, e o Resultado,
+  quando nasce, liga-se a ele pelo `onConnect` — o mesmo caminho do fio à mão.
+- **Os tipos do banco foram regerados por um gerador mais novo**, que marca `jsonb not null` como
+  `NonNullable<Json>`; `graphToJson` e `sheetToJson` passaram a dizer isso (um objeto nunca vira `null`).

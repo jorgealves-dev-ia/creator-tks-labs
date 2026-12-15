@@ -11,7 +11,13 @@ import {
 import { create } from "zustand";
 
 import type { SceneDirective } from "@/lib/storyboard/scene-prompt";
-import { readCarriedStyle, readVideoStyle } from "@/lib/styles/menu";
+import {
+  imageChoiceOf,
+  readCarriedStyle,
+  readVideoStyle,
+  videoChoiceOf,
+  type StylePick,
+} from "@/lib/styles/menu";
 
 export type SaveStatus = "saved" | "dirty" | "saving" | "failed" | "recusado";
 
@@ -419,6 +425,14 @@ export function imageInputSlots(
 
 /** Matches `w-[42rem]` on the video block — used only to place a card beside it. */
 const VIDEO_NODE_WIDTH = 672;
+
+/**
+ * O fluxo pronto da biblioteca (E4): o bloco de imagem tem duas colunas, e entre
+ * ele e o vídeo fica o lugar do Resultado, que nasce 72 px à direita da imagem.
+ */
+const STYLE_FLOW_IMAGE_WIDTH = 760;
+const STYLE_FLOW_RESULT_ROOM = 72 + 300 + 96;
+const STYLE_FLOW_HEIGHT = 720;
 
 /**
  * An input was edited; every block already holding it hears about it.
@@ -1092,6 +1106,20 @@ type CanvasState = {
    * até lá — um clique que faz a coisa certa fora da vista parece um clique que
    * não fez nada.
    */
+  /**
+   * «Usar», aberta de um bloco — a biblioteca de estilos (E4). Marca o estilo (e
+   * os ajustes do salvo) no Gerar Imagem ou no Gerar Vídeo; o texto a mais entra
+   * só se o campo estiver vazio: o que a pessoa escreveu não se apaga.
+   */
+  applyStylePick: (input: { nodeId: string; pick: StylePick }) => void;
+  /**
+   * «Usar», aberta pelo menu: Produto → Gerar Imagem ligados, e o Gerar Vídeo ao
+   * lado esperando o Resultado da imagem (`awaitsResultOf`). Quando o Resultado
+   * nasce, o `attachResultCard` o liga ao vídeo pelo mesmo caminho do fio à mão.
+   */
+  addStyleFlow: (input: { center: { x: number; y: number }; pick: StylePick }) => {
+    bounds: { x: number; y: number; width: number; height: number };
+  };
   addStoryboardMachine: (input: {
     /** Onde a pessoa está olhando, em coordenadas de fluxo. O par nasce centrado nisto. */
     center: { x: number; y: number };
@@ -1636,7 +1664,107 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       saveStatus: "dirty",
     });
 
+    // O fluxo pronto da biblioteca: um Gerar Vídeo esperando o Resultado deste
+    // bloco recebe o fio agora — pelo `onConnect`, para valer tudo o que vale
+    // para o fio à mão (o estilo do fio, a troca da imagem, a trava de gravação).
+    const after = get();
+    const waiting = after.nodes.find(
+      (node) =>
+        node.type === VIDEO_TARGET &&
+        node.data.awaitsResultOf === sourceNodeId &&
+        !after.edges.some((edge) => edge.target === node.id && wiredStill(after.nodes, edge) !== null),
+    );
+
+    if (waiting) {
+      after.onConnect({ source: id, target: waiting.id, sourceHandle: null, targetHandle: null });
+      set((state) => ({
+        nodes: state.nodes.map((node) =>
+          node.id === waiting.id ? { ...node, data: { ...node.data, awaitsResultOf: null } } : node,
+        ),
+      }));
+    }
+
     return { id, created: true };
+  },
+
+  applyStylePick: ({ nodeId, pick }) =>
+    set((state) => {
+      const target = state.nodes.find((node) => node.id === nodeId);
+
+      if (!target || (target.type !== "generator" && target.type !== VIDEO_TARGET)) return state;
+
+      const isVideo = target.type === VIDEO_TARGET;
+      const current = typeof target.data.prompt === "string" ? target.data.prompt : "";
+      const extra = isVideo ? pick.videoExtraPt : pick.imageExtraPt;
+
+      return {
+        nodes: state.nodes.map((node) =>
+          node.id === nodeId
+            ? {
+                ...node,
+                data: {
+                  ...node.data,
+                  ...(isVideo
+                    ? { style: videoChoiceOf(pick), styleFrom: "user" }
+                    : { style: imageChoiceOf(pick) }),
+                  ...(current.trim() === "" && extra ? { prompt: extra } : {}),
+                },
+              }
+            : node,
+        ),
+        revision: state.revision + 1,
+        saveStatus: "dirty",
+        notice: null,
+      };
+    }),
+
+  addStyleFlow: ({ center, pick }) => {
+    const state = get();
+    const width = INPUT_NODE_WIDTH + 72 + STYLE_FLOW_IMAGE_WIDTH + STYLE_FLOW_RESULT_ROOM + VIDEO_NODE_WIDTH;
+    const height = STYLE_FLOW_HEIGHT;
+    const origin = freePosition(state.nodes, {
+      x: Math.round(center.x - width / 2),
+      y: Math.round(center.y - height / 2),
+    });
+
+    const productId = crypto.randomUUID();
+    const imageId = crypto.randomUUID();
+    const videoId = crypto.randomUUID();
+    const imageX = origin.x + INPUT_NODE_WIDTH + 72;
+
+    set({
+      nodes: [
+        ...state.nodes.map((node) => (node.selected ? { ...node, selected: false } : node)),
+        { id: productId, type: "input-product", position: origin, selected: true, data: {} },
+        {
+          id: imageId,
+          type: "generator",
+          position: { x: imageX, y: origin.y },
+          selected: true,
+          data: { style: imageChoiceOf(pick), ...(pick.imageExtraPt ? { prompt: pick.imageExtraPt } : {}) },
+        },
+        {
+          id: videoId,
+          type: VIDEO_TARGET,
+          // À direita, com espaço para o Resultado nascer entre os dois: é ali
+          // que o `attachResultCard` o põe (72 px depois do bloco de imagem).
+          position: { x: imageX + STYLE_FLOW_IMAGE_WIDTH + STYLE_FLOW_RESULT_ROOM, y: origin.y },
+          selected: true,
+          data: {
+            style: videoChoiceOf(pick),
+            styleFrom: "user",
+            awaitsResultOf: imageId,
+            ...(pick.videoExtraPt ? { prompt: pick.videoExtraPt } : {}),
+          },
+        },
+      ],
+      edges: [...state.edges, { id: `${productId}->${imageId}`, source: productId, target: imageId }],
+      revision: state.revision + 1,
+      saveStatus: "dirty",
+      notice: null,
+    });
+
+    return { bounds: { x: origin.x, y: origin.y, width, height } };
   },
 
   addContinuation: ({ videoNodeId, assetId }) => {

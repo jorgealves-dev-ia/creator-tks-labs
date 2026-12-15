@@ -102,12 +102,20 @@ export type PathColumn = {
 /**
  * Every column of the database that stores the path of a file in Storage.
  *
- * ONE, today. A new column that stores a path is added HERE — that is what
- * "entering the sweep" means: its values become paths that account for an
- * object, and the guard stops refusing because of it.
+ * A new column that stores a path is added HERE — that is what "entering the
+ * sweep" means: its values become paths that account for an object, and the
+ * guard stops refusing because of it.
+ *
+ * The two of `saved_styles` (15/12/2026, the style library) hold paths of
+ * ANOTHER bucket, `style-library` — copies, never objects of `assets`. They are
+ * declared so the guard knows them: a library path has the same
+ * `<owner>/<folder>/…` shape as an asset path, and an undeclared column of that
+ * shape would stop the sweep. That bucket is not swept yet.
  */
 export const PATH_COLUMNS: readonly PathColumn[] = [
   { table: "assets", column: "storage_path", bucketColumn: "storage_bucket" },
+  { table: "saved_styles", column: "example_path", bucketColumn: null },
+  { table: "saved_styles", column: "before_path", bucketColumn: null },
 ];
 
 export type StoredObject = {

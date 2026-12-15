@@ -199,6 +199,7 @@ Um **Estilo** (POV, Sem rosto, Provador…) é uma receita pronta. A pessoa esco
 - **«Personagem»** é uma lista que escreve a menção `@` no prompt — é o mesmo `@`, sem precisar lembrar dele.
 - **O Diretor** *(E3)*: no Gerar Vídeo com estilo, um modelo de texto olha a imagem de partida e escreve os gestos para aquele produto, e os detalhes que viram trava. **Ajudante, nunca portão** — falhou, demorou ou não passou na conferência, vai a linha da casa; o clique espera até 30 s por ele. Nada na tela muda.
 - **Um fio de imagem só no Gerar Vídeo:** ligar uma imagem nova tira o fio da anterior.
+- **A biblioteca** *(E4)*: «Ver a biblioteca», sob o seletor de Estilo, abre a grade e o «Usar» marca o estilo naquele bloco (o texto a mais entra só no campo vazio). Pelo menu, o «Usar» põe Produto → Gerar Imagem ligados e o Gerar Vídeo esperando o Resultado (`awaitsResultOf`); quando o Resultado nasce, liga-se sozinho. «Salvar como estilo» fica no Resultado de vídeo.
 - **Sem estilo, o bloco e o pedido são os de antes.**
 
 ## 4. O seletor de referências (a Galeria)

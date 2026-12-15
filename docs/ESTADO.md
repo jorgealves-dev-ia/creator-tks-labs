@@ -6,8 +6,24 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 15/12/2026, à noite — **🎬 O Diretor (E3) e o conserto do fio, prontos no computador, 0 ⚡ na
-carteira** ([`plano-estilos-video.md`](plano-estilos-video.md) §9, «O que a E3 fez»). **O que existe agora:** no Gerar
+**Última reescrita:** 15/12/2026, à noite — **📚 A biblioteca de estilos (E4), pronta no computador, 0 ⚡**
+([`plano-estilos-video.md`](plano-estilos-video.md) §9, «O desenho da E4» e «O que a E4 fez»). **O que existe agora:**
+uma grade com os 11 estilos da casa e os salvos, aberta por «Ver a biblioteca» (sob o seletor de Estilo dos dois
+blocos) e pela «Biblioteca de estilos» do menu; **«Usar»** marca o estilo no bloco, ou põe o fluxo pronto (Produto →
+Gerar Imagem ligados, Gerar Vídeo esperando o Resultado, que se liga sozinho quando nasce); **«Salvar como estilo»**
+no Resultado de vídeo — inclusive os vídeos de antes dos estilos —; **«Publicar para todos»** só para a conta dona, e
+o último publicado de cada estilo vira o exemplo do cartão da casa. **No banco:** a migration `20261215162523` **em
+produção** (22 → 23 tabelas, o balde privado `style-library`, 6 políticas, a função `set_style_published`;
+gerações 720, lançamentos 116, ledger = carteiras = 3.095, iguais antes e depois); os tipos regerados. **Provado sem
+rede:** o banco 28 de 28, salvar-ler-publicar-apagar 24 de 24 (com o RLS de verdade), o canvas 15 de 15, 5 estragos
+de propósito acusados, as provas antigas verdes e a varredura de órfãos aceitando as colunas novas
+(`scratchpad\evidencias\estilos-e4\`). **Conferido no Chrome** (perfil «Jorge Alves - DevIA», porta 5599, sem
+clicar em Gerar): os 11 cartões, o fluxo pronto, o «Usar» num bloco, um filme salvo, publicado — o exemplo tocando no
+cartão Provador — e apagado; 0 erros no console; no fim, 0 estilos e 0 arquivos no balde novo, o fluxo de teste
+apagado. **Não publicado ainda:** falta o ok do dono para o commit. **Próximo gesto:** publicar a E4; depois, **a E5 —
+o primeiro vídeo para valer, do dono** (pior caso escrito antes do clique), que vira o primeiro exemplo da biblioteca.
+
+*Antes, no mesmo dia —* **🎬 O Diretor (E3) e o conserto do fio** — **publicados** (`6f15ee2`) ([`plano-estilos-video.md`](plano-estilos-video.md) §9, «O que a E3 fez»). **O que existe agora:** no Gerar
 Vídeo com estilo, um modelo de texto (o Gemini 3.7 Flash do catálogo) olha a imagem de partida e o texto do produto e
 **escreve os gestos para aquela peça**, com até 3 detalhes que viram trava; **nunca portão** — falhou, demorou ou não
 passou na conferência (fala, rosto num estilo sem rosto, corte, cor que o produto não tem), vai a linha da casa, com o
@@ -19,8 +35,7 @@ clique com estilo (`scratchpad\evidencias\estilos-e3\`). **Medido com o modelo d
 conhecidos** (até ~R$ 0,17 a mais nas cortadas), conta do Google; **com o teto final, 9 de 12 passaram**, mediana 15,5
 s, ~1 ¢ cada; os gestos citam a peça de verdade («levanta pelos ombros e pelas mangas bufantes», «bate nas marcas de
 medida do copo»). **O achado:** o modelo leva 10 a 21 s, e o teto virou o relógio do clique, até 30 s — **o clique de
-vídeo com estilo espera ~15 s a mais**. **Não publicado ainda:** falta o ok do dono para o commit.
-**Próximo gesto:** publicar a E3; depois, a **E4, a biblioteca de estilos** (0 ⚡). **A Voz segue parada na V0.**
+vídeo com estilo espera ~15 s a mais**. **A Voz segue parada na V0.**
 
 *Antes, no mesmo dia —* **🎭 O Estilo funciona nos dois blocos: E0, E1 e E2 prontas, 0 ⚡** — **publicado** (`568a51d`)
 ([`plano-estilos-video.md`](plano-estilos-video.md) §9). Plano aprovado pelo dono no mesmo dia («Sim, aprovo»). **O
@@ -385,6 +400,7 @@ evidência que não se sobrescreve.
 | 14 | **O catálogo de vídeo de 14/12, sem clipe pago:** os modelos novos foram provados **sem rede** (banco, servidor, barra) — nenhum gerou um clipe de verdade. Falta: **o primeiro clipe pago com som** (150 ⚡, Veo 3.1 Lite), **medir os 720 px e a faixa de áudio** do que volta, **trocar o padrão** (Kling 2.1 descontinuado na fal) e **a barra na Máquina** (A1, mexe no motorista). → [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10.5 | o dono (o clique) · plano |
 | 15 | **Os estilos, sem nenhuma geração de verdade** (15/12): as receitas foram lidas, não vistas — **e os gestos do Diretor também**: bons no texto, ainda não num vídeo. **A observar na E5:** a frase fixa *«shot on a professional camera»* (regra 11) ao lado do acabamento UGC, que pede celular; e a duração dos gestos no Kling | a E5, do dono |
 | 17 | **O Diretor espera o modelo, e às vezes o modelo não chega** (15/12): 10 a 21 s por ida, e com o teto de 30 s **2 de 12** idas reais passaram do tempo (a linha da casa foi, como devia). **O corte do SDK do Google não dispara com 20 s ou mais** (com 5 e 15 s, sim; causa não achada) — a garantia é a corrida contra o relógio no Diretor; vale para qualquer chamada longa do adaptador de texto. A pensar, sem pressa: um aviso na tela durante a espera; ler o Diretor em paralelo com a tradução. **0 ⚡.** | plano |
+| 18 | **A biblioteca de estilos (15/12), dois restos:** a varredura de órfãos **não varre o balde `style-library`** (as colunas estão declaradas; uma remoção que falhe ao apagar um estilo deixa o arquivo lá); e **o Resultado ligando-se sozinho ao vídeo do fluxo pronto** foi provado no store, não visto na tela — depende de uma imagem gerada, e a primeira vez é na E5. **0 ⚡.** | plano / E5 |
 | 11 | **Backlog nomeado:** cards **Pose, Character Sheet e Produto com a foto inteira** — ✅ confirmado ao vivo em 21/11; **«transporte do envio com progresso real»** — *gatilho: quando envios acima de 5 MB virarem rotina (vídeo, Take Mode)*; **detecção de formato** (1:1, 4:5, 9:16) — na frente de formatos IG; **a resposta perdida de uma leitura não sobrevive a recarregar a página** (a leitura fica gravada e cobrada; o card não a recebe); **o custo real do Roteiro pode estar subcontado** — o adaptador de texto grava só os tokens de resposta, e o Google reporta o pensamento à parte; é só o registro do custo, não o Spark; **investigar se a trava de navegador consegue ler o perfil realmente conectado**; o envio que **nunca responde no registro** deixa 2 objetos — de propósito; saem pela varredura depois de 24 h; arquivar/ocultar na galeria; filtros e busca; o glifo ⇥ com contraste fraco; três arestas órfãs; o «Reanimar» é tudo-ou-nada; **montar duas vezes o mesmo roteiro faz DOIS filmes idênticos**; **uma leitura de carteira que falha vira «você tem 0 ⚡»** — **mente sobre dinheiro** *(a leitura de produto já não faz isso; os outros caminhos, sim)*; **os outros `<dialog>`** com o buraco do `nowheel`; re-semear o canvas quando o HMR cria um store vazio; `edited_at` × `updated_at` em relógios diferentes; **`nanoid` < 3.3.18** (1 alta do `npm audit`, transitiva do Next 16.3.0); **a sonda de chaves na TELA**; o cadastro com confirmação por e-mail no dev local precisaria da 5599 nos redirecionamentos do Supabase; o card antigo do «Projeto teste Foto da Blusa» guarda como Nome o rótulo do arquivo, gravado antes da F1. | plano |
 
 ---
