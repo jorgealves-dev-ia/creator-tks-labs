@@ -6,7 +6,31 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 14/12/2026, à noite — **🎬 O catálogo de vídeo completo e a barra de configuração do Gerar Vídeo**
+**Última reescrita:** 14/12/2026, à noite — **🎭 Frente nova, puxada pelo dono: estilos de vídeo e direção de
+movimento** ([`plano-estilos-video.md`](plano-estilos-video.md)). **A Voz espera** — decisão dele: *«vamos deixar a
+voz para uma próxima fase»*; o `plano-voz.md` fica aprovado e parado na V0. **O que ele pediu:** comandos de
+movimento no Gerar Vídeo (câmera e ação, de clicar, além do texto), os estilos — POV, UGC, unboxing, provador e os
+outros —, a personagem com o produto, e **uma biblioteca em que cada estilo tem um vídeo de exemplo**. **A régua
+dele para esta frente:** teste interno, **sem gastar na fal**; o primeiro clique pago já é um vídeo para valer.
+**🔁 O plano foi REESCRITO na mesma noite.** Ele leu a primeira versão, gostou e pediu ajustes (plano, §1.1): menos
+campo de texto e mais motor; **sem «Ver o pedido»**; receitas que se otimizam sempre; **um Input de movimento**;
+salvar na biblioteca o que deu certo; *faceless* e *faceless top down*; ligar e selecionar, nunca copiar e colar.
+E mandou **30 capturas de um sistema de mercado** (`scratchpad\referencias-estilos\`, fora do repositório), lidas
+uma a uma (§1.2). **O desenho novo:** a pessoa solta a foto do produto, escolhe **um «Estilo»** (11 na estreia) e
+clica em Gerar; os **Ajustes** são poucos, de marcar, todos em «o motor escolhe»; o pedido vira **receita com
+travas e linha do tempo**, montada por trás dos panos; **o Diretor** escreve o movimento a partir do produto; **o
+estilo viaja no fio** da imagem ao vídeo; a **biblioteca** mostra antes → depois e cresce com «Salvar como
+estilo»; e o **Input de Movimento** (Motion Control) é a E6 — a única fase que encosta em dinheiro (≈ 53 ⚡ por
+segundo, teto de 10 s). Os outros «agentes» das capturas ficaram mapeados no ROADMAP §2.2. **✅ Aprovado em
+15/12, com as seis recomendações (§8):** um nome só, «Estilo» (o de hoje no Gerar Imagem vira «Visual»); o pedido some da
+tela e o painel do Resultado abre só na conta dona *(mexe na letra da invariante 4)*; estilo marcado conta como
+cena dirigida *(estende a invariante 13)*; o Diretor sem cobrança à parte; a ordem E0 → E1 → E2 → E3 → E4 → E5
+(o vídeo para valer) → E6 → E7 → E8; o Input de Movimento no Kling Motion Control Standard. **Próximo gesto: a E0,
+a E1 e a E2 em sequência, 0 ⚡.** **✏️ Correção:** a linha abaixo dizia que o próximo passo era «o primeiro clipe
+pago, com som» — o «som do modelo» é som ambiente, não a fala dela, e o dono não quer clipe pago de teste; **esse clique não é mais
+o próximo gesto.**
+
+*Antes, na mesma noite —* **🎬 O catálogo de vídeo completo e a barra de configuração do Gerar Vídeo**
 ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10). Pedido direto do dono: **a sincronia labial é a do
 Kling, e o motor é que se ajusta para 720 px ou mais**; **tudo se configura antes de gerar**; **todas as linhas, com a
 versão escolhível**; **só os modelos mais recentes**. **Feito:** 12 modelos em três linhas — Kling (4.5 Preview, 4.0,
@@ -18,7 +42,7 @@ duração, proporção e som do modelo**, com o preço no botão e o resumo emba
 de 38, servidor 37 de 37, barra 20 de 20 (`scratchpad\evidencias\catalogo-a3\`). **E conferido no Chrome** (perfil «Jorge Alves - DevIA», porta 5599,
 sem clicar em Gerar): 12 combinações de modelo, qualidade, duração e som — o preço no botão igual ao do catálogo nas
 12 —, 0 erros no console; o bloco de teste saiu do canvas no fim. **A Máquina não mudou** — modelo
-padrão (Kling 2.1), 720p, muda —, e o Roteiro passou a ler as durações só dele. **⚠️ ABERTO, e é do dono: o primeiro
+padrão (Kling 2.1), 720p, muda —, e o Roteiro passou a ler as durações só dele. **⚠️ ABERTO, mas não é mais o próximo gesto (ver o topo): o primeiro
 clipe pago de um modelo novo, com som** — proposta: Veo 3.1 Lite · 4 s · 720p · com som = **150 ⚡**, pior caso um
 clique, uma submissão, 150 ⚡ —, e medir que o clipe volta com 720 px ou mais. **Também abertos:** trocar o padrão (o Kling 2.1 está descontinuado na fal) e a
 barra na Máquina (A1).
@@ -173,8 +197,8 @@ a migration `20261214182206` e os 8 modelos ligados ficaram algumas horas em pro
 commit da C2 foi parecido — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`fix(mapa): a câmera vai à peça escolhida, o caminho vira fila e a ligação chega pelo lado` — e, logo abaixo dele,
-`docs(catalogo): o Seedance ligado, depois de o código novo estar no site` (`7f1b7bd`). Se não for, o push falhou.
+`docs(estilos): o plano de estilos de vídeo, aprovado com os ajustes do dono` — ou um commit da mesma frente por
+cima dele — e, logo abaixo, `fix(mapa): a câmera vai à peça escolhida…` (`f948e30`). Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8

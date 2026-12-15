@@ -333,6 +333,26 @@ anuncia e o que pede do nosso lado está no §1.4; a escolha dos primeiros é do
 | **voz** 📌 | — | — | **ElevenLabs** |
 | **texto** | Gemini 3.7 Flash · Claude Sonnet, Opus e Haiku | GPT-5 · GPT-5 mini · Grok 4 | — |
 
+### 2.2 Mapeado para depois — o que um sistema de mercado tem, lido em 14/12/2026
+
+O dono mandou 30 capturas de um sistema de prompts vendido por assinatura (em `scratchpad\referencias-estilos\`,
+fora do repositório). O que ele tem de **estilo e movimento** entrou no
+[`plano-estilos-video.md`](plano-estilos-video.md) (§1.2). O resto são «agentes» de venda — textos que a pessoa
+copia para um chat de IA. **Ficam mapeados aqui, sem fila e sem promessa:** «por enquanto a gente não implementa,
+mas já pode deixar mapeado» (dono, 14/12). No nosso caso cada um seria uma peça **embutida no fluxo**, nunca um
+texto para copiar.
+
+| ideia | o que faz lá | o que já temos | onde encaixaria |
+|---|---|---|---|
+| **Estratégia de venda** | lê o produto e devolve público, ângulo vencedor, três textos de venda e uma nota | «Ler a foto» descreve a peça — e deixa o público de fora **de propósito** (regra 2 do contrato de leitura) | uma segunda leitura no card de Produto, separada da descrição |
+| **Ganchos e títulos** | dez títulos para TikTok, Reels e anúncio, com os gatilhos usados | nada | junto do Roteiro e da Publicação |
+| **Roteiro de venda por método** | a pessoa escolhe a abertura (correria na loja, disputa, entrega…), o estilo, a voz e a chamada; recebe cinco falas para aprovar | o Roteiro escreve cenas, sem fala | Roteiro + Voz |
+| **Storyboard de nove fotos** | o produto em uso, nove quadros numa grade | Roteiro e Máquina fazem cena a cena | um modelo de fluxo a mais |
+| **Troca de imagem** | a personagem na mesma pose, roupa, cenário e luz de outra foto | o Input de Pose/Ângulo cobre a pose | um papel a mais no Input de Imagem |
+| **Carrossel de produtos** 📌 | cinco produtos ou looks, um por vez | nada (item do §2.1) | a frente do carrossel |
+| **Conferente antes de publicar** | compara o anúncio original com a peça e aponta o que pode violar regra da loja | nada | junto da Publicação |
+| **Um vídeo por cor** | várias fotos do mesmo produto, uma por cor | o card de Produto guarda até 5 fotos | lote no Gerar Vídeo, com a conta no portão |
+
 ---
 
 ## 3 · A nova arquitetura — decisão do dono, 16/09/2026
@@ -436,7 +456,7 @@ frente fecha com prova estrutural + validação de tela.
 | ✅ | **Clientes e fluxos** — pedido do dono em 10/12, fora da fila de 16/09: na tela, o nível de cima é o **Cliente** e as abas são os **Fluxos** dele. **FECHADA em 13/12/2026** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)): C1 (10/12) · C2 (11/12) · C3 (13/12) | três fases, quatro dias | a C2 tocou as duas funções que gravam geração e foi provada com o clique da F3 — os 75 ⚡ já contados na linha de cima |
 | 🟡 | **Mapa do sistema** — pedido do dono em 14/12, com prioridade, fora da fila: o mapa de *o que se liga a quê*, do que falta e do que vem, para ele e para os agentes ([`plano-mapa-sistema.md`](plano-mapa-sistema.md), texto em [`MAPA.md`](MAPA.md)). **M0 e M1 fechadas em 14/12** — o `docs/mapa/mapa.json`, a trava `npm run mapa:conferir` (no fechamento da regra 8) e a tela `/mapa`, só do dono. Abertas: M2 (o «ligado agora») e M3 (a fila no «O que falta») | um dia para M0 + M1 | não — 0 ⚡ |
 | **1** | **Catálogo aberto — vídeo primeiro** *(era a 8)*. Mais modelos de vídeo da fal, escolhidos no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e, onde o modelo tiver, som. Depois, os modelos de imagem e de texto dos outros fornecedores e **o painel de modelos** — pedido do dono de 21/11: uma tela onde ele escolhe o fornecedor e o modelo de **cada tarefa** (Roteiro, leitura de produto, imagem…), OpenAI inclusive; **nenhum fornecedor é regra da casa** ([`decisoes.md`](decisoes.md), 21/11/2026). O que existe e o que falta: §1.4, «O vídeo, medido em 13/12». ✅ **Plano aprovado em 14/12, com mudanças do dono:** [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) — **nenhum clipe mudo pago: os testes esperam o áudio**; a fal primeiro, o «direto na fonte» depois, sempre como opção; a xAI por último | um ciclo — talvez dois, se imagem e painel ficarem para um segundo | ⚠️ sim — *"modelo novo = linha no catálogo + adaptador"* ([`produto.md`](produto.md) §7.1), e **cada modelo só se prova gerando nele**: um clipe pago por modelo novo, com o pior caso (R1) escrito antes do clique e o preço lido da página do modelo |
-| **2** | **Estilos de vídeo — formato × estilo como receita.** UGC, POV, unboxing, provador… A base existe e é só rótulo (§1.4, «Os estilos de vídeo»): o Roteiro grava `formato` e `estilo`, mas quem escolhe é o modelo que escreve, e nenhum dos dois muda o pedido da imagem nem o do clipe. A decisão de 13/08 já dizia como: **receita de prompt, como dado de catálogo — não código**. Cobre os itens 4 e 11 do esboço (§2), e o **Provador** é onde a pergunta da blusa vestida se mede. **O catálogo que o dono mandou estabelecer está no §2.1** — 9 formatos × 4 estilos. **Plano ainda não escrito** | um ciclo | ⚠️ sim — receita só se prova vendo o vídeo |
+| **2** | **Estilos de vídeo — formato × estilo como receita.** UGC, POV, unboxing, provador… A base existe e é só rótulo (§1.4, «Os estilos de vídeo»): o Roteiro grava `formato` e `estilo`, mas quem escolhe é o modelo que escreve, e nenhum dos dois muda o pedido da imagem nem o do clipe. A decisão de 13/08 já dizia como: **receita de prompt, como dado de catálogo — não código**. Cobre os itens 4 e 11 do esboço (§2), e o **Provador** é onde a pergunta da blusa vestida se mede. **O catálogo que o dono mandou estabelecer está no §2.1** — 9 formatos × 4 estilos. **Puxada pelo dono em 14/12, à frente da Voz** — com o **provador** e a **biblioteca de estilos com vídeo de exemplo**. **Plano reescrito em 14/12, à noite, depois dos ajustes do dono e de 30 capturas de um sistema de mercado — ✅ aprovado em 15/12:** [`plano-estilos-video.md`](plano-estilos-video.md), fases E0 a E8. **O desenho mudou: um «Estilo» que se escolhe (11 na estreia, com *sem rosto* e *sem rosto, de cima*), poucos ajustes de marcar com «o motor escolhe», nenhum pedido à vista, um Diretor que escreve o movimento a partir do produto, o estilo viajando no fio da imagem ao vídeo, e o Input de Movimento — o Motion Control 📌 entra por aqui (E6)** | um ciclo | **0 ⚡ por prova interna** (decisão do dono, 14/12), menos duas: ⚠️ a E5 é o primeiro vídeo para valer, dele; ⚠️ a E6 (cópia de movimento) cobra por segundo — até 530 ⚡ por clique com o teto de 10 s |
 | 📌 | **Voz e sincronia labial** *(era a 7)* — **«não pode ficar de lado»** (dono, 13/12); a voz vem pela **ElevenLabs**, que ele vai usar bastante. [`notas-voz.md`](notas-voz.md). **✅ Plano aprovado em 14/12, com ajustes do dono:** [`plano-voz.md`](plano-voz.md) — a voz se escolhe no bloco de vídeo (qualquer voz ou a da personagem), ElevenLabs pela fal primeiro, **clonagem como funcionalidade**; V0 a V6, ~225 ⚡ até a V4, as provas pagas sobre clipes que já existem. ⚠️ **Encosta na frente 1:** vários modelos de vídeo da fal já **falam**, e *voz é identidade* — a regra do `voice_id` vem antes do primeiro clipe falado | um ciclo | ⚠️ sim — capacidade nova; o esboço e a Fase 3 do [`produto.md`](produto.md) citam a ElevenLabs |
 | 📌 | **Motion Control e Modo Take** *(era a 9)* — **«não pode ficar de lado»** (dono, 13/12). [`notas-modo-take.md`](notas-modo-take.md) | um ciclo | ⚠️ sim — é vídeo |
 | — | **Formatos IG 4:5 e 1:1 + node de legenda e hashtags** *(era a 3)*. **As proporções já existem** (§1.3); o que falta é o **pixel do canal** — `sharp` já está em casa — e o banco saber o pixel. A `cta_library` está pronta (§1.7) | um ciclo | ⚠️ sim, se a legenda sair do Gemini (§1.4) |
@@ -449,7 +469,10 @@ frente fecha com prova estrutural + validação de tela.
 **As frentes 1 e 2 são o agora.** O plano da frente 1 foi **aprovado em 14/12**
 ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §8), e a decisão do dono puxou **Voz e sincronia labial**
 para dentro dela: **os testes pagos dos modelos de vídeo só acontecem com o áudio pronto.** O plano da frente 2 é
-escrito quando os três primeiros modelos estiverem funcionando.
+escrito quando os três primeiros modelos estiverem funcionando. *(Em 14/12, à noite, o dono inverteu: **a Voz
+espera, e a frente 2 anda agora** — «gastar crédito só para testar vídeo sem som não faz sentido»; os testes são
+internos e o primeiro clique pago já é um vídeo para valer. O plano está em
+[`plano-estilos-video.md`](plano-estilos-video.md).)*
 
 **📌 marca o que o dono mandou não deixar de lado** (13/12 — §2.1). As quatro linhas ficam à vista em toda
 reescrita desta fila; a **posição** de cada uma continua sendo dele.

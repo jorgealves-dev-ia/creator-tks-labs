@@ -8455,3 +8455,93 @@ consertados no mesmo dia, 0 ⚡:
 **Registro de processo:** esta passada começou num chat que não sabia que a M0 e a M1 já tinham sido fechadas e
 commitadas por outro chat — o resumo de contexto dele era da manhã. Quem acusou foi o `docs/ESTADO.md`, lido antes
 de reescrever. *Antes de mexer em documento de estado numa sessão retomada, `git log` e `git status` primeiro.*
+
+
+### 14/12/2026 — O dono inverte a ordem: a Voz espera, e os estilos de vídeo andam agora — com teste interno e biblioteca de exemplos
+
+Diante do bloco Gerar Vídeo pronto, o dono perguntou «com som de quê?» — e a resposta honesta era que o «Som do
+modelo» é som ambiente, sem campo de fala, e que a voz não existe ainda. A decisão dele:
+
+> «Vamos deixar a voz para uma próxima fase. Vamos avançar aqui na questão de colocar prompts de movimento […]
+> Eu quero também avançar na parte de estilo POV, estilo UGC, todos aqueles estilos […] Esse negócio de ficar
+> gastando crédito só para testar vídeo sem som, não faz sentido nenhum. […] Testes, por enquanto, você mesmo vai
+> fazer […] sem gastar dos meus créditos lá na API da FAL.»
+
+E, no meio da escrita do plano: **cada estilo tem um vídeo de exemplo, numa biblioteca que a equipe abre.**
+
+**O que fica decidido:**
+
+- **A frente 2 (estilos de vídeo) passa à frente da Voz.** O `plano-voz.md` continua aprovado, parado na V0.
+- **Régua da frente: prova interna, 0 ⚡, e um clique pago no fim — o vídeo para valer.** É uma decisão do dono
+  sobre esta frente, e ela cabe na regra 8 por uma condição escrita no plano: **a direção só muda o texto do
+  pedido** — preço, portão, cobrança e motorista não são tocados, e isso se prova com rede falsa. Fase que
+  precisar encostar em qualquer um deles para e volta para ele.
+- **Erro meu, corrigido no ESTADO:** eu tinha deixado «o primeiro clipe pago, com som» como próximo gesto, lendo
+  «som» como o som do modelo. A regra dele de 14/12 era *nenhum clipe pago sem o áudio pronto* — fala, não ruído
+  de cena. O clique saiu do topo.
+
+**As leituras minhas, a conferir na aprovação** ([`plano-estilos-video.md`](plano-estilos-video.md) §8): o eixo
+UGC/Editorial/Cinematográfico/Publicitário se chama **«Estilo de conteúdo»** na tela, porque o bloco de imagem já
+tem um «Estilo» (o visual) com duas opções de mesmo nome; as receitas moram num **arquivo** do projeto; e **o
+exemplo da biblioteca nasce de um vídeo de verdade**, promovido pela conta dona — gerar os 13 só para a vitrine
+custaria 1.170 a 1.950 ⚡.
+
+
+---
+
+## 14/12/2026 — O plano de estilos reescrito: um estilo que se escolhe, um motor que dirige
+
+**Contexto.** O dono leu a primeira versão do [`plano-estilos-video.md`](plano-estilos-video.md) na mesma noite,
+gostou e devolveu com ajustes — e com 30 capturas de tela de um sistema de prompts vendido por assinatura, que
+ele quer modelar e superar. As capturas ficam em `scratchpad\referencias-estilos\`, **fora do repositório** (ele
+é público, e captura de produto de terceiro não vai para lá).
+
+**O que ele disse, e o que isso muda:**
+
+- *«Eu quero ter menos campo de digitação de texto e mais ação do próprio motor.»* → o centro deixa de ser a
+  «Direção» com cinco controles e um campo de texto; passa a ser **um Estilo** e poucos **Ajustes** de marcar,
+  todos nascendo em «o motor escolhe».
+- *«Eu não quero ver isso. Eu quero que o motor envie isso por detrás dos panos.»* → **o «Ver o pedido» sai do
+  plano.** O pedido continua gravado em toda geração — é por ele que as receitas melhoram.
+- *«Eu vou colocar um input de um vídeo ali: eu quero que ele copie exatamente o movimento deste vídeo.»* → o
+  **Input de Movimento** (Motion Control 📌) entra nesta frente, como a fase E6.
+- *«Gostei deste modelo? Ele entra para a nossa biblioteca, com o nome.»* → **«Salvar como estilo»**.
+- *«É bem Ctrl+C, Ctrl+V. O nosso vai ser ligação, ligar fluxo, ou então selecionar.»* → «Usar» marca o estilo no
+  bloco ou põe o fluxo pronto no canvas; **o estilo viaja no fio** da imagem ao vídeo.
+
+**O que as capturas ensinaram, e eu trouxe para o desenho** (plano, §1.2):
+
+- o pedido de vídeo deles tem **anatomia fixa** — travas (câmera, produto, detalhe, corpo, ângulo) e uma linha do
+  tempo do movimento de 2 em 2 segundos. O nosso, hoje, é uma frase. **A receita passa a ter anatomia normativa.**
+- a linha do tempo deles **cita os detalhes daquele produto**. Lá quem escreve é um chat, com a pessoa copiando e
+  colando; aqui é **o Diretor** — um modelo de texto que olha o quadro de partida no clique, por trás dos panos,
+  com queda para a linha do tempo da casa. Ajudante, nunca portão.
+- o questionário deles tem sete perguntas, cada uma com «o agente escolhe». Duas nós já respondemos com a
+  personagem e a ficha; as outras se dividem entre os dois blocos — **cada bloco pergunta só o que controla**.
+- a galeria deles mostra **antes → depois**. A nossa biblioteca também.
+- eles têm 940 prompts, um por tipo de peça. **Nós não precisamos:** um estilo + a leitura do produto compõem o
+  caso.
+
+**Leituras minhas, a conferir na aprovação** (§8 do plano) — duas delas mexem em invariante, e por isso estão
+escritas como recomendação, não como fato:
+
+1. **Um nome só, «Estilo».** O seletor de hoje no Gerar Imagem (ultra realista, anime…) vira «Visual».
+2. **O painel do pedido no Resultado abre só na conta dona.** *Mexe na letra da invariante 4* («exibido no node de
+   resultado»): o JSON continua salvo em toda geração; muda quem o vê.
+3. **Estilo marcado conta como cena dirigida.** *Estende a invariante 13:* com estilo e campo vazio, o traje
+   canônico não entra. No Provador é obrigatório — a roupa é o produto.
+4. **O Diretor sem lançamento no extrato**, absorvido como a tradução já é.
+5. **A ordem**, com o primeiro vídeo para valer (E5) antes do Input de Movimento (E6).
+6. **O Input de Movimento no Kling Motion Control Standard, teto de 10 s** — até 530 ⚡ por clique.
+
+**Um limite lido na fonte, dito antes de prometer:** o modelo de cópia de movimento pede, no vídeo de
+referência, pessoa de corpo inteiro ou meio corpo **com a cabeça à vista**. Um vídeo *sem rosto, de cima* como
+referência pode não ser seguido. Para esse estilo o caminho forte é a receita com o Diretor.
+
+**Mapeado, sem fila** ([`ROADMAP.md`](ROADMAP.md) §2.2): os «agentes» de venda das capturas — estratégia, ganchos,
+roteiro por método, storyboard de nove fotos, troca de imagem, conferente antes de publicar, um vídeo por cor.
+
+
+**✅ Aprovado pelo dono em 15/12/2026, com as seis recomendações** — «Sim, aprovo». As duas que mexem em
+invariante (o painel do pedido só na conta dona; estilo marcado = cena dirigida) entram no
+[`CLAUDE.md`](../CLAUDE.md) junto do código que as cumpre, na E1 e na E2.

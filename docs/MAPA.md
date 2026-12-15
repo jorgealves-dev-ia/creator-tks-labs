@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-14** · 63 peças · 94 ligações · 4 jornadas.
+**Atualizado em 2026-12-14** · 64 peças · 98 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -16,7 +16,7 @@
 | **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 36 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 25 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 9 |
-| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 12 |
+| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 13 |
 
 ## O que falta
 
@@ -34,8 +34,9 @@
 | [Voz](#voz) | ⏳ na fila | A fala vira áudio, com a lista de vozes (V1) · A seção «Voz» na ficha (V2) · Clonar uma voz (V5) · A ElevenLabs direto, com a chave do dono (V6) |
 | [Sincronia labial 📌](#sincronia-labial) | ⏳ na fila | «Voz e fala» no Gerar Vídeo e «Dar voz» no Resultado (V3) · A etapa na Máquina (V4) · A montagem junta cena com som e cena sem som — hoje recusa (V4) |
 | [Avatar falante](#avatar) | ◌ projeção | — |
-| [Motion Control 📌](#motion-control) | ◌ projeção | — |
-| [Estilos de vídeo](#estilos-video) | ⏳ na fila | — |
+| [Motion Control 📌](#motion-control) | ⏳ na fila | E6 do plano de estilos: o card, o modo «copiar o movimento», o modelo no catálogo (desligado), o adaptador e o preço por segundo no portão · A metade do dono: um vídeo para valer |
+| [Estilos de vídeo](#estilos-video) | ⏳ na fila | E0: o catálogo de receitas e o compositor · E1: o Estilo e os Ajustes no Gerar Vídeo · E2: o Estilo no Gerar Imagem, o provador e o estilo viajando no fio · E3: o Diretor · E4: a biblioteca de estilos · E5: o primeiro vídeo para valer · E6: o Input de Movimento · E7: Roteiro e Máquina · E8: o padrão na personagem |
+| [Agentes de venda](#agentes-venda) | ◌ projeção | — |
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ◌ projeção | — |
@@ -213,7 +214,7 @@
 **Falta:**
 - A blusa VESTIDA pela personagem — aberta, sem clique marcado
 
-**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Máquina** (o slot do produto)
+**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Máquina** (o slot do produto)
 
 **Código:** `src/components/nodes/input-product-node.tsx` · `src/components/nodes/legacy-product-node.tsx` · `src/lib/generation/product-text.ts`
 
@@ -345,7 +346,7 @@
 - A anatomia é normativa (invariante 12).
 - Imagem cabe no request (exceção N5); vídeo nunca.
 
-**Ligações:** ← **Input de Imagem** (referência pelo fio) · ← **Input de Produto** (fotos + descrição) · ← **Input de Pose/Ângulo** (pose ou ângulo) · ← **Input de Character Sheet** (a folha) · ← **Personagem (@)** (@ — versão congelada) · ← **Formatos por canal** (o formato) · ← **Carrossel 📌** (a sequência) · ← **Modo Rápido** (o mesmo núcleo) · → **Resultado** (a imagem) · → **Compilador de prompt** (prompt em português)
+**Ligações:** ← **Input de Imagem** (referência pelo fio) · ← **Input de Produto** (fotos + descrição) · ← **Input de Pose/Ângulo** (pose ou ângulo) · ← **Input de Character Sheet** (a folha) · ← **Personagem (@)** (@ — versão congelada) · ← **Formatos por canal** (o formato) · ← **Estilos de vídeo** (o quadro de partida) · ← **Carrossel 📌** (a sequência) · ← **Modo Rápido** (o mesmo núcleo) · → **Resultado** (a imagem) · → **Compilador de prompt** (prompt em português)
 
 **Código:** `src/components/nodes/generator-node.tsx` · `src/components/nodes/prompt-field.tsx` · `src/components/nodes/reference-strip.tsx` · `src/components/nodes/reference-picker.tsx` · `src/components/nodes/use-image-catalog.ts` · `src/lib/generation/canvas-generate.ts` · `src/lib/generation/canvas-contract.ts` · `src/lib/generation/references.ts` · `src/app/api/generations/canvas/route.ts`
 
@@ -387,7 +388,7 @@
 - A mesma configuração na Máquina (A1)
 - «Voz e fala»: a voz escolhida no bloco (V3)
 
-**Ligações:** ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
+**Ligações:** ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Estilos de vídeo** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
 
 **Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
 
@@ -1057,34 +1058,68 @@
 **Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § O que a A0 leu
 
 <a id="motion-control"></a>
-### Motion Control 📌 — ◌ projeção
+### Motion Control 📌 — ⏳ na fila
 
-*O movimento de um vídeo noutro* · camadas: Futuro
+*O Input de Movimento: copiar o movimento de um vídeo* · camadas: Futuro · frente: [`docs/plano-estilos-video.md`](plano-estilos-video.md)
 
-**O que é.** Transferir o movimento de um vídeo de referência para a personagem (Kling Motion Control 2.6).
+**O que é.** Um card de Input que recebe um vídeo. Ligado a um Gerar Vídeo, a personagem faz o movimento dele (Kling Motion Control 2.6: uma imagem + um vídeo). O que der certo se salva na biblioteca de estilos, com nome.
 
 **Como usar.** —
 
-- 📌 «Não pode ficar de lado» — dono, 13/12.
+- 📌 «Não pode ficar de lado» — dono, 13/12. Em 14/12 ele pediu o «input de movimento», e a peça entrou na frente dos estilos como a fase E6.
+- Cobra por segundo do vídeo de referência (≈ 53 ⚡ por segundo no Standard): é a única fase da frente que encosta em dinheiro. Estreia com teto de 10 s.
+- Limite lido na fonte: o vídeo de referência pede pessoa de corpo inteiro ou meio corpo, com a cabeça à vista.
 
-**Ligações:** → **Gerar Vídeo** (o movimento)
+**Falta:**
+- E6 do plano de estilos: o card, o modo «copiar o movimento», o modelo no catálogo (desligado), o adaptador e o preço por segundo no portão
+- A metade do dono: um vídeo para valer
 
-**Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer
+**Ligações:** → **Gerar Vídeo** (o movimento) · → **Estilos de vídeo** (o movimento salvo)
+
+**Docs:** [`docs/plano-estilos-video.md`](plano-estilos-video.md) § 3.6 O Input de Movimento · [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer
 
 <a id="estilos-video"></a>
 ### Estilos de vídeo — ⏳ na fila
 
-*UGC, Editorial, Cinematográfico, Publicitário* · camadas: Futuro
+*Um estilo que se escolhe, um motor que dirige* · camadas: Futuro · frente: [`docs/plano-estilos-video.md`](plano-estilos-video.md)
 
-**O que é.** Receitas de vídeo — os 9 formatos (POV, Selfie, Review, Comercial, Demonstração, Provador, React, Rotina, Unboxing) × 4 estilos —, ligadas à personagem sem obrigar.
+**O que é.** A pessoa solta a foto do produto, escolhe um Estilo e clica em Gerar. Onze estilos na estreia (POV, Sem rosto, Sem rosto de cima, Provador, Selfie, Unboxing, Demonstração, Review, React, Rotina, Comercial), cada um com o quadro de partida (imagem) e o movimento (vídeo). Poucos ajustes de marcar, todos com «o motor escolhe». O pedido é montado por trás dos panos — receita com travas e linha do tempo —, e o Diretor escreve o movimento a partir do produto. Uma biblioteca mostra cada estilo com vídeo de exemplo, e o que der certo se salva nela.
 
 **Como usar.** —
 
-- Frente 2 da fila de 13/12.
+- Frente 2 da fila de 13/12, puxada pelo dono em 14/12 à frente da Voz.
+- Reescrito em 14/12, à noite: menos campo de texto e mais motor; sem «Ver o pedido»; o estilo viaja no fio da imagem ao vídeo.
+- Sem dinheiro até a E5, por prova interna; a E5 é o primeiro vídeo para valer, do dono; a E6 é o Input de Movimento.
 
-**Ligações:** → **Roteiro** (a receita)
+**Falta:**
+- E0: o catálogo de receitas e o compositor
+- E1: o Estilo e os Ajustes no Gerar Vídeo
+- E2: o Estilo no Gerar Imagem, o provador e o estilo viajando no fio
+- E3: o Diretor
+- E4: a biblioteca de estilos
+- E5: o primeiro vídeo para valer
+- E6: o Input de Movimento
+- E7: Roteiro e Máquina
+- E8: o padrão na personagem
 
-**Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer · [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
+**Ligações:** ← **Motion Control 📌** (o movimento salvo) · → **Roteiro** (a receita) · → **Gerar Imagem** (o quadro de partida) · → **Gerar Vídeo** (o movimento)
+
+**Docs:** [`docs/plano-estilos-video.md`](plano-estilos-video.md) · [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer · [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
+
+<a id="agentes-venda"></a>
+### Agentes de venda — ◌ projeção
+
+*Estratégia, ganchos, roteiro de venda e conferente* · camadas: Futuro
+
+**O que é.** Ideias mapeadas em 14/12 a partir de um sistema de mercado: uma leitura de estratégia de venda do produto (público, ângulo, textos), ganchos e títulos, roteiros de venda por método, o storyboard de nove fotos, a troca de imagem, um vídeo por cor e o conferente de regras antes de publicar. Aqui cada um seria uma peça embutida no fluxo, nunca um texto para copiar.
+
+**Como usar.** —
+
+- Sem fila e sem promessa: «por enquanto a gente não implementa, mas já pode deixar mapeado» — dono, 14/12.
+
+**Ligações:** → **Input de Produto** (a estratégia)
+
+**Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 2.2 Mapeado para depois
 
 <a id="carrossel"></a>
 ### Carrossel 📌 — ◌ projeção

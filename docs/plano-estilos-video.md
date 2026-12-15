@@ -1,0 +1,353 @@
+# Plano — Estilos de vídeo e direção de movimento
+
+> **Status: ✅ APROVADO pelo dono em 15/12/2026, com as seis recomendações do §8.** Abertas em sequência: E0, E1 e E2.
+> A primeira versão, da mesma noite, foi lida por ele e voltou com seis ajustes (§1.1) e 30 capturas de tela de um
+> sistema de mercado (§1.2). Esta versão troca o desenho: **um estilo que se escolhe, um motor que dirige.**
+> Frente 2 da fila de 13/12 ([`ROADMAP.md`](ROADMAP.md) §4), **puxada pelo dono em 14/12**, à frente da Voz.
+> Regra 9 do [`CLAUDE.md`](../CLAUDE.md): este arquivo existe antes de qualquer código da frente.
+
+---
+
+## 1. O pedido — 14/12/2026, nas palavras do dono
+
+> «Vamos deixar a voz para uma próxima fase. Vamos avançar aqui na questão de colocar prompts de movimento,
+> comandos ali de movimento, instruções para ela se movimentar, o que ela vai fazer. Eu quero também avançar na
+> parte de estilo POV, estilo UGC, todos aqueles estilos lá que a gente já debateu.»
+
+> «Nós precisamos chegar nas fases aí da gente fazer junção de produtos, ela experimentando produtos […] provador.
+> Então a gente precisa de ter toda essa estilização ali, essa possibilidade.»
+
+> «Esse negócio de ficar gastando crédito só para testar vídeo sem som, não faz sentido nenhum. […] Testes, por
+> enquanto, você mesmo vai fazer […] sem gastar dos meus créditos lá na API da FAL. Vai ser teste interno aqui e
+> depois […] a gente já vai testar num vídeo para valer mesmo.»
+
+> «Nós vamos ter que ter uma biblioteca lá de cada estilo, vai ter ali um molde já visual […], um vídeo simulado já
+> pronto para a pessoa — eu ou qualquer pessoa da equipe — saber o que aquele estilo faz. Além do nome, ela também
+> vai ver um vídeo já pronto como preview, como se fosse uma biblioteca de modelos.»
+
+**O que isto decide:**
+
+1. **A Voz espera.** O [`plano-voz.md`](plano-voz.md) continua aprovado, parado na V0; nada dele é desfeito.
+2. **A frente agora é esta:** estilo de vídeo, direção de movimento, e a personagem com o produto (o provador).
+3. **Cada estilo tem um vídeo de exemplo**, numa biblioteca que qualquer pessoa da equipe abre.
+4. **Nenhum Spark de provedor em teste.** Toda fase se prova por dentro — função pura, servidor com rede falsa,
+   tela sem clicar em Gerar. Clique pago, só o de um vídeo para valer, e é dele.
+
+### 1.1 Os ajustes do dono, ao ler a primeira versão
+
+1. **Menos campo de texto, mais motor.** «Eu quero ter menos campo de digitação de texto e mais ação do próprio
+   motor. Eu quero um motor mais treinado, com a capacidade de entender o que eu quero.» A exceção é a fala — o
+   que o avatar diz pede uma instrução mínima —, e ela é da frente de Voz.
+2. **Sem «Ver o pedido».** «Eu não quero ver isso. Eu quero que o motor envie isso por detrás dos panos. […]
+   Ninguém precisa de ver isso, a gente precisa apenas que eles vejam o resultado final.»
+3. **Otimizar sempre.** «Tem que ser algo que a gente vai poder otimizar constantemente.»
+4. **Input de movimento.** «Eu vou colocar um input de um vídeo ali: eu quero que ele copie exatamente o movimento
+   deste vídeo.» É o Motion Control, que a primeira versão tinha deixado de fora — **volta para dentro** (E6).
+5. **Salvar o que deu certo.** «Gostei deste modelo? […] ele entra para a nossa biblioteca, com o nome ali.»
+6. **Estilos que faltavam:** *faceless* (sem rosto) e *faceless top down* (sem rosto, câmera de cima).
+7. **Ligar, não copiar.** «É bem Ctrl+C, Ctrl+V. O nosso vai ser ligação, ligar fluxo, ou então selecionar. […] Vou
+   clicar nela, selecionar e ela já vai ser marcada lá.»
+8. **A régua:** «Quero coisas bem avançadas, mas tudo tem que ser para um leigo conseguir utilizar.»
+
+### 1.2 O que as capturas ensinam
+
+As 30 capturas estão em `scratchpad\referencias-estilos\` (fora do repositório). São de um **sistema de prompts**
+vendido por assinatura: uma galeria de prompts prontos e uma lista de «agentes» — textos que a pessoa copia, cola
+no ChatGPT, responde a um questionário, recebe uma imagem, pede o prompt do vídeo, copia de novo e cola no gerador
+de vídeo. **Três ferramentas e quatro colagens para um vídeo.** Aqui é um fluxo só — e é essa a nossa vantagem.
+
+| o que eles fazem | o que isto ensina | onde entra |
+|---|---|---|
+| **O prompt de vídeo tem anatomia fixa:** abertura (duração, proporção), **travas** (câmera, celular invisível, produto, detalhe, corpo, ângulo), uma **linha do tempo do movimento** de 2 em 2 segundos, o ambiente, o tom, plano único, sem fala | uma receita boa não é uma frase — é uma **estrutura com travas**. É o que falta ao nosso pedido de hoje, que é uma frase só | **E0** — a anatomia da receita (§4.4) |
+| **A linha do tempo cita os detalhes DAQUELE produto** — «toca o laço», «mexe no babado», «mostra a argola dourada» | o movimento nasce do produto, não de quem digita. É isto o «motor mais treinado» | **E3 — o Diretor** (§3.4) |
+| **Trava reforçada num detalhe** («reforcei a trava do laço no braço») | o que o vídeo mais estraga é o detalhe pequeno; a trava tem de nomeá-lo | E0 (trava de produto) e E3 (trava por detalhe) |
+| **Um questionário de 7 perguntas** — modelo, biotipo, ângulo, cenário, movimentos, fala, entrega —, **cada uma com «o agente escolhe»** | poucas perguntas, de marcar, **sempre com a opção de deixar o motor decidir** | E1 e E2 — os «Ajustes» (§3.2) |
+| «Minha própria modelo · nova modelo de IA» e «biotipo» | nós já temos: é a **personagem** e a ficha dela. Duas perguntas a menos | — |
+| A imagem sai primeiro; o prompt do vídeo vem depois, com as mesmas escolhas | **o estilo tem duas metades** — o quadro de partida e o movimento — e a segunda herda a primeira | E2 — **o estilo viaja no fio** (§3.3) |
+| A galeria mostra **antes → depois**: a foto do produto num canto e o resultado no cartão | o cartão da biblioteca mostra de onde saiu e aonde chegou | E4 — a biblioteca (§3.5) |
+| 940 prompts, um por tipo de peça (faceless blusa, faceless vestido, faceless short…) | **não precisamos de 940.** Um estilo + a leitura do produto compõem o caso; a variedade é do motor, não de uma lista | E0 + E3 |
+| «Para variar as cores, mande o print de todas» | o card de Produto já guarda até 5 fotos | mapeado (§5) |
+| Entrega: «uma imagem · três imagens · storyboard de nove cenas» | já temos as três: o bloco, a quantidade 1–4 e a Máquina | — |
+
+**Os outros «agentes» deles — mapeados, não construídos agora** ([`ROADMAP.md`](ROADMAP.md) §2.2): analisador de
+venda (público, ângulo, três textos de venda, nota), ganchos e títulos, roteiros de venda por método (aberturas
+prontas, falas para aprovar), storyboard de nove fotos do produto em uso, troca de imagem (mesma pose e luz de
+outra foto), carrossel de cinco produtos e o conferente de regras antes de publicar. *O nosso «Ler a foto» já é o
+analisador de produto deles na parte que descreve a peça; o que eles têm a mais é estratégia de venda, que é outra
+leitura — e que o nosso contrato de leitura deixa de fora de propósito (a regra do público).*
+
+---
+
+## 2. O que já existe — lido no código em 14/12
+
+| peça | como está | onde |
+|---|---|---|
+| **formato** — 8 chaves | `pov` · `selfie` · `review` · `comercial` · `demonstracao` · `provador` · `react` · `rotina_grwm`. **Só rótulo**: quem escolhe é o modelo que escreve o Roteiro; não muda o pedido da imagem nem o do clipe | `FORMATO_KEYS`, `src/lib/storyboard/contract.ts` |
+| **estilo** — 4 chaves | `ugc` · `editorial` · `cinematografico` · `publicitario`. Só rótulo, igual | `ESTILO_KEYS`, idem |
+| no banco | `storyboards.formato` e `.estilo` são **texto livre, sem CHECK** — chave nova não pede migration | `20260816185603_storyboards.sql` |
+| **o movimento no Gerar Vídeo** | **um campo de texto** («Movimento · opcional»). Vazio, vai uma frase padrão; escrito, é traduzido e vai sozinho | `video-generator-node.tsx` · `runVideoSubmission`, `src/lib/generation/video-generate.ts` |
+| o tradutor no caminho do vídeo | um modelo de texto já é chamado no clique, **sem lançamento no extrato** — o custo é absorvido | `translateItems`, `src/lib/prompt/translator.ts` |
+| **«Estilo» no Gerar Imagem** | **já existe, e é outra coisa:** o visual da renderização — fotorrealista, ultra realista, cinematográfico, editorial de moda, ilustração, anime… | `ESTILO_RENDERIZACAO`, `src/lib/character-sheet/dictionary.ts` |
+| **o produto na imagem** | o card de Produto entra por fio; o texto dele vira *«Product in reference image N: …»* e fica gravado na geração. **Aberto desde 11/12: a blusa VESTIDA pela personagem** | `src/lib/generation/product-text.ts` · [`plano-produto-diz.md`](plano-produto-diz.md) |
+| **o pedido à vista** | o Resultado abre um painel com o português e o inglês do pedido — para qualquer conta | `prompt-inspector.tsx` · `result-node.tsx` |
+| o pedido ao provedor | uma forma por família (Kling, Veo, Seedance); todos recebem **um `prompt` de texto** — é por ele que a receita entra | `src/lib/providers/fal.ts` |
+| modelos de fluxo pronto | **um**: «Fluxo de Storyboard», montado num clique | `addStoryboardMachine`, `src/lib/canvas/store.ts` |
+| **Motion Control** | nada no código. Lido na fonte em 14/12: **Kling Motion Control 2.6** recebe **uma imagem + um vídeo** e cobra **por segundo** (Standard US$ 0,07 ≈ **53 ⚡ por segundo**); o vídeo de referência vai até 10 s ou 30 s, e a página pede **pessoa realista, corpo inteiro ou meio corpo, com a cabeça à vista** | `scratchpad\a0-fonte\paginas\` · [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §5 |
+| a decisão que já dizia como | *«Modos são receitas de prompt, como dado de catálogo — não código.»* | [`decisoes.md`](decisoes.md), 13/08/2026, item 2 |
+
+---
+
+## 3. Como fica — para quem usa
+
+O fluxo do dia a dia do dono é **Produto → Gerar Imagem → Resultado → Gerar Vídeo**. A pessoa faz três coisas:
+**solta a foto do produto, escolhe um estilo e clica em Gerar.** O resto é do motor.
+
+### 3.1 Uma escolha só: o Estilo
+
+Na tela existe **um** nome — **«Estilo»** —, e cada estilo é um cartão com vídeo de exemplo. A cartela da casa:
+
+| estilo | o que é |
+|---|---|
+| POV | a cena pelos olhos de quem segura: mãos e produto |
+| **Sem rosto** *(faceless)* | ela aparece do pescoço para baixo, de frente; a roupa é a estrela |
+| **Sem rosto, de cima** *(faceless top down)* | a câmera olha de cima, na altura do rosto dela, que fica fora do quadro; celular invisível |
+| Provador | **a personagem vestindo o produto**, corpo inteiro |
+| Selfie | braço estendido, câmera frontal |
+| Unboxing | mãos, caixa, mesa |
+| Demonstração | o produto em uso |
+| Review | ela mostra e avalia |
+| React | ela reage ao produto |
+| Rotina | um passo de uma rotina (*get ready with me*) |
+| Comercial | a peça de anúncio, produzida |
+
+Onze na estreia: os oito que já eram rótulo, mais **Unboxing**, **Sem rosto** e **Sem rosto, de cima**. A lista
+cresce por dado, sem mexer na tela — «zoom no detalhe», «no manequim» e «só o produto» são os próximos candidatos.
+
+**O acabamento** — UGC (celular, luz natural), Editorial, Cinematográfico, Publicitário — deixa de ser uma segunda
+escolha obrigatória: **cada estilo já traz o seu** (Sem rosto nasce UGC; Comercial nasce Publicitário), e quem
+quiser troca nos Ajustes.
+
+### 3.2 Os «Ajustes» — poucos, de marcar, e o motor escolhe
+
+Cada bloco pergunta **só o que ele controla**, e toda pergunta nasce em **«o motor escolhe»**. Ninguém precisa
+abrir os Ajustes para sair um bom vídeo.
+
+| bloco | ajuste | opções |
+|---|---|---|
+| **Gerar Imagem** | Ângulo | o motor escolhe · de frente · de lado, em diagonal *(só nos estilos que têm mais de um)* |
+| | Cenário | o motor escolhe · piso neutro · quarto ou closet · loja · piscina · praia… — ou **o do card ligado**, quando há um Input de imagem de cenário no fio |
+| | Corpo | o motor escolhe · tradicional · curvilínea · plus size — **só quando não há personagem**; com `@personagem`, vem da ficha e a pergunta some |
+| | Acabamento | o do estilo · UGC · Editorial · Cinematográfico · Publicitário |
+| **Gerar Vídeo** | Movimentos | o motor escolhe · delicados e fluidos · dinâmicos · elegantes e confiantes |
+| | Câmera | a do estilo · parada · na mão · aproxima · afasta · gira em volta · acompanha *(só o que o estilo aceita)* |
+
+- **O bloco mostra uma linha de resumo**, em português: *«Sem rosto, de cima · de lado · praia · movimentos
+  delicados»*. É o que a pessoa lê — nunca o pedido em inglês.
+- **O campo de texto continua existindo, recolhido:** «Dizer algo a mais». Vazio é o caso normal.
+- **Não existe «Ver o pedido».** O texto montado vai por trás dos panos (§4.6).
+- **O preço não muda.** Estilo e ajuste são texto: o botão mostra o mesmo número de hoje.
+- Nada que dependa de fala entra agora — boca mexendo sem som é o clipe mudo que o dono não quer. Vem com a Voz.
+
+### 3.3 O estilo viaja no fio
+
+O estilo tem duas metades: **o quadro de partida** (Gerar Imagem — o enquadramento, o rosto fora, o cenário) e **o
+movimento** (Gerar Vídeo). A pessoa escolhe **uma vez**:
+
+- a imagem gerada com o estilo «Sem rosto, de cima» **carrega o estilo com ela**;
+- o Gerar Vídeo que recebe esse Resultado **já nasce com o mesmo estilo marcado**, com a nota «veio da imagem»;
+- trocar é permitido — herdar é o padrão, nunca a obrigação.
+
+### 3.4 O Diretor — o movimento nasce do produto
+
+É a peça que faz o motor «entender o que eu quero». No clique de Gerar Vídeo, **por trás dos panos**:
+
+1. um modelo de texto **olha o quadro de partida** (e lê o texto do produto, quando a imagem nasceu de um card de
+   Produto);
+2. escreve **a linha do tempo do movimento para aquela peça**, no molde do estilo e do ajuste «Movimentos» — com um
+   vestido de laço e babado, ela ajeita o laço, passa a mão pela cintura, balança o babado; com uma caneca, ela
+   gira a caneca, mostra a alça, leva à boca;
+3. nomeia **os detalhes que o vídeo não pode estragar**, e cada um vira uma trava.
+
+- A resposta é **conferida antes de ir** (cabe na duração do clipe, não pede fala, não mostra rosto num estilo sem
+  rosto, não inventa atributo do produto). **Reprovou ou demorou: vai a linha do tempo da casa**, e fica gravado
+  qual das duas foi. O Diretor **nunca impede** o vídeo e **nunca** causa uma segunda submissão.
+- **Não custa Spark à parte:** é absorvido no preço do vídeo, como a tradução já é.
+- Sem o Diretor (E0 a E2), o estilo já funciona — com a linha do tempo da casa, que é boa e genérica. O Diretor é o
+  que a torna específica.
+
+### 3.5 A biblioteca de estilos
+
+Uma grade de cartões — abre pelo seletor «Estilo» de qualquer bloco e pelo menu.
+
+| no cartão | de onde vem |
+|---|---|
+| **o vídeo de exemplo**, tocando em silêncio ao passar o mouse | um vídeo de verdade, feito com aquele estilo |
+| **antes → depois**: a foto do produto num canto, o resultado no cartão | a cópia das duas, feita quando o exemplo nasce |
+| o nome, uma linha do que faz, e «o que pede» (personagem? produto?) | o catálogo |
+| **«Usar»** | aberta de um bloco: **marca o estilo nele**. Aberta pelo menu: **põe o fluxo pronto no canvas** — Produto → Gerar Imagem → Resultado → Gerar Vídeo, já ligados e com o estilo marcado; falta só a foto |
+
+- **«Salvar como estilo»**, no Resultado de um vídeo que agradou: a pessoa dá um nome (ou deixa o motor dar) e o
+  conjunto inteiro — estilo de origem, ajustes, o texto a mais, e o **vídeo de movimento**, quando houver (§3.6) —
+  vira um cartão novo, com aquele vídeo como exemplo. **É assim que a biblioteca cresce:** com o que deu certo.
+- **De quem é:** o estilo salvo é de quem salvou. A conta dona tem **«Publicar para todos»**, que o põe na
+  biblioteca da casa. Os onze da casa são de todos desde o primeiro dia.
+- **Sem exemplo ainda,** o cartão mostra a explicação e a marca «sem exemplo ainda». **Nenhum vídeo é gerado só
+  para servir de vitrine** — o primeiro vídeo para valer de cada estilo é o exemplo dele.
+- É a lista que o MCP vai oferecer.
+
+### 3.6 O Input de Movimento — «copie o movimento deste vídeo»
+
+Um card novo na prateleira de Inputs, ao lado de Imagem, Produto, Pose e Character Sheet: **Movimento**. Recebe
+**um vídeo**. Ligado a um Gerar Vídeo, o bloco muda de modo:
+
+- a personagem (o quadro de partida) faz **o movimento do vídeo ligado**;
+- **o modelo passa a ser o de cópia de movimento** (Kling Motion Control), e a duração é a do vídeo de referência
+  — não se escolhe;
+- **o preço é por segundo do vídeo de referência**, e o botão mostra a conta antes do clique;
+- o som do vídeo de referência **não vem junto** — é a voz e a música de outra pessoa;
+- deu certo? **«Salvar como estilo»** guarda o movimento, com nome, na biblioteca.
+
+⚠️ **Um limite lido na fonte, dito antes:** o modelo pede, no vídeo de referência, uma pessoa de corpo inteiro ou
+meio corpo **com a cabeça à vista**. Um vídeo de referência *sem rosto, de cima* pode não ser seguido direito.
+Para esse estilo, o caminho forte é a receita com o Diretor; a cópia de movimento serve melhor para dança, giro,
+caminhada, provador de corpo inteiro. O primeiro vídeo para valer é que mede.
+
+### 3.7 No Roteiro, na Máquina e na personagem
+
+- **Roteiro e Máquina:** hoje o modelo que escreve o Roteiro escolhe formato e estilo sozinho. Passa a ser a pessoa
+  — com «o motor escolhe» como opção —, e a Máquina leva o estilo para a imagem e o clipe de cada cena.
+- **Personagem:** a ficha guarda o estilo e os ajustes **dela**; o bloco nasce com eles quando ela é mencionada, e
+  a pessoa troca à vontade (princípio 2 do ROADMAP).
+
+---
+
+## 4. As decisões de desenho
+
+1. **Receita é dado, nunca código** *(decisão de 13/08; princípio 1 de 13/12)*. Um catálogo só — estilos, ajustes,
+   acabamentos, câmeras, linhas do tempo da casa —, lido pela tela, pelo servidor e, um dia, pelo MCP.
+2. **Otimizar é trocar o catálogo, com versão.** Toda geração grava **a versão do catálogo** que usou. Melhorar uma
+   receita é um commit com prova, e a tela de quem usa não muda. É também o que permite comparar, no acervo, o que
+   cada versão produziu.
+3. **O navegador manda chaves, nunca frases.** Quem compõe é o servidor, lendo o catálogo — a mesma doutrina da
+   menção `@` (invariante 13). Chave desconhecida é **recusa antes do provedor**, nunca silêncio.
+4. **A anatomia do pedido de vídeo é normativa**, nesta ordem: abertura (estilo, duração, proporção, acabamento) →
+   **travas de câmera** → **linha do tempo do movimento**, em passos que cabem na duração escolhida → **travas de
+   fidelidade** (produto, detalhes, corpo, ângulo) → ambiente → tom do movimento → plano único e, no estilo sem
+   rosto, rosto fora → sem fala → o texto a mais da pessoa, traduzido. O quadro de partida (imagem) tem a sua:
+   enquadramento → cenário → corpo → acabamento → travas.
+5. **Frase fixa em inglês, copiada sem retraduzir** *(o regime do dicionário da ficha — invariante 10)*. A
+   composição é **função pura**. Entram de fora só três textos, cada um gravado com a origem: o texto a mais da
+   pessoa (tradutor, como hoje), o texto do produto (o card) e a linha do tempo do Diretor (E3).
+6. **O pedido não aparece para quem usa.** Fica **gravado** em toda geração, por campo — chaves, versão do
+   catálogo, frases usadas, origem de cada trecho, português e inglês (invariantes 4 e 13) —, e o painel que hoje
+   mostra isso no Resultado passa a abrir **só para a conta dona**. ⚠️ *Mexe na letra da invariante 4 («exibido no
+   node de resultado») — é a recomendação 2 do §8, decisão explícita do dono.*
+7. **Estilo escolhido conta como cena dirigida.** A invariante 13 diz que, com texto no prompt, o traje canônico e
+   os padrões de cena da ficha não entram — e que prompt vazio com `@` faz o oposto. Com um estilo marcado, a
+   pessoa **dirigiu** a cena: o traje canônico (de banho) não entra, mesmo com o campo de texto vazio. No Provador
+   isso é obrigatório — a roupa é o produto. ⚠️ *Estende a invariante 13 — recomendação 3 do §8.*
+8. **Sem estilo, nada muda.** Nenhum estilo marcado e campo vazio = o pedido de hoje, **byte a byte**. É a prova de
+   que a frente não mexeu no que já funciona.
+9. **O Diretor é ajudante, nunca portão.** Uma ida ao modelo de texto, com teto de tempo; resposta conferida por
+   schema; qualquer falha cai na linha do tempo da casa, gravada como tal. Passa pelo adaptador de texto que já
+   existe (invariante 2). Não cria lançamento no extrato.
+10. **O exemplo da biblioteca é uma CÓPIA, com dono próprio.** O arquivo de uma geração é de quem gerou (RLS); o
+    exemplo e o «antes» são copiados para uma área só da biblioteca, com linha numa tabela nova. Apagar a geração
+    não apaga o exemplo, e o exemplo não expõe o projeto de onde saiu. *(Coluna nova com caminho do Storage entra
+    na lista da varredura de órfãos.)*
+11. **O preço, o portão, a cobrança e o motorista não são tocados — até a E6.** Estilo, ajuste e Diretor só mudam
+    o texto do pedido. A E6 (cópia de movimento) é a única fase que encosta em dinheiro, e tem regra própria (§6).
+12. **Ligar modelo é o último passo.** O modelo de cópia de movimento entra no catálogo **desligado**, e só liga
+    depois de o código que o entende estar publicado — localhost e site usam o mesmo banco.
+
+---
+
+## 5. As fases
+
+| fase | o que entrega | a prova |
+|---|---|---|
+| **E0** | **o catálogo e o compositor.** O arquivo de receitas (11 estilos, cada um com o quadro de partida, as travas e a linha do tempo da casa; ajustes; acabamentos; câmeras), o schema que o valida, a função pura que monta o pedido de imagem e o de vídeo, e as três chaves novas (`unboxing`, `faceless`, `faceless_top_down`) | 0 ⚡ — todo estilo × ajuste × duração composto e lido; a linha do tempo cabe em cada duração do catálogo; **sem estilo = o pedido de hoje, byte a byte**; chave desconhecida recusada; mutantes |
+| **E1** | **o Estilo no Gerar Vídeo** — o seletor, os Ajustes (Movimentos, Câmera), a linha de resumo, o «Dizer algo a mais» recolhido; **sem «Ver o pedido»**; o painel do pedido só para a conta dona | 0 ⚡ — a ação de servidor inteira com o SDK da fal e **rede falsa**: com e sem estilo, **o mesmo preço, o mesmo portão, uma submissão** — só o `prompt` muda; tela em `localhost:5599` **sem clicar em Gerar** |
+| **E2** | **o Estilo no Gerar Imagem** — o quadro de partida (Ângulo, Cenário, Corpo, Acabamento), o **Provador** (o produto vestido), mais de um produto no mesmo bloco, e **o estilo viajando no fio** até o Gerar Vídeo. O «Estilo» visual de hoje muda de nome para «Visual» | 0 ⚡ — o compilador de imagem com a receita: as 11 regras da ficha e a âncora de estilo intactas (as provas existentes continuam verdes); traje canônico fora com estilo marcado; o texto do provador lido; herança pelo fio lida no store; tela sem gerar |
+| **E3** | **o Diretor** — a linha do tempo escrita para o produto, as travas por detalhe, o teto de tempo e a queda para a linha da casa | o caminho inteiro com rede falsa (resposta boa, ruim, lenta, vazia — sempre **uma** submissão); **e a qualidade medida com o modelo de texto de verdade**, sobre imagens que já estão na galeria — centavos na conta do modelo de texto, **0 ⚡ na carteira, 0 na fal**, com o pior caso dito antes (§6) |
+| **E4** | **a biblioteca** — a grade com vídeo de exemplo e antes → depois; «Usar» (marca no bloco ou põe o fluxo pronto no canvas); «Salvar como estilo» no Resultado; «Publicar para todos» para a conta dona. **Migration** (a tabela da biblioteca), pelo ritual do `db:push` | 0 ⚡ — o banco de ensaio: cada um lê os seus e os da casa, só a dona publica, apagar a geração não leva o exemplo; a tela com os 11 cartões sem exemplo e com um exemplo de ensaio (um clipe que já existe na galeria) |
+| **E5** | ⚠️ **o primeiro vídeo para valer — do dono.** Uma peça do fluxo do dia a dia, com estilo | **pior caso escrito antes de cada clique (R1)**, com o número do botão; conferência por id no painel da fal ([`runbook-conta-fal.md`](runbook-conta-fal.md)); **e ele vira o primeiro exemplo da biblioteca** |
+| **E6** | ⚠️ **o Input de Movimento** — o card de vídeo, o modo «copiar o movimento» no Gerar Vídeo, o modelo de cópia no catálogo (**migration**, desligado), o adaptador, o preço por segundo no portão, o teto de duração do card, e «Salvar como estilo» guardando o movimento | por dentro: rede falsa, o portão cobrando **segundos × preço do catálogo**, vídeo acima do teto recusado **antes** do provedor, uma submissão; banco de ensaio para o que tocar a função de cobrança. **Fica aberta e não commitada até a metade do dono** (regra 8) — um vídeo para valer, com R1 |
+| **E7** | **o Roteiro e a Máquina** — a pessoa escolhe o estilo; cada cena leva a escolha para a imagem e o clipe | 0 ⚡ — a receita do Roteiro com a escolha imposta; **as simulações da R2 antes de qualquer commit que toque a Máquina**; tela |
+| **E8** | **o padrão na personagem** — estilo e ajustes na ficha, sem obrigar | 0 ⚡ — versão congelada lida; bloco nasce com o padrão; trocar não mexe na ficha |
+
+**E0, E1 e E2 em sequência**, sem parar entre elas — é o mínimo para o fluxo do dia a dia ter estilo dos dois
+lados. Cada fase fechada vai para produção no mesmo dia, com a prova no resumo.
+
+**Fica de fora, e onde mora:**
+
+| o quê | por quê | onde |
+|---|---|---|
+| tudo que depende de fala (fala comercial, «venda escandalosa») | sem voz, é boca mexendo em silêncio | [`plano-voz.md`](plano-voz.md), V3 |
+| **modelo próprio de provador** (FASHN, Kling Kolors) | é modelo novo, com preço e adaptador | depois da E5, se o provador pela receita não vestir bem; fase própria, com R1 |
+| **gerar de uma vez o exemplo de todos os estilos** | 11 clipes pagos só para vitrine — pelo mais barato de hoje (Veo 3.1 Lite, 4 s, 720p), **990 ⚡ mudos ou 1.650 ⚡ com som** | só se o dono pedir; a biblioteca não depende disso |
+| **um vídeo por cor** do mesmo produto | é lote — multiplica o preço | depois da E5, com a conta no portão |
+| editar a receita numa tela | pede painel | o painel de modelos (A5 do catálogo aberto) ganha a aba |
+| os outros «agentes» das capturas (venda, ganchos, carrossel, conferente) | são frentes próprias | [`ROADMAP.md`](ROADMAP.md) §2.2 |
+
+---
+
+## 6. O dinheiro — R1, R2
+
+| fase | gasta? | pior caso |
+|---|---|---|
+| E0, E1, E2, E4, E7, E8 | **não** | **0 ⚡** — nenhuma requisição a provedor pago; nenhum clique em Gerar é dado |
+| **E3**, a medida de qualidade do Diretor | **0 ⚡ na carteira e 0 na fal**; centavos na conta do modelo de texto | no máximo **30 chamadas** de leitura de imagem ao modelo de texto mais barato do catálogo — o número em reais é escrito no chat **antes** de rodar, lido do preço do catálogo |
+| **E5** | ⚠️ **sim** | por clique, **uma submissão**: o número do botão da imagem e o do vídeo, escritos no chat antes |
+| **E6** | ⚠️ **sim** | **segundos do vídeo de referência × preço por segundo do catálogo** — hoje ≈ 53 ⚡ por segundo no Standard: **5 s = 265 ⚡ · 10 s = 530 ⚡**. O card de Movimento estreia com **teto de 10 s**: acima disso é recusado antes do provedor. Um clique, uma submissão |
+
+**R2:** a E7 toca a Máquina. A simulação vermelha→verde do motorista roda antes de qualquer commit dela.
+
+**A régua desta frente, decidida pelo dono em 14/12:** as fases sem dinheiro fecham por **prova interna** e vão
+para produção. O que torna isso seguro, e é condição: **estilo, ajuste e Diretor só mudam o texto do pedido** — o
+preço vem do catálogo, a função que grava a geração é a mesma, e o número de submissões é provado igual com rede
+falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é cobrado —, e por isso espera o dono.
+
+---
+
+## 7. Onde os dois princípios de 13/12 aparecem
+
+- **À mão e por MCP:** o catálogo de estilos e a biblioteca são o que o MCP vai oferecer; a ação de servidor recebe
+  as mesmas chaves que a tela manda.
+- **Padrão ligado à personagem, sem obrigar:** a E8. Todo estilo roda sem personagem — um unboxing só de mãos, um
+  sem rosto com o corpo que o motor escolher.
+
+---
+
+## 8. As seis recomendações — ✅ aprovadas pelo dono em 15/12/2026
+
+1. **Um nome só na tela: «Estilo».** O cartão da biblioteca é o estilo (POV, Sem rosto, Provador…). O seletor que
+   hoje se chama «Estilo» no Gerar Imagem (ultra realista, anime, 3D…) passa a se chamar **«Visual»**, que é o que
+   ele é. UGC, Editorial e os outros viram o ajuste **«Acabamento»**, que cada estilo já traz preenchido.
+2. **O pedido some da tela de quem usa.** Sem «Ver o pedido» — e o painel que hoje mostra o pedido no Resultado
+   passa a abrir só na conta dona. Continua gravado em toda geração; é por ele que as receitas melhoram.
+3. **Estilo marcado = cena dirigida.** Com um estilo escolhido, a roupa padrão da ficha (traje de banho) não entra,
+   mesmo com o campo de texto vazio.
+4. **O Diretor entra sem cobrança à parte**, absorvido no preço do vídeo, como a tradução — e a medida de qualidade
+   dele (E3) usa o modelo de texto de verdade, com o teto de 30 chamadas dito antes.
+5. **A ordem:** E0 → E1 → E2 em sequência (o estilo nos dois blocos), depois o Diretor (E3), a biblioteca (E4), **o
+   primeiro vídeo para valer (E5)**, o Input de Movimento (E6), Roteiro e Máquina (E7), a personagem (E8).
+6. **O Input de Movimento estreia no Kling Motion Control Standard, com teto de 10 s** (até 530 ⚡ por clique), e o
+   modelo entra desligado até o código estar no ar.
+
+---
+
+## 9. Status
+
+| fase | status |
+|---|---|
+| plano | ✅ reescrito em 14/12, à noite; **aprovado em 15/12**, com as seis recomendações |
+| E0 | — |
+| E1 | — |
+| E2 | — |
+| E3 | — |
+| E4 | — |
+| E5 | — do dono |
+| E6 | — metade do dono |
+| E7 | — |
+| E8 | — |
