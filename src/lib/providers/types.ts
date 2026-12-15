@@ -320,6 +320,20 @@ export type TextGenerationInput = {
   userPrompt: string;
   /** A forma esperada da resposta, na gramática de JSON Schema. */
   schema: unknown;
+  /**
+   * Imagens que o modelo olha antes de ler o pedido — o Diretor (frente dos
+   * estilos, E3) lê o quadro de partida do vídeo. Ausente no Roteiro, e ausente
+   * deixa a chamada exatamente como era.
+   */
+  images?: readonly ImagePayload[];
+  /**
+   * Teto de tempo desta chamada, em milissegundos. Ausente = o teto do adaptador.
+   * Quem é ajudante e não portão (o Diretor) pede um teto curto: esperar mais
+   * do que ele vale seria fazer o vídeo esperar por um enfeite.
+   */
+  timeoutMs?: number;
+  /** Quanto o modelo pensa antes de responder. Ausente = o padrão do modelo. */
+  thinking?: "minimal" | "low";
 };
 
 export type TextGenerationResult = {
@@ -332,7 +346,16 @@ export type TextGenerationResult = {
    * por imagem **e** por token. Por isso `real_cost_cents` sai inteiro destes
    * dois números, em lib/ai/pricing.ts.
    */
-  usage: { inputTokens: number; outputTokens: number };
+  usage: {
+    inputTokens: number;
+    outputTokens: number;
+    /**
+     * O pensamento, que o Google cobra como saída e reporta À PARTE. Separado
+     * em vez de somado a `outputTokens` para não mudar o custo que o Roteiro já
+     * grava; quem quer o custo inteiro soma os dois.
+     */
+    thoughtTokens?: number;
+  };
 };
 
 /**

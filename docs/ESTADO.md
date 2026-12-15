@@ -6,7 +6,23 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 15/12/2026 — **🎭 O Estilo funciona nos dois blocos: E0, E1 e E2 prontas, 0 ⚡**
+**Última reescrita:** 15/12/2026, à noite — **🎬 O Diretor (E3) e o conserto do fio, prontos no computador, 0 ⚡ na
+carteira** ([`plano-estilos-video.md`](plano-estilos-video.md) §9, «O que a E3 fez»). **O que existe agora:** no Gerar
+Vídeo com estilo, um modelo de texto (o Gemini 3.7 Flash do catálogo) olha a imagem de partida e o texto do produto e
+**escreve os gestos para aquela peça**, com até 3 detalhes que viram trava; **nunca portão** — falhou, demorou ou não
+passou na conferência (fala, rosto num estilo sem rosto, corte, cor que o produto não tem), vai a linha da casa, com o
+motivo gravado; **uma submissão, o mesmo preço, nenhum lançamento**. E **ligar uma imagem nova num Gerar Vídeo tira o
+fio da anterior** (o item 16 de antes). **Provado sem rede:** o Diretor 52 de 52, com 5 estragos de propósito, todos
+acusados; o fio 6 de 6, vermelho→verde contra o store de ontem; as provas antigas verdes (E0 30, E2 43, A3 37, F2 23,
+telas 20 e 20, o teto do lote) — a da E1 dá 20 de 21, e o vermelho é o esperado: **as 34 idas ao Diretor**, uma por
+clique com estilo (`scratchpad\evidencias\estilos-e3\`). **Medido com o modelo de verdade:** 30 chamadas, **R$ 0,14
+conhecidos** (até ~R$ 0,17 a mais nas cortadas), conta do Google; **com o teto final, 9 de 12 passaram**, mediana 15,5
+s, ~1 ¢ cada; os gestos citam a peça de verdade («levanta pelos ombros e pelas mangas bufantes», «bate nas marcas de
+medida do copo»). **O achado:** o modelo leva 10 a 21 s, e o teto virou o relógio do clique, até 30 s — **o clique de
+vídeo com estilo espera ~15 s a mais**. **Não publicado ainda:** falta o ok do dono para o commit.
+**Próximo gesto:** publicar a E3; depois, a **E4, a biblioteca de estilos** (0 ⚡). **A Voz segue parada na V0.**
+
+*Antes, no mesmo dia —* **🎭 O Estilo funciona nos dois blocos: E0, E1 e E2 prontas, 0 ⚡** — **publicado** (`568a51d`)
 ([`plano-estilos-video.md`](plano-estilos-video.md) §9). Plano aprovado pelo dono no mesmo dia («Sim, aprovo»). **O
 que existe agora:** no Gerar Imagem, escolhe-se um de **11 estilos**, liga-se o produto e gera-se **sem digitar
 nada**; os ajustes são de marcar e nascem em «O motor escolhe»; o estilo **viaja no fio** para o Gerar Vídeo, onde
@@ -18,10 +34,7 @@ isso NÃO prova:** que a imagem e o vídeo saem bons — nenhuma receita gerou n
 vídeo para valer, do dono. **Conferido no Chrome no mesmo dia**
 (perfil «Jorge Alves - DevIA», porta 5599, sem clicar em Gerar): o estilo, os ajustes, os avisos, o fio, a lista
 «Personagem» e a recarga, 0 erros no console; banco igual antes e depois (720 gerações, 116 lançamentos, 3.095 ⚡).
-**Próximo gesto: a E3, o Diretor** — um
-modelo de texto que olha a imagem e escreve o movimento para aquele produto (0 ⚡; até 30 chamadas de texto de
-verdade para medir a qualidade, com o custo dito antes). **A Voz segue parada na V0**, por decisão dele. **O clipe
-pago de teste, com som, não é mais o próximo gesto** — ele não quer pagar clipe de teste.
+**O clipe pago de teste, com som, não é mais o próximo gesto** — ele não quer pagar clipe de teste.
 
 *Antes, na mesma noite —* **🎬 O catálogo de vídeo completo e a barra de configuração do Gerar Vídeo**
 ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10). Pedido direto do dono: **a sincronia labial é a do
@@ -370,8 +383,8 @@ evidência que não se sobrescreve.
 | 12 | **O enquadramento do template Storyboard** — **o enquadramento do par Roteiro + Máquina** deixa o topo do Roteiro sob o cabeçalho numa janela de 675 px (zoom 0,82, topo em 31 px, cabeçalho de 56) — **anterior à C3**: o botão «Fluxo de Storyboard» do menu lateral, em produção, faz igual; as alturas declaradas batem com o desenho, o desvio está no zoom do `addStoryboardFlow` (`node-sidebar.tsx`). Visual, 0 ⚡. → [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md), *O que a C3 fez* | plano |
 | 13 | **Dois restos da M1 do Mapa do sistema (14/12):** **a conta logada que não é dona** deveria receber 404 em `/mapa` — provado só pelo código (`page.tsx` → `notFound()`; `owner.ts` lê qualquer erro como «não»), porque não há segunda conta para entrar; o gatilho é o mesmo do item 9. **E a lista «O que falta» aberta continua por cima quando se acende um caminho**, cobrindo os dois primeiros cartões dele. Visual, 0 ⚡ | a segunda conta · plano |
 | 14 | **O catálogo de vídeo de 14/12, sem clipe pago:** os modelos novos foram provados **sem rede** (banco, servidor, barra) — nenhum gerou um clipe de verdade. Falta: **o primeiro clipe pago com som** (150 ⚡, Veo 3.1 Lite), **medir os 720 px e a faixa de áudio** do que volta, **trocar o padrão** (Kling 2.1 descontinuado na fal) e **a barra na Máquina** (A1, mexe no motorista). → [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10.5 | o dono (o clique) · plano |
-| 15 | **Os estilos, sem nenhuma geração de verdade** (15/12): as receitas foram lidas, não vistas. **A observar na E5:** a frase fixa *«shot on a professional camera»* (regra 11) ao lado do acabamento UGC, que pede celular; e a duração dos gestos no Kling | a E5, do dono |
-| 16 | **O fio antigo fica desenhado** ao trocar a imagem de partida do Gerar Vídeo — anterior aos estilos, achado na tela em 15/12. O vídeo usa a última imagem ligada, então o pedido sai certo; mas ficam dois fios, e cortar o novo deixa o antigo à vista com o bloco pedindo imagem. 0 ⚡ | Claude |
+| 15 | **Os estilos, sem nenhuma geração de verdade** (15/12): as receitas foram lidas, não vistas — **e os gestos do Diretor também**: bons no texto, ainda não num vídeo. **A observar na E5:** a frase fixa *«shot on a professional camera»* (regra 11) ao lado do acabamento UGC, que pede celular; e a duração dos gestos no Kling | a E5, do dono |
+| 17 | **O Diretor espera o modelo, e às vezes o modelo não chega** (15/12): 10 a 21 s por ida, e com o teto de 30 s **2 de 12** idas reais passaram do tempo (a linha da casa foi, como devia). **O corte do SDK do Google não dispara com 20 s ou mais** (com 5 e 15 s, sim; causa não achada) — a garantia é a corrida contra o relógio no Diretor; vale para qualquer chamada longa do adaptador de texto. A pensar, sem pressa: um aviso na tela durante a espera; ler o Diretor em paralelo com a tradução. **0 ⚡.** | plano |
 | 11 | **Backlog nomeado:** cards **Pose, Character Sheet e Produto com a foto inteira** — ✅ confirmado ao vivo em 21/11; **«transporte do envio com progresso real»** — *gatilho: quando envios acima de 5 MB virarem rotina (vídeo, Take Mode)*; **detecção de formato** (1:1, 4:5, 9:16) — na frente de formatos IG; **a resposta perdida de uma leitura não sobrevive a recarregar a página** (a leitura fica gravada e cobrada; o card não a recebe); **o custo real do Roteiro pode estar subcontado** — o adaptador de texto grava só os tokens de resposta, e o Google reporta o pensamento à parte; é só o registro do custo, não o Spark; **investigar se a trava de navegador consegue ler o perfil realmente conectado**; o envio que **nunca responde no registro** deixa 2 objetos — de propósito; saem pela varredura depois de 24 h; arquivar/ocultar na galeria; filtros e busca; o glifo ⇥ com contraste fraco; três arestas órfãs; o «Reanimar» é tudo-ou-nada; **montar duas vezes o mesmo roteiro faz DOIS filmes idênticos**; **uma leitura de carteira que falha vira «você tem 0 ⚡»** — **mente sobre dinheiro** *(a leitura de produto já não faz isso; os outros caminhos, sim)*; **os outros `<dialog>`** com o buraco do `nowheel`; re-semear o canvas quando o HMR cria um store vazio; `edited_at` × `updated_at` em relógios diferentes; **`nanoid` < 3.3.18** (1 alta do `npm audit`, transitiva do Next 16.3.0); **a sonda de chaves na TELA**; o cadastro com confirmação por e-mail no dev local precisaria da 5599 nos redirecionamentos do Supabase; o card antigo do «Projeto teste Foto da Blusa» guarda como Nome o rótulo do arquivo, gravado antes da F1. | plano |
 
 ---

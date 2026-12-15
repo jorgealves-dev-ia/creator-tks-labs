@@ -1434,8 +1434,28 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       const still = wiredStill(state.nodes, connection);
 
       if (still) {
+        // Um bloco de vídeo parte de UMA imagem. O fio que trazia a anterior sai
+        // junto: antes de 15/12/2026 ele ficava desenhado, o bloco usava a última
+        // e a tela mostrava duas — e cortar a nova deixava a antiga à vista com o
+        // bloco pedindo imagem. Só sai o fio de imagem; o de uma ficha de cena
+        // (handle nomeado) é outro vínculo e fica.
+        const replaced = state.edges.filter(
+          (edge) =>
+            edge.target === still.block.id &&
+            edge.source !== still.source.id &&
+            wiredStill(state.nodes, edge) !== null,
+        );
+
         return {
           ...connected,
+          edges: addEdge(
+            connection,
+            state.edges.filter((edge) => !replaced.includes(edge)),
+          ),
+          // Trocar a imagem tira um fio, e a trava de gravação precisa saber que
+          // foi de propósito: um fluxo antigo com DOIS fios de imagem (o defeito
+          // de antes) cairia para um, e sem isto a gravação seria recusada.
+          ...(replaced.length > 0 ? { removeuArestaNestaSessao: true } : {}),
           nodes: state.nodes.map((node) =>
             node.id === still.block.id
               ? {

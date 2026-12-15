@@ -211,12 +211,29 @@ export const googleTextProvider: TextGenerationProvider = {
 
     let interaction;
 
+    // O teto desta chamada, quando quem chama pediu um (o Diretor), vai como o
+    // `timeout` do SDK. Ele NÃO é a garantia: medido em 15/12/2026 com um fetch
+    // falso que nunca responde, o corte do SDK chegou com 5 e 15 s, e com 20 s ou
+    // mais não chegou (a chamada seguia aberta aos 42 s); um sinal nosso em
+    // `fetchOptions` nem chegou ao pedido. A causa não foi achada. Quem garante o
+    // teto é a corrida contra o relógio em lib/styles/director.ts.
     try {
       interaction = await ai.interactions.create(
         {
           model: model.slug,
           system_instruction: input.systemPrompt,
-          input: [{ type: "text" as const, text: input.userPrompt }],
+          // A imagem antes da frase, como na leitura de produto: o modelo lê o
+          // que está vendo antes de ler o que fazer com aquilo. Sem imagem, o
+          // pedido é o de sempre, um item só.
+          input: [
+            ...(input.images ?? []).map((image) => ({
+              type: "image" as const,
+              mime_type: image.mimeType,
+              data: image.base64,
+            })),
+            { type: "text" as const, text: input.userPrompt },
+          ],
+          ...(input.thinking ? { generation_config: { thinking_level: input.thinking } } : {}),
           // `type: "text"` com mime_type JSON é o structured output desta API —
           // não é o mesmo campo que o gerador de imagem usa para `aspect_ratio`,
           // e é a combinação que o probe da Fase 0 exercitou 47 vezes.
@@ -226,7 +243,7 @@ export const googleTextProvider: TextGenerationProvider = {
             schema: input.schema,
           },
         },
-        NO_INTERACTION_RETRIES,
+        input.timeoutMs ? { ...NO_INTERACTION_RETRIES, timeout: input.timeoutMs } : NO_INTERACTION_RETRIES,
       );
     } catch (error) {
       throw toProviderError(error);
@@ -235,6 +252,7 @@ export const googleTextProvider: TextGenerationProvider = {
     const usage = {
       inputTokens: interaction.usage?.total_input_tokens ?? 0,
       outputTokens: interaction.usage?.total_output_tokens ?? 0,
+      thoughtTokens: interaction.usage?.total_thought_tokens ?? 0,
     };
 
     const text = interaction.output_text;

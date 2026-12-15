@@ -197,6 +197,8 @@ Um **Estilo** (POV, Sem rosto, Provador…) é uma receita pronta. A pessoa esco
 - **Nada de pedido à vista.** Uma linha resume a escolha («Provador · UGC»). O «Ver prompt» do Resultado só existe para a conta dona.
 - **O aviso vem antes do clique:** estilo que pede produto sem produto ligado, ou com a chave de inputs desligada.
 - **«Personagem»** é uma lista que escreve a menção `@` no prompt — é o mesmo `@`, sem precisar lembrar dele.
+- **O Diretor** *(E3)*: no Gerar Vídeo com estilo, um modelo de texto olha a imagem de partida e escreve os gestos para aquele produto, e os detalhes que viram trava. **Ajudante, nunca portão** — falhou, demorou ou não passou na conferência, vai a linha da casa; o clique espera até 30 s por ele. Nada na tela muda.
+- **Um fio de imagem só no Gerar Vídeo:** ligar uma imagem nova tira o fio da anterior.
 - **Sem estilo, o bloco e o pedido são os de antes.**
 
 ## 4. O seletor de referências (a Galeria)

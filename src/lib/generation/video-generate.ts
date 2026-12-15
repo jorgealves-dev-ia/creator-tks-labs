@@ -17,7 +17,8 @@ import { findVideoProvider } from "@/lib/providers/registry";
 import { ProviderError, providerErrorDetail } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { composeVideoPrompt } from "@/lib/styles/compose-video";
+import { composeVideoPrompt, type DirectorTimeline } from "@/lib/styles/compose-video";
+import { runDirector, type DirectorOutcome } from "@/lib/styles/director";
 import { videoStyleSchema } from "@/lib/styles/menu";
 import { defaultResolution, findVideoOption, type VideoOption } from "@/lib/video/video-options";
 
@@ -91,10 +92,19 @@ const requestSchema = z.object({
  * usuário dirigiu; aqui ninguém dirigiu, e o mínimo para a API aceitar não é
  * cena, é a instrução de não mudar nada.
  */
+/**
+ * The clock of the action — `maxDuration = 60` in the route. What the Diretor
+ * may use is what is left after keeping the fal submission's own ceiling
+ * (`SUBMIT_TIMEOUT_MS`, 20 s, in fal-queue.ts) and a margin for the database.
+ */
+const ACTION_BUDGET_MS = 60_000;
+const RESERVED_AFTER_DIRECTOR_MS = 25_000;
+
 const DEFAULT_MOTION_EN =
   "Animate this image with natural, subtle motion, keeping the subject, framing and scene unchanged.";
 
 export async function runVideoSubmission(input: unknown): Promise<VideoGenerationResult> {
+  const startedAt = Date.now();
   const parsed = requestSchema.safeParse(input);
 
   if (!parsed.success) return fail("invalid");
@@ -248,20 +258,63 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   //     receita da casa (docs/plano-estilos-video.md §4.4), e o que ela escreveu
   //     entra nele como «algo a mais». Sem estilo, `promptText` é a frase de
   //     sempre — nem uma letra diferente.
-  const composed = request.style
-    ? composeVideoPrompt({
-        choice: request.style,
-        durationSeconds: request.durationSeconds,
-        aspectRatio,
-        withAudio: price.withAudio,
-        extraEn: scenePt === "" ? "" : sceneEn,
-      })
-    : null;
+  const compose = (timeline: DirectorTimeline | null) =>
+    request.style
+      ? composeVideoPrompt({
+          choice: request.style,
+          durationSeconds: request.durationSeconds,
+          aspectRatio,
+          withAudio: price.withAudio,
+          extraEn: scenePt === "" ? "" : sceneEn,
+          director: timeline,
+        })
+      : null;
 
-  // Não coube no teto de texto do provedor nem cortando gestos: recusado, com o
-  // conserto na frase. Cortar o texto da pessoa no meio seria cobrar por um
-  // vídeo que ouviu metade do que ela disse.
-  if (composed && !composed.ok) return fail("prompt_too_long");
+  // Primeiro com a linha da casa, que não custa nada: o que não cabe no teto de
+  // texto do provedor nem cortando gestos é recusado AQUI, com o conserto na
+  // frase — antes do Diretor, que custaria uma ida ao modelo por um vídeo que não
+  // vai sair. Cortar o texto da pessoa no meio seria cobrar por um vídeo que
+  // ouviu metade do que ela disse.
+  const house = compose(null);
+
+  if (house && !house.ok) return fail("prompt_too_long");
+
+  // 5c. O Diretor (E3), quando há estilo: um modelo de texto olha a imagem de
+  //     partida e escreve os gestos para AQUELE produto. Ajudante, nunca portão —
+  //     tudo o que der errado volta como «linha da casa», e o vídeo segue igual.
+  //     Sem estilo ele nem é chamado. Sem saldo para o vídeo, também não: o
+  //     passo 6 vai recusar, e chamar o modelo antes seria gastar à toa.
+  let director: (DirectorOutcome & { produto_lido: boolean }) | null = null;
+
+  if (request.style) {
+    const productEn = await readProductText(supabase, request.sourceAssetId);
+    const { data: wallet } = await supabase
+      .from("wallets")
+      .select("balance_cents")
+      .eq("user_id", userId)
+      .maybeSingle();
+    const enough = (wallet?.balance_cents ?? 0) >= price.sparks * CENTS_PER_SPARK;
+
+    director = {
+      ...(enough
+        ? await runDirector({
+            supabase,
+            image: sourceImage,
+            choice: request.style,
+            durationSeconds: request.durationSeconds,
+            productEn,
+            extraEn: scenePt === "" ? "" : sceneEn,
+            timeoutMs: ACTION_BUDGET_MS - RESERVED_AFTER_DIRECTOR_MS - (Date.now() - startedAt),
+          })
+        : { origem: "casa" as const, motivo: "sem_saldo" as const, modelo: null, ms: 0 }),
+      produto_lido: productEn !== null,
+    };
+  }
+
+  // Com o Diretor, o pedido é remontado com os gestos dele; se não couber, o
+  // compositor volta sozinho para a linha da casa e grava por quê.
+  const directed = director?.origem === "diretor" ? compose(director.timeline) : null;
+  const composed = directed && directed.ok ? directed : house;
 
   const promptText = composed ? composed.text : sceneEn;
 
@@ -288,6 +341,10 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       ...(sceneProvenance ? { storyboard: sceneProvenance } : {}),
       // As chaves, a versão do catálogo e cada frase usada, com a origem.
       ...(composed ? { receita: composed.audit } : {}),
+      // O que o Diretor fez: quem escreveu os gestos, com que modelo, em quanto
+      // tempo e quanto nos custou (nada para a carteira); ou por que caiu na
+      // linha da casa. A linha que foi ao modelo está em `receita.linha_do_tempo`.
+      ...(director ? { diretor: directorRecord(director) } : {}),
     },
   };
 
@@ -405,6 +462,79 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     sparksToCharge: price.sparks,
     balanceSparks: Math.floor((wallet?.balance_cents ?? 0) / CENTS_PER_SPARK),
   };
+}
+
+/**
+ * O texto do produto da imagem de partida, em inglês — quando ela nasceu de um
+ * Gerar Imagem com um card de Produto que falava (a F2 da Frente 1 gravou
+ * `descricao_en` em cada referência). Lido da geração que fez a imagem, pela
+ * RLS: o navegador não manda texto de produto, e não poderia mandar um falso.
+ */
+async function readProductText(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  assetId: string,
+): Promise<string | null> {
+  const { data } = await supabase
+    .from("generations")
+    .select("prompt_compiled")
+    .eq("result_asset_id", assetId)
+    .limit(1)
+    .maybeSingle();
+
+  const parsed = z
+    .object({
+      structure: z.object({
+        referencias: z
+          .array(
+            z.object({
+              descricao_en: z.string().nullable().optional(),
+              grupo: z.object({ rotulo: z.string().optional() }).nullable().optional(),
+            }),
+          )
+          .default([]),
+      }),
+    })
+    .safeParse(data?.prompt_compiled);
+
+  if (!parsed.success) return null;
+
+  const seen = new Set<string>();
+  const texts: string[] = [];
+
+  for (const reference of parsed.data.structure.referencias) {
+    const text = (reference.descricao_en ?? "").replace(/\s+/g, " ").trim();
+
+    if (text === "" || seen.has(text)) continue;
+
+    seen.add(text);
+
+    const label = (reference.grupo?.rotulo ?? "").trim();
+
+    texts.push(label ? `${label}: ${text}` : text);
+  }
+
+  return texts.length > 0 ? texts.join(" | ") : null;
+}
+
+function directorRecord(director: DirectorOutcome & { produto_lido: boolean }) {
+  return director.origem === "diretor"
+    ? {
+        origem: "diretor" as const,
+        modelo: director.modelo,
+        ms: director.ms,
+        custo_real_centavos: director.custo_real_centavos,
+        produto_lido: director.produto_lido,
+        gestos: [...director.timeline.gestos],
+        detalhes: [...director.timeline.detalhes],
+      }
+    : {
+        origem: "casa" as const,
+        motivo: director.motivo,
+        modelo: director.modelo,
+        ms: director.ms,
+        produto_lido: director.produto_lido,
+        ...(director.detalhe ? { detalhe: director.detalhe } : {}),
+      };
 }
 
 /** Códigos de recusa de submit_video_generation — ver a migration. */

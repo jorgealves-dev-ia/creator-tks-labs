@@ -38,9 +38,17 @@ export type StylePiece = {
   campo: string;
   /** The option that named it, or null when the phrase is the style's own. */
   chave: string | null;
-  origem: "estilo" | "pessoa";
+  /** «diretor»: the detail locks the Diretor named for this product (E3). */
+  origem: "estilo" | "pessoa" | "diretor";
   frase: string;
 };
+
+/**
+ * What the Diretor wrote for this clip, already checked (lib/styles/director.ts):
+ * one gesture per step, in the order they happen, and the small details of the
+ * product the clip must keep. Text in English, never re-translated.
+ */
+export type DirectorTimeline = { gestos: readonly string[]; detalhes: readonly string[] };
 
 export type VideoTimelineStep = { de: number; ate: number; gesto: string };
 
@@ -50,10 +58,15 @@ export type VideoRecipeAudit = {
   estilo: string;
   pecas: StylePiece[];
   linha_do_tempo: VideoTimelineStep[];
-  /** «casa» today; the Diretor of phase E3 is the other possible author. */
-  linha_do_tempo_origem: "casa";
+  /** Who wrote the gestures: the house recipe, or the Diretor for this product. */
+  linha_do_tempo_origem: "casa" | "diretor";
   /** Gestures left out because the text would not fit the model's ceiling. */
   gestos_cortados: number;
+  /**
+   * The Diretor answered, passed its checks, and the request with its timeline
+   * still did not fit the ceiling — so the house one went. Absent otherwise.
+   */
+  diretor_descartado?: "nao_coube";
 };
 
 export type ComposedVideoPrompt =
@@ -68,6 +81,8 @@ export type ComposeVideoInput = {
   withAudio: boolean;
   /** «Dizer algo a mais», already in English. Empty is the normal case. */
   extraEn: string;
+  /** The Diretor's timeline, when it answered and passed. Absent = the house's. */
+  director?: DirectorTimeline | null;
 };
 
 export function composeVideoPrompt(
@@ -113,6 +128,44 @@ export function composeVideoPrompt(
       : []),
   ];
 
+  // The Diretor first, when there is one: its gestures, at the same even pace,
+  // and its details as one more lock right after the product's. It is tried
+  // whole — a Diretor timeline cut short would be neither its own nor the house's.
+  const director = input.director ?? null;
+
+  if (director && director.gestos.length >= MIN_BEATS) {
+    const steps = evenly(director.gestos, durationSeconds);
+    const details = director.detalhes.map((detail) => detail.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const detailPiece: StylePiece[] =
+      details.length > 0
+        ? [
+            {
+              campo: "travas_de_detalhe",
+              chave: null,
+              origem: "diretor",
+              frase: catalogue.director.detailLock.replace("{details}", details.join("; ")),
+            },
+          ]
+        : [];
+    const withDetails = [after[0], ...detailPiece, ...after.slice(1)];
+    const text = render(before, steps, withDetails);
+
+    if (text.length <= VIDEO_PROMPT_LIMIT) {
+      return {
+        ok: true,
+        text,
+        audit: {
+          versao: catalogue.version,
+          estilo: choice.key,
+          pecas: [...before, ...withDetails],
+          linha_do_tempo: steps,
+          linha_do_tempo_origem: "diretor",
+          gestos_cortados: 0,
+        },
+      };
+    }
+  }
+
   const wanted = beatCount(durationSeconds, recipe.beats.length);
 
   // The gestures are what gives way when the text does not fit — never a lock.
@@ -120,13 +173,7 @@ export function composeVideoPrompt(
   // the product is the wrong product.
   for (let count = wanted; count >= MIN_BEATS; count -= 1) {
     const steps = timeline(recipe.beats, durationSeconds, count);
-    const text = closeSentences([
-      ...before.map((entry) => entry.frase),
-      `Movement timeline: ${steps
-        .map((step) => `${step.de}-${step.ate}s, ${step.gesto}`)
-        .join("; ")}`,
-      ...after.map((entry) => entry.frase),
-    ]);
+    const text = render(before, steps, after);
 
     if (text.length <= VIDEO_PROMPT_LIMIT) {
       return {
@@ -139,6 +186,9 @@ export function composeVideoPrompt(
           linha_do_tempo: steps,
           linha_do_tempo_origem: "casa",
           gestos_cortados: wanted - count,
+          ...(director && director.gestos.length >= MIN_BEATS
+            ? { diretor_descartado: "nao_coube" as const }
+            : {}),
         },
       };
     }
@@ -166,6 +216,44 @@ function aspectPhrase(aspectRatio: string | null): string {
 
 function beatCount(seconds: number, available: number): number {
   return Math.min(available, Math.max(MIN_BEATS, Math.round(seconds / SECONDS_PER_BEAT)));
+}
+
+/**
+ * The house timeline this clip would get — what the Diretor is shown as the
+ * pattern, and how many gestures it is asked for. The same function the composer
+ * uses, so the two cannot disagree on the count.
+ */
+export function houseTimeline(
+  choice: VideoStyleChoice,
+  durationSeconds: number,
+  catalogue: StyleCatalogue = STYLE_RECIPES,
+): VideoTimelineStep[] {
+  const beats = catalogue.styles[choice.key].video.beats;
+
+  return timeline(beats, durationSeconds, beatCount(durationSeconds, beats.length));
+}
+
+/** The gestures in their order, filling the clip from zero with no gap. */
+function evenly(gestures: readonly string[], seconds: number): VideoTimelineStep[] {
+  const count = gestures.length;
+
+  return gestures.map((gesto, index) => ({
+    de: Math.round((index * seconds) / count),
+    ate: Math.round(((index + 1) * seconds) / count),
+    gesto: gesto.replace(/\s+/g, " ").trim().replace(/\.$/, ""),
+  }));
+}
+
+function render(
+  before: readonly StylePiece[],
+  steps: readonly VideoTimelineStep[],
+  after: readonly StylePiece[],
+): string {
+  return closeSentences([
+    ...before.map((entry) => entry.frase),
+    `Movement timeline: ${steps.map((step) => `${step.de}-${step.ate}s, ${step.gesto}`).join("; ")}`,
+    ...after.map((entry) => entry.frase),
+  ]);
 }
 
 /**

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-15.1",
+  "version": "2026-12-15.2",
   "finishes": {
     "ugc": {
       "image": "Casual creator look, as if a friend had taken it with a recent phone: natural light, an ordinary real place, nothing staged, still sharp and realistic",
@@ -338,5 +338,14 @@
         ]
       }
     }
+  },
+  "director": {
+    "system": "You are the movement director of a short image-to-video clip that sells a product.\nYou see the first frame of the clip. Write what happens in it, gesture by gesture, so the clip shows off THIS product.\nThe clip: {opening}. It lasts {seconds} seconds.\nCamera: {camera}.\n{movement}.\nThe house timeline below is the pattern — the rhythm, the framing, the kind of gesture. Keep its spirit and make every gesture specific to the product in the image:\n{houseTimeline}\nRules:\n1. Write exactly {count} gestures, in the order they happen, each about {beat} seconds long. One gesture is one short clause in the present tense, 6 to 25 words, in English.\n2. Every gesture touches, moves or shows a part of the product you can SEE in the image — the sleeve, the strap, the cap, the buckle — named by what it looks like. Never invent a feature, a color or a material that is not visible.\n3. Start from the exact pose and place of the first frame. Only movements a real body can make in a few seconds. No new objects, no other people, no change of clothes, no cuts.\n4. Nobody speaks, and nothing is written on screen.\n{faceRule}\n5. List up to 3 small details of the product that the clip must keep intact (for example: the gold buckle on the left strap). An empty list when nothing small stands out.\nAnswer only with the JSON object.",
+    "faceRule": "The face is never in frame: never mention the face, eyes, mouth, lips, smile, head or looking at the camera.",
+    "faceShownRule": "The face may be in frame, but the gestures are about the product, not about expressions.",
+    "user": "The product, as described by the person who uploaded it: {product}\nExtra direction from the person, to be respected: {extra}\nWrite the {count} gestures and the details.",
+    "noProduct": "not described — read it from the image",
+    "noExtra": "none",
+    "detailLock": "These details stay exactly as in the first frame: {details}"
   }
 }

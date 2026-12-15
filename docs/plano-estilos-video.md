@@ -345,7 +345,7 @@ falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é co
 | E0 | ✅ **15/12** — o catálogo (11 estilos, receita `2026-12-15.1`) e o compositor; 30 de 30 |
 | E1 | ✅ **15/12** — o Estilo no Gerar Vídeo; a ação inteira sem rede, 21 de 21 |
 | E2 | ✅ **15/12** — o Estilo no Gerar Imagem, o Provador e o estilo no fio; 43 de 43, e os blocos desenhados, 20 de 20. **Tela conferida no Chrome em 15/12** (das três), sem clicar em Gerar |
-| E3 | — |
+| E3 | ✅ **15/12** — o Diretor e o conserto do fio; sem rede 52 de 52 (5 estragos de propósito, todos acusados), o fio 6 de 6; **a qualidade medida com o modelo de verdade: 30 chamadas, R$ 0,14 conhecidos**. Sem tela nova |
 | E4 | — |
 | E5 | — do dono |
 | E6 | — metade do dono |
@@ -381,3 +381,57 @@ aqui que se mexe — e mexer na regra 11 é decisão do dono.
 
 **Ainda sem estilo:** o Roteiro e a Máquina (E7). `unboxing`, `faceless` e `faceless_top_down` ainda não estão na
 lista de formatos do Roteiro.
+
+### O que a E3 fez (15/12/2026, 0 ⚡ na carteira)
+
+**O caminho.** No clique de Gerar Vídeo **com estilo**, depois da tradução e antes da linha `queued`, a ação
+(`video-generate.ts`) chama o Diretor (`src/lib/styles/director.ts`): uma ida ao modelo de texto do catálogo — o
+padrão de `text_gen`, hoje o **Gemini 3.7 Flash** — pelo adaptador de texto, que passou a levar **imagem**, **teto
+de tempo** e **nível de pensamento** (`TextGenerationInput`). Ele recebe o quadro de partida, **o texto do produto
+lido da geração que fez a imagem** (o `descricao_en` da F2 — o navegador não manda texto de produto), a linha da casa
+como molde e as regras do estilo; devolve **um gesto por passo** (o mesmo número da linha da casa) e **até 3 detalhes**
+que viram uma trava logo depois da trava do produto. **As instruções dele são dado**, no `style-recipes.json`
+(`director`, receita `2026-12-15.2`).
+
+**A conferência, antes de usar** (`checkDirectorAnswer`, função pura): a contagem certa; 4 a 32 palavras por gesto;
+nenhum repetido; **nenhuma fala nem texto na tela**; **nenhum corte**; **num estilo sem rosto, nada que traga o rosto**
+(rosto, olhos, boca, sorriso, cabeça, olhar para a câmera); e, quando o card do produto nomeia cores, **nenhum gesto
+com outra cor**. O que não passa vira a linha da casa.
+
+**Nunca portão.** Tudo cai na linha da casa, e o motivo fica gravado em `structure.diretor`: sem modelo, sem chave,
+**demorou**, recusou, erro, resposta inválida, fala, rosto, corte, atributo, **sem saldo** (o Diretor nem é chamado se o
+vídeo vai ser recusado), **sem tempo** e, no compositor, **não coube** no teto de 2.500 caracteres. O pedido que **não
+cabe nem com a linha da casa** é recusado **antes** do Diretor. Sempre **uma** submissão, o mesmo preço, **nenhum
+lançamento**; o custo real da ida (centavos nossos) fica gravado ao lado.
+
+**O teto de tempo — o achado da medida.** O primeiro teto, 15 s, cortou **15 de 16** idas reais. A imagem reduzida
+para o Diretor (1024 px, JPEG — o vídeo segue recebendo a imagem inteira) e o pensamento desligado **não mudaram o
+tempo**: 20 a 21 s com ~140 tokens de saída. É o tempo do modelo — o achado 5 do ESTADO já dizia «16 a 20 s» para o
+mesmo Flash na leitura de produto. **Agora o teto é o que sobra do relógio do clique**: até **30 s**, guardando 25 s
+para o envio à fal (o teto dele é 20 s) dentro dos 60 da rota; com menos de 5 s sobrando, o Diretor não é chamado.
+**E o corte do próprio SDK não serve de garantia:** com um fetch que nunca responde, ele chegou com 5 e 15 s e **não
+chegou com 20 s ou mais**; um sinal nosso em `fetchOptions` nem chegou ao pedido — a causa não foi achada. **Quem
+garante o teto é a corrida contra o relógio no Diretor** (teto + 2 s), provada aos 32,1 s com o Google pendurado.
+
+**A medida, com o modelo de verdade** (`scratchpad\evidencias\estilos-e3\qualidade-e3-r3.md`; as rodadas
+anteriores e o diagnóstico ao lado). 30 chamadas, as do plano: 11 com o teto de 15 s, 5 com a imagem reduzida, 2 de
+diagnóstico e **12 com o teto de 30 s — 9 passaram, 2 passaram do tempo, 1 barrada pela cor**. Mediana **15,5 s**;
+custo **~1 ¢ por ida** (1.329 tokens de entrada, 109 de saída, 0 de pensamento); **R$ 0,14 conhecidos** — as 17 idas
+cortadas não trazem a conta de tokens, e o Google pode tê-las cobrado (≈ 1 ¢ cada, até ~R$ 0,17 a mais). **A qualidade é a que a frente
+pediu:** na blusa azul-marinho, «desembrulha o papel de seda», «levanta pelos ombros e pelas mangas bufantes»,
+«alisa a gola redonda»; no liquidificador, «bate nas marcas de medida do copo», «apoia a mão na base de aço»; os
+detalhes travados são de verdade («a etiqueta branca na gola», «a tampa preta com a tampinha transparente»).
+**Dois ajustes nasceram da leitura:** a conferência de cor olha **só os gestos** (barrou «a etiqueta branca» de uma
+blusa azul — verdade, e pequena), e a trava dos detalhes diz **«estes detalhes»**, não «do produto» — o Diretor
+também trava tatuagem e brinco, que ajudam a manter a pessoa.
+
+**O conserto do fio** (aberto na E2): ligar uma imagem nova num Gerar Vídeo tira o fio da anterior — antes ficavam os
+dois, e cortar o novo deixava o antigo à vista. O fio de outro bloco, e o da ficha de cena, não são tocados; a troca
+avisa a trava de gravação (`removeuArestaNestaSessao`), para um fluxo antigo com dois fios não ter a gravação
+recusada. Vermelho→verde contra o store de ontem, 6 de 6.
+
+**O que custa para quem usa:** o clique de vídeo **com estilo** espera o Diretor — **~15 s a mais**, até 30 s — antes
+de entrar na fila. O navegador não tem limite de tempo nesse pedido, e o servidor tem 60 s. **Sem estilo, nada
+muda** (a prova da E1 segue byte a byte), e **a Máquina não manda estilo** — o Diretor não entra no lote.
+
+**O que estas provas não dizem:** se o vídeo sai melhor com os gestos do Diretor. Isso é a E5.

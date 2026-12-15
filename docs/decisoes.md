@@ -8573,3 +8573,23 @@ como cena dirigida, mesmo sem texto: o traje canônico não entra, porque no Pro
 
 **O que estas provas não dizem:** se a imagem sai boa. Tudo foi provado sem rede — o texto certo, no lugar certo, pelo
 preço certo. Quem responde pela qualidade é a E5, com um vídeo que o dono vai usar.
+
+---
+
+## 15/12/2026 — O Diretor (E3): ajudante com relógio, e o teto que o SDK não garante
+
+- **O Diretor lê o quadro de partida e o texto do produto, e escreve um gesto por passo**, mais até 3 detalhes que
+  viram trava. Passa pelo adaptador de texto (invariante 2), que ganhou **imagem, teto e pensamento** — campos
+  opcionais: o Roteiro chama como sempre. **As instruções são dado**, no catálogo de receitas, com versão.
+- **O texto do produto vem do banco, não do navegador:** da geração que fez a imagem (o `descricao_en` da F2). O
+  navegador não tem como mandar um texto de produto falso.
+- **Nunca portão, nunca dinheiro.** Toda falha vira a linha da casa, com o motivo gravado. Nenhum lançamento; o custo
+  real da ida (≈ 1 ¢) fica gravado como nosso. **Não chama** quando o vídeo vai ser recusado — sem saldo, ou texto que
+  não cabe —, porque gastar com um vídeo que não sai é gastar à toa.
+- **O teto é o relógio do clique, até 30 s.** Medido: 15 s cortava 15 de 16 idas reais; reduzir a imagem e desligar o
+  pensamento não mudou o tempo (20 s) — é o modelo. O teto guarda 25 s para a fal dentro dos 60 da rota.
+- **O corte do SDK do Google não é garantia** (medido: não dispara com 20 s ou mais; causa não achada). A garantia é a
+  corrida contra o relógio no Diretor. *Por que importa além daqui:* qualquer chamada do adaptador de texto com teto
+  longo tem o mesmo buraco.
+- **A conferência de cor olha só os gestos.** Detalhe pequeno pode ter outra cor (a etiqueta branca da blusa azul).
+- **O fio de imagem do Gerar Vídeo é um só:** ligar uma imagem nova tira a anterior.

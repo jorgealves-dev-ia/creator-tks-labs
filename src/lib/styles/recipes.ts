@@ -76,6 +76,32 @@ const styleSchema = z.object({
   }),
 });
 
+/**
+ * A template the Diretor fills (phase E3): text with `{name}` slots, which may
+ * hold several lines and end in a full stop — it is an instruction, not a phrase
+ * of the request.
+ */
+const template = z.string().min(1);
+
+/**
+ * The Diretor's instructions — docs/plano-estilos-video.md §3.4. Data like the
+ * rest of the catalogue: improving the Diretor is editing these lines and raising
+ * the version, which every video records.
+ */
+const directorSchema = z.object({
+  system: template
+    .includes("{count}")
+    .includes("{houseTimeline}")
+    .includes("{faceRule}"),
+  faceRule: template,
+  faceShownRule: template,
+  user: template.includes("{product}").includes("{extra}"),
+  noProduct: template,
+  noExtra: template,
+  /** The lock the Diretor's details become in the video request — a phrase. */
+  detailLock: phrase.includes("{details}"),
+});
+
 const catalogueSchema = z.object({
   version: z.string().min(1),
   finishes: z.record(z.enum(FINISH_KEYS), z.object({ image: phrase, video: phrase })),
@@ -103,6 +129,7 @@ const catalogueSchema = z.object({
     sound: phrase,
   }),
   styles: z.record(z.enum(STYLE_KEYS), styleSchema),
+  director: directorSchema,
 });
 
 export type StyleCatalogue = z.infer<typeof catalogueSchema>;
