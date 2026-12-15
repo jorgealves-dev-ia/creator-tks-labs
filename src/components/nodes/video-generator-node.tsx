@@ -3,7 +3,9 @@
 import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useCallback, useEffect, useState } from "react";
 
+import { Collapsible } from "@/components/nodes/choice-controls";
 import { NodeHeader } from "@/components/nodes/node-header";
+import { VideoStylePanel } from "@/components/nodes/style-picker";
 import { useVideoCatalog } from "@/components/nodes/use-video-catalog";
 import { VideoConfig, videoChoiceSummary } from "@/components/nodes/video-config";
 import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
@@ -20,6 +22,7 @@ import {
 } from "@/lib/generation/video-contract";
 import { t } from "@/lib/i18n/pt-BR";
 import { useBalance } from "@/lib/sparks/balance-store";
+import { EXTRA_TEXT_MAX, readVideoStyle } from "@/lib/styles/menu";
 import { resolveVideoChoice } from "@/lib/video/video-options";
 
 const copy = t.videoNode;
@@ -93,6 +96,16 @@ export type VideoGeneratorNodeData = {
   sourceAssetId?: string | null;
   /** De qual card ele veio — para o bloco dizer a origem e o fio vivo achá-lo. */
   sourceNodeId?: string | null;
+  /**
+   * O estilo e os ajustes (15/12/2026) — chaves do catálogo, nunca frases. Lido
+   * sempre por `readVideoStyle`: um canvas salvo pode trazer qualquer coisa.
+   */
+  style?: unknown;
+  /**
+   * Quem escolheu: a imagem ligada ("image") ou a pessoa ("user"). Só o que veio
+   * da imagem é trocado quando a imagem troca — o que a pessoa marcou fica.
+   */
+  styleFrom?: "image" | "user" | null;
 };
 
 export type VideoGeneratorNodeType = Node<VideoGeneratorNodeData, "video-generator">;
@@ -148,6 +161,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
 
   const prompt = data.prompt ?? "";
   const sourceAssetId = data.sourceAssetId ?? null;
+  const style = readVideoStyle(data.style);
 
   // -------------------------------------------------------------------------
   // O catálogo decide o modelo, a duração e o preço — nesta ordem
@@ -249,6 +263,8 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
       resolution: option.resolution,
       withAudio: option.withAudio,
       aspectRatio,
+      // Nulo não viaja: sem estilo, o pedido é o de sempre, campo a campo.
+      ...(style ? { style } : {}),
     });
 
     setSubmitting(false);
@@ -374,6 +390,15 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             A pergunta
            -------------------------------------------------------------- */}
         <div className="min-w-0 flex-1 space-y-3 p-3">
+          {/* O estilo vem antes da configuração: é o que a pessoa sabe dizer. O
+              resto do bloco já nasce com uma resposta. */}
+          <VideoStylePanel
+            nodeId={id}
+            style={style}
+            fromImage={data.styleFrom === "image"}
+            onChange={(next) => updateNodeData(id, { style: next, styleFrom: "user" })}
+          />
+
           <section className="space-y-2">
             <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">
               {copy.configTitle}
@@ -430,19 +455,36 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             )}
           </section>
 
-          {/* ---------------------------------------------------------- */}
-          <label className="block">
-            <span className="mb-1 block text-[11px] text-ink-muted">{copy.promptLabel}</span>
-            <textarea
-              value={prompt}
-              onChange={(event) => updateNodeData(id, { prompt: event.target.value })}
-              placeholder={copy.promptPlaceholder}
-              rows={3}
-              maxLength={2000}
-              className="nodrag w-full resize-none rounded-lg border border-line bg-surface px-2 py-1.5
-                         text-xs text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
-            />
-          </label>
+          {/* ----------------------------------------------------------
+              O texto. Sem estilo, é a direção do clipe e fica à vista. Com
+              estilo, quem dirige é o estilo: o campo vira «Dizer algo a mais»,
+              recolhido, e vazio é o caso normal.
+             ---------------------------------------------------------- */}
+          {style ? (
+            <Collapsible
+              title={t.styles.extra}
+              note={prompt.trim() === "" ? t.styles.extraNote : t.styles.extraInUse}
+              startOpen={prompt.trim() !== ""}
+            >
+              <MotionText
+                value={prompt}
+                label={t.styles.extra}
+                placeholder={t.styles.extraVideoPlaceholder}
+                maxLength={EXTRA_TEXT_MAX}
+                onChange={(value) => updateNodeData(id, { prompt: value })}
+              />
+            </Collapsible>
+          ) : (
+            <label className="block">
+              <span className="mb-1 block text-[11px] text-ink-muted">{copy.promptLabel}</span>
+              <MotionText
+                value={prompt}
+                placeholder={copy.promptPlaceholder}
+                maxLength={2000}
+                onChange={(value) => updateNodeData(id, { prompt: value })}
+              />
+            </label>
+          )}
 
           {/* A recusa da menção é dita aqui, antes do clique — e o botão trava
               junto. Descobrir depois seria descobrir com o vídeo já pago. */}
@@ -619,6 +661,35 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
         className="!size-2.5 !border-2 !border-canvas !bg-accent"
       />
     </div>
+  );
+}
+
+/** O campo de texto do clipe — o mesmo, à vista ou recolhido. */
+function MotionText({
+  value,
+  label,
+  placeholder,
+  maxLength,
+  onChange,
+}: {
+  value: string;
+  /** Só quando não há um `<label>` em volta. */
+  label?: string;
+  placeholder: string;
+  maxLength: number;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <textarea
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      aria-label={label}
+      placeholder={placeholder}
+      rows={3}
+      maxLength={maxLength}
+      className="nodrag w-full resize-none rounded-lg border border-line bg-surface px-2 py-1.5
+                 text-xs text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+    />
   );
 }
 

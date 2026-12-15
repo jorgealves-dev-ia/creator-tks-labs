@@ -20,6 +20,12 @@ import {
   type ReferenceRole,
 } from "@/lib/generation/references";
 import { compilePrompt, type CenaPadraoKey, type CompiledPrompt } from "@/lib/prompt/compile";
+import {
+  composeImageRecipe,
+  hiddenFaceAnchor,
+  type ImageRecipeAudit,
+} from "@/lib/styles/compose-image";
+import { STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
 
 /**
  * The canvas compilation — §6 of docs/nodes-geracao.md.
@@ -53,6 +59,12 @@ import { compilePrompt, type CenaPadraoKey, type CompiledPrompt } from "@/lib/pr
  * "show me her, as she is" — so the outfit and the default scene do come in, and
  * the interface says so before the click, because a canonical outfit nobody
  * expected is a surprise that costs Sparks.
+ *
+ * **And a chosen style is a director too** (decision of 15/12/2026, invariant 13).
+ * «Provador», marked with no text at all, says where the camera is, where she is
+ * and what she is doing — so the sheet's scene and the canonical outfit stand down
+ * exactly as they do for a written scene. What makes a scene directed is that
+ * somebody directed it, by a sentence or by a choice.
  *
  * Style never stands down either way (compilation rule 11). The node chooses
  * *which* style; nothing may leave a generation without one.
@@ -145,6 +157,11 @@ export type BuildCanvasPromptOptions = {
    * that way is not, and only one of these two records can explain it.
    */
   referenciasSilenciadas?: readonly string[];
+  /**
+   * The content style and its adjustments — keys, already validated. Absent or
+   * null is the request of always, byte for byte.
+   */
+  estiloDeConteudo?: ImageStyleChoice | null;
 };
 
 // ---------------------------------------------------------------------------
@@ -271,8 +288,14 @@ export type CanvasPromptStructure = {
    */
   referencias_mudas: { quantidade: number; asset_ids: string[] } | null;
   restricoes: string[];
-  /** Which half of the director rule ran. Recorded, never inferred later. */
-  regra_diretor: "prompt_dirige" | "padroes_da_personagem";
+  /**
+   * Which half of the director rule ran. Recorded, never inferred later.
+   * `estilo_dirige` is a chosen style with no sentence; a sentence beside a style
+   * reads as `prompt_dirige`, and `receita` says what the style contributed.
+   */
+  regra_diretor: "prompt_dirige" | "estilo_dirige" | "padroes_da_personagem";
+  /** What the content style said, piece by piece. Absent without a style. */
+  receita?: ImageRecipeAudit;
   /**
    * The camera-angle option that was chosen and did **not** enter, because a
    * Pose input was attached and an image of a viewpoint outranks a word for one.
@@ -374,8 +397,12 @@ export function buildCanvasPrompt({
   expressaoKey,
   referencias,
   referenciasSilenciadas,
+  estiloDeConteudo = null,
 }: BuildCanvasPromptOptions): CanvasPrompt {
-  const directed = cenaPt.trim() !== "";
+  const hasSceneText = cenaPt.trim() !== "";
+  const directed = hasSceneText || estiloDeConteudo !== null;
+  /** The style keeps the face out of the frame: nothing may ask for one. */
+  const hidesFace = estiloDeConteudo !== null && !STYLE_MENU[estiloDeConteudo.key].showsFace;
 
   // Rule 11's hierarchy, resolved once and recorded: the node decides which
   // style, the character supplies the default, and the dictionary guarantees
@@ -416,9 +443,14 @@ export function buildCanvasPrompt({
    */
   const poseInput = referencias.some((reference) => reference.papel === "pose");
 
-  const angulo = poseInput ? null : sceneAdjustment("angulo_camera", ANGULO_CAMERA, anguloKey);
+  // A content style is on the same axis: its framing says where the camera is, so
+  // the old angle selector stands down for it too, and for the same reason.
+  const angulo =
+    poseInput || estiloDeConteudo
+      ? null
+      : sceneAdjustment("angulo_camera", ANGULO_CAMERA, anguloKey);
   const iluminacao = sceneAdjustment("iluminacao", ILUMINACAO, iluminacaoKey);
-  const expressao = sceneAdjustment("expressao", EXPRESSAO, expressaoKey);
+  const expressao = hidesFace ? null : sceneAdjustment("expressao", EXPRESSAO, expressaoKey);
 
   // Fixed order — camera, then light, then face: the order a scene is read in.
   const ajustes = [angulo, iluminacao, expressao].filter(
@@ -519,6 +551,45 @@ export function buildCanvasPrompt({
     };
   });
 
+  // The content style, composed once the positions exist: its product sentence
+  // points at them. One entry per product — three photos of a dress are one dress.
+  const productPositions: number[][] = [];
+  const seenProducts = new Set<string>();
+
+  referencias.forEach((reference, index) => {
+    if (reference.kind !== "produto" && reference.kind !== "roupa") return;
+
+    const grupoId = reference.grupoId ?? null;
+
+    if (grupoId) {
+      if (seenProducts.has(grupoId)) return;
+      seenProducts.add(grupoId);
+    }
+
+    productPositions.push(
+      grupoId ? (positionsByGroup.get(grupoId) ?? []) : [firstAttached + index],
+    );
+  });
+
+  const receita = estiloDeConteudo
+    ? composeImageRecipe({
+        choice: estiloDeConteudo,
+        hasSceneText,
+        hasIdentity:
+          personagem !== null || referencias.some((reference) => reference.papel === "folha"),
+        hasCharacter: personagem !== null,
+        poseHeard: poseInput,
+        scenarioHeard: referencias.some((reference) => reference.kind === "cenario"),
+        visualKey: estilo.chave,
+        productPositions,
+      })
+    : null;
+
+  // Recorded beside the other pauses: chosen, and deliberately not sent.
+  if (receita && hidesFace && findOption(EXPRESSAO, expressaoKey)) {
+    receita.em_pausa.push("expressao");
+  }
+
   // The pronoun the sheet itself settles on, read exactly as the compiler reads
   // it — "their" when the gender is not decided, which is the honest neutral.
   const generoKey = personagem?.sheet.dna_visual.genero_apresentacao.valor ?? null;
@@ -541,14 +612,14 @@ export function buildCanvasPrompt({
         }
       : null,
     identidade: compiled?.structure.identidade ?? [],
-    ancora: hasAnchorImage ? [...ANCHOR_INSTRUCTIONS] : [],
+    ancora: !hasAnchorImage ? [] : hidesFace ? [hiddenFaceAnchor()] : [...ANCHOR_INSTRUCTIONS],
     // The director rule, in the only two lines that enforce it.
     traje_canonico: directed ? null : (compiled?.structure.traje_canonico ?? null),
     cena_padrao: directed ? [] : (compiled?.structure.cena_padrao ?? []),
-    cena_usuario: directed ? { pt: cenaPt.trim(), en: cenaEn.trim() } : null,
+    cena_usuario: hasSceneText ? { pt: cenaPt.trim(), en: cenaEn.trim() } : null,
     // Only meaningful beside a scene — an empty prompt spends the mention on
     // the character's own defaults, where no subject was ever substituted.
-    mencao_sujeito: directed ? (mencaoSujeito ?? null) : null,
+    mencao_sujeito: hasSceneText ? (mencaoSujeito ?? null) : null,
     ajustes_cena: ajustes,
     referencias: directives,
     referencias_mudas:
@@ -559,8 +630,14 @@ export function buildCanvasPrompt({
           }
         : null,
     restricoes: compiled?.structure.restricoes ?? [],
-    regra_diretor: directed ? "prompt_dirige" : "padroes_da_personagem",
-    angulo_em_pausa: poseInput ? (findOption(ANGULO_CAMERA, anguloKey)?.key ?? null) : null,
+    regra_diretor: hasSceneText
+      ? "prompt_dirige"
+      : estiloDeConteudo
+        ? "estilo_dirige"
+        : "padroes_da_personagem",
+    angulo_em_pausa:
+      poseInput || estiloDeConteudo ? (findOption(ANGULO_CAMERA, anguloKey)?.key ?? null) : null,
+    ...(receita ? { receita } : {}),
   };
 
   return {
@@ -579,6 +656,10 @@ export function buildCanvasPrompt({
  * is no user's — then the node's scene adjustments, then what to do with each
  * attached image, and restrictions last, always (rule 5).
  *
+ * A content style frames the picture right before the person's own words — so the
+ * words, coming after, win — and speaks about the products right after the
+ * references that introduce them, its locks closing just before the restrictions.
+ *
  * Every part is normalised without a full stop and the sentence is closed once at
  * the end, so a missing block can never leave ".." behind.
  */
@@ -593,6 +674,7 @@ function renderText(structure: CanvasPromptStructure): string {
     ...structure.ancora,
     structure.traje_canonico ?? "",
     structure.cena_padrao.join(", "),
+    ...(structure.receita?.quadro.map((piece) => piece.frase) ?? []),
     structure.cena_usuario?.en ?? "",
     // The node's adjustments, right after the scene they adjust.
     ...structure.ajustes_cena.map((adjustment) => adjustment.frase),
@@ -613,6 +695,8 @@ function renderText(structure: CanvasPromptStructure): string {
         Boolean,
       ),
     ),
+    structure.receita?.produto ?? "",
+    ...(structure.receita?.travas ?? []),
     ...structure.restricoes,
   ]
     .map((sentence) => sentence.trim().replace(/\.$/, ""))

@@ -5,6 +5,7 @@ import { Studio } from "@/components/canvas/studio";
 import { parseGraph, type CanvasGraph } from "@/lib/canvas/graph";
 import { loadCharacters, loadProjectCharacterIds } from "@/lib/entities/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isPlatformOwner } from "@/lib/system-map/owner";
 
 const EMPTY_GRAPH: CanvasGraph = { nodes: [], edges: [] };
 
@@ -61,7 +62,7 @@ export default async function StudioPage(props: PageProps<"/studio">) {
     redirect("/");
   }
 
-  const [projectResult, walletResult, characters] = await Promise.all([
+  const [projectResult, walletResult, characters, isOwner] = await Promise.all([
     supabase
       .from("projects")
       .select("id, name, status, flow_status")
@@ -77,6 +78,8 @@ export default async function StudioPage(props: PageProps<"/studio">) {
     // Todas as personagens do usuário, e não as deste cliente: a personagem é
     // dele, e o vínculo com o cliente vem logo abaixo, em separado.
     loadCharacters(userId),
+    // Só a conta dona abre o pedido montado de uma geração (15/12/2026).
+    isPlatformOwner(supabase, userId),
   ]);
 
   const activeProject = projectResult.data;
@@ -135,6 +138,7 @@ export default async function StudioPage(props: PageProps<"/studio">) {
       balanceCents={walletResult.data?.balance_cents ?? 0}
       characters={characters}
       linkedCharacterIds={linkedCharacterIds}
+      isOwner={isOwner}
     />
   );
 }

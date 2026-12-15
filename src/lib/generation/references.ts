@@ -117,7 +117,7 @@ export function findReferenceKind(key: string | null): ReferenceKindOption | nul
  * can name one picture or five with the same sentence — and so that a single
  * image still produces exactly the text it always produced.
  */
-function positionPhrase(positions: readonly number[]): string {
+export function positionPhrase(positions: readonly number[]): string {
   if (positions.length <= 1) return `image ${positions[0] ?? 1}`;
   if (positions.length === 2) return `images ${positions[0]} and ${positions[1]}`;
 

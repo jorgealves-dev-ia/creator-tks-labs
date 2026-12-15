@@ -2,8 +2,9 @@
 
 import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { Collapsible } from "@/components/nodes/choice-controls";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { PromptField } from "@/components/nodes/prompt-field";
 import { ReferenceStrip, type ReferenceEntry } from "@/components/nodes/reference-strip";
@@ -13,6 +14,12 @@ import {
   ResultGrid,
   type ResultBoxState,
 } from "@/components/nodes/result-grid";
+import {
+  CharacterSelect,
+  ImageStyleAdjustments,
+  StyleSelect,
+  withImageStyleKey,
+} from "@/components/nodes/style-picker";
 import { useImageCatalog } from "@/components/nodes/use-image-catalog";
 import { defaultModelId, findModel, ModelSelect } from "@/components/ui/model-select";
 import {
@@ -53,6 +60,12 @@ import {
 } from "@/lib/generation/queue";
 import { t } from "@/lib/i18n/pt-BR";
 import { useBalance } from "@/lib/sparks/balance-store";
+import {
+  imageStyleSummary,
+  isPhotographicVisual,
+  readImageStyle,
+  STYLE_MENU,
+} from "@/lib/styles/menu";
 
 /**
  * "Gerar Imagem" — the block where the `@` is finally spent (decision N1).
@@ -84,6 +97,11 @@ export type GeneratorNodeData = {
   anguloKey?: string | null;
   iluminacaoKey?: string | null;
   expressaoKey?: string | null;
+  /**
+   * The content style and its adjustments (15/12/2026) — keys of the catalogue,
+   * never phrases. Always read through `readImageStyle`.
+   */
+  style?: unknown;
   /** How many images one click asks for, 1 to 4. Absent means one. */
   quantity?: number;
   /** The images attached to this block, in the order they will be numbered. */
@@ -241,10 +259,16 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const anguloKey = data.anguloKey ?? null;
   const iluminacaoKey = data.iluminacaoKey ?? null;
   const expressaoKey = data.expressaoKey ?? null;
+  const style = readImageStyle(data.style);
+  const styleEntry = style ? STYLE_MENU[style.key] : null;
+  /** A face kept out of the frame has no expression to ask about. */
+  const asksExpression = styleEntry?.showsFace ?? true;
 
-  const activeAdjustments = [anguloKey, iluminacaoKey, expressaoKey].filter(
-    (key) => key !== null,
-  ).length;
+  const activeAdjustments = [
+    ...(style ? [style.angle, style.scenario, style.body, style.finish] : [anguloKey]),
+    iluminacaoKey,
+    asksExpression ? expressaoKey : null,
+  ].filter((key) => key !== null).length;
 
   // Initial state only: a block reopened with a saved adjustment shows it
   // without a click, the same way a field with details already open does.
@@ -305,6 +329,24 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
    */
   const anglePaused =
     referencesEnabled && references.some((reference) => reference.papel === "pose");
+
+  /**
+   * What the style needs to know about the wires — the same questions the
+   * compiler asks, over the same data, so the block never offers an adjustment
+   * the request is going to leave out.
+   */
+  const heard = referencesEnabled ? references : [];
+  const styleContext = {
+    poseHeard: anglePaused,
+    scenarioHeard: heard.some((reference) => reference.kind === "cenario"),
+    hasIdentity:
+      mentions.length > 0 || heard.some((reference) => reference.papel === "folha"),
+    visualKey: estiloKey ?? inheritedStyle.key,
+  };
+  const isProduct = (reference: ReferenceEntry) =>
+    reference.kind === "produto" || reference.kind === "roupa";
+  const productMuted = !referencesEnabled && references.some(isProduct);
+  const productMissing = styleEntry?.needsProduct === true && !references.some(isProduct);
 
   // The ceiling belongs to the model, and the character's own sheet occupies one
   // of its places — so the number the strip shows is the number the server will
@@ -470,6 +512,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
       expressaoKey,
       references,
       referencesEnabled,
+      // Null does not travel: without a style, the request is the one of always.
+      ...(style ? { style } : {}),
     };
 
     // Tudo ou nada: a fila recusa o clique inteiro quando ele não cabe, e o
@@ -512,6 +556,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
         handle: card?.handle ?? null,
         versionNumber: card?.versionNumber ?? null,
         aspectRatio: card?.aspectRatio ?? null,
+        // O estilo viaja com a imagem: ligada a um Gerar Vídeo, ela o entrega.
+        ...(card?.style ? { style: card.style } : {}),
       },
     });
 
@@ -536,7 +582,10 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   }
 
   const emptyScene = scene === "";
-  const nothingToDo = emptyScene && !mentions.length;
+  // A style over a connected product is a whole picture with nothing typed — the
+  // same rule the server applies, said before the click.
+  const nothingToDo = emptyScene && !mentions.length && !(style && heard.length > 0);
+  const nothingToDoHint = style ? t.styles.emptyRequest : copy.node.emptyPromptAlone;
 
   /**
    * A coluna de resultados: o que está vivo, e depois o que o banco guarda.
@@ -687,6 +736,26 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
       */}
       <div className="flex gap-3 p-3">
         <div className="min-w-0 flex-1">
+          {/* ── Estilo e personagem ───────────────────────────────────────
+
+              Antes da configuração, porque são as duas coisas que qualquer pessoa
+              sabe dizer: que tipo de imagem, e quem aparece nela. O resto do
+              bloco já nasce com uma resposta. */}
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <StyleSelect
+              id={`content-style-${id}`}
+              value={style?.key ?? null}
+              onChange={(key) => updateNodeData(id, { style: withImageStyleKey(style, key) })}
+            />
+            <CharacterSelect
+              id={`character-${id}`}
+              prompt={prompt}
+              // Um prompt regido por uma ficha tem dono, e não é esta lista.
+              disabled={governing !== null}
+              onChange={(next) => updateNodeData(id, { prompt: next })}
+            />
+          </div>
+
           {/* ── Configuração ─────────────────────────────────────────────── */}
           <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-faint">
             {copy.node.configTitle}
@@ -857,53 +926,65 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               >
                 <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
               </svg>
-              {copy.node.sceneAdjustments}
+              {style ? t.styles.adjustments : copy.node.sceneAdjustments}
               <span className="font-normal text-ink-faint">
                 {" · "}
                 {!adjustmentsOpen && activeAdjustments > 0
                   ? `${activeAdjustments} ${copy.node.sceneAdjustmentsCountSuffix}`
-                  : copy.node.sceneAdjustmentsOptional}
+                  : style
+                    ? t.styles.adjustmentsNote
+                    : copy.node.sceneAdjustmentsOptional}
               </span>
             </button>
 
             {adjustmentsOpen ? (
               <div className="mt-2 grid grid-cols-2 gap-2">
-                <div className="col-span-2">
-                  <label
-                    htmlFor={`angle-${id}`}
-                    className="mb-1 block text-[11px] font-medium text-ink-muted"
-                  >
-                    {copy.node.cameraAngleLabel}
-                    {anglePaused ? (
-                      <span className="font-normal text-warning">
-                        {" · "}
-                        {copy.node.anglePaused}
-                      </span>
-                    ) : null}
-                  </label>
-                  <select
-                    id={`angle-${id}`}
-                    value={anguloKey ?? ""}
-                    // Two controls over one axis, and the image outranks the
-                    // word. The selector says so instead of being quietly
-                    // ignored — see buildCanvasPrompt for the rule.
-                    disabled={anglePaused}
-                    title={anglePaused ? copy.node.anglePausedHint : undefined}
-                    onChange={(event) =>
-                      updateNodeData(id, {
-                        anguloKey: event.target.value === "" ? null : event.target.value,
-                      })
-                    }
-                    className={SELECT_CLASS}
-                  >
-                    <option value="">{copy.node.adjustmentAuto}</option>
-                    {ANGULO_CAMERA.map((option) => (
-                      <option key={option.key} value={option.key}>
-                        {option.pt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {style ? (
+                  <div className="col-span-2 space-y-2.5">
+                    <ImageStyleAdjustments
+                      style={style}
+                      context={styleContext}
+                      onChange={(next) => updateNodeData(id, { style: next })}
+                    />
+                  </div>
+                ) : (
+                  <div className="col-span-2">
+                    <label
+                      htmlFor={`angle-${id}`}
+                      className="mb-1 block text-[11px] font-medium text-ink-muted"
+                    >
+                      {copy.node.cameraAngleLabel}
+                      {anglePaused ? (
+                        <span className="font-normal text-warning">
+                          {" · "}
+                          {copy.node.anglePaused}
+                        </span>
+                      ) : null}
+                    </label>
+                    <select
+                      id={`angle-${id}`}
+                      value={anguloKey ?? ""}
+                      // Two controls over one axis, and the image outranks the
+                      // word. The selector says so instead of being quietly
+                      // ignored — see buildCanvasPrompt for the rule.
+                      disabled={anglePaused}
+                      title={anglePaused ? copy.node.anglePausedHint : undefined}
+                      onChange={(event) =>
+                        updateNodeData(id, {
+                          anguloKey: event.target.value === "" ? null : event.target.value,
+                        })
+                      }
+                      className={SELECT_CLASS}
+                    >
+                      <option value="">{copy.node.adjustmentAuto}</option>
+                      {ANGULO_CAMERA.map((option) => (
+                        <option key={option.key} value={option.key}>
+                          {option.pt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div>
                   <label
@@ -931,36 +1012,56 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                   </select>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor={`expression-${id}`}
-                    className="mb-1 block text-[11px] font-medium text-ink-muted"
-                  >
-                    {copy.node.expressionLabel}
-                  </label>
-                  <select
-                    id={`expression-${id}`}
-                    value={expressaoKey ?? ""}
-                    onChange={(event) =>
-                      updateNodeData(id, {
-                        expressaoKey: event.target.value === "" ? null : event.target.value,
-                      })
-                    }
-                    className={SELECT_CLASS}
-                  >
-                    <option value="">{copy.node.adjustmentAuto}</option>
-                    {EXPRESSAO.map((option) => (
-                      <option key={option.key} value={option.key}>
-                        {option.pt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {asksExpression ? (
+                  <div>
+                    <label
+                      htmlFor={`expression-${id}`}
+                      className="mb-1 block text-[11px] font-medium text-ink-muted"
+                    >
+                      {copy.node.expressionLabel}
+                    </label>
+                    <select
+                      id={`expression-${id}`}
+                      value={expressaoKey ?? ""}
+                      onChange={(event) =>
+                        updateNodeData(id, {
+                          expressaoKey: event.target.value === "" ? null : event.target.value,
+                        })
+                      }
+                      className={SELECT_CLASS}
+                    >
+                      <option value="">{copy.node.adjustmentAuto}</option>
+                      {EXPRESSAO.map((option) => (
+                        <option key={option.key} value={option.key}>
+                          {option.pt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
 
-                <p className="col-span-2 text-[10px] leading-relaxed text-ink-faint">
-                  {copy.node.sceneAdjustmentsHint}
-                </p>
+                {style ? null : (
+                  <p className="col-span-2 text-[10px] leading-relaxed text-ink-faint">
+                    {copy.node.sceneAdjustmentsHint}
+                  </p>
+                )}
               </div>
+            ) : null}
+
+            {/* O que está marcado, numa linha — é tudo que se lê do pedido. */}
+            {style ? (
+              <p className="mt-1.5 text-[10px] leading-snug text-ink-muted" data-style-summary>
+                {/* Só o que vai entrar: um ajuste em pausa não aparece como escolhido. */}
+                {imageStyleSummary(
+                  {
+                    ...style,
+                    angle: styleContext.poseHeard ? null : style.angle,
+                    scenario: styleContext.scenarioHeard ? null : style.scenario,
+                    body: styleContext.hasIdentity ? null : style.body,
+                  },
+                  { finish: isPhotographicVisual(styleContext.visualKey) },
+                )}
+              </p>
             ) : null}
           </div>
 
@@ -991,29 +1092,53 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             </p>
           ) : null}
 
-          {/* ── Prompt principal ─────────────────────────────────────────── */}
-          <label
+          {/* O que o estilo precisa e ainda não tem — dito ao lado da faixa onde se
+              conserta, e antes do clique. A chave continua nascendo desligada
+              (invariante 12); com um produto ligado a um estilo, ligá-la é UM toque
+              aqui, em vez de uma imagem paga sem o produto. */}
+          {style && productMuted ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
+              {t.styles.productMuted}{" "}
+              <button
+                type="button"
+                onClick={() => updateNodeData(id, { referencesEnabled: true })}
+                className="nodrag font-medium underline underline-offset-2 hover:text-ink"
+              >
+                {t.styles.productUnmute}
+              </button>
+            </p>
+          ) : style && productMissing ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
+              {t.styles.needsProduct(STYLE_MENU[style.key].pt)}
+            </p>
+          ) : null}
+
+          {/* ── Prompt principal ───────────────────────────────────────────
+
+              Com um estilo marcado, quem dirige é ele: o campo vira «Dizer algo a
+              mais» e nasce recolhido. Um prompt regido por uma ficha fica sempre à
+              vista — ele tem dono, e esconder isso seria esconder a ficha. */}
+          <PromptShell
+            collapsed={style !== null && governing === null}
+            inUse={!emptyScene}
             htmlFor={`prompt-${id}`}
-            className="mb-1 mt-3 block text-[11px] font-medium text-ink-muted"
           >
-            {copy.node.promptLabel}
-          </label>
+            <PromptField
+              id={`prompt-${id}`}
+              value={prompt}
+              onChange={(value) => updateNodeData(id, { prompt: value })}
+              /*
+                Travado enquanto a ficha rege.
 
-          <PromptField
-            id={`prompt-${id}`}
-            value={prompt}
-            onChange={(value) => updateNodeData(id, { prompt: value })}
-            /*
-              Travado enquanto a ficha rege.
-
-              Deixá-lo editável daria ao produto as duas coisas ao mesmo tempo: um
-              gesto de assumir o prompt **e** um jeito de perder o que se escreveu
-              sem nunca ter usado, porque a próxima edição da ficha passaria por
-              cima. Um campo travado com o destravador ao lado ensina o gesto na
-              primeira vez que alguém tenta digitar.
-            */
-            readOnly={governing !== null}
-          />
+                Deixá-lo editável daria ao produto as duas coisas ao mesmo tempo: um
+                gesto de assumir o prompt **e** um jeito de perder o que se escreveu
+                sem nunca ter usado, porque a próxima edição da ficha passaria por
+                cima. Um campo travado com o destravador ao lado ensina o gesto na
+                primeira vez que alguém tenta digitar.
+              */
+              readOnly={governing !== null}
+            />
+          </PromptShell>
 
           {/* ── A ficha que rege este bloco, e como tomar o prompt dela ──── */}
           {governing ? (
@@ -1045,10 +1170,12 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
           ) : (
             <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">
               {nothingToDo
-                ? copy.node.emptyPromptAlone
-                : emptyScene
-                  ? copy.node.emptyPromptWithCharacter
-                  : copy.node.promptHint}
+                ? nothingToDoHint
+                : style
+                  ? null
+                  : emptyScene
+                    ? copy.node.emptyPromptWithCharacter
+                    : copy.node.promptHint}
             </p>
           )}
 
@@ -1099,7 +1226,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               queueBlocked
                 ? queueRoomMessage(free, quantity)
                 : nothingToDo
-                  ? copy.node.emptyPromptAlone
+                  ? nothingToDoHint
                   : undefined
             }
             onClick={handleEnqueue}
@@ -1336,6 +1463,43 @@ function clampQuantity(value: number | undefined): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return MIN_QUANTITY;
 
   return Math.min(MAX_QUANTITY, Math.max(MIN_QUANTITY, Math.round(value)));
+}
+
+/** The prompt field's frame: in plain sight, or folded under «Dizer algo a mais». */
+function PromptShell({
+  collapsed,
+  inUse,
+  htmlFor,
+  children,
+}: {
+  collapsed: boolean;
+  /** There is text besides the character's name — a folded field must not hide it. */
+  inUse: boolean;
+  htmlFor: string;
+  children: ReactNode;
+}) {
+  if (collapsed) {
+    return (
+      <div className="mt-3">
+        <Collapsible
+          title={t.styles.extra}
+          note={inUse ? t.styles.extraInUse : t.styles.extraNote}
+          startOpen={inUse}
+        >
+          {children}
+        </Collapsible>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <label htmlFor={htmlFor} className="mb-1 mt-3 block text-[11px] font-medium text-ink-muted">
+        {copy.node.promptLabel}
+      </label>
+      {children}
+    </>
+  );
 }
 
 /** One end of the stepper. */

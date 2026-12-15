@@ -1,4 +1,5 @@
 import type { ReferenceKind, ReferenceOrigin } from "@/lib/generation/references";
+import type { ImageStyleChoice } from "@/lib/styles/menu";
 
 /**
  * What a generating block asks for, what it gets back, and how it asks.
@@ -97,6 +98,11 @@ export type CanvasGenerationRequest = {
    * compile them, which is a different thing from never having heard of them.
    */
   referencesEnabled: boolean;
+  /**
+   * The content style and its adjustments — **keys, never phrases**. The server
+   * writes the request from the recipe of the house. Absent = the request of always.
+   */
+  style?: ImageStyleChoice | null;
   /**
    * De qual ficha de cena esta imagem é — só a Máquina manda isto.
    *

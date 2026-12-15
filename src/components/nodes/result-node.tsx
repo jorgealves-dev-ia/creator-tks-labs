@@ -10,6 +10,7 @@ import { usePromptInspector } from "@/lib/canvas/prompt-inspector-store";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { signAssetDownload } from "@/lib/generation/history";
 import { t } from "@/lib/i18n/pt-BR";
+import { readCarriedStyle, STYLE_MENU } from "@/lib/styles/menu";
 import { lerLinhagemDoFilme } from "@/lib/video/linhagem-actions";
 import type { PecaDaLinhagem } from "@/lib/video/linhagem";
 
@@ -49,6 +50,11 @@ export type ResultNodeData = {
    * mundo.*
    */
   kind?: "image" | "video" | null;
+  /**
+   * Com que estilo a imagem nasceu — só chaves (15/12/2026). É o que o fio leva:
+   * ligada a um Gerar Vídeo, ela entrega o estilo junto. Lido por `readCarriedStyle`.
+   */
+  style?: unknown;
   /** The block that made it — how a second attempt knows to sit below the first. */
   sourceNodeId?: string;
 };
@@ -70,10 +76,12 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
 
   const addChainedGenerator = useCanvasStore((state) => state.addChainedGenerator);
   const inspect = usePromptInspector((state) => state.open);
+  const canInspect = usePromptInspector((state) => state.allowed);
   const openLightbox = useLightbox((state) => state.open);
 
   const assetId = data.assetId;
   const ehVideo = data.kind === "video";
+  const style = readCarriedStyle(data.style);
 
   useEffect(() => {
     let cancelled = false;
@@ -245,6 +253,12 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
         </div>
       ) : null}
 
+      {style ? (
+        <p className="border-t border-line px-3 py-1.5 text-[10px] text-ink-muted" data-card-style>
+          {t.styles.cardPrefix} {STYLE_MENU[style.key].pt}
+        </p>
+      ) : null}
+
       {!loading && !url ? (
         <p className="border-t border-line px-3 py-2 text-[10px] leading-relaxed text-ink-faint">
           {copy.missingHint}
@@ -287,19 +301,23 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
             {copy.useAsReference}
           </button>
 
-          <button
-            type="button"
-            disabled={!data.generationId}
-            title={data.generationId ? undefined : copy.noGeneration}
-            onClick={() => {
-              if (data.generationId) inspect(data.generationId);
-            }}
-            className="nodrag rounded px-1.5 py-1 text-[10px] text-ink-faint transition-colors
-                       hover:bg-surface-hover hover:text-ink
-                       disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {copy.seePrompt}
-          </button>
+          {/* O pedido montado é bastidor: só a conta dona o abre (15/12/2026).
+              Quem usa vê o resultado — decisão do dono. */}
+          {canInspect ? (
+            <button
+              type="button"
+              disabled={!data.generationId}
+              title={data.generationId ? undefined : copy.noGeneration}
+              onClick={() => {
+                if (data.generationId) inspect(data.generationId);
+              }}
+              className="nodrag rounded px-1.5 py-1 text-[10px] text-ink-faint transition-colors
+                         hover:bg-surface-hover hover:text-ink
+                         disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {copy.seePrompt}
+            </button>
+          ) : null}
         </div>
       )}
 

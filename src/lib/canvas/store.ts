@@ -11,6 +11,7 @@ import {
 import { create } from "zustand";
 
 import type { SceneDirective } from "@/lib/storyboard/scene-prompt";
+import { readCarriedStyle, readVideoStyle } from "@/lib/styles/menu";
 
 export type SaveStatus = "saved" | "dirty" | "saving" | "failed" | "recusado";
 
@@ -537,6 +538,28 @@ function wiredStill(
   return { source, block, assetId };
 }
 
+/**
+ * O estilo que a imagem traz para o bloco de vídeo — docs/plano-estilos-video.md §3.1.
+ *
+ * Um Resultado que nasceu de um estilo entrega o estilo junto com a imagem, e o
+ * bloco já nasce dirigido. Só o que veio de uma imagem é trocado ou limpo por
+ * outra: o que a pessoa marcou (`styleFrom: "user"`) não muda porque um fio mudou.
+ */
+function styleFromStill(block: Node, source: Node | null): Record<string, unknown> {
+  if (block.data.styleFrom === "user") return {};
+
+  const carried = source?.type === "result" ? readCarriedStyle(source.data.style) : null;
+
+  if (carried) {
+    return {
+      style: { key: carried.key, movement: null, camera: null, finish: carried.finish },
+      styleFrom: "image",
+    };
+  }
+
+  return block.data.styleFrom === "image" ? { style: null, styleFrom: null } : {};
+}
+
 function detachReference(nodes: Node[], edge: Edge): Node[] {
   // O fio do vídeo se desfaz limpando o still — a mesma regra do fio cortado
   // que leva a referência junto: gerar com uma imagem que a pessoa acabou de
@@ -546,7 +569,15 @@ function detachReference(nodes: Node[], edge: Edge): Node[] {
   if (still) {
     return nodes.map((node) =>
       node.id === still.block.id
-        ? { ...node, data: { ...node.data, sourceAssetId: null, sourceNodeId: null } }
+        ? {
+            ...node,
+            data: {
+              ...node.data,
+              sourceAssetId: null,
+              sourceNodeId: null,
+              ...styleFromStill(node, null),
+            },
+          }
         : node,
     );
   }
@@ -1417,6 +1448,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
                     // editar. Um id de asset sozinho não responde "de qual card?"
                     // quando a mesma foto chega por dois.
                     sourceNodeId: still.source.id,
+                    ...styleFromStill(node, still.source),
                   },
                 }
               : node,
@@ -1668,6 +1700,12 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
         // doutrina do Duplicar — copia a pergunta, nunca a resposta — aplicada
         // a uma continuação em vez de a uma cópia.
         modelId: video.data.modelId ?? null,
+        // E o estilo, pela mesma razão: o capítulo seguinte de um Provador é um
+        // Provador. "user", porque ele não veio da imagem deste fio — e religar
+        // outra não pode apagá-lo.
+        ...(readVideoStyle(video.data.style)
+          ? { style: readVideoStyle(video.data.style), styleFrom: "user" }
+          : {}),
         // Escrito à mão, e é a armadilha desta função: construir node e aresta
         // pelo store **não passa pelo `onConnect`**, então nada preencheria o
         // still sozinho. É o mesmo cuidado que faz `addChainedGenerator`

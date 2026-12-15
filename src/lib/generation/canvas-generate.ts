@@ -46,6 +46,7 @@ import { findImageProvider } from "@/lib/providers/registry";
 import { buildSceneDirective } from "@/lib/storyboard/scene-prompt";
 import { ProviderError, providerErrorDetail } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
+import { imageStyleSchema, STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -85,6 +86,11 @@ type GenerationParams = {
   proporcao_pedida: string;
   image_size: string;
   reference_asset_ids: string[];
+  /**
+   * The content style, by keys. Present only when one was chosen — and it is what
+   * the Resultado card reads to carry the style down the wire to a video.
+   */
+  estilo?: ImageStyleChoice;
 };
 
 /** Error codes raised by public.record_generation — see the migrations. */
@@ -191,6 +197,12 @@ const generateSchema = z.object({
    * "put four images the caller did not ask about into a paid generation".
    */
   referencesEnabled: z.boolean().default(false),
+  /**
+   * The content style and its adjustments — keys only (docs/plano-estilos-video.md
+   * §4.3). The schema refuses any key that does not exist here, before the balance
+   * is read and long before a provider is called.
+   */
+  style: imageStyleSchema.nullish(),
   /**
    * A ficha de cena, quando quem chama é a Máquina — Ciclo 3 · Fase 2.
    *
@@ -364,7 +376,12 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
   }
 
   // 3. Nothing to draw. Style alone would produce "a photograph" and bill for it.
-  if (scene === "" && !character) {
+  //    A content style over a connected product is a whole picture, though: with
+  //    nothing typed, «Provador» plus a blouse says everything there is to say.
+  const styledReferences =
+    Boolean(request.style) && request.referencesEnabled && request.references.length > 0;
+
+  if (scene === "" && !character && !styledReferences) {
     return { ok: false, reason: "empty_request" };
   }
 
@@ -544,6 +561,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     expressaoKey: request.expressaoKey,
     referencias: references,
     referenciasSilenciadas: silenced,
+    estiloDeConteudo: request.style ?? null,
   });
 
   // 8. A mention that contributes nothing is a mention that will disappoint. With
@@ -568,6 +586,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     proporcao_pedida: format.preset.ratio,
     image_size: request.imageSize,
     reference_asset_ids: prompt.referenceAssetIds,
+    ...(request.style ? { estilo: request.style } : {}),
   };
 
   const summary = {
@@ -583,6 +602,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     referencias_mudas: silenced.length,
     formato_aproximado: format.approximated,
     sem_folha: character !== null && character.folhaAssetId === null,
+    ...(request.style ? { estilo_de_conteudo: request.style.key } : {}),
   };
 
   // A procedência é anexada AQUI e não no compilador: ela não muda um caractere
@@ -672,7 +692,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
       // The gallery caption is the user's own sentence, not a description we
       // invented for it — which also makes the search find an image by what
       // was asked for rather than by what we decided to call it.
-      label: galleryLabel(request.prompt, character?.handle ?? null),
+      label: galleryLabel(request.prompt, character?.handle ?? null, request.style ?? null),
     })
     .select("id")
     .single();
@@ -764,13 +784,21 @@ const MAX_LABEL_LENGTH = 120;
  * and, when there was no sentence at all (an empty prompt with a mention), the
  * only true thing left to say about it.
  */
-function galleryLabel(prompt: string, handle: string | null): string {
+function galleryLabel(
+  prompt: string,
+  handle: string | null,
+  style: ImageStyleChoice | null,
+): string {
   const written = prompt.trim().replace(/\s+/g, " ");
 
   if (written !== "") {
     return written.length > MAX_LABEL_LENGTH
       ? `${written.slice(0, MAX_LABEL_LENGTH - 1)}…`
       : written;
+  }
+
+  if (style) {
+    return [handle ? `@${handle}` : null, STYLE_MENU[style.key].pt].filter(Boolean).join(" · ");
   }
 
   return handle ? `@${handle} nos padrões dela` : "Imagem no canvas";

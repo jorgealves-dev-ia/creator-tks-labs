@@ -1,0 +1,342 @@
+{
+  "version": "2026-12-15.1",
+  "finishes": {
+    "ugc": {
+      "image": "Casual creator look, as if a friend had taken it with a recent phone: natural light, an ordinary real place, nothing staged, still sharp and realistic",
+      "video": "Casual creator look, as if filmed with a recent phone: natural light, real place, nothing staged"
+    },
+    "editorial": {
+      "image": "Fashion editorial look: considered composition, soft directional light, clean background, refined and restrained color",
+      "video": "Fashion editorial look: soft directional light, clean composition, refined and restrained color"
+    },
+    "cinematografico": {
+      "image": "Cinematic look: shallow depth of field, motivated light with soft contrast, rich filmic color",
+      "video": "Cinematic look: shallow depth of field, motivated light with soft contrast, rich filmic color"
+    },
+    "publicitario": {
+      "image": "Polished advertising look: controlled studio-quality light, crisp product definition, clean and uncluttered composition",
+      "video": "Polished advertising look: controlled studio-quality light, crisp product definition, uncluttered composition"
+    }
+  },
+  "angles": {
+    "de_frente": "The camera is straight on, facing the subject",
+    "de_lado": "The camera is slightly to one side, at a diagonal of about 45 degrees, so the depth and the side of the subject are visible"
+  },
+  "scenarios": {
+    "neutro": "a plain, seamless neutral backdrop with a clean floor and nothing else in view",
+    "quarto": "a tidy bedroom or walk-in closet with soft window light",
+    "banheiro": "a clean, bright bathroom with light tiles and soft daylight",
+    "cozinha": "a tidy, sunlit home kitchen with a clear counter",
+    "sala": "a cozy, tidy living room with soft window light",
+    "loja": "a bright, well-organized clothing and lifestyle store, softly out of focus",
+    "rua": "a pleasant city sidewalk in soft daylight, the background softly out of focus",
+    "piscina": "a sunny poolside with clear blue water in the background",
+    "praia": "a sunny beach with fine sand and a calm sea in the background"
+  },
+  "bodies": {
+    "tradicional": "The person is an adult with an average, natural build",
+    "curvilinea": "The person is an adult with a natural curvy build",
+    "plus_size": "The person is an adult with a natural plus-size build"
+  },
+  "bodyDefault": "The person is an adult with a natural, realistic build",
+  "movements": {
+    "delicados": "Movement quality: delicate and fluid — small, soft, continuous gestures with no sudden starts or stops",
+    "dinamicos": "Movement quality: lively and rhythmic — quick, confident gestures, always physically natural",
+    "elegantes": "Movement quality: elegant and confident — poised, deliberate gestures with a calm posture"
+  },
+  "cameras": {
+    "parada": "The camera is completely still: no pan, no zoom, no reframing",
+    "na_mao": "The camera is handheld, with only the small natural sway of a phone in a steady hand",
+    "aproxima": "The camera pushes in slowly and smoothly toward the product, in one continuous move",
+    "afasta": "The camera pulls back slowly and smoothly, revealing the whole outfit, in one continuous move",
+    "orbita": "The camera travels slowly around the subject in one short, smooth arc",
+    "acompanha": "The camera follows the movement smoothly, keeping the same distance and framing"
+  },
+  "productUse": {
+    "worn": {
+      "one": "The person is wearing the exact product of reference {refs}: it is the main piece of the outfit, dressed on the body with a natural fit, realistic folds and correct proportions, not held and not floating",
+      "many": "The person is wearing all the products of reference {refs} together, as one complete outfit: each one dressed on the body in its proper place, with a natural fit, realistic folds and correct proportions"
+    },
+    "natural": {
+      "one": "The product of reference {refs} is the star of the picture: if it is something to wear, the person is wearing it with a natural fit; if it is an object, the person is holding or using it naturally",
+      "many": "The products of reference {refs} are the stars of the picture, all present together: what can be worn is being worn with a natural fit, and what is an object is being held or used naturally"
+    },
+    "hands": {
+      "one": "The hands hold the exact product of reference {refs}, at its real size, with a natural grip that does not cover its details",
+      "many": "The hands present the exact products of reference {refs} together, at their real sizes, without covering their details"
+    },
+    "table": {
+      "one": "The exact product of reference {refs} is coming out of the box, at its real size and clearly visible",
+      "many": "The exact products of reference {refs} are coming out of the box together, at their real sizes and clearly visible"
+    }
+  },
+  "imageLocks": {
+    "single": "This is one single photograph of one moment — not a grid, not a collage, not a before-and-after",
+    "clean": "No added text, captions, stickers, watermarks or app interface anywhere in the picture"
+  },
+  "hiddenFaceAnchor": "Reference image 1 is the character reference sheet of this exact person: match the body proportions, skin tone and hair to it precisely, for the parts of the person that are in frame",
+  "videoLocks": {
+    "product": "The product stays identical to the first frame in every second: same shape, colors, pattern, materials, print and details, with no detail added, removed or displaced",
+    "person": "The person keeps the same body, proportions, skin tone, hair and clothes; hands stay anatomically correct",
+    "ambience": "The setting and the light stay exactly as in the first frame",
+    "take": "One single continuous take: no cuts, no transitions, no captions, no added text, no watermark",
+    "silentFace": "Nobody speaks: the mouth stays closed and relaxed, with no lip movement",
+    "silentNoFace": "Nobody speaks",
+    "sound": "Sound: only the natural sounds of the scene — no voice, no narration, no music"
+  },
+  "styles": {
+    "pov": {
+      "image": {
+        "framing": "First-person point of view: the camera is the eyes of the person holding the product, looking slightly down at their own hands and forearms, which enter from the bottom of the frame, with the product close, centered and in sharp focus",
+        "scenario": "a tidy, lived-in corner of a home with soft window light",
+        "productUse": "hands",
+        "lock": "Only the hands and forearms are visible: no face, no second person, no mirror reflection, no phone"
+      },
+      "video": {
+        "opening": "a first-person POV clip, seen through the eyes of the person holding the product",
+        "cameraLock": "The view stays in first person from start to end",
+        "movement": "delicados",
+        "faceLock": "No face ever enters the frame, not even in a reflection",
+        "beats": [
+          { "text": "the hands bring the product gently to the center of the view", "rank": 1 },
+          { "text": "the fingers turn it slowly to show the front", "rank": 4 },
+          { "text": "the thumb glides over its most distinctive detail", "rank": 2 },
+          { "text": "one hand tilts it so the light runs over the surface and the texture shows", "rank": 5 },
+          { "text": "the hands turn it to show the side", "rank": 6 },
+          { "text": "the product comes a little closer, then settles back", "rank": 7 },
+          { "text": "the hands hold it still and centered for a final look", "rank": 3 }
+        ]
+      }
+    },
+    "faceless": {
+      "image": {
+        "framing": "Framed from just below the chin down to the knees, with the body filling the frame in a relaxed, natural standing posture",
+        "scenario": "a tidy bedroom or walk-in closet with soft window light",
+        "productUse": "natural",
+        "lock": "The top edge of the frame cuts right above the shoulders: no face, no mouth and no eyes anywhere, not even in a mirror, and no phone visible"
+      },
+      "video": {
+        "opening": "a faceless clip framed from below the chin down, where the outfit is the star",
+        "cameraLock": "The framing never rises above the shoulders",
+        "movement": "delicados",
+        "faceLock": "The face stays out of frame from start to end",
+        "beats": [
+          { "text": "the person shifts their weight softly from one leg to the other, and the piece moves with the body", "rank": 1 },
+          { "text": "one hand glides along the waist, following the fit", "rank": 4 },
+          { "text": "the fingers touch the most distinctive detail of the product", "rank": 2 },
+          { "text": "the body turns slightly to one side, showing the profile", "rank": 3 },
+          { "text": "the body turns gently to the other side", "rank": 6 },
+          { "text": "a small step forward makes the loose parts sway", "rank": 7 },
+          { "text": "the body faces the front again and the hands come to rest", "rank": 5 }
+        ]
+      }
+    },
+    "faceless_top_down": {
+      "image": {
+        "framing": "High-angle view looking down: the camera sits at the person's own eye level, just in front of the face, pointing down along the body, so the torso is close, the legs recede and the feet are seen on the floor, with the outfit filling the frame",
+        "scenario": "a clean light wooden floor with a soft rug, in soft window light",
+        "productUse": "natural",
+        "lock": "The face stays above the frame: no face, no chin and no mouth visible, and no phone, camera or arm holding a camera visible"
+      },
+      "video": {
+        "opening": "a faceless clip filmed from above, looking down along the person's own body",
+        "cameraLock": "The camera keeps the same height and the same downward angle from start to end",
+        "movement": "delicados",
+        "faceLock": "The face stays above the frame from start to end",
+        "beats": [
+          { "text": "the hands smooth the front of the outfit, from the waist down", "rank": 1 },
+          { "text": "the fingers touch the most distinctive detail of the product", "rank": 2 },
+          { "text": "one foot slides slightly forward and the piece follows the movement", "rank": 4 },
+          { "text": "the hips turn softly to one side and back, letting the piece sway", "rank": 3 },
+          { "text": "the hands open slightly to the sides, showing the whole outfit", "rank": 6 },
+          { "text": "the weight shifts softly to the other leg", "rank": 7 },
+          { "text": "the body settles and stays still for a final look", "rank": 5 }
+        ]
+      }
+    },
+    "provador": {
+      "image": {
+        "framing": "Full-body framing from head to shoes, the person standing in a relaxed posture, with a little space above the head and below the feet",
+        "scenario": "a bright, simple fitting room with neutral walls and soft, even light",
+        "productUse": "worn",
+        "lock": "The whole body is in frame, with no cropping of head, hands or feet, and the clothes are fully visible with nothing covering them"
+      },
+      "video": {
+        "opening": "a try-on clip in full body, where the person shows how the outfit fits",
+        "cameraLock": "The whole body stays in frame",
+        "movement": "elegantes",
+        "faceLock": null,
+        "beats": [
+          { "text": "the person looks down at the outfit and adjusts it lightly", "rank": 1 },
+          { "text": "one hand glides along the waist, following the fit", "rank": 4 },
+          { "text": "a slow turn to one side shows the fit in profile", "rank": 2 },
+          { "text": "the turn continues and shows the back", "rank": 6 },
+          { "text": "the person returns to the front with a small step, and the fabric follows", "rank": 5 },
+          { "text": "the fingers touch the most distinctive detail of the piece", "rank": 7 },
+          { "text": "the person faces the camera again and settles in a relaxed pose with a light smile", "rank": 3 }
+        ]
+      }
+    },
+    "selfie": {
+      "image": {
+        "framing": "Front-camera selfie at arm's length, slightly above eye level, with the face and upper body in frame and the person looking into the lens; part of the extended arm may enter a lower corner",
+        "scenario": "a cozy, tidy living room with soft window light",
+        "productUse": "natural",
+        "lock": "The phone itself is never visible, and there is no phone interface on the picture"
+      },
+      "video": {
+        "opening": "a front-camera selfie clip, filmed at arm's length",
+        "cameraLock": "The view stays at arm's length, as a phone in the person's own hand",
+        "movement": "delicados",
+        "faceLock": null,
+        "beats": [
+          { "text": "the person looks into the lens and smiles lightly", "rank": 1 },
+          { "text": "the free hand adjusts the hair", "rank": 5 },
+          { "text": "the person glances at the product and back at the lens", "rank": 2 },
+          { "text": "the free hand points softly at the most distinctive detail of the product", "rank": 4 },
+          { "text": "the head tilts slightly, showing the outfit from another side", "rank": 6 },
+          { "text": "the person nods once, approving", "rank": 7 },
+          { "text": "the person holds the look at the lens with a relaxed smile", "rank": 3 }
+        ]
+      }
+    },
+    "unboxing": {
+      "image": {
+        "framing": "A close three-quarter view from above of a clean table: two hands and an open, plain cardboard box with no brand on it, with tissue paper around the product",
+        "scenario": "a light wooden table at home in soft window light",
+        "productUse": "table",
+        "lock": "Only the hands and forearms are visible: no face and no second person, and the box carries no logo or text"
+      },
+      "video": {
+        "opening": "an unboxing clip: two hands, an open box and a table",
+        "cameraLock": "The table, the box and the hands stay in frame",
+        "movement": "delicados",
+        "faceLock": "No face ever enters the frame",
+        "beats": [
+          { "text": "the hands open the tissue paper around the product", "rank": 1 },
+          { "text": "the hands lift the product slowly out of the box", "rank": 2 },
+          { "text": "the hands bring it closer to the camera", "rank": 5 },
+          { "text": "the hands turn it slowly to show the front and the side", "rank": 4 },
+          { "text": "the fingers run over its most distinctive detail", "rank": 6 },
+          { "text": "one hand moves the box gently aside", "rank": 7 },
+          { "text": "the hands rest the product on the table, centered, for a final look", "rank": 3 }
+        ]
+      }
+    },
+    "demonstracao": {
+      "image": {
+        "framing": "Medium framing from the waist up, with the person in the middle of using the product, and the hands and the product sharp in the foreground",
+        "scenario": "the everyday place where this product is normally used, tidy and in soft daylight",
+        "productUse": "natural",
+        "lock": "The gesture of use is clear and physically correct, and nothing covers the product"
+      },
+      "video": {
+        "opening": "a demonstration clip that shows the product in use",
+        "cameraLock": "The hands and the product stay in frame and in focus",
+        "movement": "delicados",
+        "faceLock": null,
+        "beats": [
+          { "text": "the person brings the product into position", "rank": 1 },
+          { "text": "the person uses it once, slowly, the way it is meant to be used", "rank": 2 },
+          { "text": "the gesture continues, and how it works becomes clear", "rank": 4 },
+          { "text": "the person tilts the product to show the part that matters most", "rank": 5 },
+          { "text": "the person looks at the result", "rank": 6 },
+          { "text": "the gesture is repeated once, more calmly", "rank": 7 },
+          { "text": "the person holds the product still and looks at the camera, satisfied", "rank": 3 }
+        ]
+      }
+    },
+    "review": {
+      "image": {
+        "framing": "Medium close framing from the chest up, with the person looking at the camera and presenting the product beside the face, at the same distance from the lens",
+        "scenario": "a cozy, tidy living room with soft window light",
+        "productUse": "natural",
+        "lock": "The face and the product are both fully visible and both in focus"
+      },
+      "video": {
+        "opening": "a review clip, where the person shows the product to the camera and evaluates it with gestures and looks",
+        "cameraLock": "The face and the product stay in frame",
+        "movement": "elegantes",
+        "faceLock": null,
+        "beats": [
+          { "text": "the person presents the product to the camera", "rank": 1 },
+          { "text": "the person looks closely at it, with interest", "rank": 4 },
+          { "text": "one finger points at its most distinctive detail", "rank": 2 },
+          { "text": "the product turns slowly toward the camera", "rank": 5 },
+          { "text": "the person tests its texture with the fingertips", "rank": 6 },
+          { "text": "the eyebrows rise slightly, pleasantly impressed", "rank": 7 },
+          { "text": "the person looks at the camera and nods once, approving", "rank": 3 }
+        ]
+      }
+    },
+    "react": {
+      "image": {
+        "framing": "Close framing of the face and shoulders, with the product clearly visible in the lower part of the frame, at the moment the person first sees it",
+        "scenario": "a cozy, tidy living room with soft window light",
+        "productUse": "natural",
+        "lock": "The expression is genuine and restrained, never a caricature"
+      },
+      "video": {
+        "opening": "a reaction clip, where the person sees the product and reacts",
+        "cameraLock": "The face stays in frame and in focus",
+        "movement": "dinamicos",
+        "faceLock": null,
+        "beats": [
+          { "text": "the person's eyes move to the product", "rank": 1 },
+          { "text": "the eyebrows rise and the eyes widen slightly, surprised", "rank": 2 },
+          { "text": "the person leans in to look closer", "rank": 4 },
+          { "text": "one hand touches the product lightly", "rank": 5 },
+          { "text": "a smile grows slowly", "rank": 6 },
+          { "text": "the person looks at the product once more", "rank": 7 },
+          { "text": "the person looks at the camera, delighted", "rank": 3 }
+        ]
+      }
+    },
+    "rotina_grwm": {
+      "image": {
+        "framing": "Medium framing from the waist up, with the person in the middle of one step of their daily routine, as if the camera were the mirror, and the product within reach and clearly visible",
+        "scenario": "a tidy bedroom or bathroom vanity with soft morning light",
+        "productUse": "natural",
+        "lock": "The moment looks spontaneous and everyday"
+      },
+      "video": {
+        "opening": "a get-ready-with-me clip showing one step of a daily routine",
+        "cameraLock": "The person and the product stay in frame, as if the camera were the mirror",
+        "movement": "delicados",
+        "faceLock": null,
+        "beats": [
+          { "text": "the person looks at themselves, as if in a mirror", "rank": 1 },
+          { "text": "the person reaches for the product", "rank": 4 },
+          { "text": "the person uses or adjusts the product, unhurried", "rank": 2 },
+          { "text": "one hand arranges the hair", "rank": 5 },
+          { "text": "the person checks the result from one side", "rank": 6 },
+          { "text": "a small adjustment finishes the look", "rank": 7 },
+          { "text": "the person looks ahead with a light smile, ready", "rank": 3 }
+        ]
+      }
+    },
+    "comercial": {
+      "image": {
+        "framing": "Advertising composition with the product as the hero: the person presents it naturally, the product is the sharpest and brightest point of the frame, and there is clean space around it",
+        "scenario": "a clean, elegant set whose colors complement the product",
+        "productUse": "natural",
+        "lock": "Nothing in the frame competes with the product"
+      },
+      "video": {
+        "opening": "an advertising clip with the product as the hero",
+        "cameraLock": "The product never leaves the frame",
+        "movement": "elegantes",
+        "faceLock": null,
+        "beats": [
+          { "text": "the person holds the product still for a moment, in full view", "rank": 1 },
+          { "text": "the person brings the product gently into the best light", "rank": 2 },
+          { "text": "the product turns slowly, showing its shape", "rank": 4 },
+          { "text": "the fingers highlight its most distinctive detail", "rank": 5 },
+          { "text": "the person looks from the product to the camera", "rank": 6 },
+          { "text": "the person completes one confident gesture with the product", "rank": 7 },
+          { "text": "everything settles into a clean final frame with the product centered", "rank": 3 }
+        ]
+      }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import type { VideoStyleChoice } from "@/lib/styles/menu";
+
 /**
  * O que um bloco Gerar Vídeo pede, e o que ele recebe de volta.
  *
@@ -52,6 +54,12 @@ export type VideoGenerationRequest = {
    * Ausente num vídeo comum do bloco Gerar Vídeo, que não sabe de cena nenhuma.
    */
   scene?: { id: string } | null;
+  /**
+   * O estilo e os ajustes marcados no bloco — **chaves, nunca frases**. Quem
+   * monta o texto é o servidor, da receita da casa. Ausente ou nulo = o vídeo
+   * sem estilo, com o pedido de sempre.
+   */
+  style?: VideoStyleChoice | null;
 };
 
 export type VideoGenerationFailure =
@@ -102,6 +110,8 @@ export type VideoGenerationFailure =
    */
   | "unknown_scene"
   | "translation_failed"
+  /** O texto a mais não coube no teto do provedor junto com o estilo. */
+  | "prompt_too_long"
   | "refused"
   /** A conta do fornecedor está travada — o erro nomeado do item 7 do briefing. */
   | "provider_account"

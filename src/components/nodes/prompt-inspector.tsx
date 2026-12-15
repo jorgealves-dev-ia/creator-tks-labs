@@ -213,9 +213,36 @@ function InspectorDialog({ generationId }: { generationId: string }) {
                     <p className="text-sm leading-relaxed text-ink-muted">
                       {structure.regra_diretor === "prompt_dirige"
                         ? copy.directed
-                        : copy.defaults}
+                        : structure.regra_diretor === "estilo_dirige"
+                          ? copy.directedByStyle
+                          : copy.defaults}
                     </p>
                   </Section>
+
+                  {structure.receita ? (
+                    <Section title={`${copy.recipe} · ${structure.receita.estilo}`}>
+                      <ul className="space-y-2 text-sm leading-relaxed text-ink-muted">
+                        {structure.receita.quadro.map((piece) => (
+                          <li key={piece.campo}>
+                            <span className="text-ink">{piece.campo}</span>
+                            <span className="text-ink-faint">{" → "}</span>
+                            {piece.frase}
+                          </li>
+                        ))}
+                        {[structure.receita.produto, ...structure.receita.travas]
+                          .filter((line) => line !== null)
+                          .map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                      </ul>
+                      <p className="mt-2 text-xs text-ink-faint">
+                        {copy.recipeVersion} {structure.receita.versao}
+                        {structure.receita.em_pausa.length > 0
+                          ? ` · ${copy.recipePaused} ${structure.receita.em_pausa.join(", ")}`
+                          : ""}
+                      </p>
+                    </Section>
+                  ) : null}
 
                   {structure.ajustes_cena.length > 0 ? (
                     <Section title={copy.sceneAdjustments}>

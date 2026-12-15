@@ -1,7 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
-
+import { Chip, Field } from "@/components/nodes/choice-controls";
 import type { CatalogModel } from "@/lib/ai/catalog-types";
 import { t } from "@/lib/i18n/pt-BR";
 import {
@@ -233,60 +232,6 @@ export function VideoConfig({
 
 /** Até quantas durações cabem em botões. Acima disso, a régua. */
 const MAX_DURATION_CHIPS = 6;
-
-function Field({
-  label,
-  value,
-  children,
-}: {
-  label: string;
-  value?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <p className="mb-1 flex items-baseline justify-between text-[11px] text-ink-muted">
-        <span>{label}</span>
-        {value ? <span className="tabular-nums text-ink">{value}</span> : null}
-      </p>
-      {children}
-    </div>
-  );
-}
-
-function Chip({
-  active,
-  quiet = false,
-  title,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  /** A segunda fileira (as versões): mesma forma, um degrau mais discreta. */
-  quiet?: boolean;
-  title?: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={active}
-      title={title}
-      onClick={onClick}
-      className={`nodrag rounded-md border px-2 py-1 text-[11px] leading-none transition-colors
-                  ${
-                    active
-                      ? "border-accent bg-accent/10 font-medium text-ink"
-                      : `border-line text-ink-muted hover:border-ink-faint hover:text-ink
-                         ${quiet ? "bg-transparent" : "bg-surface"}`
-                  }`}
-    >
-      {children}
-    </button>
-  );
-}
 
 /** A escolha numa linha só — o que o botão vai comprar, dito antes do clique. */
 export function videoChoiceSummary(

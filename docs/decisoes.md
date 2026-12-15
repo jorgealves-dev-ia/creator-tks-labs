@@ -8545,3 +8545,31 @@ roteiro por método, storyboard de nove fotos, troca de imagem, conferente antes
 **✅ Aprovado pelo dono em 15/12/2026, com as seis recomendações** — «Sim, aprovo». As duas que mexem em
 invariante (o painel do pedido só na conta dona; estilo marcado = cena dirigida) entram no
 [`CLAUDE.md`](../CLAUDE.md) junto do código que as cumpre, na E1 e na E2.
+
+
+---
+
+## 15/12/2026 — O Estilo nos dois blocos: E0, E1 e E2 num dia, e o que o plano deixava em aberto
+
+**Duas invariantes mudaram de letra, com a aprovação do dono (§8 do plano):** a **4** — o pedido compilado continua
+gravado em toda geração, mas o painel que o mostra abre só para a conta dona — e a **13** — um Estilo marcado conta
+como cena dirigida, mesmo sem texto: o traje canônico não entra, porque no Provador a roupa é o produto.
+
+**Escolhas minhas, tomadas no código** (a tabela inteira está no [`plano-estilos-video.md`](plano-estilos-video.md) §9):
+
+- **O catálogo em duas metades.** A tela conhece chaves e nomes; as frases em inglês só existem no servidor. O
+  navegador manda a chave, e chave desconhecida é recusada antes do saldo e do provedor. É o que deixa melhorar uma
+  receita sem mexer na tela — e o que impede alguém de mandar a própria frase no lugar dela.
+- **A imagem ligada vale mais que a palavra.** Pose, cenário e ficha calam a parte do estilo que falaria do mesmo
+  assunto, e o que calou fica gravado. Duas ordens sobre a mesma coisa no mesmo pedido é como a imagem sai errada.
+- **Rosto fora do quadro muda a âncora.** Pedir «case o rosto com a folha» num estilo que proíbe rosto é pedir as
+  duas coisas. A âncora passa a pedir corpo, pele e cabelo. **A regra da ficha continua:** a identidade inteira vai.
+- **Gerar sem digitar nada.** Antes, bloco sem texto e sem `@` era recusado. Com estilo **e** um produto ouvido (ou
+  uma personagem), passa a valer — é o fluxo que o dono pediu. *É a única porta que abriu: o preço, o portão do
+  saldo, a cobrança e uma imagem por requisição são os mesmos.*
+- **O fio não desfaz o que a pessoa marcou.** O estilo que veio da imagem troca e sai com ela; o marcado à mão fica.
+- **Teto de 2.500 caracteres no pedido de vídeo** — o menor entre os 12 modelos, lido na especificação pública da
+  fal. Corta gestos, nunca travas.
+
+**O que estas provas não dizem:** se a imagem sai boa. Tudo foi provado sem rede — o texto certo, no lugar certo, pelo
+preço certo. Quem responde pela qualidade é a E5, com um vídeo que o dono vai usar.

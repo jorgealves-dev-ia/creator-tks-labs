@@ -38,7 +38,8 @@ O estúdio deixa de ser fábrica de personagens e vira **linha de produção de 
 
 **Coluna esquerda**, de cima para baixo:
 
-1. **Configuração**, lado a lado onde couber: **modelo** (linha inteira — seletor reutilizável, capability `image_gen`, preço visível) · **formato/canal** (presets da seção 7) + **estilo de renderização** (herda o default da personagem mencionada; sobrescrevível aqui — a hierarquia da regra 11: o node escolhe *qual*, nunca *nenhum*; sem personagem mencionada, default fotorrealista) · **qualidade** + **quantidade** · **ajustes de cena** em pares.
+0. **Estilo** e **Personagem**, lado a lado, no alto *(15/12/2026 — §3.3)*. Com estilo marcado, os ajustes dele vêm logo abaixo, e o prompt principal recolhe em **«Dizer algo a mais»**.
+1. **Configuração**, lado a lado onde couber: **modelo** (linha inteira — seletor reutilizável, capability `image_gen`, preço visível) · **formato/canal** (presets da seção 7) + **Visual** — o estilo de renderização, que até 15/12/2026 se chamava «Estilo» na tela (herda o default da personagem mencionada; sobrescrevível aqui — a hierarquia da regra 11: o node escolhe *qual*, nunca *nenhum*; sem personagem mencionada, default fotorrealista) · **qualidade** + **quantidade** · **ajustes de cena** em pares.
 2. **Chave "Ativar Inputs de Referências"** + as miniaturas espelhadas dos inputs conectados.
 3. **Prompt principal** — rótulo "Prompt principal", placeholder "Insira aqui sua instrução…", caixa de seis linhas com contador de caracteres, suporte a `@`. A menção é **opcional**: sem ela, gera livre com o default fotorrealista.
 4. **Botão "Gerar Conteúdo".**
@@ -185,6 +186,18 @@ individuais**, jamais uma transação: falha de uma cena custa zero e não trava
 > vazia precisa apontar para o «Fluxo de Storyboard» em vez de ensinar a arrastar um fio.
 > É o mini-ciclo [`plano-video-final.md`](./plano-video-final.md), e ele é o rabo deste
 > desenho, não um desenho novo.
+
+## 3.3 O Estilo nos dois blocos *(15/12/2026, frente dos estilos, E1 e E2)*
+
+Um **Estilo** (POV, Sem rosto, Provador…) é uma receita pronta. A pessoa escolhe o nome; o motor escreve o pedido. O plano e as escolhas estão em [`plano-estilos-video.md`](./plano-estilos-video.md); aqui ficam as regras do bloco.
+
+- **No Gerar Imagem**, o estilo é o **quadro de partida**: Ângulo, Cenário, Corpo e Acabamento, de marcar, todos nascendo em «O motor escolhe». Cada estilo mostra **só as perguntas que valem para ele** — o POV não pergunta ângulo nem corpo.
+- **No Gerar Vídeo**, o estilo é o **movimento**: Movimentos e Câmera. O Acabamento não se pergunta ali: vem com a imagem ou, sem ela, é o do estilo.
+- **O estilo viaja no fio.** Uma imagem nascida «Provador», ligada ao Gerar Vídeo, marca «Provador» lá, e a tela diz que veio da imagem. Trocar ou cortar a imagem troca ou tira o estilo; **o que a pessoa marcou à mão, o fio não toca**.
+- **Nada de pedido à vista.** Uma linha resume a escolha («Provador · UGC»). O «Ver prompt» do Resultado só existe para a conta dona.
+- **O aviso vem antes do clique:** estilo que pede produto sem produto ligado, ou com a chave de inputs desligada.
+- **«Personagem»** é uma lista que escreve a menção `@` no prompt — é o mesmo `@`, sem precisar lembrar dele.
+- **Sem estilo, o bloco e o pedido são os de antes.**
 
 ## 4. O seletor de referências (a Galeria)
 
@@ -365,6 +378,7 @@ Regras:
    O sujeito sai de uma tabela fechada por gênero da **versão congelada** — `ela` · `ele` · `a pessoa` —, com as três formas que o português exige (`de + ela = dela`, `em + ela = nela`) e absorvendo o artigo quando existe um (`a @luna` → `Ela`). Gênero não decidido lê como `a pessoa`: substantivo e não pronome, porque não há pronome neutro assentado em português e inventar um poria uma palavra que o modelo nunca viu no meio da cena. Tudo tabela e consulta — **sem rede, sem relógio, sem aleatoriedade** —, então o compilador segue função pura. *Isto remove a ambiguidade que fazia o tradutor chutar; não torna a tradução determinística, porque ela continua sendo chamada de modelo.* O que a menção virou fica gravado em `prompt_compiled.structure.mencao_sujeito` e aparece no "Ver prompt", porque a cena compilada não contém mais a menção — sem essa linha, nada no registro diria quais palavras da cena eram a personagem.
 3. **`prompt_compiled` completo (quitação da dívida):** a estrutura gravada passa a incluir o estilo e as diretivas de referência — "com que estilo e com quais referências esta imagem nasceu?" respondível por campo, não por leitura de texto.
 4. Cobrança e registro: `record_generation`, preço do catálogo, débito atômico só no sucesso, `sheet_source`/`entity_version_id` quando houver `@` — tudo já provado, nada novo a inventar.
+   **Estilo marcado dirige a cena** *(15/12/2026).* Mesmo com o prompt vazio, o traje canônico e os padrões de cena do sheet não entram: no Provador, a roupa é o produto. O bloco do estilo vem depois da identidade e antes da cena do usuário; o uso do produto e as travas do estilo, depois das diretivas das referências; as restrições continuam fechando. Nos estilos que escondem o rosto, a âncora da folha pede corpo, pele e cabelo em vez do rosto. Tudo gravado em `structure.receita`, com a versão e o que ficou em pausa.
 5. **Ajustes de cena sobrescrevem por campo** *(10/08/2026, regra 4 da §6 do character sheet finalmente exercida com valor).* Em modo "padrões da personagem", o campo que o node respondeu **sai** do sheet e a frase do node entra no lugar — iluminação por iluminação, expressão por expressão, e **ângulo no lugar de pose e enquadramento** (§5.27: é o mesmo eixo da câmera). Em cena dirigida os padrões já não entravam, então os ajustes apenas **somam**, logo depois da cena do usuário. Ordem fixa: **ângulo → iluminação → expressão**. Um ajuste **não** torna a cena dirigida: a regra 1 continua decidindo isso pelo texto do prompt, e só por ele. Chave desconhecida lê como Auto **inteiro** — nunca meio-aplica, porque silenciar o padrão do sheet sem pôr nada no lugar seria a única saída realmente errada. Tudo gravado por campo em `prompt_compiled.structure.ajustes_cena` e mostrado em português no "Ver prompt".
 6. **Um produto é um objeto, quantas fotos tiver** *(10/08/2026).* As fotos de um mesmo produto viram **uma instrução só**, não N. A primeira fala pelo grupo, nomeando todas as posições que ele ocupa, e diz antes de qualquer outra coisa que elas são o mesmo objeto:
 

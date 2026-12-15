@@ -100,6 +100,31 @@ export function sceneWithoutMentions(text: string, mentions: readonly Mention[])
 }
 
 /**
+ * The prompt with its character swapped — what the «Personagem» list writes.
+ *
+ * The mention stays the one way a character enters a generation; this only types
+ * it for whoever does not know the `@`. Every mention becomes the chosen one, a
+ * prompt without any gains it in front, and null takes them all out.
+ */
+export function withMentionedHandle(text: string, handle: string | null): string {
+  const mentions = findMentions(text);
+
+  if (handle === null) return sceneWithoutMentions(text, mentions);
+  if (mentions.length === 0) return `@${handle} ${text.trimStart()}`;
+
+  let next = text;
+
+  for (const mention of [...mentions].reverse()) {
+    // Same character: the text — a typed `@luna@v2` included — is left alone.
+    if (mention.handle === handle) continue;
+
+    next = `${next.slice(0, mention.start)}@${handle}${next.slice(mention.end)}`;
+  }
+
+  return next;
+}
+
+/**
  * The same scene, with each mention replaced by a subject the sentence can
  * actually use — item 3d, and the other half of `sceneWithoutMentions`.
  *

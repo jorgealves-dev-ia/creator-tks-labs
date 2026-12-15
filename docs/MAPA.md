@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-14** · 64 peças · 98 ligações · 4 jornadas.
+**Atualizado em 2026-12-15** · 64 peças · 98 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -12,8 +12,8 @@
 
 | camada | o que mostra | peças |
 |---|---|---|
-| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 23 |
-| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 36 |
+| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 24 |
+| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 37 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 25 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 9 |
 | **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 13 |
@@ -35,7 +35,7 @@
 | [Sincronia labial 📌](#sincronia-labial) | ⏳ na fila | «Voz e fala» no Gerar Vídeo e «Dar voz» no Resultado (V3) · A etapa na Máquina (V4) · A montagem junta cena com som e cena sem som — hoje recusa (V4) |
 | [Avatar falante](#avatar) | ◌ projeção | — |
 | [Motion Control 📌](#motion-control) | ⏳ na fila | E6 do plano de estilos: o card, o modo «copiar o movimento», o modelo no catálogo (desligado), o adaptador e o preço por segundo no portão · A metade do dono: um vídeo para valer |
-| [Estilos de vídeo](#estilos-video) | ⏳ na fila | E0: o catálogo de receitas e o compositor · E1: o Estilo e os Ajustes no Gerar Vídeo · E2: o Estilo no Gerar Imagem, o provador e o estilo viajando no fio · E3: o Diretor · E4: a biblioteca de estilos · E5: o primeiro vídeo para valer · E6: o Input de Movimento · E7: Roteiro e Máquina · E8: o padrão na personagem |
+| [Estilos de vídeo](#estilos-video) | 🟡 parcial | E3: o Diretor · E4: a biblioteca de estilos · E5: o primeiro vídeo para valer · E6: o Input de Movimento · E7: Roteiro e Máquina · E8: o padrão na personagem |
 | [Agentes de venda](#agentes-venda) | ◌ projeção | — |
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
@@ -357,11 +357,11 @@
 <a id="resultado"></a>
 ### Resultado — ✅ feito
 
-*A imagem ou o vídeo, com o prompt compilado* · camadas: Uso
+*A imagem ou o vídeo, com o estilo com que nasceu* · camadas: Uso
 
-**O que é.** O node que recebe o que foi gerado, com a grade, o lightbox e o inspetor do prompt (o português e o inglês compilado).
+**O que é.** O node que recebe o que foi gerado, com a grade, o lightbox, o estilo com que nasceu e — só para a conta dona — o inspetor do prompt.
 
-**Como usar.** Ver, ampliar, conferir o prompt; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo.
+**Como usar.** Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo.
 
 **Ligações:** ← **Gerar Imagem** (a imagem) · ← **Gerar Vídeo** (o clipe) · ← **Tempo real** (aparece no canvas) · → **Gerar Vídeo** (quadro inicial) · → **Continuar pelo último quadro** (último quadro) · → **Galeria** (fica guardado)
 
@@ -414,6 +414,35 @@
 **Banco:** `assets`
 
 **Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5.5 O elo
+
+<a id="estilos-video"></a>
+### Estilos de vídeo — 🟡 parcial
+
+*Um estilo que se escolhe, um motor que dirige* · camadas: Uso, Por dentro, Futuro · frente: [`docs/plano-estilos-video.md`](plano-estilos-video.md)
+
+**O que é.** A pessoa solta a foto do produto, escolhe um Estilo e clica em Gerar. Onze estilos na estreia (POV, Sem rosto, Sem rosto de cima, Provador, Selfie, Unboxing, Demonstração, Review, React, Rotina, Comercial), cada um com o quadro de partida (imagem) e o movimento (vídeo). Poucos ajustes de marcar, todos com «o motor escolhe». O pedido é montado por trás dos panos — receita com travas e linha do tempo —, e o Diretor escreve o movimento a partir do produto. Uma biblioteca mostra cada estilo com vídeo de exemplo, e o que der certo se salva nela.
+
+**Como usar.** No Gerar Imagem, escolher um Estilo, ligar o produto e gerar; ligar o Resultado a um Gerar Vídeo — o estilo vai junto.
+
+- E0, E1 e E2 prontas em 15/12: o Estilo nos dois blocos, o provador e o estilo no fio. Sem estilo, o pedido é o de antes, byte a byte.
+- A tela conhece só as chaves (menu.ts); as frases em inglês (style-recipes.json) só o servidor lê. Melhorar uma receita = editar o JSON e subir a versão.
+- Frente 2 da fila de 13/12, puxada pelo dono em 14/12 à frente da Voz.
+- Reescrito em 14/12, à noite: menos campo de texto e mais motor; sem «Ver o pedido»; o estilo viaja no fio da imagem ao vídeo.
+- Sem dinheiro até a E5, por prova interna; a E5 é o primeiro vídeo para valer, do dono; a E6 é o Input de Movimento.
+
+**Falta:**
+- E3: o Diretor
+- E4: a biblioteca de estilos
+- E5: o primeiro vídeo para valer
+- E6: o Input de Movimento
+- E7: Roteiro e Máquina
+- E8: o padrão na personagem
+
+**Ligações:** ← **Motion Control 📌** (o movimento salvo) · → **Roteiro** (a receita) · → **Gerar Imagem** (o quadro de partida) · → **Gerar Vídeo** (o movimento)
+
+**Código:** `src/lib/styles/menu.ts` · `src/config/style-recipes.json` · `src/lib/styles/recipes.ts` · `src/lib/styles/compose-image.ts` · `src/lib/styles/compose-video.ts` · `src/components/nodes/style-picker.tsx` · `src/components/nodes/choice-controls.tsx`
+
+**Docs:** [`docs/plano-estilos-video.md`](plano-estilos-video.md) · [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer · [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
 
 ## Roteiro e filme
 
@@ -1077,34 +1106,6 @@
 **Ligações:** → **Gerar Vídeo** (o movimento) · → **Estilos de vídeo** (o movimento salvo)
 
 **Docs:** [`docs/plano-estilos-video.md`](plano-estilos-video.md) § 3.6 O Input de Movimento · [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer
-
-<a id="estilos-video"></a>
-### Estilos de vídeo — ⏳ na fila
-
-*Um estilo que se escolhe, um motor que dirige* · camadas: Futuro · frente: [`docs/plano-estilos-video.md`](plano-estilos-video.md)
-
-**O que é.** A pessoa solta a foto do produto, escolhe um Estilo e clica em Gerar. Onze estilos na estreia (POV, Sem rosto, Sem rosto de cima, Provador, Selfie, Unboxing, Demonstração, Review, React, Rotina, Comercial), cada um com o quadro de partida (imagem) e o movimento (vídeo). Poucos ajustes de marcar, todos com «o motor escolhe». O pedido é montado por trás dos panos — receita com travas e linha do tempo —, e o Diretor escreve o movimento a partir do produto. Uma biblioteca mostra cada estilo com vídeo de exemplo, e o que der certo se salva nela.
-
-**Como usar.** —
-
-- Frente 2 da fila de 13/12, puxada pelo dono em 14/12 à frente da Voz.
-- Reescrito em 14/12, à noite: menos campo de texto e mais motor; sem «Ver o pedido»; o estilo viaja no fio da imagem ao vídeo.
-- Sem dinheiro até a E5, por prova interna; a E5 é o primeiro vídeo para valer, do dono; a E6 é o Input de Movimento.
-
-**Falta:**
-- E0: o catálogo de receitas e o compositor
-- E1: o Estilo e os Ajustes no Gerar Vídeo
-- E2: o Estilo no Gerar Imagem, o provador e o estilo viajando no fio
-- E3: o Diretor
-- E4: a biblioteca de estilos
-- E5: o primeiro vídeo para valer
-- E6: o Input de Movimento
-- E7: Roteiro e Máquina
-- E8: o padrão na personagem
-
-**Ligações:** ← **Motion Control 📌** (o movimento salvo) · → **Roteiro** (a receita) · → **Gerar Imagem** (o quadro de partida) · → **Gerar Vídeo** (o movimento)
-
-**Docs:** [`docs/plano-estilos-video.md`](plano-estilos-video.md) · [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer · [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
 
 <a id="agentes-venda"></a>
 ### Agentes de venda — ◌ projeção

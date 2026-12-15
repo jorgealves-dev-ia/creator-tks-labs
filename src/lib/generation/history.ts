@@ -8,7 +8,9 @@ import {
   type StoredPromptStructure,
 } from "@/lib/generation/prompt-structure";
 import { signWithThumbnails } from "@/lib/assets/signing";
+import { readCarriedStyle, type CarriedStyle } from "@/lib/styles/menu";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isPlatformOwner } from "@/lib/system-map/owner";
 
 /**
  * Reading back what a generation was made of — the other half of §6 rule 3.
@@ -64,7 +66,7 @@ export type GenerationRecord = {
 const textSchema = z.object({ text: z.string() });
 const compiledSchema = z.object({ structure: structureSchema });
 
-const paramsSchema = z.object({ aspect_ratio: z.string().optional() });
+const paramsSchema = z.object({ aspect_ratio: z.string().optional(), estilo: z.unknown() });
 
 export async function loadGeneration(input: unknown): Promise<GenerationRecord | null> {
   const parsed = z.uuid().safeParse(input);
@@ -77,6 +79,12 @@ export async function loadGeneration(input: unknown): Promise<GenerationRecord |
   if (!claims?.claims) {
     redirect("/login");
   }
+
+  // The compiled request is backstage (recommendation 2 of the styles plan,
+  // 15/12/2026): recorded in every generation, read only by the platform's owner.
+  // Refused HERE and not only hidden in the card — a Server Action is a public
+  // endpoint, and a button that is not drawn protects nothing.
+  if (!(await isPlatformOwner(supabase, claims.claims.sub))) return null;
 
   // RLS scopes generations to their owner, so an id belonging to somebody else
   // simply finds nothing.
@@ -348,12 +356,15 @@ export type ResultCardData = {
   aspectRatio: string | null;
   handle: string | null;
   versionNumber: number | null;
+  /** Com que estilo a imagem nasceu — o que o fio leva ao Gerar Vídeo. */
+  style: CarriedStyle | null;
 };
 
 const NO_CARD_DATA: ResultCardData = {
   aspectRatio: null,
   handle: null,
   versionNumber: null,
+  style: null,
 };
 
 export async function loadResultCard(input: unknown): Promise<ResultCardData> {
@@ -382,9 +393,11 @@ export async function loadResultCard(input: unknown): Promise<ResultCardData> {
   const params = paramsSchema.safeParse(row.params);
   const aspectRatio = params.success ? (params.data.aspect_ratio ?? null) : null;
 
+  const style = params.success ? readCarriedStyle(params.data.estilo) : null;
+
   // Sem personagem não há legenda a buscar, e as duas consultas seguintes não
   // acontecem. É o caso mais comum de todos: cena livre, sem `@`.
-  if (!row.entity_id) return { ...NO_CARD_DATA, aspectRatio };
+  if (!row.entity_id) return { ...NO_CARD_DATA, aspectRatio, style };
 
   const { data: entity } = await supabase
     .from("entities")
@@ -404,7 +417,7 @@ export async function loadResultCard(input: unknown): Promise<ResultCardData> {
     versionNumber = version?.version_number ?? null;
   }
 
-  return { aspectRatio, handle: entity?.handle ?? null, versionNumber };
+  return { aspectRatio, handle: entity?.handle ?? null, versionNumber, style };
 }
 
 /**

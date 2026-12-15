@@ -1,0 +1,196 @@
+import "server-only";
+
+import { STYLE_MENU, type VideoStyleChoice } from "@/lib/styles/menu";
+import { STYLE_RECIPES, type StyleCatalogue } from "@/lib/styles/recipes";
+
+/**
+ * The video request, composed from a style — docs/plano-estilos-video.md §4.4.
+ *
+ * A pure function: no network, no clock, no randomness. Same choice, same clip,
+ * same text — which is what makes a recipe something that can be improved on
+ * purpose instead of by luck.
+ *
+ * The order of the parts is normative:
+ *
+ *   opening → camera → movement timeline → fidelity locks → ambience →
+ *   movement quality → one take, and the face out of frame → no speech →
+ *   what the person wrote, translated.
+ *
+ * With no style chosen this file is never called, and the request stays the one
+ * of always, byte for byte.
+ */
+
+/**
+ * The shortest text ceiling among the video models of the catalogue.
+ *
+ * Read from fal's own schemas on 15/12/2026: Kling 2.1 and the two Kling 3.0 stop
+ * at 2500 characters; the others take from 20 000 up. One ceiling for every model
+ * rather than one per model: the same choice must not say less on a cheaper one.
+ */
+export const VIDEO_PROMPT_LIMIT = 2500;
+
+/** The pace of the house timeline: one gesture every two seconds or so. */
+const SECONDS_PER_BEAT = 2;
+const MIN_BEATS = 2;
+
+/** One piece of the request, and who decided it. */
+export type StylePiece = {
+  campo: string;
+  /** The option that named it, or null when the phrase is the style's own. */
+  chave: string | null;
+  origem: "estilo" | "pessoa";
+  frase: string;
+};
+
+export type VideoTimelineStep = { de: number; ate: number; gesto: string };
+
+/** What goes into `prompt_compiled.structure.receita` of a video (decision 5). */
+export type VideoRecipeAudit = {
+  versao: string;
+  estilo: string;
+  pecas: StylePiece[];
+  linha_do_tempo: VideoTimelineStep[];
+  /** «casa» today; the Diretor of phase E3 is the other possible author. */
+  linha_do_tempo_origem: "casa";
+  /** Gestures left out because the text would not fit the model's ceiling. */
+  gestos_cortados: number;
+};
+
+export type ComposedVideoPrompt =
+  | { ok: true; text: string; audit: VideoRecipeAudit }
+  | { ok: false; reason: "too_long" };
+
+export type ComposeVideoInput = {
+  choice: VideoStyleChoice;
+  durationSeconds: number;
+  /** "9:16", or null when the model follows the image. */
+  aspectRatio: string | null;
+  withAudio: boolean;
+  /** «Dizer algo a mais», already in English. Empty is the normal case. */
+  extraEn: string;
+};
+
+export function composeVideoPrompt(
+  input: ComposeVideoInput,
+  catalogue: StyleCatalogue = STYLE_RECIPES,
+): ComposedVideoPrompt {
+  const { choice, durationSeconds } = input;
+  const menu = STYLE_MENU[choice.key];
+  const recipe = catalogue.styles[choice.key].video;
+  const finish = choice.finish ?? menu.finish;
+  const camera = choice.camera ?? menu.cameras[0];
+  const movement = choice.movement ?? recipe.movement;
+  const locks = catalogue.videoLocks;
+  const piece = (
+    campo: string,
+    frase: string,
+    chave: string | null = null,
+    chosen = false,
+  ): StylePiece => ({ campo, chave, origem: chosen ? "pessoa" : "estilo", frase });
+
+  const before: StylePiece[] = [
+    piece("abertura", opening(durationSeconds, input.aspectRatio, recipe.opening), choice.key, true),
+    piece("acabamento", catalogue.finishes[finish].video, finish, choice.finish !== null),
+    piece("trava_de_camera", recipe.cameraLock),
+    piece("camera", catalogue.cameras[camera], camera, choice.camera !== null),
+  ];
+
+  const extra = input.extraEn.replace(/\s+/g, " ").trim();
+
+  const after: StylePiece[] = [
+    piece("trava_do_produto", locks.product),
+    piece("trava_da_pessoa", locks.person),
+    piece("ambiente", locks.ambience),
+    piece("movimento", catalogue.movements[movement], movement, choice.movement !== null),
+    piece("plano_unico", locks.take),
+    ...(recipe.faceLock ? [piece("rosto_fora", recipe.faceLock)] : []),
+    piece("sem_fala", menu.showsFace ? locks.silentFace : locks.silentNoFace),
+    // Only a clip with sound can be told which sound: on a silent one the
+    // sentence would be an instruction about something that does not exist.
+    ...(input.withAudio ? [piece("som", locks.sound)] : []),
+    ...(extra
+      ? [piece("algo_a_mais", `Extra direction, to be combined with the above: ${extra}`, null, true)]
+      : []),
+  ];
+
+  const wanted = beatCount(durationSeconds, recipe.beats.length);
+
+  // The gestures are what gives way when the text does not fit — never a lock.
+  // A clip with one gesture fewer is a calmer clip; a clip without the lock on
+  // the product is the wrong product.
+  for (let count = wanted; count >= MIN_BEATS; count -= 1) {
+    const steps = timeline(recipe.beats, durationSeconds, count);
+    const text = closeSentences([
+      ...before.map((entry) => entry.frase),
+      `Movement timeline: ${steps
+        .map((step) => `${step.de}-${step.ate}s, ${step.gesto}`)
+        .join("; ")}`,
+      ...after.map((entry) => entry.frase),
+    ]);
+
+    if (text.length <= VIDEO_PROMPT_LIMIT) {
+      return {
+        ok: true,
+        text,
+        audit: {
+          versao: catalogue.version,
+          estilo: choice.key,
+          pecas: [...before, ...after],
+          linha_do_tempo: steps,
+          linha_do_tempo_origem: "casa",
+          gestos_cortados: wanted - count,
+        },
+      };
+    }
+  }
+
+  return { ok: false, reason: "too_long" };
+}
+
+/** "8-second vertical 9:16 video that starts exactly on the given image: a …". */
+function opening(seconds: number, aspectRatio: string | null, style: string): string {
+  return `${seconds}-second${aspectPhrase(aspectRatio)} video that starts exactly on the given image: ${style}`;
+}
+
+function aspectPhrase(aspectRatio: string | null): string {
+  if (aspectRatio === null) return "";
+
+  const [width, height] = aspectRatio.split(":").map(Number);
+
+  if (!width || !height) return "";
+
+  const shape = width === height ? "square" : width < height ? "vertical" : "horizontal";
+
+  return ` ${shape} ${aspectRatio}`;
+}
+
+function beatCount(seconds: number, available: number): number {
+  return Math.min(available, Math.max(MIN_BEATS, Math.round(seconds / SECONDS_PER_BEAT)));
+}
+
+/**
+ * The `count` most important gestures, in the order they happen, filling the clip
+ * from zero to its last second with no gap and no overlap.
+ */
+function timeline(
+  beats: readonly { text: string; rank: number }[],
+  seconds: number,
+  count: number,
+): VideoTimelineStep[] {
+  return beats
+    .filter((beat) => beat.rank <= count)
+    .map((beat, index) => ({
+      de: Math.round((index * seconds) / count),
+      ate: Math.round(((index + 1) * seconds) / count),
+      gesto: beat.text,
+    }));
+}
+
+/** Sentences without their full stop in, one paragraph out. */
+function closeSentences(sentences: readonly string[]): string {
+  return `${sentences
+    .map((sentence) => sentence.trim().replace(/\.$/, ""))
+    .filter((sentence) => sentence !== "")
+    .map((sentence) => sentence.charAt(0).toUpperCase() + sentence.slice(1))
+    .join(". ")}.`;
+}

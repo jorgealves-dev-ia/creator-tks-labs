@@ -342,12 +342,42 @@ falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é co
 | fase | status |
 |---|---|
 | plano | ✅ reescrito em 14/12, à noite; **aprovado em 15/12**, com as seis recomendações |
-| E0 | — |
-| E1 | — |
-| E2 | — |
+| E0 | ✅ **15/12** — o catálogo (11 estilos, receita `2026-12-15.1`) e o compositor; 30 de 30 |
+| E1 | ✅ **15/12** — o Estilo no Gerar Vídeo; a ação inteira sem rede, 21 de 21 |
+| E2 | ✅ **15/12** — o Estilo no Gerar Imagem, o Provador e o estilo no fio; 43 de 43, e os blocos desenhados, 20 de 20. **Tela conferida no Chrome em 15/12** (das três), sem clicar em Gerar |
 | E3 | — |
 | E4 | — |
 | E5 | — do dono |
 | E6 | — metade do dono |
 | E7 | — |
 | E8 | — |
+
+### O que a E0, a E1 e a E2 fizeram (15/12/2026, 0 ⚡)
+
+**Onde mora cada coisa.** O catálogo tem duas metades: `src/lib/styles/menu.ts` — as chaves e os nomes em
+português, o que a tela conhece — e `src/config/style-recipes.json`, as frases em inglês, que **só o servidor lê**
+(0 das 165 frases nos arquivos que o build entrega ao navegador). Melhorar uma receita é editar o JSON **e subir a
+versão dele**: cada geração grava com que versão nasceu.
+
+**As escolhas que o plano deixava em aberto, e como ficaram:**
+
+| a pergunta | o que vale |
+|---|---|
+| o pedido de vídeo não cabe no modelo | teto de **2.500 caracteres** (o menor dos 12, o Kling 2.1/3.0, lido na fonte); saem primeiro os gestos, até sobrarem 2, **nunca uma trava**; se ainda não couber, recusa antes de gastar |
+| um card de **Pose** ou de **Cenário** ligado e ouvido | o enquadramento (ou o cenário) do estilo cala — a imagem ligada vale mais que a palavra |
+| há personagem | o **Corpo** não é perguntado nem dito: a ficha já sabe |
+| o **Visual** é desenho (anime…) | o Acabamento, que fala de fotografia, cala |
+| o estilo **esconde o rosto** | a frase «case o rosto com a folha» sai, e entra a que pede corpo, pele e cabelo; a expressão cala |
+| o ângulo antigo dos «Ajustes de cena» | cala com estilo marcado; a iluminação continua valendo |
+| gerar **sem digitar nada** | com estilo, pode — desde que haja um produto ouvido ou uma personagem; senão, recusa antes do saldo |
+| o estilo que chegou pelo fio | troca e sai junto com a imagem; **o que a pessoa marcou, o fio não toca** |
+
+Tudo o que calou fica gravado na geração (`receita.em_pausa`). **Sem estilo, o pedido é o de antes, byte a byte**
+— 576 combinações no compilador, 12 pedidos inteiros de imagem e 18 de vídeo.
+
+**A observar na E5:** todo pedido fotográfico abre com *«shot on a professional camera»* (a frase fixa da regra 11)
+e o acabamento UGC pede *celular de um amigo*. Os dois convivem no mesmo texto; se a imagem sair «de estúdio», é
+aqui que se mexe — e mexer na regra 11 é decisão do dono.
+
+**Ainda sem estilo:** o Roteiro e a Máquina (E7). `unboxing`, `faceless` e `faceless_top_down` ainda não estão na
+lista de formatos do Roteiro.

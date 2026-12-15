@@ -1,0 +1,115 @@
+import "server-only";
+
+import { z } from "zod";
+
+import recipesFile from "@/config/style-recipes.json";
+import {
+  ANGLE_KEYS,
+  BODY_KEYS,
+  CAMERA_KEYS,
+  FINISH_KEYS,
+  MOVEMENT_KEYS,
+  SCENARIO_KEYS,
+  STYLE_KEYS,
+} from "@/lib/styles/menu";
+
+/**
+ * The engine's half of the style catalogue — docs/plano-estilos-video.md §4.
+ *
+ * Data, never code (decision 1): improving a recipe is editing
+ * `config/style-recipes.json` and raising its `version`, and every generation
+ * records the version it used — which is what lets two versions be compared in
+ * the collection later (decision 2).
+ *
+ * Server-only, so no phrase of it can reach the browser bundle (decision 6).
+ *
+ * Validated at import, like the format presets: a style missing a timeline breaks
+ * the boot, where someone is looking, rather than a paid video. The records are
+ * keyed by the menu's own lists, so a style added there and forgotten here does
+ * not start.
+ */
+
+/** A phrase is stored without its final full stop: the composer closes sentences. */
+const phrase = z
+  .string()
+  .min(1)
+  .refine((text) => text === text.trim() && !text.endsWith("."), {
+    message: "a phrase has no surrounding space and no final full stop",
+  });
+
+const beatSchema = z.object({
+  text: phrase,
+  /** 1 is the last one to be dropped when the clip is short. */
+  rank: z.int().positive(),
+});
+
+const beatsSchema = z
+  .array(beatSchema)
+  .min(4)
+  .refine(
+    (beats) =>
+      beats
+        .map((beat) => beat.rank)
+        .sort((a, b) => a - b)
+        .every((rank, index) => rank === index + 1),
+    { message: "the ranks of a timeline are 1..N, each once" },
+  );
+
+const productPhrase = z.object({
+  one: phrase.includes("{refs}"),
+  many: phrase.includes("{refs}"),
+});
+
+const styleSchema = z.object({
+  image: z.object({
+    framing: phrase,
+    scenario: phrase,
+    productUse: z.enum(["worn", "natural", "hands", "table"]),
+    lock: phrase,
+  }),
+  video: z.object({
+    opening: phrase,
+    cameraLock: phrase,
+    movement: z.enum(MOVEMENT_KEYS),
+    faceLock: phrase.nullable(),
+    beats: beatsSchema,
+  }),
+});
+
+const catalogueSchema = z.object({
+  version: z.string().min(1),
+  finishes: z.record(z.enum(FINISH_KEYS), z.object({ image: phrase, video: phrase })),
+  angles: z.record(z.enum(ANGLE_KEYS), phrase),
+  scenarios: z.record(z.enum(SCENARIO_KEYS), phrase),
+  bodies: z.record(z.enum(BODY_KEYS), phrase),
+  bodyDefault: phrase,
+  movements: z.record(z.enum(MOVEMENT_KEYS), phrase),
+  cameras: z.record(z.enum(CAMERA_KEYS), phrase),
+  productUse: z.object({
+    worn: productPhrase,
+    natural: productPhrase,
+    hands: productPhrase,
+    table: productPhrase,
+  }),
+  imageLocks: z.object({ single: phrase, clean: phrase }),
+  hiddenFaceAnchor: phrase,
+  videoLocks: z.object({
+    product: phrase,
+    person: phrase,
+    ambience: phrase,
+    take: phrase,
+    silentFace: phrase,
+    silentNoFace: phrase,
+    sound: phrase,
+  }),
+  styles: z.record(z.enum(STYLE_KEYS), styleSchema),
+});
+
+export type StyleCatalogue = z.infer<typeof catalogueSchema>;
+
+/** Exported for the proof that breaks the file on purpose. */
+export function parseCatalogue(input: unknown): StyleCatalogue {
+  return catalogueSchema.parse(input);
+}
+
+export const STYLE_RECIPES: StyleCatalogue = parseCatalogue(recipesFile);

@@ -1100,6 +1100,50 @@ export const t = {
    * campos ignorados de um lado é como as duas começam a divergir por dentro
    * enquanto parecem iguais por fora.
    */
+  /**
+   * O Estilo — um nome só, nos dois blocos (docs/plano-estilos-video.md §3.1).
+   *
+   * Os nomes dos estilos e dos ajustes moram no cardápio (`lib/styles/menu.ts`),
+   * como os do dicionário da ficha: são dado do catálogo. Aqui fica o que é tela.
+   */
+  styles: {
+    label: "Estilo",
+    none: "Sem estilo",
+    noneHint: "Escolha um estilo e o motor dirige a cena por você.",
+    fromImage: "veio da imagem",
+    adjustments: "Ajustes",
+    adjustmentsNote: "opcional — o motor já escolheu",
+    auto: "O motor escolhe",
+    autoCamera: "A do estilo",
+    autoFinish: "O do estilo",
+    movement: "Movimentos",
+    camera: "Câmera",
+    angle: "Ângulo",
+    scenario: "Cenário",
+    body: "Corpo",
+    finish: "Acabamento",
+    /** O campo de texto, quando o estilo é quem dirige. Vazio é o caso normal. */
+    extra: "Dizer algo a mais",
+    extraNote: "opcional",
+    extraInUse: "em uso",
+    extraVideoPlaceholder: "Ex.: no fim, ela joga o cabelo para trás.",
+    /** A personagem sem digitar @: a lista escreve a menção no texto. */
+    character: "Personagem",
+    characterNone: "Ninguém em especial",
+    characterNoVersion: "salve uma versão dela antes",
+    characterManyHint: "O texto chama mais de uma personagem. Deixe uma só.",
+    /** Os avisos, sempre antes do clique. */
+    needsProduct: (estilo: string) =>
+      `${estilo} pede um produto. Ligue um Input de Produto neste bloco.`,
+    productMuted: "O produto está ligado, mas não vai entrar: as referências estão desligadas.",
+    productUnmute: "Usar as referências",
+    poseRules: "A foto do Input de Pose decide o enquadramento.",
+    scenarioFromCard: "O cenário é o da imagem ligada.",
+    drawingPausesFinish: "O acabamento é de fotografia e não entra neste Visual.",
+    emptyRequest: "Ligue um produto, escolha uma personagem ou escreva algo.",
+    /** No cartão Resultado: com que estilo a imagem nasceu. */
+    cardPrefix: "Estilo:",
+  },
   videoNode: {
     title: "Gerar Vídeo",
     configTitle: "Configuração",
@@ -1233,6 +1277,8 @@ export const t = {
         "Sem ele o vídeo seria gerado, cobrado e nunca voltaria.",
       translation_failed:
         "Não foi possível traduzir a descrição do movimento. Tente de novo em instantes.",
+      prompt_too_long:
+        "O texto a mais ficou longo demais para ir junto com o estilo. Encurte um pouco e tente de novo — nada foi cobrado.",
       refused:
         "O provedor recusou animar esta imagem. Ajuste a descrição do movimento e tente de novo.",
       provider_account:
@@ -2009,7 +2055,9 @@ export const t = {
       sceneOverwriteCancel: "Cancelar",
       modelLabel: "Modelo",
       formatLabel: "Formato",
-      styleLabel: "Estilo",
+      // «Visual» desde 15/12/2026: «Estilo» passou a ser o do conteúdo (POV,
+      // Provador…), e dois campos com o mesmo nome no mesmo bloco não se explicam.
+      styleLabel: "Visual",
       qualityLabel: "Qualidade",
       /**
        * Said inside the option itself, not in a tooltip.
@@ -2430,7 +2478,7 @@ export const t = {
       missing: "Não foi possível carregar o registro desta geração.",
       written: "O que você escreveu",
       nothingWritten: "Nada — a personagem foi gerada nos padrões dela.",
-      style: "Estilo",
+      style: "Visual",
       styleOrigin: {
         node: "escolhido neste bloco",
         personagem: "herdado da personagem",
@@ -2453,6 +2501,11 @@ export const t = {
       mentionPossessiveMany: "possessivos também viraram",
       director: "Regra do diretor",
       directed: "Você dirigiu a cena — os padrões da personagem não entraram.",
+      directedByStyle:
+        "O estilo dirigiu a cena — os padrões da personagem e o traje canônico não entraram.",
+      recipe: "Receita do estilo",
+      recipeVersion: "Catálogo",
+      recipePaused: "em pausa:",
       defaults: "Prompt vazio — entraram os padrões da personagem, inclusive o traje canônico.",
       sceneAdjustments: "Ajustes de cena",
       /** The Portuguese name of each adjustable field, keyed by `campo`. */

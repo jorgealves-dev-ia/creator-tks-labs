@@ -17,6 +17,8 @@ import { findVideoProvider } from "@/lib/providers/registry";
 import { ProviderError, providerErrorDetail } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { composeVideoPrompt } from "@/lib/styles/compose-video";
+import { videoStyleSchema } from "@/lib/styles/menu";
 import { defaultResolution, findVideoOption, type VideoOption } from "@/lib/video/video-options";
 
 /**
@@ -68,6 +70,12 @@ const requestSchema = z.object({
   aspectRatio: z.string().regex(/^\d{1,2}:\d{1,2}$/).nullish(),
   /** A ficha de cena, quando o pedido vem da Máquina de Storyboard. */
   scene: z.object({ id: z.uuid() }).nullish(),
+  /**
+   * O estilo e os ajustes — só CHAVES (docs/plano-estilos-video.md §4.3). O
+   * schema recusa a que não existe aqui, na primeira linha da ação: antes do
+   * catálogo, do saldo e do provedor. Ausente = o pedido de sempre.
+   */
+  style: videoStyleSchema.nullish(),
 });
 
 /**
@@ -236,11 +244,34 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     sceneEn = translated;
   }
 
+  // 5b. O estilo, quando a pessoa marcou um: o pedido inteiro é montado aqui, da
+  //     receita da casa (docs/plano-estilos-video.md §4.4), e o que ela escreveu
+  //     entra nele como «algo a mais». Sem estilo, `promptText` é a frase de
+  //     sempre — nem uma letra diferente.
+  const composed = request.style
+    ? composeVideoPrompt({
+        choice: request.style,
+        durationSeconds: request.durationSeconds,
+        aspectRatio,
+        withAudio: price.withAudio,
+        extraEn: scenePt === "" ? "" : sceneEn,
+      })
+    : null;
+
+  // Não coube no teto de texto do provedor nem cortando gestos: recusado, com o
+  // conserto na frase. Cortar o texto da pessoa no meio seria cobrar por um
+  // vídeo que ouviu metade do que ela disse.
+  if (composed && !composed.ok) return fail("prompt_too_long");
+
+  const promptText = composed ? composed.text : sceneEn;
+
   const promptCompiled = {
-    text: sceneEn,
+    text: promptText,
     structure: {
       cena_pt: scenePt,
-      cena_en: sceneEn,
+      // Com estilo e sem texto, ninguém disse nada: a frase padrão não foi ao
+      // modelo, e gravá-la aqui diria que foi.
+      cena_en: composed && scenePt === "" ? "" : sceneEn,
       // Marcado, porque a frase padrão é o sistema falando. Um registro que não
       // distingue "o usuário não escreveu nada" de "o usuário escreveu isto" é
       // um registro que envelhece em falso.
@@ -255,6 +286,8 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       // quando o pedido vem da Máquina: qual cena, e o que a ficha dizia ao
       // gerar. Ausente num vídeo comum, e ausente é honesto — não havia ficha.
       ...(sceneProvenance ? { storyboard: sceneProvenance } : {}),
+      // As chaves, a versão do catálogo e cada frase usada, com a origem.
+      ...(composed ? { receita: composed.audit } : {}),
     },
   };
 
@@ -276,12 +309,14 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
         source_asset_id: request.sourceAssetId,
         prompt_pt: scenePt,
         aspect_ratio: aspectRatio,
+        ...(request.style ? { estilo: request.style } : {}),
       },
       p_summary: {
         duracao_segundos: request.durationSeconds,
         resolucao: price.resolution,
         som_nativo: price.withAudio,
         cena_origem: promptCompiled.structure.cena_origem,
+        ...(request.style ? { estilo_de_conteudo: request.style.key } : {}),
       },
       p_scene_id: request.scene?.id ?? undefined,
     },
@@ -302,7 +337,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     submission = await provider.submitVideo({
       model: { slug: model.slug },
       input: {
-        prompt: sceneEn,
+        prompt: promptText,
         image: sourceImage,
         durationSeconds: request.durationSeconds,
         resolution: price.resolution,
