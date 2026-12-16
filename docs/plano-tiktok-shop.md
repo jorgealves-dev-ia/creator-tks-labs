@@ -119,10 +119,15 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
   modo do ano de testes, e o público se cria depois), vendedor **local** do Brasil, API ligada, endereço de retorno
   `https://creatortkslabs.shop/api/auth/tiktok-shop/callback` (**a rota nasce na T4**, com esse caminho). As chaves
   moram no `.env.local` do dono (`TIKTOK_SHOP_APP_KEY` / `TIKTOK_SHOP_APP_SECRET`), nunca no git. **Registro
-  de parceiro enviado e «em análise»** (nome do parceiro `Jorge Alves DevIA`: o filtro deles lê «TKS» como sigla do
-  TikTok Shop e recusa no nome; a razão social foi para o rodapé do site, que o verificador lê). **Questionário de
-  segurança e privacidade preenchido e salvo, à espera do «Enviar» do dono**, apoiado na política pública
-  `/seguranca`. A avaliação do app vem depois de publicar, com a integração pronta — e **o nome «Creator TKS Labs» pode
+  de parceiro com o sinal verde** (16/12, segunda tentativa). A primeira foi recusada por «licença comercial
+  incorreta»: o campo pede o **Comprovante de Inscrição e de Situação Cadastral da Receita (cartão CNPJ)**, e tinha ido
+  o CCMEI — foi o cartão na frente e o CCMEI atrás, num PDF só. A checagem automática deles também acusou (1) o nome
+  do parceiro — `Jorge Alves DevIA`, porque lê «TKS» como sigla do TikTok Shop; (2) o site, que «não dava para ler»:
+  o `/robots.txt` caía no login — hoje existe, com sitemap, e a razão social está no topo da inicial, em `/sobre` e
+  nos dados schema.org; (3) o objeto social (CNAE 7319-0/02, promoção de vendas) contra uma descrição que falava em
+  desenvolver sites para clientes — a descrição foi reescrita em torno da promoção de vendas pela internet, com o TKS
+  como ferramenta própria. **Questionário de segurança e privacidade enviado e «em análise»**, com o PDF da política
+  pública `/seguranca` anexado (a primeira pergunta exige o arquivo). A avaliação do app vem depois de publicar, com a integração pronta — e **o nome «Creator TKS Labs» pode
   bater no mesmo filtro ali**.
 - 📌 **Compromissos assumidos no questionário** (dono, 16/12/2026), que a T4 tem de cumprir: avisar o TikTok Shop e os
   vendedores **em até 72 h** de um vazamento suspeito ou confirmado; ao desligar uma loja, **revogar os tokens na hora e
