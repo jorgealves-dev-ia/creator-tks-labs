@@ -17,7 +17,7 @@ export type SiteOperator = {
 export const SITE_OPERATOR: SiteOperator = {
   legalName: "48.515.172 JORGE ADRIANO FIGUEIREDO ALVES",
   cnpj: "48.515.172/0001-24",
-  contactEmail: "contato@jorgealveseds.com.br",
+  contactEmail: "contato@jorgealvesdevia.com.br",
 };
 
 /** A data em que os textos legais mudaram por último, como aparece na página. */
