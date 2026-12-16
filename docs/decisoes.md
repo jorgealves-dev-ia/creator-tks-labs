@@ -8750,3 +8750,25 @@ por fios — o mesmo vocabulário dos blocos enxutos. Veio em duas peças, e cad
 - **Os originais ficam fora do repositório**, na pasta do projeto; entram no git só os recortes da web em
   `public/brand/`, todos por `src/components/brand/brand.tsx`. O fundo das peças é o escuro do canvas; sobre a
   superfície do rodapé, um tom mais clara, `mix-blend-mode: lighten` apaga a caixa do recorte.
+
+---
+
+## 16/12/2026 — A política de segurança pública, e o que ela promete
+
+O questionário de segurança do TikTok Shop pede quatro políticas **publicadas** — segurança da informação, controle de
+acesso, classificação de dados e resposta a incidentes. As práticas existiam (RLS em toda tabela, chaves só no servidor,
+HTTPS, webhook com assinatura, varredura de segredos), mas nenhuma página as declarava. **O dono escolheu publicar**
+(`/seguranca`) em vez de responder «não» e explicar.
+
+- **A página só descreve o que o sistema já faz**, mais dois compromissos que o dono aprovou: avisar o TikTok Shop, os
+  vendedores e a ANPD **em até 72 h** de um vazamento; e, ao desligar uma loja, **revogar os tokens na hora e apagar os
+  dados dela em até 30 dias**. Os dois são requisito da T4 — a integração nasce cumprindo, não promete depois.
+- **Dado de loja do TikTok Shop não vai a fornecedor de IA.** Está escrito na página e no questionário; a T4 não pode
+  mandar pedido, venda ou token num prompt.
+- **Sem encarregado de dados (DPO):** o MEI é agente de pequeno porte, dispensado pela Resolução CD/ANPD nº 2/2022; o
+  dono responde, pelo e-mail de contato.
+- **O nome do parceiro é `Jorge Alves DevIA`**, não o do produto: o filtro do Partner Center lê «TKS» como sigla do
+  TikTok Shop. O mesmo filtro pode pegar o nome do app na avaliação dele.
+- Fatos conferidos antes de responder, não supostos: Defender ligado com proteção em tempo real; varredura de segredos e
+  bloqueio de envio ligados no GitHub; site em `gru1` e banco na AWS de São Paulo. A verificação em duas etapas nas
+  contas e a ausência de vazamento ou reclamação em 3 anos são **declarações do dono**.

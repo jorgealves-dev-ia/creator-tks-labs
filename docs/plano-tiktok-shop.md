@@ -118,9 +118,15 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
   **App criado** — *Creator TKS Labs*, **serviço personalizado** (não listado; só quem recebe o convite autoriza — é o
   modo do ano de testes, e o público se cria depois), vendedor **local** do Brasil, API ligada, endereço de retorno
   `https://creatortkslabs.shop/api/auth/tiktok-shop/callback` (**a rota nasce na T4**, com esse caminho). As chaves
-  moram no `.env.local` do dono (`TIKTOK_SHOP_APP_KEY` / `TIKTOK_SHOP_APP_SECRET`), nunca no git. **Faltam** a
-  avaliação do registro de parceiro (CCMEI novo, representante legal, textos do negócio) e o questionário de segurança e
-  privacidade; a avaliação do app vem depois de publicar, com a integração pronta.
+  moram no `.env.local` do dono (`TIKTOK_SHOP_APP_KEY` / `TIKTOK_SHOP_APP_SECRET`), nunca no git. **Registro
+  de parceiro enviado e «em análise»** (nome do parceiro `Jorge Alves DevIA`: o filtro deles lê «TKS» como sigla do
+  TikTok Shop e recusa no nome; a razão social foi para o rodapé do site, que o verificador lê). **Questionário de
+  segurança e privacidade preenchido e salvo, à espera do «Enviar» do dono**, apoiado na política pública
+  `/seguranca`. A avaliação do app vem depois de publicar, com a integração pronta — e **o nome «Creator TKS Labs» pode
+  bater no mesmo filtro ali**.
+- 📌 **Compromissos assumidos no questionário** (dono, 16/12/2026), que a T4 tem de cumprir: avisar o TikTok Shop e os
+  vendedores **em até 72 h** de um vazamento suspeito ou confirmado; ao desligar uma loja, **revogar os tokens na hora e
+  apagar os dados dela em até 30 dias**; dados de loja **nunca** vão a fornecedor de IA; tokens só no servidor.
 
 **O que os dois portais pedem** *(lido nas páginas oficiais em 16/12/2026)*:
 

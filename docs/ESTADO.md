@@ -25,8 +25,9 @@ cabeçalhos do sistema e na aba do navegador; os originais ficam fora do reposit
 Hostinger), o site público **no ar** em `https://creatortkslabs.shop` (`b9fa44c`) e **o domínio verificado no
 TikTok**. O formulário de Produção do app não salva sem o vídeo de demonstração; os testes do dono vão pelo **Sandbox**,
 que se cria junto com o código da T4 (o endereço de retorno do login). Os Termos e a Privacidade já dizem quem opera o TKS (o MEI do
-dono, com CNPJ e e-mail de contato). **Partner Center:** o app *Creator TKS Labs* criado como serviço personalizado (Brasil, API ligada); faltam a
-avaliação do registro de parceiro e o questionário de segurança — com o dono, guiado aqui. **Achado da T0:** o site estava atrás do
+dono, com CNPJ e e-mail de contato). **Partner Center:** o app *Creator TKS Labs* criado como serviço personalizado (Brasil, API ligada); registro de
+parceiro **em análise**; questionário de segurança **preenchido e salvo, falta o «Enviar» do dono**. A política pública
+de segurança está em `/seguranca`, com dois compromissos que a T4 cumpre (aviso em 72 h; apagar em 30 dias). **Achado da T0:** o site estava atrás do
 login da Vercel e sem domínio próprio, e o TikTok pede um site público com Termos e Privacidade. **Próximo gesto:** dele,
 o domínio e os dados da empresa; do Claude, as três páginas públicas e a construção da T1.
 
