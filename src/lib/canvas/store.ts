@@ -12,6 +12,12 @@ import { create } from "zustand";
 
 import { readProductPhotos, sideOfPhoto, type ProductSide } from "@/lib/canvas/product-sides";
 import {
+  columnEffects,
+  nextColumnOrder,
+  nextColumnPosition,
+  reflowColumns,
+} from "@/lib/canvas/result-column";
+import {
   BACK_HANDLE,
   backViewBlock,
   backViewPlan,
@@ -1084,6 +1090,11 @@ type CanvasState = {
    * "Usar no fluxo": põe uma imagem no canvas como cartão, ligada ao bloco que a
    * fez — **e nunca duas vezes a mesma**.
    *
+   * **Desde a T1a (16/12/2026) também é chamada por geração**: toda imagem ou
+   * vídeo pronto cai aqui sozinho (`select: false`), na coluna ao lado do bloco
+   * — `lib/canvas/result-column.ts`. O parágrafo abaixo é o porquê da regra
+   * antiga; a coluna que se arruma sozinha é a resposta do dono ao amontoado.
+   *
    * Chamada por clique, não por geração *(13/08/2026, a inversão do cartão)*.
    * Antes, toda geração bem-sucedida caía aqui sozinha, e o canvas juntava um
    * cartão por tentativa: quatro cliques de quantidade 4 plantavam dezesseis
@@ -1100,6 +1111,12 @@ type CanvasState = {
   attachResultCard: (input: {
     sourceNodeId: string;
     data: Record<string, unknown>;
+    /**
+     * Destacar o cartão (o novo, ou o que já existia). O clique de «Usar no
+     * fluxo» destaca; o cartão que nasce sozinho de uma geração não — a pessoa
+     * pode estar digitando em outro bloco, e a seleção não é dela para mudar.
+     */
+    select?: boolean;
   }) => { id: string; created: boolean } | null;
   /**
    * A new input card, to the left of a generating block and already wired to it.
@@ -1360,6 +1377,10 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     );
 
     set((state) => {
+      // A coluna de resultados (T1a): lida antes de aplicar, porque um cartão
+      // apagado só diz de que bloco era enquanto ainda está no grafo.
+      const column = columnEffects(changes, state.nodes);
+
       // A card that leaves takes its wires with it — and, with them, whatever
       // those wires had attached.
       //
@@ -1384,15 +1405,29 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
         edges = edges.filter((edge) => !orphaned.includes(edge));
       }
 
+      let applied = applyNodeChanges(changes, nodes);
+
+      if (column.released.size > 0) {
+        applied = applied.map((node) =>
+          column.released.has(node.id) ? { ...node, data: { ...node.data, inColumn: false } } : node,
+        );
+      }
+
+      const arranged = reflowColumns(applied, column.sources);
+      // A coluna que se mexeu sozinha é grafo que mudou: tem de gravar. A que
+      // ficou igual (reabrir o canvas mede tudo de novo) não marca nada.
+      const columnMoved = arranged !== applied || column.released.size > 0;
+      const dirty = persisted || columnMoved;
+
       return {
-        nodes: applyNodeChanges(changes, nodes),
+        nodes: arranged,
         edges,
         // Apagar um node leva os fios dele **sem gerar evento de aresta**. Sem
         // esta linha a trava leria isso como perda e recusaria o apagamento.
         removeuArestaNestaSessao:
           state.removeuArestaNestaSessao || edges.length < state.edges.length,
-        revision: persisted ? state.revision + 1 : state.revision,
-        saveStatus: persisted ? "dirty" : state.saveStatus,
+        revision: dirty ? state.revision + 1 : state.revision,
+        saveStatus: dirty ? "dirty" : state.saveStatus,
       };
     });
   },
@@ -1751,7 +1786,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       };
     }),
 
-  attachResultCard: ({ sourceNodeId, data }) => {
+  attachResultCard: ({ sourceNodeId, data, select = true }) => {
     const state = get();
     const source = state.nodes.find((node) => node.id === sourceNodeId);
     const assetId = typeof data.assetId === "string" ? data.assetId : null;
@@ -1766,6 +1801,8 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     );
 
     if (existing) {
+      if (!select) return { id: existing.id, created: false };
+
       // Selecionar não é editar: a seleção é estado de vista, e marcar o canvas
       // como sujo por causa dela faria "olhar onde está o cartão" gravar o
       // projeto. É a mesma razão pela qual `select` fica fora de
@@ -1781,34 +1818,31 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       return { id: existing.id, created: false };
     }
 
-    // Cascaded down and to the right of the block that made it, offset by how
-    // many results that block already produced — so a second attempt lands
-    // beside the first instead of on top of it, and the pair reads as a
-    // sequence of tries rather than one image that changed.
-    const siblings = state.nodes.filter(
-      (node) => node.type === "result" && node.data.sourceNodeId === sourceNodeId,
-    ).length;
-
-    const width = source.measured?.width ?? source.width ?? 380;
+    // Na coluna do bloco, embaixo do último cartão dela (T1a, 16/12/2026). Era
+    // uma cascata de 48 px por tentativa, que punha o segundo cartão quase em
+    // cima do primeiro; a coluna mede cada um e se arruma sozinha depois —
+    // `lib/canvas/result-column.ts`.
     const id = crypto.randomUUID();
 
     set({
       nodes: [
-        ...state.nodes.map((node) => (node.selected ? { ...node, selected: false } : node)),
+        ...(select
+          ? state.nodes.map((node) => (node.selected ? { ...node, selected: false } : node))
+          : state.nodes),
         {
           id,
           type: "result",
-          // The sibling offset keeps a sequence of attempts readable as a
-          // sequence; freePosition keeps it from landing on an unrelated block
-          // that happens to be parked there.
-          position: freePosition(state.nodes, {
-            x: source.position.x + width + 72,
-            y: source.position.y + siblings * 48,
-          }),
-          // Nasce selecionado: é o cartão que a pessoa acabou de pedir, e num
-          // canvas com dez cartões o novo precisa se identificar sozinho.
-          selected: true,
-          data: { ...data, sourceNodeId },
+          position: nextColumnPosition(state.nodes, source),
+          // Selecionado quando veio de um clique: é o cartão que a pessoa acabou
+          // de pedir, e num canvas com dez cartões o novo precisa se identificar
+          // sozinho.
+          selected: select,
+          data: {
+            ...data,
+            sourceNodeId,
+            inColumn: true,
+            columnOrder: nextColumnOrder(state.nodes, sourceNodeId),
+          },
         },
       ],
       edges: [

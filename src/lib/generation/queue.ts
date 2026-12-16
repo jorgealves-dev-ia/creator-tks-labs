@@ -146,6 +146,14 @@ export type QueueSlot = {
    * ordem, e duas respostas no mesmo milissegundo empatariam.
    */
   settledOrder: number | null;
+  /**
+   * O cartão desta imagem já foi posto na coluna do bloco (T1a, 16/12/2026).
+   *
+   * Mora no slot, e não no componente, pela mesma razão da fila inteira: trocar
+   * de aba remonta o bloco, e um bloco remontado não pode pôr o cartão de novo
+   * — nem o que a pessoa já apagou de propósito.
+   */
+  placed?: boolean;
 };
 
 /** Monotônico por sessão. Só compara consigo mesmo, então nunca precisa zerar. */
@@ -168,6 +176,8 @@ type QueueState = {
     tag?: string;
     onSettled?: (slot: QueueSlot) => void;
   }) => boolean;
+  /** Marca que o cartão deste slot já foi para o canvas. */
+  markPlaced: (nodeId: string, slotId: string) => void;
 };
 
 /** Quantas imagens deste bloco estão esperando ou executando. */
@@ -184,6 +194,8 @@ export function freeSlots(slots: readonly QueueSlot[] | undefined): number {
 
 export const useQueue = create<QueueState>((set, get) => ({
   byNode: {},
+
+  markPlaced: (nodeId, slotId) => patchSlot(nodeId, slotId, { placed: true }, set),
 
   enqueue: ({ nodeId, request, quantity, tag, onSettled }) => {
     const current = get().byNode[nodeId] ?? [];

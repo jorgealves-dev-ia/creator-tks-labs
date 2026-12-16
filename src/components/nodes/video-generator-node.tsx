@@ -7,6 +7,7 @@ import { Collapsible } from "@/components/nodes/choice-controls";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { VideoStylePanel } from "@/components/nodes/style-picker";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
+import { useResultColumn } from "@/components/nodes/use-result-column";
 import { WiredPromptNote } from "@/components/nodes/wired-prompt-note";
 import { useVideoCatalog } from "@/components/nodes/use-video-catalog";
 import { VideoConfig, videoChoiceSummary } from "@/components/nodes/video-config";
@@ -89,6 +90,14 @@ const VIDEO_NODE_WIDTH = 672;
 
 export type VideoGeneratorNodeData = {
   prompt?: string;
+  /**
+   * Os vídeos deste bloco que já viraram cartão na coluna (T1a, 16/12/2026).
+   *
+   * No grafo, e não na memória: o vídeo leva minutos, e a página pode ter sido
+   * fechada e aberta no meio. Guardar o que já foi posto é o que impede um
+   * cartão apagado de propósito de voltar.
+   */
+  placedResults?: string[];
   modelId?: string | null;
   /**
    * A configuração do clipe (14/12/2026). Guardada como a pessoa a escolheu, e
@@ -144,6 +153,15 @@ const MAX_LIVE_VIDEOS = 4;
  */
 const RECONCILE_AFTER_SECONDS = 90;
 
+/**
+ * Desde quando um vídeo pronto vira cartão sozinho. Os de antes ficam onde
+ * sempre ficaram — no histórico do bloco —, senão abrir um canvas antigo
+ * plantaria um cartão por vídeo que ele já fez.
+ */
+const COLUMN_SINCE = "2026-12-16T00:00:00";
+/** Quantos ids guardar: mais que o histórico que o bloco lê. */
+const PLACED_KEPT = 60;
+
 function isLive(job: VideoJobRow): boolean {
   return job.status === "queued" || job.status === "running";
 }
@@ -152,6 +170,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   const providers = useVideoCatalog();
   const projectId = useCanvasStore((state) => state.projectId);
   const updateNodeData = useCanvasStore((state) => state.updateNodeData);
+  const placeResult = useResultColumn(id);
   const addContinuation = useCanvasStore((state) => state.addContinuation);
   const balance = useBalance((state) => state.sparks);
   const tick = useGenerationTick(id);
@@ -230,6 +249,39 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
     // nasceu ou mudou uma geração deste node — que é exatamente quando a
     // resposta desta consulta pode ter mudado, e nunca antes.
   }, [reload, tick, id]);
+
+  // -------------------------------------------------------------------------
+  // O vídeo pronto vem para a frente (T1a)
+  // -------------------------------------------------------------------------
+  const placed = data.placedResults;
+
+  useEffect(() => {
+    const done = new Set(placed ?? []);
+    const fresh = jobs.filter(
+      (job) =>
+        job.status === "succeeded" &&
+        job.assetId !== null &&
+        !done.has(job.generationId) &&
+        job.createdAt >= COLUMN_SINCE,
+    );
+
+    if (fresh.length === 0) return;
+
+    // Marca primeiro: pôr espera a legenda do servidor, e o efeito roda de novo
+    // no meio — sem a marca, o mesmo vídeo nasceria duas vezes.
+    updateNodeData(id, {
+      placedResults: [...done, ...fresh.map((job) => job.generationId)].slice(-PLACED_KEPT),
+    });
+
+    for (const job of fresh) {
+      void placeResult({
+        assetId: job.assetId as string,
+        generationId: job.generationId,
+        kind: "video",
+        byClick: false,
+      });
+    }
+  }, [jobs, placed, id, updateNodeData, placeResult]);
 
   // -------------------------------------------------------------------------
   // O still conectado

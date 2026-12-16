@@ -8772,3 +8772,27 @@ HTTPS, webhook com assinatura, varredura de segredos), mas nenhuma página as de
 - Fatos conferidos antes de responder, não supostos: Defender ligado com proteção em tempo real; varredura de segredos e
   bloqueio de envio ligados no GitHub; site em `gru1` e banco na AWS de São Paulo. A verificação em duas etapas nas
   contas e a ausência de vazamento ou reclamação em 3 anos são **declarações do dono**.
+
+---
+
+## 16/12/2026 — O resultado vem para a frente: a inversão do cartão, desfeita (T1a)
+
+Em 13/08/2026 o cartão de Resultado deixou de nascer sozinho: quatro cliques de quantidade 4 plantavam dezesseis caixas
+umas sobre as outras (a cascata era de 48 px). Em 16/12 o dono pediu o contrário — *«se for o resultado de uma geração,
+ela sempre venha para frente do canvas […] uma ficando abaixo da outra […] se reorganizando automaticamente. Mas também
+[…] com a flexibilidade de eu poder organizar do jeito que eu quiser»*.
+
+**A resposta ao amontoado é a coluna, não o clique.** Cada cartão nasce embaixo do anterior, pela altura medida; apagar
+um sobe os de baixo; mover o bloco leva a coluna; **o cartão arrastado sai da coluna** (`inColumn: false`) e nunca mais
+é movido pelo sistema. Tudo numa função pura (`lib/canvas/result-column.ts`), chamada pelo `onNodesChange` do store.
+
+- **Só os cartões que nasceram na coluna se movem.** Os de antes de 16/12 não têm a marca e ficam onde estão — arrumar
+  sozinho um canvas antigo seria desfazer o trabalho de quem o arrumou. Pela mesma razão, os vídeos feitos antes de 16/12
+  não ganham cartão ao abrir o canvas.
+- **A imagem guarda na fila que já virou cartão** (`placed` no slot), e o vídeo guarda no grafo
+  (`placedResults`): trocar de aba remonta o bloco, e o cartão apagado de propósito não pode voltar.
+- **O cartão que nasce sozinho não mexe na seleção** e só move a tela quando nasceu fora da vista: quem digita noutro
+  bloco não perde o lugar. O clique em «Usar no fluxo» continua destacando e indo até ele.
+- **Reabrir o canvas não o marca como alterado:** a coluna recalculada igual devolve o mesmo array, e nada é gravado.
+- **Gerar volta a alterar o documento** — o cartão novo é grafo. É o efeito oposto ao registrado em 13/08, e é o que se
+  pediu.

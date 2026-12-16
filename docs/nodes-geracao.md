@@ -238,6 +238,12 @@ O **node Resultado** é a imagem como peça do fluxo: título curto, a imagem, e
 
 ## 5.2 A grade de resultados, e a inversão do cartão *(13/08/2026)*
 
+> ⚠️ **A inversão foi desfeita em 16/12/2026** (T1a, [`plano-tiktok-shop.md`](plano-tiktok-shop.md)). Toda imagem ou
+> vídeo pronto volta a virar cartão sozinho — agora numa **coluna ao lado do bloco**, um abaixo do outro, que se arruma
+> sozinha e respeita o cartão que a pessoa arrastou. A resposta ao amontoado que motivou a regra abaixo é a coluna, não
+> o clique. Continua valendo daqui: nunca duas vezes a mesma imagem, a legenda buscada no que está gravado, a grade de
+> dezesseis. **E gerar volta a alterar o documento** — o cartão novo é grafo.
+
 **A geração não nasce mais como cartão no canvas.** Nasce na moldura e na grade; o cartão virou **ato deliberado**, cometido pelo controle **"Usar no fluxo"** na moldura, que cria o Resultado conectado ao bloco. *(Decisão do fundador, ciclo Fila de Gerações — substitui a regra anterior, em que toda geração bem-sucedida plantava um cartão sozinha.)*
 
 O motivo é o que o canvas é: **o desenho do fluxo, não o arquivo das tentativas.** Quatro imagens por clique plantavam quatro caixas que ninguém pediu, e uma manhã de trabalho enterrava o desenho sob elas. A imagem não se perde por não virar cartão — ela está no acervo, na grade e na Galeria, e o rastro no banco nunca dependeu do canvas (foi o argumento inteiro da §4a). E o inverso continua valendo: **excluir o cartão não apaga nada**, e "Usar no fluxo" o recria.

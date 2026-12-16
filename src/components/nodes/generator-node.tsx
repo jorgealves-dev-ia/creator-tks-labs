@@ -1,6 +1,6 @@
 "use client";
 
-import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
+import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -10,6 +10,7 @@ import { PromptField } from "@/components/nodes/prompt-field";
 import { ReferenceStrip, type ReferenceEntry } from "@/components/nodes/reference-strip";
 import { ResultFrame, type FrameImage } from "@/components/nodes/result-frame";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
+import { useResultColumn } from "@/components/nodes/use-result-column";
 import { WiredPromptNote } from "@/components/nodes/wired-prompt-note";
 import {
   RESULT_GRID_SIZE,
@@ -46,7 +47,6 @@ import {
 import { useGenerationTick } from "@/lib/generation/generation-feed";
 import {
   listNodeGenerations,
-  loadResultCard,
   type GenerationThumb,
 } from "@/lib/generation/history";
 import { findMentions, sceneWithoutMentions } from "@/lib/generation/mentions";
@@ -166,10 +166,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const providers = useImageCatalog();
   const projectId = useCanvasStore((state) => state.projectId);
   const updateNodeData = useCanvasStore((state) => state.updateNodeData);
-  const attachResultCard = useCanvasStore((state) => state.attachResultCard);
+  const placeResult = useResultColumn(id);
   const removeReference = useCanvasStore((state) => state.removeReference);
-  // Para levar a tela até o cartão que "Usar no fluxo" acabou de pôr no canvas.
-  const { setCenter, getZoom } = useReactFlow();
   const characters = useEntitiesStore((state) => state.characters);
   // A wire the canvas refused, aimed at this block. Ephemeral by construction —
   // it lives outside the saved graph, and the next edit clears it.
@@ -222,6 +220,26 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
    */
   const slots = useQueue((state) => state.byNode[id]);
   const enqueue = useQueue((state) => state.enqueue);
+  const markPlaced = useQueue((state) => state.markPlaced);
+
+  /**
+   * O resultado vem para a frente (T1a, 16/12/2026): toda imagem que fica pronta
+   * vira um cartão na coluna ao lado do bloco, sozinha.
+   *
+   * Marca antes de pôr, e não depois: o pôr espera a legenda do servidor, e
+   * neste meio-tempo o efeito roda de novo a cada mudança da fila — sem a marca
+   * primeiro, a mesma imagem nasceria duas vezes.
+   */
+  useEffect(() => {
+    for (const slot of slots ?? []) {
+      if (slot.status !== "ready" || slot.placed || !slot.result?.ok) continue;
+
+      const { assetId, generationId } = slot.result;
+
+      markPlaced(id, slot.id);
+      void placeResult({ assetId, generationId, byClick: false });
+    }
+  }, [slots, id, markPlaced, placeResult]);
   /**
    * O que este bloco já produziu, do banco — §4a.
    *
@@ -588,43 +606,17 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     setNotice(null);
     setAttaching(true);
 
-    // Sem geração não há o que consultar: acontece com imagem de grafo antigo,
-    // e o cartão dela já nasce com o "Ver prompt" desabilitado.
-    const card = frameImage.generationId ? await loadResultCard(frameImage.generationId) : null;
+    const attached = await placeResult({
+      assetId: frameImage.assetId,
+      generationId: frameImage.generationId,
+      byClick: true,
+    });
 
     setAttaching(false);
 
-    const attached = attachResultCard({
-      sourceNodeId: id,
-      data: {
-        assetId: frameImage.assetId,
-        generationId: frameImage.generationId,
-        handle: card?.handle ?? null,
-        versionNumber: card?.versionNumber ?? null,
-        aspectRatio: card?.aspectRatio ?? null,
-        // O estilo viaja com a imagem: ligada a um Gerar Vídeo, ela o entrega.
-        ...(card?.style ? { style: card.style } : {}),
-      },
-    });
-
-    if (!attached) return;
-
     // Já existia: ele foi destacado, não duplicado — e a frase existe porque um
     // clique que faz a coisa certa sem criar nada precisa dizer o que fez.
-    if (!attached.created) setNotice(copy.node.useInFlowExisting);
-
-    // A tela vai até o cartão. Sem isto, "Usar no fluxo" num canvas grande é
-    // indistinguível de um clique que não fez nada — que é exatamente o defeito
-    // que `freePosition` foi escrito para consertar, por outro caminho.
-    const node = useCanvasStore.getState().nodes.find((entry) => entry.id === attached.id);
-
-    if (node) {
-      void setCenter(
-        node.position.x + (node.measured?.width ?? RESULT_CARD_WIDTH) / 2,
-        node.position.y + (node.measured?.height ?? RESULT_CARD_HEIGHT) / 2,
-        { zoom: getZoom(), duration: 400 },
-      );
-    }
+    if (attached && !attached.created) setNotice(copy.node.useInFlowExisting);
   }
 
   const emptyScene = scene === "";
@@ -1456,17 +1448,6 @@ const SELECT_CLASS =
   "nodrag w-full rounded-lg border border-line bg-surface px-1.5 py-1.5 text-xs text-ink " +
   "transition-colors hover:border-line-strong focus:border-accent focus:outline-none " +
   "disabled:cursor-not-allowed disabled:opacity-50";
-
-/**
- * O tamanho de um cartão Resultado, só para centralizar a tela nele.
- *
- * Um cartão recém-criado ainda não foi medido pelo React Flow — `measured` só
- * existe depois de ele ter sido desenhado —, e a tela precisa ir até lá agora.
- * Um palpite errado por alguns pixels desloca o centro por alguns pixels;
- * esperar a medida deslocaria o clique por um quadro inteiro.
- */
-const RESULT_CARD_WIDTH = 256;
-const RESULT_CARD_HEIGHT = 320;
 
 /**
  * A imagem de uma caixinha da grade, para a moldura.
