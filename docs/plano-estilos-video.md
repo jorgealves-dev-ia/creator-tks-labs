@@ -349,7 +349,7 @@ falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é co
 | E4 | ✅ **15/12** — a biblioteca: migration `20261215162523` em produção (22 → 23 tabelas, um balde novo); banco 28 de 28, salvar e ler 24 de 24, o canvas 15 de 15, 5 estragos acusados; **tela conferida no Chrome** |
 | E5 | 🟡 **15/12** — o primeiro vídeo do dono saiu e ele aprovou («ficou top»); abertos: o que a E5 ensinou (abaixo), a conferência por id no painel da fal e publicar o exemplo |
 | E5b | ✅ **15/12** — frente e costas, espelho, enquadramento, Cenário, Prompt e tempos; publicada |
-| E5c | 📌 **proposta, à espera do ok do dono** — duas imagens no mesmo vídeo, frente e costas |
+| E5c | 🟡 **aprovada pelo dono em 15/12/2026, em construção** — duas imagens no mesmo vídeo, frente e costas |
 | E6 | — metade do dono |
 | E7 | — |
 | E8 | — |
@@ -567,7 +567,7 @@ tudo no lugar; 0 erros no console; banco igual antes e depois. A tela achou duas
 
 **O que estas provas não dizem:** se o modelo obedece. Isso só uma imagem paga mostra, e quem decide quando é o dono.
 
-### E5c · frente e costas no mesmo vídeo — 📌 PROPOSTA de 15/12/2026, nada construído
+### E5c · frente e costas no mesmo vídeo — ✅ APROVADA pelo dono em 15/12/2026 («Pode construir»)
 
 **A ideia é do dono:** gerar duas imagens da personagem, uma de frente e outra de costas, e mandar as duas para o vídeo. É
 o conserto do limite da E5b: hoje o vídeo só recebe uma imagem.
@@ -595,6 +595,8 @@ segunda leva: rota nova, linha nova no catálogo e uns 3,5 vezes o preço.
 | 3 | **O pedido do Kling 3.0** leva o elemento com as duas imagens, e os gestos de virar voltam (os da casa e os do Diretor). Sem a segunda imagem, o pedido é o de hoje, byte a byte | não |
 | 4 | **O primeiro uso para valer, do dono** | **75 + 75 + 315 = 465 ⚡** no pior caso: três cliques, uma submissão por clique, sem som |
 
-**O que falta decidir com leitura de código, no passo 2:** onde a geração guarda a segunda imagem. Se pedir coluna ou mudança
-em função de cobrança, é migration e volta ao dono antes. **O risco a medir no passo 4:** a imagem de costas é uma geração
+**Decidido na leitura do código (15/12), sem migration e sem tocar em função de cobrança:** a segunda imagem fica em
+`generations.params.back_asset_id` e em `prompt_compiled.structure.costas_asset_id` — a função `submit_video_generation` já
+guarda `params` como vem. **Quem aceita a segunda imagem é dito pelo adaptador**, na forma do pedido de cada rota, e o catálogo
+da tela lê isso de lá. No bloco de vídeo ela entra por uma **entrada própria** (`costas`), e o fio da imagem de partida não muda. **O risco a medir no passo 4:** a imagem de costas é uma geração
 nova, e a pessoa ou a roupa podem sair um pouco diferentes; o dono olha as duas antes de pagar o vídeo.
