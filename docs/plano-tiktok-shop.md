@@ -119,7 +119,8 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
   modo do ano de testes, e o público se cria depois), vendedor **local** do Brasil, API ligada, endereço de retorno
   `https://creatortkslabs.shop/api/auth/tiktok-shop/callback` (**a rota nasce na T4**, com esse caminho). As chaves
   moram no `.env.local` do dono (`TIKTOK_SHOP_APP_KEY` / `TIKTOK_SHOP_APP_SECRET`), nunca no git. **Registro
-  de parceiro com o sinal verde** (16/12, segunda tentativa). A primeira foi recusada por «licença comercial
+  de parceiro APROVADO** (e-mail do TikTok Shop, 16/12/2026 às 19:22: *Shoppable Content — Brazil*; segunda
+  tentativa). A primeira foi recusada por «licença comercial
   incorreta»: o campo pede o **Comprovante de Inscrição e de Situação Cadastral da Receita (cartão CNPJ)**, e tinha ido
   o CCMEI — foi o cartão na frente e o CCMEI atrás, num PDF só. A checagem automática deles também acusou (1) o nome
   do parceiro — `Jorge Alves DevIA`, porque lê «TKS» como sigla do TikTok Shop; (2) o site, que «não dava para ler»:
