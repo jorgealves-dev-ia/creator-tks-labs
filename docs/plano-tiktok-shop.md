@@ -259,6 +259,24 @@ coisa. Isso muda o texto do pedido; se entrar na T1, entra com a prova de que **
 que quer que seja»)*. É leitura paga nova: precisa de função de cobrança na lista fechada do invariante 5, e por isso é
 fase própria, não a T1.
 
+#### T1 · as fases *(16/12/2026 — o dono: «Pode começar»)*
+
+Seis fases, **todas 0 ⚡**: nenhuma muda o que se pede ao modelo nem o que se cobra, e por isso selam com prova
+estrutural e prova de tela em `localhost:5599` (regra 8, fora de dinheiro). A ordem é a do que o dono mais pediu.
+
+| fase | entrega | prova | status |
+|---|---|---|---|
+| **T1a · O resultado vem para a frente** | cada imagem ou vídeo pronto vira, **sozinho**, um cartão de Resultado numa **coluna ao lado do bloco**, um abaixo do outro; a coluna se arruma sozinha (apagar um cartão sobe os de baixo; o bloco arrastado leva a coluna junto); **o cartão que a pessoa arrasta sai da coluna e fica onde ela pôs**; a tela vai até o cartão novo quando ele nasce fora da vista. «Usar no fluxo» põe o cartão na mesma coluna | harness da função pura da coluna (empilhar, reabrir sem sujar, apagar, arrastar); harness do «nasce sozinho» com a fila falsa; tela com cartões de imagens que já existem | 🔨 em obra |
+| **T1b · Gerando** | a moldura no formato do resultado, a etapa (na fila · gerando · trazendo o arquivo), o tempo que falta pela mediana gravada, a borda do bloco acesa e o fio de entrada animado | DOM e tela, com um trabalho simulado | — |
+| **T1c · Uma coluna** | o bloco numa coluna só (cerca de 400 px): a linha de configuração do motor, as etiquetas, o prompt de 4 linhas com copiar, colar, ampliar e contador; «Ajustes» abre no próprio bloco e a tela enquadra o bloco inteiro. **A invariante 12 muda no mesmo commit** | largura e altura de cada bloco antes e depois; os pedidos **idênticos** aos de hoje | — |
+| **T1d · Produto** | foto, nome digitável, Frente/Costas/Lado à vista, o «?» com a descrição e o ponto do aviso de público; «Ler a foto · 4 ⚡ · modelo ▾» numa linha discreta | tela; o preço igual ao do catálogo | — |
+| **T1e · Portas com nome** | as portas do mapa acima, com nome à vista vazias, cor do tipo no fio, recusa com frase, o «+» que cria o card certo e a linha amarela da consequência | os pedidos idênticos — **ou** a prova de que só a numeração das referências mudou | — |
+| **T1f · Atalhos e downloads** | a barra de atalhos do rodapé e o download do que entrou e do que saiu | tela | — |
+
+**A T1a desfaz uma decisão de 13/08/2026** — *a inversão do cartão*: o cartão deixou de nascer sozinho porque «quatro
+cliques de quantidade 4 plantavam dezesseis caixas». O dono pediu o contrário em 16/12, com a coluna que se arruma
+sozinha como resposta ao amontoado que motivou a regra antiga. Vai ao diário no commit da fase.
+
 ### T2 · Muse de imagem
 
 Uma linha no catálogo, desligada, o adaptador de imagem da fal, e só então ligar. Na mesma leva, se o dono quiser, dois de
