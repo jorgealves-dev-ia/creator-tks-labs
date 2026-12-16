@@ -77,6 +77,8 @@ const styleSchema = z.object({
     /** True when the clip could turn the person around: the back is then spoken for. */
     guardsBack: z.boolean().default(false),
     beats: beatsSchema,
+    /** The timeline that turns the person around, for a clip given a back view (E5c). */
+    backBeats: beatsSchema.nullable().default(null),
   }),
 });
 
@@ -102,6 +104,7 @@ const directorSchema = z.object({
   faceShownRule: template,
   backRule: template,
   backShownRule: template,
+  backViewRule: template,
   user: template.includes("{product}").includes("{extra}"),
   noProduct: template,
   noExtra: template,
@@ -113,6 +116,8 @@ const catalogueSchema = z.object({
   version: z.string().min(1),
   finishes: z.record(z.enum(FINISH_KEYS), z.object({ image: phrase, video: phrase })),
   angles: z.record(z.enum(ANGLE_KEYS), phrase),
+  /** The picture taken from behind (E5c): it replaces the style's own framing. */
+  backView: z.object({ framing: phrase, lock: phrase.includes("{refs}") }),
   scenarios: z.record(z.enum(SCENARIO_KEYS), phrase),
   bodies: z.record(z.enum(BODY_KEYS), phrase),
   bodyDefault: phrase,
@@ -148,6 +153,8 @@ const catalogueSchema = z.object({
     silentNoFace: phrase,
     sound: phrase,
     noBack: phrase,
+    /** The back arrives in a second image; `{subject}` is how the model names it (E5c). */
+    secondView: phrase.includes("{subject}"),
     mirror: phrase,
   }),
   styles: z.record(z.enum(STYLE_KEYS), styleSchema),

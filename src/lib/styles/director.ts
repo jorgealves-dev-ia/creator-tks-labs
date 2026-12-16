@@ -1,13 +1,13 @@
 import "server-only";
 
-import sharp from "sharp";
 import { z } from "zod";
 
 import { textRealCostCents } from "@/lib/ai/pricing";
+import { reducedCopy } from "@/lib/assets/reduced-copy";
 import { isProviderConfigured } from "@/lib/providers/keys";
 import { findTextProvider } from "@/lib/providers/registry";
 import { ProviderError, type ImagePayload } from "@/lib/providers/types";
-import { houseTimeline, type DirectorTimeline } from "@/lib/styles/compose-video";
+import { houseTimeline, turnsAround, type DirectorTimeline } from "@/lib/styles/compose-video";
 import { STYLE_MENU, type VideoStyleChoice } from "@/lib/styles/menu";
 import { STYLE_RECIPES, type StyleCatalogue } from "@/lib/styles/recipes";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -66,18 +66,7 @@ const DIRECTOR_JPEG_QUALITY = 85;
  * came: slower is still better than no Diretor.
  */
 export async function frameForDirector(image: ImagePayload): Promise<ImagePayload> {
-  try {
-    const bytes = await sharp(Buffer.from(image.base64, "base64"))
-      .rotate()
-      .resize({ width: DIRECTOR_LONG_EDGE, height: DIRECTOR_LONG_EDGE, fit: "inside", withoutEnlargement: true })
-      .flatten({ background: "#ffffff" })
-      .jpeg({ quality: DIRECTOR_JPEG_QUALITY })
-      .toBuffer();
-
-    return { mimeType: "image/jpeg", base64: bytes.toString("base64") };
-  } catch {
-    return image;
-  }
+  return reducedCopy(image, { longEdge: DIRECTOR_LONG_EDGE, quality: DIRECTOR_JPEG_QUALITY });
 }
 
 export type DirectorFallback =
@@ -92,6 +81,8 @@ export type DirectorFallback =
   | "corte"
   | "atributo"
   | "costas"
+  /** The clip has a picture of her back, and no gesture turns her to show it (E5c). */
+  | "sem_costas"
   | "sem_saldo"
   | "sem_tempo";
 
@@ -125,6 +116,8 @@ export type DirectorRequestInput = {
   extraEn: string;
   /** The back of the outfit can be seen in the first frame (E5b). */
   backVisible?: boolean;
+  /** A second picture shows her from behind, and the video model receives it (E5c). */
+  secondView?: boolean;
 };
 
 export type DirectorRequest = {
@@ -141,7 +134,14 @@ export function buildDirectorRequest(
   const { choice, durationSeconds } = input;
   const menu = STYLE_MENU[choice.key];
   const recipe = catalogue.styles[choice.key].video;
-  const house = houseTimeline(choice, durationSeconds, catalogue, input.backVisible === true);
+  const turns = turnsAround(choice, input.secondView === true, catalogue);
+  const house = houseTimeline(
+    choice,
+    durationSeconds,
+    catalogue,
+    input.backVisible === true,
+    input.secondView === true,
+  );
   const count = house.length;
   const director = catalogue.director;
   const camera = catalogue.cameras[choice.camera ?? menu.cameras[0]];
@@ -157,7 +157,11 @@ export function buildDirectorRequest(
     count: String(count),
     beat: String(beat),
     faceRule: menu.showsFace ? director.faceShownRule : director.faceRule,
-    backRule: input.backVisible === true ? director.backShownRule : director.backRule,
+    backRule: turns
+      ? director.backViewRule
+      : input.backVisible === true
+        ? director.backShownRule
+        : director.backRule,
   });
 
   const product = clean(input.productEn ?? "").slice(0, PRODUCT_TEXT_LIMIT);
@@ -236,6 +240,9 @@ const CUT = /\b(cuts? (?:to|away)|jump cut|transition\w*|new scene|scene changes
 const BACK =
   /\b(?:(?:show\w*|reveal\w*|display\w*|present\w*|see\w*) (?:off )?(?:the|its|their|her|his) back(?! to\b)|back (?:view|side|panel|of the (?:product|piece|outfit|dress|garment|body))|from behind|full (?:turn|spin|rotation)|(?:turns?|turning|spins?|spinning|rotat\w*|twirl\w*) (?:all the way |completely |fully )?around|360|(?:her|his|their|the) back (?:to|toward|towards|facing) the camera)\b/i;
 
+/** A gesture that does show it, in any of the ways a sentence says so (E5c). */
+const SHOWS_BACK = /\b(?:back of|the back|(?:her|his|their) back|from behind|back view|back (?:faces|facing))\b/i;
+
 /**
  * The colours a sentence can name. «Never invent an attribute» cannot be fully
  * checked without seeing the image — that is the model's job — but one kind of
@@ -263,7 +270,14 @@ export type CheckedAnswer =
 
 export function checkDirectorAnswer(
   raw: string,
-  rules: { count: number; showsFace: boolean; productEn: string | null; allowBack?: boolean },
+  rules: {
+    count: number;
+    showsFace: boolean;
+    productEn: string | null;
+    allowBack?: boolean;
+    /** The clip exists to show the back: an answer that never does is not usable. */
+    needsBack?: boolean;
+  },
 ): CheckedAnswer {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
@@ -318,6 +332,10 @@ export function checkDirectorAnswer(
     if (back) return { ok: false, motivo: "costas", detalhe: back[0] };
   }
 
+  if (rules.needsBack === true && !gestos.some((gesture) => SHOWS_BACK.test(gesture))) {
+    return { ok: false, motivo: "sem_costas", detalhe: "nenhum gesto mostra as costas" };
+  }
+
   const known = coloursIn(rules.productEn ?? "");
 
   if (known.size > 0) {
@@ -339,6 +357,8 @@ type SupabaseServerClient = Awaited<ReturnType<typeof createSupabaseServerClient
 export type RunDirectorInput = DirectorRequestInput & {
   supabase: SupabaseServerClient;
   image: ImagePayload;
+  /** The picture from behind. Looked at only when the style turns her around. */
+  backImage?: ImagePayload | null;
   /** The time this call may take. Absent = `DIRECTOR_TIMEOUT_MS`; never more. */
   timeoutMs?: number;
 };
@@ -364,7 +384,10 @@ export async function runDirector(input: RunDirectorInput): Promise<DirectorOutc
     }
 
     const request = buildDirectorRequest(input);
-    const frame = await frameForDirector(input.image);
+    const turns = turnsAround(input.choice, input.secondView === true);
+    const frames = await Promise.all(
+      [input.image, ...(turns && input.backImage ? [input.backImage] : [])].map(frameForDirector),
+    );
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     // The race ends on the first of the two. The losing call is NOT awaited or
@@ -378,7 +401,7 @@ export async function runDirector(input: RunDirectorInput): Promise<DirectorOutc
             systemPrompt: request.systemPrompt,
             userPrompt: request.userPrompt,
             schema: request.schema,
-            images: [frame],
+            images: frames,
             timeoutMs: ceiling,
             thinking: "low",
           },
@@ -411,7 +434,9 @@ export async function runDirector(input: RunDirectorInput): Promise<DirectorOutc
       showsFace: STYLE_MENU[input.choice.key].showsFace,
       productEn: input.productEn,
       // What the person wrote may ask for the turn, and then it is theirs to ask.
-      allowBack: input.backVisible === true || input.extraEn.trim() !== "",
+      allowBack: input.backVisible === true || turns || input.extraEn.trim() !== "",
+      // Their own words may also ask for a clip where she stays still.
+      needsBack: turns && input.extraEn.trim() === "",
     });
 
     if (!checked.ok) {

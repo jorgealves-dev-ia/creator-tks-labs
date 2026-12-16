@@ -59,7 +59,14 @@ import {
 } from "@/lib/generation/presets";
 import { imageTimeKey } from "@/lib/generation/timing";
 import { refreshGenerationTimes } from "@/lib/generation/timing-store";
-import { asksFrame, asksMirror, outfitOf, resolveMirror } from "@/lib/styles/outfit";
+import {
+  asksFrame,
+  asksMirror,
+  isFrontView,
+  outfitOf,
+  resolveMirror,
+  seenFromBehind,
+} from "@/lib/styles/outfit";
 import {
   freeSlots,
   liveCount,
@@ -276,7 +283,12 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const style = readImageStyle(data.style);
   const styleEntry = style ? STYLE_MENU[style.key] : null;
   /** A face kept out of the frame has no expression to ask about. */
-  const asksExpression = styleEntry?.showsFace ?? true;
+  const fromBehind = seenFromBehind(
+    style,
+    data.referencesEnabled === true &&
+      (data.references ?? []).some((reference) => reference.papel === "pose"),
+  );
+  const asksExpression = (styleEntry?.showsFace ?? true) && !fromBehind;
 
   const activeAdjustments = [
     ...(style
@@ -286,7 +298,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
           style.body,
           style.finish,
           asksFrame(style.key) ? style.frame : null,
-          asksMirror(style.key) ? style.mirror : null,
+          asksMirror(style.key) && !fromBehind ? style.mirror : null,
         ]
       : [anguloKey]),
     iluminacaoKey,
@@ -362,6 +374,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const styleContext = {
     poseHeard: anglePaused,
     scenarioHeard: heard.some((reference) => reference.kind === "cenario"),
+    frontHeard: heard.some((reference) => isFrontView(reference, fromBehind)),
     hasIdentity:
       mentions.length > 0 || heard.some((reference) => reference.papel === "folha"),
     visualKey: estiloKey ?? inheritedStyle.key,
@@ -371,6 +384,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     reference.kind === "produto" || reference.kind === "roupa";
   const productMuted = !referencesEnabled && references.some(isProduct);
   const productMissing = styleEntry?.needsProduct === true && !references.some(isProduct);
+  /** «De costas» with no photo of the back: the model would invent what it is for. */
+  const backPhotoMissing = fromBehind && !styleContext.outfit.backs;
 
   // The ceiling belongs to the model, and the character's own sheet occupies one
   // of its places — so the number the strip shows is the number the server will
@@ -1089,8 +1104,9 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                   {
                     ...style,
                     angle: styleContext.poseHeard ? null : style.angle,
-                    scenario: styleContext.scenarioHeard ? null : style.scenario,
-                    body: styleContext.hasIdentity ? null : style.body,
+                    scenario:
+                      styleContext.scenarioHeard || styleContext.frontHeard ? null : style.scenario,
+                    body: styleContext.hasIdentity || styleContext.frontHeard ? null : style.body,
                     frame: styleContext.poseHeard || !asksFrame(style.key) ? null : style.frame,
                     mirror:
                       resolveMirror({ choice: style, ...styleContext }) === style.mirror
@@ -1148,6 +1164,14 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
           ) : style && productMissing ? (
             <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
               {t.styles.needsProduct(STYLE_MENU[style.key].pt)}
+            </p>
+          ) : backPhotoMissing ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-warning" data-back-photo-missing>
+              {t.styles.backPhotoMissing(styleContext.outfit.missingBack[0] ?? "")}
+            </p>
+          ) : styleContext.frontHeard ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-ink-faint" data-front-heard>
+              {t.styles.frontHeard}
             </p>
           ) : null}
 
@@ -1268,6 +1292,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             disabled={
               queueBlocked ||
               nothingToDo ||
+              backPhotoMissing ||
               promptTooLong ||
               !modelId ||
               !projectId ||
@@ -1278,7 +1303,9 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                 ? queueRoomMessage(free, quantity)
                 : nothingToDo
                   ? nothingToDoHint
-                  : undefined
+                  : backPhotoMissing
+                    ? t.styles.backPhotoMissing(styleContext.outfit.missingBack[0] ?? "")
+                    : undefined
             }
             onClick={handleEnqueue}
             className="nodrag mt-3 h-9 w-full rounded-lg bg-accent text-xs font-medium text-canvas
@@ -1613,6 +1640,8 @@ function failureMessage(result: Extract<CanvasGenerationResult, { ok: false }>):
       return errors.unauthenticated;
     case "too_many_references":
       return `${errors.tooManyReferencesPrefix} ${result.limit ?? 0} ${errors.tooManyReferencesSuffix}`;
+    case "back_photo_missing":
+      return t.styles.backPhotoMissing("");
     case "missing_reference":
       return errors.missingReference;
     case "translation_failed":

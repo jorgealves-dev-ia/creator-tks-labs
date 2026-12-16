@@ -40,7 +40,7 @@ export const STYLE_KEYS = [...FORMATO_KEYS, "unboxing", "faceless", "faceless_to
 /** The finish — the list the Roteiro already calls `estilo`. */
 export const FINISH_KEYS = ESTILO_KEYS;
 
-export const ANGLE_KEYS = ["de_frente", "de_lado"] as const;
+export const ANGLE_KEYS = ["de_frente", "de_lado", "de_costas"] as const;
 
 export const SCENARIO_KEYS = [
   "neutro",
@@ -145,7 +145,7 @@ export const STYLE_MENU: Readonly<Record<StyleKey, StyleMenuEntry>> = {
     pt: "Provador",
     hint: "A personagem vestindo o produto, como num provador.",
     finish: "ugc",
-    angles: ["de_frente", "de_lado"],
+    angles: ["de_frente", "de_lado", "de_costas"],
     cameras: ["parada", "aproxima", "afasta", "orbita"],
     showsFace: true,
     showsBody: true,
@@ -264,6 +264,7 @@ export const FINISH_LABELS: Readonly<Record<FinishKey, string>> = {
 export const ANGLE_LABELS: Readonly<Record<AngleKey, string>> = {
   de_frente: "De frente",
   de_lado: "De lado, em diagonal",
+  de_costas: "De costas",
 };
 
 export const SCENARIO_LABELS: Readonly<Record<ScenarioKey, string>> = {
@@ -360,7 +361,12 @@ export type VideoStyleChoice = z.infer<typeof videoStyleSchema>;
 export const EXTRA_TEXT_MAX = 600;
 
 /** What an image carries down the wire: the style and the finish it was made with. */
-export type CarriedStyle = { key: StyleKey; finish: FinishKey | null };
+export type CarriedStyle = {
+  key: StyleKey;
+  finish: FinishKey | null;
+  /** Present only on a picture taken from behind (E5c): it never starts a clip. */
+  angle?: "de_costas";
+};
 
 // ---------------------------------------------------------------------------
 // Reading what a saved graph holds
@@ -451,7 +457,13 @@ export function readVideoStyle(value: unknown): VideoStyleChoice | null {
 export function readCarriedStyle(value: unknown): CarriedStyle | null {
   const key = memberOf(STYLE_KEYS, field(value, "key"));
 
-  return key ? { key, finish: memberOf(FINISH_KEYS, field(value, "finish")) } : null;
+  if (!key) return null;
+
+  return {
+    key,
+    finish: memberOf(FINISH_KEYS, field(value, "finish")),
+    ...(field(value, "angle") === "de_costas" ? { angle: "de_costas" as const } : {}),
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -8,6 +8,7 @@ import {
   needsPlainFootwear,
   resolveFrame,
   resolveMirror,
+  seenFromBehind,
   type Outfit,
 } from "@/lib/styles/outfit";
 import { STYLE_RECIPES, type StyleCatalogue } from "@/lib/styles/recipes";
@@ -49,6 +50,8 @@ export type ImageRecipeAudit = {
    * back can be seen in its first frame. Null: nothing was said about one.
    */
   espelho: "com" | "sem" | null;
+  /** Present only when the picture was taken from behind (E5c). */
+  vista?: "costas";
   /** What was there and did not enter, by field. */
   em_pausa: string[];
 };
@@ -71,6 +74,11 @@ export type ComposeImageInput = {
   backPositions: readonly number[];
   /** What the products are: a shoe among them, every back photographed. */
   outfit: Outfit;
+  /**
+   * The front of this same scene is wired in (E5c): it already answers who she
+   * is, what she wears on her feet and where she is.
+   */
+  frontHeard?: boolean;
 };
 
 
@@ -94,6 +102,8 @@ export function composeImageRecipe(
     input.hasSceneText ? `Unless the direction below says otherwise, ${frase}` : frase;
 
   const frame = resolveFrame(choice, input.outfit);
+  const fromBehind = seenFromBehind(choice, input.poseHeard);
+  const frontHeard = input.frontHeard === true;
 
   if (input.poseHeard) {
     paused.push("enquadramento");
@@ -104,8 +114,16 @@ export function composeImageRecipe(
       campo: "enquadramento",
       chave: choice.key,
       origem: "pessoa",
-      frase: recipe.framing,
+      frase: fromBehind ? catalogue.backView.framing : recipe.framing,
     });
+
+    // Without a photo of the back there is nothing to point at — and the server
+    // refuses that request before it gets here.
+    if (fromBehind && input.backPositions.length > 0) {
+      locks.push(
+        catalogue.backView.lock.replaceAll("{refs}", positionPhrase(input.backPositions)),
+      );
+    }
 
     if (frame) {
       quadro.push({
@@ -128,7 +146,7 @@ export function composeImageRecipe(
     }
   }
 
-  if (input.scenarioHeard) {
+  if (input.scenarioHeard || frontHeard) {
     paused.push("cenario");
   } else if (choice.scenario) {
     quadro.push({
@@ -178,7 +196,7 @@ export function composeImageRecipe(
 
   // Feet in the picture and no shoe among the products: something plain, said out
   // loud, instead of whatever the model would invent.
-  if (!input.poseHeard && needsPlainFootwear(choice, input.outfit)) {
+  if (!input.poseHeard && !frontHeard && needsPlainFootwear(choice, input.outfit)) {
     quadro.push({
       campo: "calcado",
       chave: null,
@@ -188,7 +206,7 @@ export function composeImageRecipe(
   }
 
   if (menu.showsBody) {
-    if (input.hasIdentity) {
+    if (input.hasIdentity || frontHeard) {
       if (choice.body) paused.push("corpo");
     } else {
       quadro.push({
@@ -237,6 +255,7 @@ export function composeImageRecipe(
       catalogue.imageLocks.clean,
     ],
     espelho: mirror,
+    ...(fromBehind ? { vista: "costas" as const } : {}),
     em_pausa: paused,
   };
 }

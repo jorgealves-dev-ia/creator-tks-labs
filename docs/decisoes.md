@@ -8657,3 +8657,18 @@ O dono aprovou o primeiro vídeo e pediu os ajustes. O desenho está no [`plano-
 - **Várias imagens no vídeo** (ideia do dono, mesma noite): a pesquisa está na E5c do plano. O Seedance aceita até 30, mas
   noutra rota, sem fixar a imagem de começo; o Kling 3.0 aceita a frente e até 3 ângulos na rota que já usamos. Proposto o
   Kling primeiro; nada construído antes do ok dele.
+
+---
+
+## 15/12/2026 — E5c: duas imagens no mesmo vídeo, frente e costas
+
+Ideia do dono, aprovada com «Pode construir». O desenho está no [`plano-estilos-video.md`](plano-estilos-video.md), E5c.
+
+- **O botão prepara, nunca gera.** São três cliques pagos, e entre eles o dono olha as imagens. Encadear tudo num clique
+  pagaria um vídeo de 315 ⚡ em cima de uma imagem que ninguém conferiu.
+- **Quem aceita a segunda imagem é dito pelo adaptador**, junto da forma do pedido de cada rota, e não por coluna nova no
+  catálogo: as duas respostas não podem discordar, e não houve migration.
+- **Modelo que não aceita recusa, em vez de ignorar.** O bloco avisa antes do clique; o servidor e o adaptador recusam.
+- **A segunda imagem fica em `params` e na estrutura do pedido**, e só quando existe. Nenhuma função de cobrança mudou.
+- **As cópias do elemento vão reduzidas e a de partida vai inteira**: uma é o começo do vídeo, as outras só identificam.
+- **O que ninguém provou ainda:** se o modelo obedece. Só o primeiro uso do dono diz.

@@ -14,6 +14,7 @@ import {
   productReadingProviderStatus,
   textProviderStatus,
   videoProviderStatus,
+  findVideoProvider,
 } from "@/lib/providers/registry";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 import { defaultDurations, type VideoOption } from "@/lib/video/video-options";
@@ -224,6 +225,9 @@ export async function loadCatalog(
           videoOptions: reader.videoOptions(model),
           line: model.model_line,
           aspectRatios: model.aspect_ratios ?? [],
+          secondView:
+            capability === "video_gen" &&
+            (findVideoProvider(provider.slug)?.secondViewMention(model.slug) ?? null) !== null,
           jobs: reader.jobs(model),
         })),
     }))
@@ -285,6 +289,7 @@ export async function loadProductReadingCatalog(
           videoOptions: [],
           line: null,
           aspectRatios: [],
+          secondView: false,
           jobs: [],
         })),
     }))

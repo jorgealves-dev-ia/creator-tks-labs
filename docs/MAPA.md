@@ -459,6 +459,7 @@
 **Como usar.** No Gerar Imagem, escolher um Estilo, ligar o produto e gerar; ligar o Resultado a um Gerar Vídeo — o estilo vai junto.
 
 - E0 a E4 prontas em 15/12: o Estilo nos dois blocos, o provador, o estilo no fio, o Diretor e a biblioteca. Sem estilo, o pedido é o de antes, byte a byte.
+- E5c, 15/12: o Gerar Vídeo recebe também a imagem de costas, opcional, e só o Kling 3.0 a usa. Publicada; falta o primeiro uso do dono.
 - A biblioteca (E4): os 11 da casa e os salvos; «Usar» marca no bloco ou põe o fluxo pronto; «Salvar como estilo» no Resultado de vídeo copia o vídeo para o balde style-library; só a conta dona publica, e o último publicado de cada estilo é o exemplo do cartão da casa.
 - O Diretor (E3): no Gerar Vídeo com estilo, o modelo de texto do catálogo lê a imagem e o texto do produto e escreve os gestos; nunca portão, nunca cobra; o clique espera até 30 s por ele.
 - A tela conhece só as chaves (menu.ts); as frases em inglês (style-recipes.json) só o servidor lê. Melhorar uma receita = editar o JSON e subir a versão.

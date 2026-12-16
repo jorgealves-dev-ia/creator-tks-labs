@@ -109,8 +109,31 @@ export function outfitOf(references: readonly OutfitReference[]): Outfit {
 }
 
 // ---------------------------------------------------------------------------
-// The two decisions
+// The decisions
 // ---------------------------------------------------------------------------
+
+/**
+ * The picture is taken from behind (E5c). A Pose card that is heard answers the
+ * angle, so the choice stands down with the rest of the framing.
+ */
+export function seenFromBehind(
+  choice: { angle: ImageStyleChoice["angle"] } | null,
+  poseHeard: boolean,
+): boolean {
+  return choice?.angle === "de_costas" && !poseHeard;
+}
+
+/**
+ * Which heard references are the FRONT of this back view: a finished picture
+ * wired in, with no label of its own. It lends the person, the clothes and the
+ * place — and the picture being made is the same scene from the other side.
+ */
+export function isFrontView(
+  reference: { origem: string; kind: string | null; papel?: string | null },
+  fromBehind: boolean,
+): boolean {
+  return fromBehind && reference.origem === "resultado" && !reference.kind && !reference.papel;
+}
 
 /** The styles that ask how much of the body is in the picture. */
 const FRAMED_STYLES: ReadonlySet<StyleKey> = new Set<StyleKey>(["provador"]);
@@ -167,6 +190,8 @@ export function resolveMirror(input: {
   const { choice, outfit, scenarioHeard } = input;
 
   if (!asksMirror(choice.key)) return null;
+  // Seen from behind, the back is the picture itself — its lock says «no mirror».
+  if (choice.angle === "de_costas") return null;
   if (choice.mirror === "sem") return "sem";
   if (choice.mirror === "com" && outfit.backs) return "com";
   if (scenarioHeard || !INDOORS.has(choice.scenario)) return null;

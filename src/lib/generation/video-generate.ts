@@ -14,10 +14,16 @@ import { buildSceneMotion } from "@/lib/storyboard/scene-prompt";
 import { translateItems } from "@/lib/prompt/translator";
 import { isProviderConfigured } from "@/lib/providers/keys";
 import { findVideoProvider } from "@/lib/providers/registry";
+import { reducedCopy } from "@/lib/assets/reduced-copy";
 import { ProviderError, providerErrorDetail } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { composeVideoPrompt, type DirectorTimeline } from "@/lib/styles/compose-video";
+import {
+  composeVideoPrompt,
+  secondViewSentence,
+  VIDEO_PROMPT_LIMIT,
+  type DirectorTimeline,
+} from "@/lib/styles/compose-video";
 import { runDirector, type DirectorOutcome } from "@/lib/styles/director";
 import { videoStyleSchema } from "@/lib/styles/menu";
 import { defaultResolution, findVideoOption, type VideoOption } from "@/lib/video/video-options";
@@ -62,6 +68,8 @@ const requestSchema = z.object({
   prompt: z.string().max(2000),
   modelId: z.uuid(),
   sourceAssetId: z.uuid(),
+  /** A imagem de costas (E5c). Ausente = o pedido de sempre, byte a byte. */
+  backAssetId: z.uuid().nullish(),
   durationSeconds: z.number().int().positive().max(600),
   /** A resolução escolhida. Ausente = a padrão do modelo (a menor a partir de 720p). */
   resolution: z.string().regex(/^[A-Za-z0-9.]{1,16}$/).optional(),
@@ -99,6 +107,16 @@ const requestSchema = z.object({
  */
 const ACTION_BUDGET_MS = 60_000;
 const RESERVED_AFTER_DIRECTOR_MS = 25_000;
+
+/** The copies that say who the person is, front and back. The start frame stays whole. */
+const IDENTITY_COPY = { longEdge: 1536, quality: 90 };
+
+/** One sentence, closed once. */
+function closed(sentence: string): string {
+  const text = sentence.trim();
+
+  return /[.!?]$/.test(text) ? text : `${text}.`;
+}
 
 const DEFAULT_MOTION_EN =
   "Animate this image with natural, subtle motion, keeping the subject, framing and scene unchanged.";
@@ -194,6 +212,16 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     return fail("invalid");
   }
 
+  // 2d. A imagem de costas só vai a quem sabe recebê-la — e quem sabe é a forma do
+  //     pedido de cada rota, perguntada ao adaptador. Mandada a outro modelo, é
+  //     recusa: ignorá-la em silêncio seria vender um clipe que não a usou.
+  const backAssetId = request.backAssetId ?? null;
+  const secondView = backAssetId === null ? null : provider.secondViewMention(model.slug);
+
+  if (backAssetId !== null && (secondView === null || backAssetId === request.sourceAssetId)) {
+    return fail("invalid");
+  }
+
   // 3. A menção. Recusada aqui, que é antes do saldo, antes da tradução e antes
   //    do provedor — **zero Spark, e não "quase zero"**.
   if (findMentions(request.prompt).length > 0) return fail("mention_not_supported");
@@ -231,13 +259,14 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // 4. A imagem de partida. RLS responde de quem ela é: um id de outra pessoa
   //    simplesmente não carrega.
   const [payloads, source] = await Promise.all([
-    loadImagePayloads(supabase, [request.sourceAssetId]),
+    loadImagePayloads(supabase, [request.sourceAssetId, ...(backAssetId ? [backAssetId] : [])]),
     request.style ? readSourceFacts(supabase, request.sourceAssetId) : NO_SOURCE_FACTS,
   ]);
 
   if (!payloads || payloads.length === 0) return fail("missing_reference");
 
   const sourceImage = payloads[0];
+  const backImage = payloads[1] ?? null;
 
   // 5. Português entra, inglês sai — antes de um Spark estar em risco.
   const scenePt = request.prompt.trim();
@@ -271,6 +300,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
           extraEn: scenePt === "" ? "" : sceneEn,
           director: timeline,
           backVisible: source.backVisible,
+          secondView,
         })
       : null;
 
@@ -282,6 +312,15 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const house = compose(null);
 
   if (house && !house.ok) return fail("prompt_too_long");
+
+  // Sem estilo, a frase da pessoa dirige sozinha; com a imagem de costas, o pedido
+  // só ganha a frase que diz ao modelo de quem ela é.
+  const plain =
+    secondView === null ? sceneEn : `${closed(sceneEn)} ${closed(secondViewSentence(secondView))}`;
+
+  if (secondView !== null && !house && plain.length > VIDEO_PROMPT_LIMIT) {
+    return fail("prompt_too_long");
+  }
 
   // 5c. O Diretor (E3), quando há estilo: um modelo de texto olha a imagem de
   //     partida e escreve os gestos para AQUELE produto. Ajudante, nunca portão —
@@ -304,6 +343,8 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
         ? await runDirector({
             supabase,
             image: sourceImage,
+            backImage,
+            secondView: secondView !== null,
             choice: request.style,
             durationSeconds: request.durationSeconds,
             productEn,
@@ -321,7 +362,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const directed = director?.origem === "diretor" ? compose(director.timeline) : null;
   const composed = directed && directed.ok ? directed : house;
 
-  const promptText = composed ? composed.text : sceneEn;
+  const promptText = composed ? composed.text : plain;
 
   const promptCompiled = {
     text: promptText,
@@ -335,6 +376,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       // um registro que envelhece em falso.
       cena_origem: scenePt === "" ? ("padrao" as const) : ("usuario" as const),
       fonte_asset_id: request.sourceAssetId,
+      ...(backAssetId ? { costas_asset_id: backAssetId } : {}),
       duracao_segundos: request.durationSeconds,
       resolucao: price.resolution,
       som_nativo: price.withAudio,
@@ -353,6 +395,13 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     },
   };
 
+  // As duas que identificam a pessoa viajam reduzidas: servem para reconhecê-la, e
+  // a de partida já vai inteira. Feitas antes da linha, para nada lento ficar
+  // entre ela e a submissão.
+  const secondViewImages = backImage
+    ? await Promise.all([sourceImage, backImage].map((image) => reducedCopy(image, IDENTITY_COPY)))
+    : null;
+
   // 6. A linha, antes da chamada. Ela também confere saldo, projeto e preço —
   //    e **não cobra nada**.
   const { data: generation, error: submitError } = await supabase.rpc(
@@ -369,6 +418,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       p_prompt_compiled: promptCompiled,
       p_params: {
         source_asset_id: request.sourceAssetId,
+        ...(backAssetId ? { back_asset_id: backAssetId } : {}),
         prompt_pt: scenePt,
         aspect_ratio: aspectRatio,
         // From the click to this row. The rest of the wait is the row's own:
@@ -408,6 +458,9 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
         resolution: price.resolution,
         withAudio: price.withAudio,
         aspectRatio,
+        ...(secondViewImages
+          ? { secondView: { front: secondViewImages[0], back: secondViewImages[1] } }
+          : {}),
       },
       webhookUrl,
     });

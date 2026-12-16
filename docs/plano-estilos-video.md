@@ -349,7 +349,7 @@ falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é co
 | E4 | ✅ **15/12** — a biblioteca: migration `20261215162523` em produção (22 → 23 tabelas, um balde novo); banco 28 de 28, salvar e ler 24 de 24, o canvas 15 de 15, 5 estragos acusados; **tela conferida no Chrome** |
 | E5 | 🟡 **15/12** — o primeiro vídeo do dono saiu e ele aprovou («ficou top»); abertos: o que a E5 ensinou (abaixo), a conferência por id no painel da fal e publicar o exemplo |
 | E5b | ✅ **15/12** — frente e costas, espelho, enquadramento, Cenário, Prompt e tempos; publicada |
-| E5c | 🟡 **aprovada pelo dono em 15/12/2026, em construção** — duas imagens no mesmo vídeo, frente e costas |
+| E5c | 🟡 **publicada em 15/12, provada por dentro e na tela (0 ⚡)** — duas imagens no mesmo vídeo, frente e costas; falta o primeiro uso para valer, do dono |
 | E6 | — metade do dono |
 | E7 | — |
 | E8 | — |
@@ -600,3 +600,19 @@ segunda leva: rota nova, linha nova no catálogo e uns 3,5 vezes o preço.
 guarda `params` como vem. **Quem aceita a segunda imagem é dito pelo adaptador**, na forma do pedido de cada rota, e o catálogo
 da tela lê isso de lá. No bloco de vídeo ela entra por uma **entrada própria** (`costas`), e o fio da imagem de partida não muda. **O risco a medir no passo 4:** a imagem de costas é uma geração
 nova, e a pessoa ou a roupa podem sair um pouco diferentes; o dono olha as duas antes de pagar o vídeo.
+
+**Como ficou (15/12), passos 1 a 3:**
+
+- **A imagem de costas copia a pergunta da de frente**, com o produto, o texto, o modelo e o formato. A Pose, o Cenário e o
+  espelho ficam: pessoa, roupa e lugar vêm da imagem de frente, que entra com papel próprio. Sem a foto das costas no
+  Produto, o botão de gerar trava e o servidor recusa antes do saldo.
+- **Um Resultado de costas solto no Gerar Vídeo vai sempre para «De costas»**, para o vídeo não começar nela por engano.
+  Também serve um Input de Produto ligado ali: entra a foto marcada «Costas».
+- **No pedido:** a imagem de partida vai inteira; as duas do elemento vão em cópia de 1.536 px, porque servem para
+  reconhecer. Em 5 s cabem 3 gestos, então a virada é o primeiro da fila: perfil, costas, volta.
+- **O Diretor vê as duas imagens**, e uma resposta em que ela nunca vira é trocada pela linha da casa (`sem_costas`).
+- **Modelo que não aceita recusa**, no servidor e no adaptador. Ignorar seria cobrar por um vídeo que não usou a imagem.
+
+**Provas** (`scratchpad\evidencias\estilos-e5c\`): 68 de 68; telas 15 de 15; 12 de 12 mutantes; e o retrato de 11.630 pedidos sem a
+segunda imagem (todos os modelos, durações e qualidades), igual ao do código publicado. **Tela conferida no Chrome em 15/12**, com
+salvamento e geração barrados na aba. Um Resultado de costas de verdade ainda não existe: o fio dele só foi provado sem rede.

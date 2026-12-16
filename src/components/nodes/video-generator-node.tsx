@@ -13,6 +13,7 @@ import { VideoConfig, videoChoiceSummary } from "@/components/nodes/video-config
 import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
 import { signAssets } from "@/lib/assets/sign-batch";
 import { type LastFrameFailure } from "@/lib/assets/last-frame";
+import { BACK_HANDLE } from "@/lib/canvas/back-view";
 import { openingVideos } from "@/lib/canvas/opening";
 import { joinPrompt, wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { useCanvasStore } from "@/lib/canvas/store";
@@ -103,6 +104,9 @@ export type VideoGeneratorNodeData = {
   sourceAssetId?: string | null;
   /** De qual card ele veio — para o bloco dizer a origem e o fio vivo achá-lo. */
   sourceNodeId?: string | null;
+  /** A imagem de costas (E5c), opcional. Chega pelo fio da entrada «De costas». */
+  backAssetId?: string | null;
+  backNodeId?: string | null;
   /**
    * O estilo e os ajustes (15/12/2026) — chaves do catálogo, nunca frases. Lido
    * sempre por `readVideoStyle`: um canvas salvo pode trazer qualquer coisa.
@@ -155,15 +159,6 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   const { setCenter, getZoom } = useReactFlow();
 
   const [jobs, setJobs] = useState<VideoJobRow[]>([]);
-  /**
-   * A URL assinada **junto do asset que ela assina**.
-   *
-   * Guardar só a string deixaria a imagem anterior na tela por um quadro depois
-   * de o fio mudar de card — e num bloco cujo trabalho inteiro é "anime *esta*
-   * imagem", mostrar a de antes é a pior meia-verdade possível. Chaveada, a URL
-   * velha simplesmente não casa e nada é desenhado.
-   */
-  const [signedStill, setSignedStill] = useState<{ assetId: string; url: string } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [checking, setChecking] = useState<string | null>(null);
@@ -176,6 +171,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   const cardPrompt = useCanvasStore((state) => wiredPrompt(state.nodes, state.edges, id));
   const prompt = joinPrompt(cardPrompt, ownPrompt);
   const sourceAssetId = data.sourceAssetId ?? null;
+  const backAssetId = data.backAssetId ?? null;
   const style = readVideoStyle(data.style);
   const promptLimit = style ? EXTRA_TEXT_MAX : PROMPT_MAX_LENGTH;
 
@@ -238,23 +234,12 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   // -------------------------------------------------------------------------
   // O still conectado
   // -------------------------------------------------------------------------
-  const stillUrl = signedStill?.assetId === sourceAssetId ? signedStill.url : null;
-
-  useEffect(() => {
-    if (!sourceAssetId) return;
-
-    let cancelled = false;
-
-    void signAssets([sourceAssetId]).then((urls) => {
-      const url = urls[sourceAssetId]?.thumb;
-
-      if (!cancelled && url) setSignedStill({ assetId: sourceAssetId, url });
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [sourceAssetId]);
+  const stillUrl = useThumb(sourceAssetId);
+  const backUrl = useThumb(backAssetId);
+  /** Ligada, e de um modelo que a recebe: só assim ela entra no pedido. */
+  const backInUse =
+    backAssetId !== null && backAssetId !== sourceAssetId && model?.secondView === true;
+  const backModels = models.filter((entry) => entry.secondView).map((entry) => entry.displayName);
 
   // -------------------------------------------------------------------------
   // O que o botão sabe antes do clique
@@ -295,6 +280,8 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
       prompt: prompt.trim(),
       modelId: model.id,
       sourceAssetId,
+      // Só viaja quando vai ser usada: sem ela, o pedido é o de sempre.
+      ...(backInUse ? { backAssetId } : {}),
       durationSeconds: option.seconds,
       resolution: option.resolution,
       withAudio: option.withAudio,
@@ -432,6 +419,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             nodeId={id}
             style={style}
             fromImage={data.styleFrom === "image"}
+            backInUse={backInUse}
             onChange={(next) => updateNodeData(id, { style: next, styleFrom: "user" })}
           />
 
@@ -495,6 +483,38 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
                 {copy.stillEmpty}
               </p>
             )}
+
+            {/* A segunda imagem, opcional (E5c). O lugar existe em todo modelo,
+                porque o fio fica quando se troca de modelo; a frase diz se este a
+                usa — antes do clique, nunca depois. */}
+            <div className="flex items-center gap-2" data-back-slot={backInUse ? "em_uso" : backAssetId ? "fora" : "vazio"}>
+              {backAssetId ? (
+                <span
+                  className={`size-12 shrink-0 overflow-hidden rounded border border-line bg-canvas
+                              ${backInUse ? "" : "opacity-40"}`}
+                >
+                  {backUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={backUrl} alt={copy.backAlt} className="size-full object-cover" />
+                  ) : null}
+                </span>
+              ) : null}
+              <p
+                title={copy.backHint}
+                className={`min-w-0 flex-1 text-[10px] leading-snug
+                            ${backAssetId && !backInUse ? "text-warning" : "text-ink-faint"}`}
+              >
+                <span className="font-medium text-ink-muted">{copy.backTitle}</span>
+                {" · "}
+                {backAssetId !== null && backAssetId === sourceAssetId
+                  ? copy.backSame
+                  : backInUse
+                    ? copy.backInUse
+                    : model && !model.secondView
+                      ? copy.backUnsupported(model.displayName, backModels)
+                      : copy.backEmpty}
+              </p>
+            </div>
           </section>
 
           {/* ----------------------------------------------------------
@@ -712,8 +732,49 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
         title={copy.stillEmptyHint}
         className="!size-2.5 !border-2 !border-canvas !bg-accent"
       />
+      {/* A entrada «De costas». Depois da de sempre, de propósito: o fio sem nome
+          se prende à primeira, e é assim que todo fluxo salvo continua ligado. */}
+      <Handle
+        type="target"
+        id={BACK_HANDLE}
+        position={Position.Left}
+        title={copy.backHint}
+        style={{ top: "62%" }}
+        className={`!size-2.5 !border-2 !border-canvas
+                    ${model?.secondView ? "!bg-accent" : "!bg-line-strong"}`}
+      />
     </div>
   );
+}
+
+/**
+ * A miniatura de uma imagem ligada, guardada **junto do asset que ela mostra**.
+ *
+ * Guardar só o link deixaria a imagem anterior na tela por um quadro depois de o
+ * fio mudar de card — e num bloco cujo trabalho inteiro é "anime *esta* imagem",
+ * mostrar a de antes é a pior meia-verdade possível. Chaveado, o link velho
+ * simplesmente não casa e nada é desenhado.
+ */
+function useThumb(assetId: string | null): string | null {
+  const [signed, setSigned] = useState<{ assetId: string; url: string } | null>(null);
+
+  useEffect(() => {
+    if (!assetId) return;
+
+    let cancelled = false;
+
+    void signAssets([assetId]).then((urls) => {
+      const url = urls[assetId]?.thumb;
+
+      if (!cancelled && url) setSigned({ assetId, url });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [assetId]);
+
+  return signed?.assetId === assetId ? signed.url : null;
 }
 
 /** O campo de texto do clipe — o mesmo, à vista ou recolhido. */

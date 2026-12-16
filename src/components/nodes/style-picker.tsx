@@ -36,6 +36,7 @@ import {
   needsPlainFootwear,
   resolveFrame,
   resolveMirror,
+  seenFromBehind,
   type Outfit,
 } from "@/lib/styles/outfit";
 
@@ -132,6 +133,8 @@ export type ImageStyleContext = {
   visualKey: string;
   /** The products on the heard wires: a shoe among them, every back photographed. */
   outfit: Outfit;
+  /** The front of this scene is wired in: it gives the person, the clothes and the place. */
+  frontHeard: boolean;
 };
 
 /**
@@ -149,7 +152,13 @@ export function ImageStyleAdjustments({
   onChange: (style: ImageStyleChoice) => void;
 }) {
   const entry = STYLE_MENU[style.key];
-  const { outfit, scenarioHeard } = context;
+  const { outfit, scenarioHeard, frontHeard } = context;
+  const fromBehind = seenFromBehind(style, context.poseHeard);
+  // Offered only when there is a back to copy — and kept on screen while chosen,
+  // so a photo taken away never hides the answer that now needs changing.
+  const angles = entry.angles.filter(
+    (angle) => angle !== "de_costas" || outfit.backs || style.angle === "de_costas",
+  );
   // What the engine would do if nobody chose — said on the chip that leaves it
   // to the engine, so «o motor escolhe» is never a closed box.
   const autoFrame = resolveFrame({ ...style, frame: null }, outfit);
@@ -171,13 +180,13 @@ export function ImageStyleAdjustments({
             value={style.frame}
             onChange={(frame) => onChange({ ...style, frame })}
           />
-          {needsPlainFootwear(style, outfit) ? (
+          {!frontHeard && needsPlainFootwear(style, outfit) ? (
             <p className="mt-1 text-[10px] leading-snug text-ink-faint">{copy.plainFootwear}</p>
           ) : null}
         </div>
       ) : null}
 
-      {asksMirror(style.key) && outfit.pieces > 0 ? (
+      {asksMirror(style.key) && outfit.pieces > 0 && !fromBehind ? (
         outfit.backs ? (
           <ChoiceRow
             label={copy.mirror}
@@ -196,11 +205,11 @@ export function ImageStyleAdjustments({
 
       {context.poseHeard ? (
         <p className="text-[10px] leading-snug text-ink-faint">{copy.poseRules}</p>
-      ) : entry.angles.length > 1 ? (
+      ) : angles.length > 1 ? (
         <ChoiceRow
           label={copy.angle}
           auto={copy.auto}
-          options={entry.angles}
+          options={angles}
           labels={ANGLE_LABELS}
           value={style.angle}
           onChange={(angle) => onChange({ ...style, angle })}
@@ -209,7 +218,7 @@ export function ImageStyleAdjustments({
 
       {context.scenarioHeard ? (
         <p className="text-[10px] leading-snug text-ink-faint">{copy.scenarioFromCard}</p>
-      ) : (
+      ) : frontHeard ? null : (
         <ChoiceRow
           label={copy.scenario}
           auto={copy.auto}
@@ -220,7 +229,7 @@ export function ImageStyleAdjustments({
         />
       )}
 
-      {entry.showsBody && !context.hasIdentity ? (
+      {entry.showsBody && !context.hasIdentity && !frontHeard ? (
         <ChoiceRow
           label={copy.body}
           auto={copy.auto}
@@ -332,12 +341,15 @@ export function VideoStylePanel({
   nodeId,
   style,
   fromImage,
+  backInUse = false,
   onChange,
 }: {
   nodeId: string;
   style: VideoStyleChoice | null;
   /** The style arrived with the connected image and nobody touched it. */
   fromImage: boolean;
+  /** The picture from behind is wired in and this model receives it (E5c). */
+  backInUse?: boolean;
   onChange: (style: VideoStyleChoice | null) => void;
 }) {
   return (
@@ -375,7 +387,9 @@ export function VideoStylePanel({
         <p className="text-[10px] leading-snug text-warning">{copy.cameraAway}</p>
       ) : null}
       {style?.key === "provador" ? (
-        <p className="text-[10px] leading-snug text-ink-faint">{copy.backInVideo}</p>
+        <p className="text-[10px] leading-snug text-ink-faint">
+          {backInUse ? copy.backFromImage : copy.backInVideo}
+        </p>
       ) : null}
 
       {style ? (

@@ -177,7 +177,7 @@ export function referenceFidelity(
  * Null for everything else, which is most things: an image, a product photo and
  * a wired Resultado all say what they are with the chip alone.
  */
-export type ReferenceRole = "pose" | "folha" | "cenario";
+export type ReferenceRole = "pose" | "folha" | "cenario" | "frente";
 
 /**
  * The clause each role adds, on top of the chip's subject and fidelity.
@@ -199,6 +199,10 @@ export type ReferenceRole = "pose" | "folha" | "cenario";
  * **cenario** (E5b) — the Input de Cenário. The chip already says to keep the
  * place; what it does not say is what to leave behind. A photo of a shop has
  * people and products in it, and none of them was asked for.
+ *
+ * **frente** (E5c) — the finished front picture, wired into the block that makes
+ * the back one. It lends everything but the side the camera sees. The browser
+ * never names this role: the compiler reads it from the wire and the angle.
  */
 export const REFERENCE_ROLES: Record<ReferenceRole, string> = {
   pose:
@@ -212,6 +216,11 @@ export const REFERENCE_ROLES: Record<ReferenceRole, string> = {
   cenario:
     "Use reference {n} for the place only: do not copy any person, product, " +
     "clothing or text that appears in it",
+  frente:
+    "Reference {n} is the same person, in the same clothes and the same place, " +
+    "photographed from the front a moment earlier: keep the same body, skin tone, " +
+    "hair, clothes, shoes, place and light. Only the side the camera sees changes: " +
+    "do not copy its pose",
 };
 
 const ROLE_KEYS: ReadonlySet<string> = new Set(Object.keys(REFERENCE_ROLES));

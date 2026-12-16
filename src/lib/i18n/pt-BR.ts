@@ -1224,10 +1224,18 @@ export const t = {
       entra ? "O motor escolhe (com espelho)" : "O motor escolhe (sem espelho)",
     mirrorNeedsBack: (peca: string) =>
       peca
-        ? `Para um espelho mostrar as costas, ponha a foto de costas em «${peca}».`
-        : "Para um espelho mostrar as costas, ponha a foto de costas no Input de Produto.",
+        ? `Para mostrar as costas, no espelho ou numa imagem de costas, ponha a foto de costas em «${peca}».`
+        : "Para mostrar as costas, no espelho ou numa imagem de costas, ponha a foto de costas no Input de Produto.",
+    /** A imagem de costas (E5c). */
+    backPhotoMissing: (peca: string) =>
+      peca
+        ? `Para a imagem de costas, ponha a foto de costas em «${peca}». Sem ela, o modelo inventaria.`
+        : "Para a imagem de costas, ponha a foto de costas no Input de Produto. Sem ela, o modelo inventaria.",
+    frontHeard: "A imagem de frente ligada dá a pessoa, a roupa e o lugar. Aqui muda só o lado.",
     /** No vídeo: o modelo só recebe a imagem de partida. */
-    backInVideo: "As costas da roupa só aparecem se já estiverem na imagem de partida, no espelho.",
+    backInVideo:
+      "As costas da roupa só aparecem no espelho da imagem de partida, ou com uma imagem ligada em «De costas».",
+    backFromImage: "Ela vira e mostra as costas, copiadas da imagem «De costas».",
     cameraAway: "Afastar mostra o que está fora da imagem — o modelo inventa essa parte.",
     characterFromCard: "A personagem vem do Input de Prompt ligado.",
     scenarioFromCard: "O cenário é o da imagem ligada.",
@@ -1271,6 +1279,18 @@ export const t = {
       "Arraste um fio de um Input de Imagem ou de um Resultado até a borda esquerda deste bloco. O vídeo começa nessa imagem.",
     stillFromPrefix: "de",
     stillAlt: "Imagem que será animada",
+    /** A segunda imagem (E5c): opcional, e só alguns modelos a recebem. */
+    backTitle: "De costas (opcional)",
+    backAlt: "Imagem de costas",
+    backHint:
+      "Ligue aqui a imagem de costas da mesma cena. O vídeo continua começando na imagem de partida.",
+    backEmpty: "ligue a imagem de costas, e ela pode virar no vídeo.",
+    backInUse: "vai junto, para as costas saírem iguais a esta imagem.",
+    backSame: "é a mesma da partida. Ligue a imagem de costas.",
+    backUnsupported: (modelo: string, aceitam: readonly string[]) =>
+      aceitam.length > 0
+        ? `o ${modelo} não usa esta imagem. Quem usa: ${aceitam.join(" e ")}.`
+        : `o ${modelo} não usa esta imagem.`,
     /** O Kling recebe uma imagem; um card com várias entrega a primeira. */
     stillFirstOfMany: "Este card tem mais de uma foto — a primeira é a que será animada.",
     promptLabel: "Movimento · opcional",
@@ -2525,6 +2545,13 @@ export const t = {
       outputHandle: "Ligue a um bloco para usar como referência",
       download: "Baixar",
       downloading: "Preparando…",
+      /** A imagem de costas (E5c). O botão prepara; quem gera é a pessoa, no bloco. */
+      backView: {
+        prepare: "Preparar a imagem de costas",
+        show: "Ver o bloco da imagem de costas",
+        hint: "Cria um Gerar Imagem já ligado para a mesma pessoa, de costas. Não gera nem gasta nada.",
+        noBackPhoto: "Para a imagem de costas, ponha a foto de costas no Input de Produto.",
+      },
       useAsReference: "Usar como referência",
       useAsReferenceHint: "Cria um novo bloco Gerar Imagem já usando esta imagem",
       seePrompt: "Ver prompt",

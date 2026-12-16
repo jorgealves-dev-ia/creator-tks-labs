@@ -48,6 +48,7 @@ import { buildSceneDirective } from "@/lib/storyboard/scene-prompt";
 import { ProviderError, providerErrorDetail } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
 import { imageStyleSchema, STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
+import { outfitOf, seenFromBehind } from "@/lib/styles/outfit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -462,6 +463,16 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
   const silenced = request.referencesEnabled
     ? []
     : request.references.map((reference) => reference.assetId);
+
+  // 3c. «De costas» sem a foto das costas: o modelo inventaria justamente o que a
+  //     imagem existe para mostrar (E5c). Recusada aqui, antes do saldo.
+  if (
+    request.style &&
+    seenFromBehind(request.style, heard.some((reference) => reference.papel === "pose")) &&
+    !outfitOf(heard).backs
+  ) {
+    return { ok: false, reason: "back_photo_missing" };
+  }
 
   const total = heard.length + (character?.folhaAssetId ? 1 : 0);
 

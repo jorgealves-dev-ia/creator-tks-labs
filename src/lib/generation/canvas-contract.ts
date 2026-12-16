@@ -142,6 +142,8 @@ export type CanvasGenerationFailure =
   | "multiple_characters"
   | "unsupported_size"
   | "too_many_references"
+  /** «De costas» sem a foto das costas no Produto (E5c): as costas seriam inventadas. */
+  | "back_photo_missing"
   | "missing_reference"
   | "translation_failed"
   | "refused"

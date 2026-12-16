@@ -84,6 +84,8 @@ type VideoRequestParts = {
   resolution: string;
   withAudio: boolean;
   aspectRatio: string | null;
+  /** The front and the back of the same person, as data URIs (E5c). */
+  secondView: { frontDataUri: string; backDataUri: string } | null;
 };
 
 /**
@@ -106,6 +108,8 @@ type VideoRequestParts = {
 const REQUEST_SHAPES: readonly {
   /** The route prefix a family shares. First match wins. */
   prefix: string;
+  /** How the prompt names the person of the second view. Absent: the route takes none. */
+  secondViewMention?: string;
   buildInput: (input: VideoRequestParts) => Record<string, unknown>;
 }[] = [
   {
@@ -123,6 +127,10 @@ const REQUEST_SHAPES: readonly {
   },
   {
     prefix: "fal-ai/kling-video/v3/",
+    // `elements`, read in the route's own schema on 15/12/2026: one frontal image
+    // and 1 to 3 from other angles, named in the prompt as @Element1, beside the
+    // starting image and not instead of it.
+    secondViewMention: "@Element1",
     buildInput: (input) => {
       refuseUnsupported(input, { sound: true, aspectRatio: false });
 
@@ -131,6 +139,16 @@ const REQUEST_SHAPES: readonly {
         start_image_url: input.imageDataUri,
         duration: String(input.durationSeconds),
         generate_audio: input.withAudio,
+        ...(input.secondView
+          ? {
+              elements: [
+                {
+                  frontal_image_url: input.secondView.frontDataUri,
+                  reference_image_urls: [input.secondView.backDataUri],
+                },
+              ],
+            }
+          : {}),
       };
     },
   },
@@ -197,17 +215,35 @@ const ENDPOINT_OVERRIDES: Record<
   }
 > = {};
 
+/** The mention of a route, read from the shape that will build its request. */
+function secondViewMention(slug: string): string | null {
+  if (ENDPOINT_OVERRIDES[slug]?.buildInput) return null;
+
+  return REQUEST_SHAPES.find((shape) => slug.startsWith(shape.prefix))?.secondViewMention ?? null;
+}
+
+const asDataUri = (image: { mimeType: string; base64: string }) =>
+  `data:${image.mimeType};base64,${image.base64}`;
+
 export const falVideoProvider: VideoGenerationProvider = {
   slug: PROVIDER_SLUG,
 
+  secondViewMention,
+
   async submitVideo({ model, input, webhookUrl }): Promise<VideoSubmission> {
     const build = requestBuilderFor(model.slug);
+
+    // Never dropped in silence: a clip that ignored the second picture would be
+    // another clip for the same price.
+    if (input.secondView && secondViewMention(model.slug) === null) {
+      throw new ProviderError("provider", "this model takes no second picture");
+    }
 
     // A imagem viaja **dentro do corpo**, como data URI. É o que mantém o bucket
     // `assets` privado: entregar uma URL assinada publicaria, ainda que por uma
     // hora, um arquivo que é de um usuário. O custo é o inchaço de ~33% do
     // base64, que é conhecido e está registrado.
-    const imageDataUri = `data:${input.image.mimeType};base64,${input.image.base64}`;
+    const imageDataUri = asDataUri(input.image);
 
     return submitToQueue({
       endpoint: model.slug,
@@ -218,6 +254,12 @@ export const falVideoProvider: VideoGenerationProvider = {
         resolution: input.resolution,
         withAudio: input.withAudio,
         aspectRatio: input.aspectRatio,
+        secondView: input.secondView
+          ? {
+              frontDataUri: asDataUri(input.secondView.front),
+              backDataUri: asDataUri(input.secondView.back),
+            }
+          : null,
       }),
       webhookUrl,
     });

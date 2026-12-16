@@ -1,17 +1,18 @@
 "use client";
 
 import { SaveAsStyle } from "@/components/styles/save-as-style";
-import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
+import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useEffect, useState } from "react";
 
 import { useLightbox } from "@/components/nodes/lightbox";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { signAssets } from "@/lib/assets/sign-batch";
+import { backViewPlan } from "@/lib/canvas/back-view";
 import { usePromptInspector } from "@/lib/canvas/prompt-inspector-store";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { signAssetDownload } from "@/lib/generation/history";
 import { t } from "@/lib/i18n/pt-BR";
-import { readCarriedStyle, STYLE_MENU } from "@/lib/styles/menu";
+import { ANGLE_LABELS, readCarriedStyle, STYLE_MENU } from "@/lib/styles/menu";
 import { lerLinhagemDoFilme } from "@/lib/video/linhagem-actions";
 import type { PecaDaLinhagem } from "@/lib/video/linhagem";
 
@@ -29,6 +30,10 @@ import type { PecaDaLinhagem } from "@/lib/video/linhagem";
  */
 
 const copy = t.generation.result;
+
+/** The size of a Gerar Imagem before it is measured — only to centre the screen on it. */
+const GENERATOR_WIDTH = 672;
+const GENERATOR_HEIGHT = 640;
 
 export type ResultNodeData = {
   assetId: string;
@@ -76,6 +81,12 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
   const [linhagem, setLinhagem] = useState<PecaDaLinhagem[] | null>(null);
 
   const addChainedGenerator = useCanvasStore((state) => state.addChainedGenerator);
+  const addBackView = useCanvasStore((state) => state.addBackView);
+  // A word, not an object: a selector that builds one would re-render forever.
+  const backView = useCanvasStore(
+    (state) => backViewPlan(state.nodes, state.nodes.find((node) => node.id === id)).state,
+  );
+  const { setCenter, getZoom } = useReactFlow();
   const inspect = usePromptInspector((state) => state.open);
   const canInspect = usePromptInspector((state) => state.allowed);
   const openLightbox = useLightbox((state) => state.open);
@@ -124,6 +135,24 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
       cancelado = true;
     };
   }, [assetId, ehVideo]);
+
+  function prepareBackView() {
+    const prepared = addBackView({ resultNodeId: id });
+
+    if (!prepared) return;
+
+    const node = useCanvasStore.getState().nodes.find((entry) => entry.id === prepared.id);
+
+    // The screen goes to the block: prepared off-screen, the click would look
+    // like it did nothing.
+    if (node) {
+      void setCenter(
+        node.position.x + (node.measured?.width ?? GENERATOR_WIDTH) / 2,
+        node.position.y + (node.measured?.height ?? GENERATOR_HEIGHT) / 2,
+        { zoom: getZoom(), duration: 400 },
+      );
+    }
+  }
 
   return (
     <div
@@ -257,7 +286,28 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
       {style ? (
         <p className="border-t border-line px-3 py-1.5 text-[10px] text-ink-muted" data-card-style>
           {t.styles.cardPrefix} {STYLE_MENU[style.key].pt}
+          {style.angle ? ` · ${ANGLE_LABELS[style.angle].toLowerCase()}` : ""}
         </p>
+      ) : null}
+
+      {/* A segunda imagem do vídeo (E5c): prepara o bloco e não gera nada. */}
+      {url && backView !== "none" && backView !== "no_block" ? (
+        <div className="border-t border-line px-3 py-2" data-back-view={backView}>
+          {backView === "no_back_photo" ? (
+            <p className="text-[10px] leading-snug text-ink-faint">{copy.backView.noBackPhoto}</p>
+          ) : (
+            <button
+              type="button"
+              title={copy.backView.hint}
+              onClick={prepareBackView}
+              className="nodrag w-full rounded-md border border-line px-2 py-1 text-[10px]
+                         font-medium text-ink-muted transition-colors hover:border-line-strong
+                         hover:text-ink"
+            >
+              {backView === "exists" ? copy.backView.show : copy.backView.prepare}
+            </button>
+          )}
+        </div>
       ) : null}
 
       {!loading && !url ? (

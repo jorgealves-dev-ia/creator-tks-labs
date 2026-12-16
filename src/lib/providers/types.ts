@@ -218,6 +218,13 @@ export type VideoGenerationInput = {
    * which is what image-to-video does on its own.
    */
   aspectRatio: string | null;
+  /**
+   * The same person seen from the front and from behind (E5c), for a model whose
+   * request has room for it. Sent to one that does not, the adapter refuses —
+   * `secondViewMention` is how the caller knows beforehand. Absent = the request
+   * of always.
+   */
+  secondView?: { front: ImagePayload; back: ImagePayload } | null;
 };
 
 /**
@@ -263,6 +270,12 @@ export type VideoJobState =
  */
 export type VideoGenerationProvider = {
   readonly slug: string;
+  /**
+   * How this model's prompt names the person of `secondView` («@Element1»), or
+   * null when the model takes no second picture. The answer belongs to the
+   * request shape of each route, so it is asked here and never listed elsewhere.
+   */
+  secondViewMention(modelSlug: string): string | null;
   /** Enqueues and returns immediately. Never waits for the video. */
   submitVideo(request: {
     model: { slug: string };

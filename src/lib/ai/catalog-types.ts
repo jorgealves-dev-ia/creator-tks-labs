@@ -66,6 +66,8 @@ export type CatalogModel = {
   line: string | null;
   /** As proporções que o modelo deixa escolher. Vazia = segue a imagem de entrada. */
   aspectRatios: string[];
+  /** Vídeo: o modelo recebe também a imagem de costas (E5c). Dito pelo adaptador, por rota. */
+  secondView: boolean;
   /**
    * Os trabalhos de texto que este modelo vende, com o preço de cada um.
    *

@@ -11,6 +11,12 @@ import {
 import { create } from "zustand";
 
 import { readProductPhotos, sideOfPhoto, type ProductSide } from "@/lib/canvas/product-sides";
+import {
+  BACK_HANDLE,
+  backViewBlock,
+  backViewPlan,
+  isBackResult,
+} from "@/lib/canvas/back-view";
 import { isPromptSource, takesPrompt } from "@/lib/canvas/prompt-cards";
 import type { SceneDirective } from "@/lib/storyboard/scene-prompt";
 import {
@@ -489,6 +495,18 @@ function syncInputInto(nodes: Node[], edges: readonly Edge[], input: Node): Node
     // still que vai ser animado. Sem isto, o card mostraria uma imagem e a
     // geração usaria outra — que é exatamente o "canvas que não é a verdade
     // sobre a geração" que a regra do fio vivo existe para impedir.
+    if (generator?.type === VIDEO_TARGET && edge.targetHandle === BACK_HANDLE) {
+      const back = backPictureOf(input);
+
+      next = next.map((node) =>
+        node.id === generator.id
+          ? { ...node, data: { ...node.data, backAssetId: back, backNodeId: back ? input.id : null } }
+          : node,
+      );
+
+      continue;
+    }
+
     if (generator?.type === VIDEO_TARGET) {
       next = next.map((node) =>
         node.id === generator.id
@@ -556,11 +574,45 @@ function syncInputInto(nodes: Node[], edges: readonly Edge[], input: Node): Node
  */
 const VIDEO_TARGET = "video-generator";
 
+/**
+ * The picture a card hands to the «De costas» entrance (E5c): the photo marked as
+ * the back when the card has one, its first picture otherwise.
+ */
+function backPictureOf(source: Node): string | null {
+  const contributed = inputReferences(source);
+
+  return (
+    contributed.find((reference) => reference.lado === "costas")?.assetId ??
+    contributed[0]?.assetId ??
+    (typeof source.data.assetId === "string" ? source.data.assetId : null)
+  );
+}
+
+/** The two ends of a wire that means «this is how she looks from behind» (E5c). */
+function wiredBack(
+  nodes: readonly Node[],
+  connection: { source?: string | null; target?: string | null; targetHandle?: string | null },
+): { source: Node; block: Node; assetId: string } | null {
+  if (connection.targetHandle !== BACK_HANDLE) return null;
+
+  const source = nodes.find((node) => node.id === connection.source);
+  const block = nodes.find((node) => node.id === connection.target);
+
+  if (!source || block?.type !== VIDEO_TARGET) return null;
+  if (!ATTACHING_SOURCES.has(source.type ?? "")) return null;
+
+  const assetId = backPictureOf(source);
+
+  return assetId ? { source, block, assetId } : null;
+}
+
 /** As duas pontas de um fio que significa "anime esta imagem". */
 function wiredStill(
   nodes: readonly Node[],
-  connection: { source?: string | null; target?: string | null },
+  connection: { source?: string | null; target?: string | null; targetHandle?: string | null },
 ): { source: Node; block: Node; assetId: string } | null {
+  if (connection.targetHandle === BACK_HANDLE) return null;
+
   const source = nodes.find((node) => node.id === connection.source);
   const block = nodes.find((node) => node.id === connection.target);
 
@@ -603,6 +655,16 @@ function styleFromStill(block: Node, source: Node | null): Record<string, unknow
 }
 
 function detachReference(nodes: Node[], edge: Edge): Node[] {
+  const back = wiredBack(nodes, edge);
+
+  if (back) {
+    return nodes.map((node) =>
+      node.id === back.block.id
+        ? { ...node, data: { ...node.data, backAssetId: null, backNodeId: null } }
+        : node,
+    );
+  }
+
   // O fio do vídeo se desfaz limpando o still — a mesma regra do fio cortado
   // que leva a referência junto: gerar com uma imagem que a pessoa acabou de
   // ver-se desconectar é a única coisa que um canvas não pode fazer.
@@ -1215,6 +1277,13 @@ type CanvasState = {
    */
   addChainedGenerator: (input: { resultNodeId: string }) => void;
   /**
+   * «Preparar a de costas» (E5c): the block that makes the back of this picture,
+   * filled in and wired — and nothing generated. The click that spends is the
+   * Gerar of that block, and it is the person's. Asked twice, it shows the one
+   * that is already there.
+   */
+  addBackView: (input: { resultNodeId: string }) => { id: string; created: boolean } | null;
+  /**
    * Takes one attached image off a generating block — and, when that image
    * arrived through a wire, takes the wire with it.
    *
@@ -1374,8 +1443,22 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     return rooms.length === 0 ? null : Math.min(...rooms);
   },
 
-  onConnect: (connection) =>
+  onConnect: (requested) =>
     set((state) => {
+      const origin = state.nodes.find((node) => node.id === requested.source);
+      const toVideo =
+        state.nodes.find((node) => node.id === requested.target)?.type === VIDEO_TARGET;
+      // Which of the video block's two entrances this wire means. A picture made
+      // from behind goes to «De costas» wherever it is dropped — as the starting
+      // one it would be a clip that opens on her back. Words have no side.
+      const connection = !toVideo
+        ? requested
+        : isBackResult(origin)
+          ? { ...requested, targetHandle: BACK_HANDLE }
+          : isPromptSource(origin) && requested.targetHandle === BACK_HANDLE
+            ? { ...requested, targetHandle: null }
+            : requested;
+
       // The words of an Input de Prompt. The wire is the whole link — nothing is
       // copied into the block — and a block with no sentence to add to refuses
       // it: a wire drawn where it does nothing is a promise the canvas breaks.
@@ -1495,6 +1578,35 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
           nodes: state.nodes.map((node) =>
             node.id === scene.block.id
               ? { ...node, data: { ...node.data, ...directiveData(scene.directive) } }
+              : node,
+          ),
+        };
+      }
+
+      // «De costas» takes one picture too: the previous wire leaves with the swap.
+      const back = wiredBack(state.nodes, connection);
+
+      if (back) {
+        const others = state.edges.filter(
+          (edge) =>
+            edge.target === back.block.id &&
+            edge.targetHandle === BACK_HANDLE &&
+            edge.source !== back.source.id,
+        );
+
+        return {
+          ...connected,
+          edges: addEdge(
+            connection,
+            state.edges.filter((edge) => !others.includes(edge)),
+          ),
+          ...(others.length > 0 ? { removeuArestaNestaSessao: true } : {}),
+          nodes: state.nodes.map((node) =>
+            node.id === back.block.id
+              ? {
+                  ...node,
+                  data: { ...node.data, backAssetId: back.assetId, backNodeId: back.source.id },
+                }
               : node,
           ),
         };
@@ -1711,6 +1823,10 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     // bloco recebe o fio agora — pelo `onConnect`, para valer tudo o que vale
     // para o fio à mão (o estilo do fio, a troca da imagem, a trava de gravação).
     const after = get();
+
+    // The block waits for the picture that STARTS the clip; the back one is not it.
+    if (isBackResult(after.nodes.find((node) => node.id === id))) return { id, created: true };
+
     const waiting = after.nodes.find(
       (node) =>
         node.type === VIDEO_TARGET &&
@@ -2336,7 +2452,13 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
           ...state.edges,
           ...state.edges
             .filter((edge) => edge.target === id && edge.targetHandle !== BOARD_HANDLE)
-            .map((edge) => ({ ...edge, id: `${edge.source}->${cloneId}`, target: cloneId })),
+            .map((edge) => ({
+              ...edge,
+              // One card may feed both entrances of a video block: two wires
+              // between the same two nodes need two names.
+              id: `${edge.source}->${cloneId}${edge.targetHandle === BACK_HANDLE ? `:${BACK_HANDLE}` : ""}`,
+              target: cloneId,
+            })),
         ],
         revision: state.revision + 1,
         saveStatus: "dirty",
@@ -2383,6 +2505,55 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
         saveStatus: "dirty",
       };
     }),
+
+  addBackView: ({ resultNodeId }) => {
+    const state = get();
+    const result = state.nodes.find((node) => node.id === resultNodeId);
+    const plan = backViewPlan(state.nodes, result);
+
+    if (plan.state === "exists") {
+      // Selecting is a view state: it must not mark the document as changed.
+      set({
+        nodes: state.nodes.map((node) =>
+          node.selected === (node.id === plan.blockId)
+            ? node
+            : { ...node, selected: node.id === plan.blockId },
+        ),
+      });
+
+      return { id: plan.blockId, created: false };
+    }
+
+    if (plan.state !== "ready" || !result) return null;
+
+    const id = crypto.randomUUID();
+    const { source } = plan;
+    const block = backViewBlock({
+      id,
+      source,
+      result,
+      nodes: state.nodes,
+      edges: state.edges,
+      // Under the front one: to the right is where its results and the clip live.
+      position: freePosition(state.nodes, {
+        x: source.position.x,
+        y: source.position.y + (source.measured?.height ?? source.height ?? STYLE_FLOW_HEIGHT) + 72,
+      }),
+    });
+
+    set({
+      nodes: [
+        ...state.nodes.map((node) => (node.selected ? { ...node, selected: false } : node)),
+        { ...block.node, selected: true },
+      ],
+      edges: [...state.edges, ...block.edges],
+      revision: state.revision + 1,
+      saveStatus: "dirty",
+      notice: null,
+    });
+
+    return { id, created: true };
+  },
 
   removeReference: ({ nodeId, index }) =>
     set((state) => {

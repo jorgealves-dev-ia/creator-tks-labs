@@ -207,10 +207,11 @@ Um **Estilo** (POV, Sem rosto, Provador…) é uma receita pronta. A pessoa esco
 - **O aviso vem antes do clique:** estilo que pede produto sem produto ligado, ou com a chave de inputs desligada.
 - **«Personagem»** é uma lista que escreve a menção `@` no prompt — é o mesmo `@`, sem precisar lembrar dele.
 - **O Diretor** *(E3)*: no Gerar Vídeo com estilo, um modelo de texto olha a imagem de partida e escreve os gestos para aquele produto, e os detalhes que viram trava. **Ajudante, nunca portão** — falhou, demorou ou não passou na conferência, vai a linha da casa; o clique espera até 30 s por ele. Nada na tela muda.
-- **Um fio de imagem só no Gerar Vídeo:** ligar uma imagem nova tira o fio da anterior.
+- **Um fio de imagem por entrada no Gerar Vídeo:** ligar uma imagem nova tira o fio da anterior naquela entrada.
+- **«De costas», a segunda entrada** *(E5c)*: opcional, e só o Kling 3.0 a usa; nos outros modelos o bloco avisa antes do clique. O vídeo continua começando na imagem de partida. No Resultado do Provador, **«Preparar a imagem de costas»** monta o Gerar Imagem já ligado e **não gera nada**; pedido de novo, mostra o que já existe.
 - **A biblioteca** *(E4)*: «Ver a biblioteca», sob o seletor de Estilo, abre a grade e o «Usar» marca o estilo naquele bloco (o texto a mais entra só no campo vazio). Pelo menu, o «Usar» põe Produto → Gerar Imagem ligados e o Gerar Vídeo esperando o Resultado (`awaitsResultOf`); quando o Resultado nasce, liga-se sozinho. «Salvar como estilo» fica no Resultado de vídeo.
 - **Enquadramento e Espelho, só no Provador** *(E5b)*. O motor escolhe corpo inteiro quando há um calçado ligado; sem ele, a roupa inteira com os pés fora do quadro. A pessoa pode marcar outro; corpo inteiro sem calçado avisa e pede um calçado simples. **O espelho só reflete as costas com a foto das costas ligada.**
-- **O vídeo não vira de costas** se a imagem de partida não as mostra, porque é só ela que o modelo recebe. O que a pessoa escrever vale mais.
+- **O vídeo não vira de costas** se nenhuma imagem ligada as mostra: nem a de partida, no espelho, nem a «De costas». O que a pessoa escrever vale mais.
 - **Sem estilo, o bloco e o pedido são os de antes.**
 
 ## 4. O seletor de referências (a Galeria)

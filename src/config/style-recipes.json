@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-15.3",
+  "version": "2026-12-15.4",
   "finishes": {
     "ugc": {
       "image": "Casual creator look, as if a friend had taken it with a recent phone: natural light, an ordinary real place, nothing staged, still sharp and realistic",
@@ -20,7 +20,12 @@
   },
   "angles": {
     "de_frente": "The camera is straight on, facing the subject",
-    "de_lado": "The camera is slightly to one side, at a diagonal of about 45 degrees, so the depth and the side of the subject are visible"
+    "de_lado": "The camera is slightly to one side, at a diagonal of about 45 degrees, so the depth and the side of the subject are visible",
+    "de_costas": "The camera is straight behind the person, at the same height and distance as for a front view"
+  },
+  "backView": {
+    "framing": "A try-on picture seen from behind: the person stands in a relaxed posture with their back to the camera and the head facing away, showing how the outfit fits from the back",
+    "lock": "The back of the outfit is exactly the back shown in reference {refs}; the hair does not hide its details, the face is not visible, and no mirror or reflection appears in the picture"
   },
   "scenarios": {
     "neutro": "a plain, seamless neutral backdrop with a clean floor and nothing else in view",
@@ -109,6 +114,7 @@
     "silentNoFace": "Nobody speaks",
     "sound": "Sound: only the natural sounds of the scene — no voice, no narration, no music",
     "noBack": "the person never turns their back to the camera",
+    "secondView": "The person, wearing the outfit, is {subject}: whenever their back is in view, the body, the hair and the back of the outfit are exactly the ones in the back-view image of {subject}",
     "mirror": "The mirror reflection follows the person's movement exactly and keeps showing the same back of the outfit as in the first frame"
   },
   "styles": {
@@ -156,6 +162,14 @@
           { "text": "the body turns gently to the other side", "rank": 6 },
           { "text": "a small step forward makes the loose parts sway", "rank": 7 },
           { "text": "the body faces the front again and the hands come to rest", "rank": 5 }
+        ],
+        "backBeats": [
+          { "text": "the person shifts their weight softly from one leg to the other, and the piece moves with the body", "rank": 4 },
+          { "text": "the body begins a slow turn to one side, showing the profile", "rank": 2 },
+          { "text": "the turn continues until the back of the outfit faces the camera, and rests there for a moment", "rank": 1 },
+          { "text": "the body completes the turn back to the front, and the fabric follows", "rank": 3 },
+          { "text": "the fingers touch the most distinctive detail of the product", "rank": 5 },
+          { "text": "the hands come to rest and the body settles", "rank": 6 }
         ]
       }
     },
@@ -203,6 +217,14 @@
           { "text": "the person returns to the front with a small step, and the fabric follows", "rank": 5 },
           { "text": "the fingers touch the most distinctive detail of the piece", "rank": 7 },
           { "text": "the person faces the camera again and settles in a relaxed pose with a light smile", "rank": 3 }
+        ],
+        "backBeats": [
+          { "text": "the person looks down at the outfit and adjusts it lightly", "rank": 4 },
+          { "text": "a slow turn to one side shows the fit in profile", "rank": 2 },
+          { "text": "the turn continues until the back of the outfit faces the camera, and rests there for a moment", "rank": 1 },
+          { "text": "the person completes the turn back to the front, and the fabric follows", "rank": 3 },
+          { "text": "one hand glides along the waist, following the fit", "rank": 6 },
+          { "text": "the person settles in a relaxed pose with a light smile", "rank": 5 }
         ]
       }
     },
@@ -374,6 +396,7 @@
     "faceShownRule": "The face may be in frame, but the gestures are about the product, not about expressions.",
     "backRule": "The back of the product was not photographed: never turn the person or the product around to show it, unless the extra direction asks for it.",
     "backShownRule": "The back of the outfit is already visible in the mirror of the first frame: a gesture may turn to show it, exactly as it is reflected there.",
+    "backViewRule": "The second image shows the same person from behind, in the same outfit. One gesture, in the middle of the clip, turns the person until the back of the outfit faces the camera, and a later one brings them back to the front. Describe the back only as the second image shows it. The details of rule 5 are the ones seen in the first image.",
     "user": "The product, as described by the person who uploaded it: {product}\nExtra direction from the person, to be respected: {extra}\nWrite the {count} gestures and the details.",
     "noProduct": "not described — read it from the image",
     "noExtra": "none",

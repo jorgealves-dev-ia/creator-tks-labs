@@ -89,7 +89,30 @@ export type ComposeVideoInput = {
    * in it would be invented. Absent reads as «not visible».
    */
   backVisible?: boolean;
+  /**
+   * How the video model names the person whose back a second image shows (E5c) —
+   * «@Element1» in Kling 3.0, said by the adapter. Absent: there is no second
+   * image, and the request is the one of always.
+   */
+  secondView?: string | null;
 };
+
+/** What the request says about the second image, in the words of that model. */
+export function secondViewSentence(
+  subject: string,
+  catalogue: StyleCatalogue = STYLE_RECIPES,
+): string {
+  return catalogue.videoLocks.secondView.replaceAll("{subject}", subject);
+}
+
+/** True when this style, given a picture of her back, turns her to show it. */
+export function turnsAround(
+  choice: VideoStyleChoice,
+  secondView: boolean,
+  catalogue: StyleCatalogue = STYLE_RECIPES,
+): boolean {
+  return secondView && catalogue.styles[choice.key].video.backBeats !== null;
+}
 
 export function composeVideoPrompt(
   input: ComposeVideoInput,
@@ -118,10 +141,14 @@ export function composeVideoPrompt(
 
   const extra = input.extraEn.replace(/\s+/g, " ").trim();
   const backVisible = input.backVisible === true;
+  const secondView = input.secondView ?? null;
 
   // The person's own words win: «ela vira de costas», written by them, turns her.
-  const backLock: StylePiece[] = backVisible
-    ? [piece("espelho", locks.mirror)]
+  const backLock: StylePiece[] = backVisible || secondView !== null
+    ? [
+        ...(secondView !== null ? [piece("costas", secondViewSentence(secondView, catalogue))] : []),
+        ...(backVisible ? [piece("espelho", locks.mirror)] : []),
+      ]
     : recipe.guardsBack
       ? [
           piece(
@@ -186,7 +213,7 @@ export function composeVideoPrompt(
     }
   }
 
-  const beats = beatsFor(recipe.beats, backVisible);
+  const beats = beatsFor(recipe, backVisible, secondView !== null);
   const wanted = beatCount(durationSeconds, beats.length);
 
   // The gestures are what gives way when the text does not fit — never a lock.
@@ -237,8 +264,20 @@ function aspectPhrase(aspectRatio: string | null): string {
 
 type Beat = { text: string; rank: number; back: boolean };
 
-/** Without a back to show, the gesture that shows it leaves and the ranks close up. */
-function beatsFor(beats: readonly Beat[], backVisible: boolean): readonly Beat[] {
+/**
+ * The gestures this clip may draw from. With a second image, the timeline that
+ * turns her around; without a back to show, the gesture that shows it leaves and
+ * the ranks close up.
+ */
+function beatsFor(
+  recipe: { beats: readonly Beat[]; backBeats: readonly Beat[] | null },
+  backVisible: boolean,
+  secondView: boolean,
+): readonly Beat[] {
+  if (secondView && recipe.backBeats !== null) return recipe.backBeats;
+
+  const { beats } = recipe;
+
   if (backVisible || !beats.some((beat) => beat.back)) return beats;
 
   const kept = beats.filter((beat) => !beat.back);
@@ -263,8 +302,9 @@ export function houseTimeline(
   durationSeconds: number,
   catalogue: StyleCatalogue = STYLE_RECIPES,
   backVisible = false,
+  secondView = false,
 ): VideoTimelineStep[] {
-  const beats = beatsFor(catalogue.styles[choice.key].video.beats, backVisible);
+  const beats = beatsFor(catalogue.styles[choice.key].video, backVisible, secondView);
 
   return timeline(beats, durationSeconds, beatCount(durationSeconds, beats.length));
 }

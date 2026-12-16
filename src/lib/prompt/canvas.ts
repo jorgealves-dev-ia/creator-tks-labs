@@ -28,7 +28,7 @@ import {
 } from "@/lib/styles/compose-image";
 import type { ProductSide } from "@/lib/canvas/product-sides";
 import { STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
-import { outfitOf } from "@/lib/styles/outfit";
+import { isFrontView, outfitOf, seenFromBehind } from "@/lib/styles/outfit";
 
 /**
  * The canvas compilation — §6 of docs/nodes-geracao.md.
@@ -412,8 +412,11 @@ export function buildCanvasPrompt({
 }: BuildCanvasPromptOptions): CanvasPrompt {
   const hasSceneText = cenaPt.trim() !== "";
   const directed = hasSceneText || estiloDeConteudo !== null;
-  /** The style keeps the face out of the frame: nothing may ask for one. */
-  const hidesFace = estiloDeConteudo !== null && !STYLE_MENU[estiloDeConteudo.key].showsFace;
+  const poseInput = referencias.some((reference) => reference.papel === "pose");
+  const fromBehind = seenFromBehind(estiloDeConteudo, poseInput);
+  /** The face is out of the frame — by the style, or seen from behind: nothing may ask for one. */
+  const hidesFace =
+    estiloDeConteudo !== null && (!STYLE_MENU[estiloDeConteudo.key].showsFace || fromBehind);
 
   // Rule 11's hierarchy, resolved once and recorded: the node decides which
   // style, the character supplies the default, and the dictionary guarantees
@@ -451,8 +454,9 @@ export function buildCanvasPrompt({
    * governs the sheet's own defaults: the more specific instruction replaces the
    * more general one, mechanically, and the fact that it did is recorded rather
    * than left to be inferred. The block says so on screen before the click.
+   *
+   * (`poseInput` is read at the top: the angle «De costas» stands down for it too.)
    */
-  const poseInput = referencias.some((reference) => reference.papel === "pose");
 
   // A content style is on the same axis: its framing says where the camera is, so
   // the old angle selector stands down for it too, and for the same reason.
@@ -525,6 +529,9 @@ export function buildCanvasPrompt({
     // three copies of "reproduce the exact product" describe three products.
     const speaks = !grupoId || leaderByGroup.get(grupoId) === index;
 
+    const papel: ReferenceRole | null = isFrontView(reference, fromBehind)
+      ? "frente"
+      : (reference.papel ?? null);
     const subject = referenceSubject(reference.kind, positions);
     const instruction = reference.instrucaoEn.trim();
     // A product speaks once, and its words go with the photo that speaks. One
@@ -551,7 +558,9 @@ export function buildCanvasPrompt({
         ? ""
         : instruction
           ? `Use ${subject}, ${instruction}`
-          : `Use ${subject}, faithfully`,
+          : papel === "frente"
+            ? ""
+            : `Use ${subject}, faithfully`,
       fidelidade_en: speaks ? referenceFidelity(reference.kind, positions) : null,
       grupo: grupoId
         ? {
@@ -561,8 +570,8 @@ export function buildCanvasPrompt({
           }
         : null,
       unidade_en: speaks ? referenceUnity(positions) : null,
-      papel: reference.papel ?? null,
-      papel_en: speaks ? referenceRoleClause(reference.papel ?? null, positions) : null,
+      papel,
+      papel_en: speaks ? referenceRoleClause(papel, positions) : null,
       descricao_pt: descricaoEn ? (descricao?.pt.trim() ?? null) : null,
       descricao_en: descricaoEn || null,
       descricao_origem: descricaoEn ? (descricao?.origem ?? null) : null,
@@ -600,6 +609,7 @@ export function buildCanvasPrompt({
           personagem !== null || referencias.some((reference) => reference.papel === "folha"),
         hasCharacter: personagem !== null,
         poseHeard: poseInput,
+        frontHeard: directives.some((directive) => directive.papel === "frente"),
         scenarioHeard: referencias.some((reference) => reference.kind === "cenario"),
         visualKey: estilo.chave,
         productPositions,

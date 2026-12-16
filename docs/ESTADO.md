@@ -6,18 +6,20 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 15/12/2026, à noite — **👗 E5b: os ajustes que o primeiro vídeo pediu, publicados,
-0 ⚡** ([`plano-estilos-video.md`](plano-estilos-video.md), E5b). **O que muda:** o Produto ganha lugares opcionais para
-Frente, Costas e Lado; o espelho do Provador reflete as costas só quando há foto delas; Enquadramento de marcar (sem
-calçado ligado, os pés ficam fora do quadro); **Input de Cenário** e **Input de Prompt**; o inglês do produto perde só a
-palavra de público; e cada geração grava o tempo, com estimativa no bloco. **Provado:** 79 de 79, telas 13 de 13, 9
-estragos de propósito acusados, as provas antigas no lugar, lint, tipos e build verdes, e conferido no Chrome com o banco
-igual antes e depois
-(`scratchpad\evidencias\estilos-e5b\`). **O que isso não prova:** se o modelo obedece — só a próxima imagem do dono diz.
-**Aberto, da E5** (o
-primeiro vídeo, aprovado pelo dono; 394 ⚡, saldo 2.701): conferir o vídeo por id no painel da fal e publicá-lo como
-primeiro exemplo da biblioteca. **Próximo gesto:** o ok do dono à **E5c** — duas imagens no mesmo vídeo, frente e costas, pelo Kling 3.0, que aceita na rota
-que já usamos (mesmo plano, última seção; pesquisa feita, nada construído). **O dono não quer gastar Sparks agora.**
+**Última reescrita:** 15/12/2026, à noite — **👗 E5c: frente e costas no mesmo vídeo, publicada, 0 ⚡** ([`plano-estilos-video.md`](plano-estilos-video.md), E5c). **O que muda:** o Resultado do Provador ganha «Preparar a
+imagem de costas», que monta o bloco já ligado e não gera nada; o Gerar Vídeo ganha um segundo lugar, opcional, «De
+costas»; e o Kling 3.0 recebe as duas imagens e o gesto de virar. Nos outros modelos, o bloco avisa que não a usa.
+**Provado sem rede:** 68 de 68, telas 15 de 15, 12 de 12 estragos de propósito acusados; **sem a segunda imagem, 11.630
+pedidos idênticos aos do código publicado**; preço, cobrança e número de submissões não mudam; lint, tipos, build e mapa
+verdes; **tela conferida no Chrome**, sem clicar em Gerar, com o banco igual antes e depois
+(`scratchpad\evidencias\estilos-e5c\`). **O que isso não prova:** se o Kling obedece, e se a imagem de costas sai
+com a mesma pessoa. **Próximo gesto, do dono, quando quiser gastar:** o primeiro uso para valer, **465 ⚡** no pior caso
+(75 + 75 + 315; três cliques, uma submissão por clique, sem som), olhando as duas imagens antes de pagar o vídeo.
+**Aberto, da E5:** conferir o primeiro vídeo por id no painel da fal e publicá-lo como primeiro exemplo da biblioteca.
+**O dono não quer gastar Sparks agora.**
+
+*Antes, no mesmo dia —* **E5b publicada** (`66d20fd`): lados do Produto, espelho com costas de verdade, Enquadramento,
+Input de Cenário, Input de Prompt e tempos gravados.
 
 *Antes, no mesmo dia —* **🖼️ As imagens do canvas demoravam a aparecer: causa achada e
 conserto publicado, 0 ⚡** ([`plano-egress.md`](plano-egress.md) §6). Pedido do dono, antes da E5. **A causa, no log de
