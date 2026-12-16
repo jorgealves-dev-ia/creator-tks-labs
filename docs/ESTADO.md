@@ -22,8 +22,10 @@ pequeno com copiar e colar, recentes com baixar — o mapa das portas está no p
 **A marca oficial entrou no mesmo dia** — o logotipo do dono (ícone e versão com o nome) no site, na entrada, nos
 cabeçalhos do sistema e na aba do navegador; os originais ficam fora do repositório, os recortes em `public/brand/`.
 **T0 andou no mesmo dia:** domínio `creatortkslabs.shop` comprado pelo dono e ligado (Vercel + DNS na
-Hostinger), o site público escrito (página inicial animada, Termos, Privacidade) e o app do TikTok preenchido — **o
-TikTok só salva o app depois que o `.shop` publicar o domínio**, o que ainda não tinha acontecido. **Achado da T0:** o site estava atrás do
+Hostinger), o site público **no ar** em `https://creatortkslabs.shop` (`b9fa44c`) e **o domínio verificado no
+TikTok**. O formulário de Produção do app não salva sem o vídeo de demonstração; os testes do dono vão pelo **Sandbox**,
+que se cria junto com o código da T4 (o endereço de retorno do login). **Faltam do dono:** razão social, CNPJ e e-mail
+para os Termos, e o cadastro no Partner Center. **Achado da T0:** o site estava atrás do
 login da Vercel e sem domínio próprio, e o TikTok pede um site público com Termos e Privacidade. **Próximo gesto:** dele,
 o domínio e os dados da empresa; do Claude, as três páginas públicas e a construção da T1.
 

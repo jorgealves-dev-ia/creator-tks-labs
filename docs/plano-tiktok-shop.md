@@ -101,14 +101,17 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
 - ✅ **Domínio:** `creatortkslabs.shop` (Hostinger, só o primeiro ano — decisão do dono: um ano de testes, e o nome e o
   `.com.br` se decidem depois). Na Vercel, ligado à produção **sem** o redirecionamento para o `www` (o TikTok recusa
   endereço que redireciona). Na Hostinger, o registro **A** do `@` trocado do estacionamento para a Vercel, e um **TXT**
-  com o código de verificação do TikTok. **Faltava, ao fim do dia, o registro do `.shop` publicar o domínio** — os
-  servidores da Hostinger já respondiam, os públicos ainda não.
+  com o código de verificação do TikTok. **No ar no mesmo dia** (`b9fa44c`): `/`, `/termos` e `/privacidade`
+  respondem 200 em `https://creatortkslabs.shop`, sem login, e `/studio` segue indo para o login.
 - ✅ **O site público, no código:** `/` sem login mostra a página inicial (por *rewrite*, sem 3xx), com o canvas
   animado do desenho v02; `/termos` e `/privacidade` abertos, com os links à vista no cabeçalho e no rodapé. Os dados
   do responsável moram em `src/lib/site/operator.ts` e **estão nulos** até o dono mandar razão social, CNPJ e e-mail.
-- 🟡 **O app no TikTok for Developers** (tipo «Outro», na conta-organização do dono): ícone, categoria *Photo & Video*,
-  descrição, plataforma Web e os três endereços preenchidos — **o portal só salva depois de verificar o domínio**, então
-  o formulário espera a propagação. Produtos (Login Kit, Content Posting API) e escopos vêm depois de salvo.
+- 🟡 **O app no TikTok for Developers** (tipo «Outro», na conta-organização do dono): **o domínio
+  `creatortkslabs.shop` está verificado** (por DNS). O formulário de Produção — ícone, categoria *Photo & Video*,
+  descrição, plataforma Web e os três endereços — **não salva sem o texto da revisão e o vídeo de demonstração**, e o
+  vídeo só existe com a publicação pronta. Então ficou sem salvar, de propósito: **o caminho para os testes do dono é o
+  Sandbox** (ainda não criado), que pede o endereço de retorno do login — nasce junto com o código da T4. O ícone do app
+  está em `scratchpad/tiktok-app/icone-app.png` (a trocar pelo logotipo oficial quando o app for preenchido de novo).
 - ⏳ **Partner Center:** ainda não começado.
 
 **O que os dois portais pedem** *(lido nas páginas oficiais em 16/12/2026)*:
