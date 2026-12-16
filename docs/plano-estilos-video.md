@@ -348,6 +348,8 @@ falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é co
 | E3 | ✅ **15/12** — o Diretor e o conserto do fio; sem rede 52 de 52 (5 estragos de propósito, todos acusados), o fio 6 de 6; **a qualidade medida com o modelo de verdade: 30 chamadas, R$ 0,14 conhecidos**. Sem tela nova |
 | E4 | ✅ **15/12** — a biblioteca: migration `20261215162523` em produção (22 → 23 tabelas, um balde novo); banco 28 de 28, salvar e ler 24 de 24, o canvas 15 de 15, 5 estragos acusados; **tela conferida no Chrome** |
 | E5 | 🟡 **15/12** — o primeiro vídeo do dono saiu e ele aprovou («ficou top»); abertos: o que a E5 ensinou (abaixo), a conferência por id no painel da fal e publicar o exemplo |
+| E5b | ✅ **15/12** — frente e costas, espelho, enquadramento, Cenário, Prompt e tempos; publicada |
+| E5c | 📌 **proposta, à espera do ok do dono** — duas imagens no mesmo vídeo, frente e costas |
 | E6 | — metade do dono |
 | E7 | — |
 | E8 | — |
@@ -564,3 +566,35 @@ tudo no lugar; 0 erros no console; banco igual antes e depois. A tela achou duas
 «Roupa inteira, sem os pés», e o seletor de uma foto só dizia «o limite é 1».
 
 **O que estas provas não dizem:** se o modelo obedece. Isso só uma imagem paga mostra, e quem decide quando é o dono.
+
+### E5c · frente e costas no mesmo vídeo — 📌 PROPOSTA de 15/12/2026, nada construído
+
+**A ideia é do dono:** gerar duas imagens da personagem, uma de frente e outra de costas, e mandar as duas para o vídeo. É
+o conserto do limite da E5b: hoje o vídeo só recebe uma imagem.
+
+**O que cada modelo aceita** — lido em 15/12 no esquema público da fal, por id de rota
+(`scratchpad\evidencias\video-varias-imagens\`). O preço é o do nosso catálogo, 5 s em 720p, sem som. **Nenhum foi testado.**
+
+| modelo | várias imagens | a 1ª imagem continua sendo o começo do vídeo? | preço |
+|---|---|---|---|
+| **Kling 3.0 Standard e Pro** *(a rota que já usamos)* | **`elements`**: uma imagem de frente e **1 a 3 de outros ângulos** por elemento, citado no texto como `@Element1` | **sim, no mesmo pedido** | 315 ⚡ (Standard); a página não cobra a mais por elemento |
+| **Kling 4.0** *(já no catálogo)* | quadros no caminho: até **8 no meio** e um no fim | sim | 585 ⚡ |
+| **Seedance, na rota que já usamos** | só a imagem do fim | sim | 1.125 ⚡ (2.5 Flash) |
+| **Seedance «por referência»** *(outra rota, fora do catálogo)* | **2.5: até 30 · 2.5 Flash: até 10 · 2.0: até 9**, citadas como `@Image1` | **não**: as imagens guiam, nenhuma é fixada como começo | o mesmo preço por segundo na 2.5 e na 2.5 Flash |
+| **Veo 3.1 «por referência»** *(outra rota)* | sim; a página não diz quantas | não | a cadastrar |
+
+**A escolha proposta: o Kling 3.0 primeiro.** Ele foi feito para isto (a mesma coisa vista de vários ângulos), mantém a
+imagem aprovada como começo, é o modelo que fez o vídeo que o dono aprovou, e é o mais barato da lista. Quadros no caminho
+(Kling 4.0) obrigam o vídeo a passar exatamente por aquela imagem, e fica para depois. O Seedance por referência é a
+segunda leva: rota nova, linha nova no catálogo e uns 3,5 vezes o preço.
+
+| passo | o que entra | gasta? |
+|---|---|---|
+| 1 | **Gerar Imagem, «De costas»** no Ângulo do Provador, só com a foto das costas no Produto. No Resultado de frente, um gesto prepara o bloco da imagem de costas já ligado, com a de frente como referência, para sair a mesma pessoa, a mesma roupa e o mesmo lugar | não; gerar é clique dele |
+| 2 | **Gerar Vídeo, um segundo lugar opcional: «De costas»**. Só aparece aceso nos modelos que o aceitam; nos outros, o bloco diz que não vai usá-la | não |
+| 3 | **O pedido do Kling 3.0** leva o elemento com as duas imagens, e os gestos de virar voltam (os da casa e os do Diretor). Sem a segunda imagem, o pedido é o de hoje, byte a byte | não |
+| 4 | **O primeiro uso para valer, do dono** | **75 + 75 + 315 = 465 ⚡** no pior caso: três cliques, uma submissão por clique, sem som |
+
+**O que falta decidir com leitura de código, no passo 2:** onde a geração guarda a segunda imagem. Se pedir coluna ou mudança
+em função de cobrança, é migration e volta ao dono antes. **O risco a medir no passo 4:** a imagem de costas é uma geração
+nova, e a pessoa ou a roupa podem sair um pouco diferentes; o dono olha as duas antes de pagar o vídeo.

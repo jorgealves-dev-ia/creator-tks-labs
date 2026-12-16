@@ -8654,3 +8654,6 @@ O dono aprovou o primeiro vídeo e pediu os ajustes. O desenho está no [`plano-
   texto todo, e na E5 o macaquinho foi ao modelo como «short sweatshirt», da tradução que entrou no lugar. Sai só a
   palavra, com o conector que a trazia. O que entra continua passando limpo pelo aviso.
 - **Tempo é controle, não regra** (dono): gravado em `params.tempo`, sem migration, e mostrado como mediana.
+- **Várias imagens no vídeo** (ideia do dono, mesma noite): a pesquisa está na E5c do plano. O Seedance aceita até 30, mas
+  noutra rota, sem fixar a imagem de começo; o Kling 3.0 aceita a frente e até 3 ângulos na rota que já usamos. Proposto o
+  Kling primeiro; nada construído antes do ok dele.

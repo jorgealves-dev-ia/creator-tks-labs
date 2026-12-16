@@ -16,7 +16,8 @@ igual antes e depois
 (`scratchpad\evidencias\estilos-e5b\`). **O que isso não prova:** se o modelo obedece — só a próxima imagem do dono diz.
 **Aberto, da E5** (o
 primeiro vídeo, aprovado pelo dono; 394 ⚡, saldo 2.701): conferir o vídeo por id no painel da fal e publicá-lo como
-primeiro exemplo da biblioteca. **Próximo gesto:** o plano das várias imagens no vídeo, abaixo. **O dono não quer gastar Sparks agora.**
+primeiro exemplo da biblioteca. **Próximo gesto:** o ok do dono à **E5c** — duas imagens no mesmo vídeo, frente e costas, pelo Kling 3.0, que aceita na rota
+que já usamos (mesmo plano, última seção; pesquisa feita, nada construído). **O dono não quer gastar Sparks agora.**
 
 *Antes, no mesmo dia —* **🖼️ As imagens do canvas demoravam a aparecer: causa achada e
 conserto publicado, 0 ⚡** ([`plano-egress.md`](plano-egress.md) §6). Pedido do dono, antes da E5. **A causa, no log de
