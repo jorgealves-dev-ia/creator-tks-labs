@@ -1,7 +1,7 @@
 {
   "$comment": "Mapa do sistema — a FONTE. docs/MAPA.md e a tela /mapa saem daqui. Editou? Rode `npm run mapa:conferir -- --escrever`. Plano: docs/plano-mapa-sistema.md.",
   "version": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "layers": [
     { "id": "uso", "title": "Uso", "description": "As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria." },
     { "id": "dentro", "title": "Por dentro", "description": "O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça." },
@@ -918,8 +918,9 @@
       "layers": ["futuro"],
       "title": "Publicação",
       "short": "Do TKS para as redes",
-      "status": "future",
-      "what": "Publicar o que foi criado, com sistema próprio — por último na fila.",
+      "status": "queued",
+      "front": "docs/plano-tiktok-shop.md",
+      "what": "Publicar o que foi criado, com sistema próprio. Era a última da fila; desde 16/12 são as fases T4 e T6 do plano do produto à venda, começando pelo TikTok.",
       "howToUse": "—",
       "notes": [],
       "code": [],
@@ -932,8 +933,9 @@
       "layers": ["futuro"],
       "title": "Modo Rápido",
       "short": "Criar sem montar o canvas",
-      "status": "parked",
-      "what": "Uma superfície simples sobre o mesmo núcleo. Estacionado pelo dono em 13/12.",
+      "status": "queued",
+      "front": "docs/plano-tiktok-shop.md",
+      "what": "Uma superfície simples sobre o mesmo núcleo. Estacionado pelo dono em 13/12; de volta em 16/12 como o Estúdio (T3 do plano do produto à venda), pensado primeiro para o celular.",
       "howToUse": "—",
       "notes": [],
       "code": [],
@@ -983,6 +985,29 @@
       "code": [],
       "db": [],
       "docs": [{ "file": "docs/plano-catalogo-aberto.md", "section": "Um modelo, dois caminhos" }]
+    },
+    {
+      "id": "produto-a-venda",
+      "zone": "futuro",
+      "layers": ["futuro"],
+      "title": "Do produto à venda",
+      "short": "Produto em alta → vídeo → post → aviso de venda",
+      "status": "queued",
+      "front": "docs/plano-tiktok-shop.md",
+      "what": "Ordem adotada pelo dono em 16/12, na frente da fila: blocos enxutos, o Muse de imagem, o Estúdio (a tela amigável, também no celular), contas do TikTok com publicação e agenda, produtos em alta, e o produto no post com aviso de venda.",
+      "howToUse": "—",
+      "notes": [
+        "Três pontas dependem de aprovação do TikTok e de o Brasil estar liberado: mais vendidos, post com produto e pedidos.",
+        "As fontes pagas de produtos proíbem mostrar os dados a terceiros sem autorização por escrito.",
+        "A Publicação subiu na fila e o Modo Rápido saiu do estacionamento, como Estúdio."
+      ],
+      "code": [],
+      "db": [],
+      "docs": [{ "file": "docs/plano-tiktok-shop.md" }],
+      "missing": [
+        "T0: os cadastros nos dois portais do TikTok, do dono",
+        "T1: o desenho dos blocos enxutos, para o dono aprovar"
+      ]
     }
   ],
   "edges": [
@@ -1092,7 +1117,10 @@
     { "from": "modo-take", "to": "gerar-video", "label": "as tomadas" },
     { "from": "modo-rapido", "to": "gerar-imagem", "label": "o mesmo núcleo" },
     { "from": "seguranca-banco", "to": "ledger", "label": "recusa UPDATE e DELETE" },
-    { "from": "seguranca-banco", "to": "geracoes", "label": "só as funções escrevem" }
+    { "from": "seguranca-banco", "to": "geracoes", "label": "só as funções escrevem" },
+    { "from": "produto-a-venda", "to": "publicacao", "label": "publicar e agendar" },
+    { "from": "produto-a-venda", "to": "modo-rapido", "label": "o Estúdio" },
+    { "from": "produto-a-venda", "to": "input-produto", "label": "o produto em alta" }
   ],
   "journeys": [
     {

@@ -6,7 +6,18 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 15/12/2026, à noite — **👗 E5c: frente e costas no mesmo vídeo, publicada, 0 ⚡** ([`plano-estilos-video.md`](plano-estilos-video.md), E5c). **O que muda:** o Resultado do Provador ganha «Preparar a
+**Última reescrita:** 16/12/2026 — **🧭 Pesquisa e proposta: do produto à venda. 0 ⚡, nenhum código**
+([`plano-tiktok-shop.md`](plano-tiktok-shop.md)). O dono viu um sistema de mercado que acha o produto, cria o vídeo,
+publica e avisa a venda, e pediu o caminho oficial para trazer isso, com blocos mais enxutos, o Muse e uma tela amigável.
+**O que se achou:** publicar, agendar, música e selo de IA têm API oficial do TikTok; a de mais vendidos e a de post com
+produto também existem, **mas o Brasil nelas não está confirmado**; a fonte paga de produtos **proíbe mostrar os dados a
+clientes sem autorização por escrito**; o Muse de **imagem** já está na fal (≈ 10 ⚡), e o de **vídeo** a Meta ainda não
+abriu. **A proposta:** fases T0 a T7 — os cadastros no TikTok começam já, e os blocos enxutos são a primeira obra.
+**✅ Ordem adotada pelo dono no mesmo dia** («Adotar essa ordem»): T0 a T7 passam na frente da fila
+([`ROADMAP.md`](ROADMAP.md) §4); a Publicação sobe e o Modo Rápido volta como Estúdio. **Próximo gesto:** o desenho dos
+blocos enxutos (T1), para ele aprovar antes de código; e, dele, os dois cadastros no TikTok (T0).
+
+*Antes, 15/12, à noite —* **👗 E5c: frente e costas no mesmo vídeo, publicada, 0 ⚡** ([`plano-estilos-video.md`](plano-estilos-video.md), E5c). **O que muda:** o Resultado do Provador ganha «Preparar a
 imagem de costas», que monta o bloco já ligado e não gera nada; o Gerar Vídeo ganha um segundo lugar, opcional, «De
 costas»; e o Kling 3.0 recebe as duas imagens e o gesto de virar. Nos outros modelos, o bloco avisa que não a usa.
 **Provado sem rede:** 68 de 68, telas 15 de 15, 12 de 12 estragos de propósito acusados; **sem a segunda imagem, 11.630
@@ -196,14 +207,14 @@ título 2», criado pelo dono.
 
 ### A árvore — limpa
 
-**Depois do commit dos estilos (15/12) não há trabalho que só exista em disco.** Se o
+**Depois do commit da proposta do produto à venda (16/12, só documentos) não há trabalho que só exista em disco.** Se o
 `git status` mostrar arquivo modificado ao retomar, é trabalho novo: descobrir de quem é antes de mexer. *(Naquele dia
 a migration `20261214182206` e os 8 modelos ligados ficaram algumas horas em produção antes do código; de 11/12 ao
 commit da C2 foi parecido — o retrato `1112-c2-pronta-antes-da-f3` guarda aquela árvore.)*
 
 **Como conferir que o remoto recebeu:** o topo de `git log origin/master` tem de ser
-`feat(estilos): o Estilo no Gerar Imagem e no Gerar Vídeo` — ou um commit da mesma frente por cima dele — e, logo
-abaixo, `docs(estilos): o plano de estilos de vídeo…` (`dae8310`). Se não for, o push falhou.
+`docs(tiktok): a proposta do produto à venda` — ou um commit mais novo por cima dele — e, logo abaixo,
+`feat(estilos): frente e costas no mesmo vídeo (E5c)` (`f764930`). Se não for, o push falhou.
 
 **O que cada commit levou:** o de 21/11, 9 arquivos — `scripts/db-push.mts`, a linha `db:push` do `package.json`, o
 `.mcp.json`, as regras no `CLAUDE.md`, `AGENTS.md` e `README.md`, as quatro entradas de 21/11 no diário, a linha 8
@@ -242,12 +253,16 @@ Do 6 em diante, é a fila que ele reordenou em 13/12 — [`ROADMAP.md`](ROADMAP.
    Movimento, com dinheiro) → E7 (Roteiro e Máquina) → E8 (o padrão na personagem). O **Provador** é onde se mede a
    blusa vestida (aberto 1).
 8. **📌 Não podem ficar de lado** *(dono, 13/12)*: **voz e sincronia labial** (ElevenLabs) · **Motion Control** (e
-   Modo Take) · **carrossel** · **MCP**. *Sem ordem rediscutida:* formatos IG e legenda · passe de UI/UX. **Por
-   último:** Publicação, com sistema próprio. **🅿️ Estacionado:** Modo Rápido.
+   Modo Take) · **carrossel** · **MCP**. *Sem ordem rediscutida:* formatos IG e legenda · passe de UI/UX. **Desde
+   16/12:** Publicação e Modo Rápido (como Estúdio) saíram do fim da fila — são T3, T4 e T6 do
+   [`plano-tiktok-shop.md`](plano-tiktok-shop.md).
+0. **Na frente de tudo, desde 16/12: do produto à venda** ([`plano-tiktok-shop.md`](plano-tiktok-shop.md)) — T0 (do
+   dono) e T1 (o desenho dos blocos enxutos) primeiro.
 
 ### Pendente do Jorge
 
-
+- **T0 do produto à venda** ([`plano-tiktok-shop.md`](plano-tiktok-shop.md)): abrir os dois cadastros no TikTok e olhar
+  quais permissões aparecem para o Brasil; as perguntas 2, 4, 5 e 7 do §6 ficam para a fase em que pesam;
 - **quando a frente de Voz abrir:** criar a chave da ElevenLabs direta (é dele: regra 9 de Segurança);
 - **antes dos testes pagos com voz:** conferir o saldo pré-pago da fal (R3);
 - **a chave da xAI (Grok Imagine): por último** — decisão dele, 14/12;

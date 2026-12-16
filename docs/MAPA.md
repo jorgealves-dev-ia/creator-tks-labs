@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-15** · 66 peças · 104 ligações · 4 jornadas.
+**Atualizado em 2026-12-16** · 67 peças · 107 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -16,7 +16,7 @@
 | **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 37 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 25 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 9 |
-| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 13 |
+| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 14 |
 
 ## O que falta
 
@@ -39,11 +39,12 @@
 | [Agentes de venda](#agentes-venda) | ◌ projeção | — |
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
-| [Publicação](#publicacao) | ◌ projeção | — |
-| [Modo Rápido](#modo-rapido) | ⏸ estacionado | — |
+| [Publicação](#publicacao) | ⏳ na fila | — |
+| [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
 | [Painel de modelos](#painel-modelos) | ◌ projeção | — |
 | [Direto na fonte](#direto-na-fonte) | ◌ projeção | — |
+| [Do produto à venda](#produto-a-venda) | ⏳ na fila | T0: os cadastros nos dois portais do TikTok, do dono · T1: o desenho dos blocos enxutos, para o dono aprovar |
 
 ## Entrar e acompanhar
 
@@ -214,7 +215,7 @@
 **Falta:**
 - A blusa VESTIDA pela personagem — aberta, sem clique marcado
 
-**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Máquina** (o slot do produto)
+**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · ← **Do produto à venda** (o produto em alta) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Máquina** (o slot do produto)
 
 **Código:** `src/components/nodes/input-product-node.tsx` · `src/components/nodes/legacy-product-node.tsx` · `src/lib/generation/product-text.ts`
 
@@ -1191,28 +1192,28 @@
 **Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § Os dois princípios de 13/12/2026
 
 <a id="publicacao"></a>
-### Publicação — ◌ projeção
+### Publicação — ⏳ na fila
 
-*Do TKS para as redes* · camadas: Futuro
+*Do TKS para as redes* · camadas: Futuro · frente: [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md)
 
-**O que é.** Publicar o que foi criado, com sistema próprio — por último na fila.
+**O que é.** Publicar o que foi criado, com sistema próprio. Era a última da fila; desde 16/12 são as fases T4 e T6 do plano do produto à venda, começando pelo TikTok.
 
 **Como usar.** —
 
-**Ligações:** → **Galeria** (o que sai)
+**Ligações:** ← **Do produto à venda** (publicar e agendar) · → **Galeria** (o que sai)
 
 **Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
 
 <a id="modo-rapido"></a>
-### Modo Rápido — ⏸ estacionado
+### Modo Rápido — ⏳ na fila
 
-*Criar sem montar o canvas* · camadas: Futuro
+*Criar sem montar o canvas* · camadas: Futuro · frente: [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md)
 
-**O que é.** Uma superfície simples sobre o mesmo núcleo. Estacionado pelo dono em 13/12.
+**O que é.** Uma superfície simples sobre o mesmo núcleo. Estacionado pelo dono em 13/12; de volta em 16/12 como o Estúdio (T3 do plano do produto à venda), pensado primeiro para o celular.
 
 **Como usar.** —
 
-**Ligações:** → **Gerar Imagem** (o mesmo núcleo)
+**Ligações:** ← **Do produto à venda** (o Estúdio) · → **Gerar Imagem** (o mesmo núcleo)
 
 **Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 3 · A nova arquitetura
 
@@ -1256,6 +1257,27 @@
 **Ligações:** → **Famílias de modelo** (o segundo caminho)
 
 **Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § Um modelo, dois caminhos
+
+<a id="produto-a-venda"></a>
+### Do produto à venda — ⏳ na fila
+
+*Produto em alta → vídeo → post → aviso de venda* · camadas: Futuro · frente: [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md)
+
+**O que é.** Ordem adotada pelo dono em 16/12, na frente da fila: blocos enxutos, o Muse de imagem, o Estúdio (a tela amigável, também no celular), contas do TikTok com publicação e agenda, produtos em alta, e o produto no post com aviso de venda.
+
+**Como usar.** —
+
+- Três pontas dependem de aprovação do TikTok e de o Brasil estar liberado: mais vendidos, post com produto e pedidos.
+- As fontes pagas de produtos proíbem mostrar os dados a terceiros sem autorização por escrito.
+- A Publicação subiu na fila e o Modo Rápido saiu do estacionamento, como Estúdio.
+
+**Falta:**
+- T0: os cadastros nos dois portais do TikTok, do dono
+- T1: o desenho dos blocos enxutos, para o dono aprovar
+
+**Ligações:** → **Publicação** (publicar e agendar) · → **Modo Rápido** (o Estúdio) · → **Input de Produto** (o produto em alta)
+
+**Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md)
 
 ## Jornadas
 

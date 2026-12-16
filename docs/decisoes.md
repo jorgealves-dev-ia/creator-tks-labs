@@ -8672,3 +8672,24 @@ Ideia do dono, aprovada com «Pode construir». O desenho está no [`plano-estil
 - **A segunda imagem fica em `params` e na estrutura do pedido**, e só quando existe. Nenhuma função de cobrança mudou.
 - **As cópias do elemento vão reduzidas e a de partida vai inteira**: uma é o começo do vídeo, as outras só identificam.
 - **O que ninguém provou ainda:** se o modelo obedece. Só o primeiro uso do dono diz.
+
+---
+
+## 16/12/2026 — Do produto à venda: a Publicação sobe e o Modo Rápido volta
+
+O dono viu um sistema de mercado que liga achar o produto, criar o vídeo, publicar e avisar a venda, e pediu o caminho
+oficial para trazer isso ao TKS. A pesquisa e as fases estão no [`plano-tiktok-shop.md`](plano-tiktok-shop.md); a ordem
+**T0 a T7** foi adotada por ele no mesmo dia — «Adotar essa ordem».
+
+- **A régua de 13/12 não cai, ganha um fim.** A geração do dia a dia continua o centro; o que muda é que o vídeo passa a
+  ter para onde ir. Por isso a **Publicação** sai do último lugar (T4 e T6) e o **Modo Rápido** volta como **Estúdio** (T3).
+- **Os cadastros no TikTok correm em paralelo** (T0): a aprovação leva semanas e não depende de código. Enquanto ela corre,
+  entra o que não depende de ninguém: blocos enxutos (T1), o Muse de imagem (T2) e a Voz.
+- **Os blocos enxutos começam por um desenho**, porque mudar a ordem do Gerar Imagem é mexer na invariante 12. O pedido
+  dele: *«eu quero mais que a inteligência fique dentro do nosso motor e não exposto ali»*.
+- **A fonte dos números de produto é a API oficial.** Os fornecedores pagos (FastMoss, EchoTik) proíbem, nos termos,
+  mostrar os dados a terceiros sem autorização por escrito — só entram com ela, atrás do mesmo adaptador.
+- **Regras do TikTok Shop Brasil, lidas na fonte**, viram comportamento do produto e não regra nova da casa: o selo de IA
+  vem marcado, o mesmo vídeo em várias contas ganha aviso, e o limite diário do programa piloto aparece na tela.
+- **Ficam abertas** (§6 do plano), cada uma para a fase em que pesa: o nome das duas telas, a invariante 12, onde moram as
+  autorizações das contas, se a primeira publicação real é dele, e a fonte paga.

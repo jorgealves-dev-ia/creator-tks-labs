@@ -426,6 +426,14 @@ implementação.
 
 ## 4 · A fila — o sistema pronto para o dia a dia
 
+> **16/12/2026 — o dono adotou uma ordem nova: do produto à venda** ([`plano-tiktok-shop.md`](plano-tiktok-shop.md)).
+> As fases **T0 a T7** passam na frente do que está abaixo: os cadastros no TikTok (T0, do dono, correndo junto), os
+> **blocos enxutos** (T1, a primeira obra, começando por um desenho para ele aprovar), o Muse de imagem (T2), o
+> **Estúdio** — o Modo Rápido saindo do estacionamento (T3) —, contas e **publicação** (T4), produtos em alta (T5), produto
+> no post e vendas (T6) e volume (T7). **A Voz ocupa a espera da aprovação do TikTok.** O resto da tabela abaixo mantém a
+> ordem relativa; a Publicação e o Modo Rápido deixam de ser «por último» e «estacionado». → [`decisoes.md`](decisoes.md),
+> 16/12/2026.
+
 **Reordenada pelo dono em 13/12/2026. Substitui a ordem de 16/09**, que media o caminho mais
 curto até um post publicado — produto → Modo Rápido → formatos IG + legenda → carrossel →
 Publicação; depois MCP, Voz, Catálogo aberto, Modo Take e UI/UX. *(E a de 16/09 já substituía a
@@ -468,8 +476,8 @@ frente fecha com prova estrutural + validação de tela.
 | 📌 | **Carrossel** *(era a 4)* — nomeado pelo dono em 13/12 entre o que tem de existir. O texto por **template HTML, nunca pelo modelo** | um ciclo | ⚠️ sim nas imagens dos slides; o texto desenhado custa 0 ⚡ |
 | 📌 | **MCP** *(era a 6)* — **o princípio de 13/12:** tudo o que se faz à mão na tela pode ser guiado por uma IA de fora (§3). O que as frentes de antes já entregam para ele: catálogo como dado e ação de servidor com contrato | um ciclo | ⚠️ sim — o agente dispara geração |
 | — | **Passe de UI/UX** *(era a 10)* | um ciclo | não |
-| **por último** | **Módulo Publicação — sistema próprio do TKS** *(era a 5)*, com o ponto das URLs públicas e o segredo novo (§3). Pode nascer copiando o da Máquina de Conteúdo, que já publica no Instagram e no Facebook com agenda e aprovação | um ciclo, o maior | **não gasta Spark** — mas publicar é **público e irreversível**. ❓ A régua da regra 8 pergunta *"isto pode gastar?"*, e esta é a primeira frente em que a resposta é **não** e o gesto **ainda assim não tem volta**. **Pergunta para o dono quando a frente abrir:** a primeira publicação real é metade dele? *(E a confirmar: se a Meta exige revisão do app para publicar — um prazo que não é nosso.)* |
-| 🅿️ | **Modo Rápido** *(era a 2)* — **estacionado pelo dono em 13/12/2026**, até ele ver necessidade. *O que é:* a porta amigável do mesmo motor — um formulário (ou uma conversa) no lugar do canvas, que monta por baixo o que a pessoa montaria à mão (§3). O primeiro template previsto era o post estático com produto | — | — |
+| **T4 · T6** | **Módulo Publicação — sistema próprio do TKS** *(era a 5; «por último» até 16/12/2026 — agora T4 e T6 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md), começando pelo TikTok)*, com o ponto das URLs públicas e o segredo novo (§3). Pode nascer copiando o da Máquina de Conteúdo, que já publica no Instagram e no Facebook com agenda e aprovação | um ciclo, o maior | **não gasta Spark** — mas publicar é **público e irreversível**. ❓ A régua da regra 8 pergunta *"isto pode gastar?"*, e esta é a primeira frente em que a resposta é **não** e o gesto **ainda assim não tem volta**. **Pergunta para o dono quando a frente abrir:** a primeira publicação real é metade dele? *(E a confirmar: se a Meta exige revisão do app para publicar — um prazo que não é nosso.)* |
+| **T3** | **Modo Rápido → Estúdio** *(era a 2)* — estacionado pelo dono em 13/12/2026; **de volta em 16/12/2026**, como a tela amigável do [`plano-tiktok-shop.md`](plano-tiktok-shop.md) (T3), pensada primeiro para o celular. *O que é:* a porta amigável do mesmo motor — um formulário (ou uma conversa) no lugar do canvas, que monta por baixo o que a pessoa montaria à mão (§3). O primeiro template previsto era o post estático com produto | — | — |
 
 **As frentes 1 e 2 são o agora.** O plano da frente 1 foi **aprovado em 14/12**
 ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §8), e a decisão do dono puxou **Voz e sincronia labial**
