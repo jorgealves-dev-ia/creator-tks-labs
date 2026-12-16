@@ -94,6 +94,11 @@
   font-size: 13px;
   color: var(--color-ink-faint);
 }
+.site-footer-legal {
+  font-size: 12px;
+  color: var(--color-ink-faint);
+  letter-spacing: 0.01em;
+}
 .site-footer-links {
   display: flex;
   gap: 22px;

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BrandIcon, BrandLogo } from "@/components/brand/brand";
 
 import { t } from "@/lib/i18n/pt-BR";
+import { SITE_OPERATOR } from "@/lib/site/operator";
 
 import "./site.css";
 
@@ -41,6 +42,14 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
         <div className="site-footer-brand">
           <BrandLogo width={168} />
           <p className="site-footer-tag">{copy.footer.tagline}</p>
+          {/* A razão social no rodapé de toda página pública: o verificador do
+              TikTok Shop procura o nome registrado da empresa na página do
+              site, «no rodapé ou no Sobre» (16/12/2026). */}
+          {SITE_OPERATOR.legalName && SITE_OPERATOR.cnpj ? (
+            <p className="site-footer-legal">
+              {copy.footer.operatedBy} {SITE_OPERATOR.legalName} · CNPJ {SITE_OPERATOR.cnpj}
+            </p>
+          ) : null}
         </div>
         <nav className="site-footer-links" aria-label={copy.footer.linksLabel}>
           <Link href="/termos">{copy.nav.terms}</Link>

@@ -32,6 +32,7 @@ export const t = {
     footer: {
       tagline: "Do produto ao vídeo que vende.",
       linksLabel: "Links do rodapé",
+      operatedBy: "Operado por",
     },
     hero: {
       eyebrow: "Estúdio de vídeo com IA para TikTok Shop",
