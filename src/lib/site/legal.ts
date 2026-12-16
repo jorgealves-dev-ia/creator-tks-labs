@@ -142,3 +142,86 @@ export const PRIVACY: LegalDocument = {
     },
   ],
 };
+
+/**
+ * A política de segurança (16/12/2026). Nasceu do questionário de segurança do
+ * TikTok Shop, que pede políticas **publicadas** de segurança, acesso,
+ * classificação de dados e resposta a incidentes. Descreve só o que o sistema
+ * já faz — as travas do banco, as chaves no servidor, o HTTPS — e dois
+ * compromissos aprovados pelo dono no mesmo dia: avisar em até 72 horas se
+ * houver vazamento, e apagar os dados de quem desligar o app. O resumo em
+ * inglês, no fim, existe para quem revisa de fora.
+ */
+export const SECURITY: LegalDocument = {
+  title: "Segurança da informação",
+  intro:
+    "Esta política diz como o Creator TKS Labs protege os dados de quem usa o estúdio e das lojas do TikTok Shop ligadas a ele: onde os dados ficam, quem pode acessá-los e o que fazemos se algo der errado.",
+  sections: [
+    {
+      title: "1. O programa de segurança",
+      paragraphs: [
+        "O responsável pela segurança e pela proteção de dados é o operador do serviço, indicado no fim desta página. Ele decide, revisa e aplica as regras abaixo, e as revê sempre que o sistema muda.",
+        "O princípio é que a regra mora no sistema, não na memória de alguém: o acesso a cada dado é garantido por travas do banco de dados, e não por código que precise lembrar de cumpri-las.",
+      ],
+    },
+    {
+      title: "2. Onde os dados ficam",
+      paragraphs: [
+        "O banco de dados e os arquivos ficam no Brasil, em São Paulo (Supabase, sobre a AWS). O site roda em servidores da Vercel, também em São Paulo.",
+        "Para gerar imagens e vídeos, o texto do pedido e as imagens de referência são enviados a fornecedores de inteligência artificial, que podem estar nos Estados Unidos. Dados de lojas do TikTok Shop (pedidos, vendas, autorizações) não são enviados a esses fornecedores.",
+      ],
+    },
+    {
+      title: "3. Controle de acesso",
+      paragraphs: [
+        "Acesso pelo princípio do privilégio mínimo: toda tabela do banco nasce fechada, e cada pessoa só enxerga os próprios dados, por regra do banco (Row Level Security). As chaves administrativas e as dos fornecedores ficam só no servidor e nunca chegam ao navegador.",
+        "O acesso à produção é restrito ao operador, com verificação em duas etapas nas contas de infraestrutura e de código (Google, GitHub, Vercel e Supabase).",
+      ],
+    },
+    {
+      title: "4. Classificação e criptografia dos dados",
+      paragraphs: [
+        "Segredos (chaves de API, tokens de acesso a lojas): só em variáveis de ambiente do servidor; nunca no código, em logs ou em respostas.",
+        "Dados pessoais e de lojas (conta, e-mail, conteúdo criado, dados de pedidos): acessíveis só ao dono da conta, pelas regras do banco.",
+        "Dados públicos: as páginas do site.",
+        "Em trânsito, tudo viaja por HTTPS (TLS). Em repouso, o banco e os arquivos são criptografados pelo provedor de infraestrutura (AES-256).",
+      ],
+    },
+    {
+      title: "5. Operação do dia a dia",
+      paragraphs: [
+        "Os computadores da empresa usam antivírus com proteção em tempo real e atualização automática, bloqueio de tela e senhas fortes. As contas usam verificação em duas etapas.",
+        "Avisos que chegam de fora (webhooks) só são aceitos com a assinatura do remetente conferida; sem ela, são recusados antes de tocar no banco.",
+      ],
+    },
+    {
+      title: "6. Vulnerabilidades",
+      paragraphs: [
+        "O repositório do código tem varredura de segredos e bloqueio de envio ligados, conferidos por um teste automático. As dependências ficam travadas num arquivo de versões e passam por auditoria quando entram. Os alertas de segurança do banco de dados são revisados.",
+        "Uma chave que vaze é trocada na hora; apagar o vestígio não basta.",
+      ],
+    },
+    {
+      title: "7. Resposta a incidentes",
+      paragraphs: [
+        "O operador é o responsável por conter o incidente, investigar a causa e comunicar quem foi afetado. Qualquer pessoa pode relatar um problema pelo contato abaixo.",
+        "Se suspeitarmos ou confirmarmos um vazamento que envolva dados de lojas do TikTok Shop, avisamos o TikTok Shop (pelo Partner Center) e os vendedores afetados (por e-mail) sem demora e em até 72 horas, e a Autoridade Nacional de Proteção de Dados (ANPD) quando a lei exigir.",
+        "Todo incidente ganha um registro por escrito: o que aconteceu, a causa e o que mudou para não se repetir.",
+      ],
+    },
+    {
+      title: "8. Fim da relação",
+      paragraphs: [
+        "Quando uma loja desliga o app, ou a relação termina, revogamos os tokens de acesso na hora e apagamos os dados daquela loja em até 30 dias, exceto o que a lei mandar guardar.",
+        "Quem apaga a conta tem os seus dados apagados junto, em cascata.",
+      ],
+    },
+    {
+      title: "Summary in English",
+      paragraphs: [
+        "Creator TKS Labs stores data in Brazil (Supabase on AWS São Paulo; Vercel, São Paulo region). Every database table is default-deny with Row Level Security, so each user only reads their own data; API keys and shop tokens live only in server-side environment variables. Data is encrypted in transit (TLS) and at rest (AES-256, by the infrastructure provider). Accounts use multi-factor authentication; endpoints run real-time antivirus.",
+        "Vulnerability management: GitHub secret scanning and push protection, locked dependencies audited on entry, database security advisors, immediate rotation of any leaked key. Incident response: the operator owns containment, investigation and communication; TikTok Shop and affected sellers are notified without undue delay and within 72 hours, and the ANPD when required. When a shop disconnects, its tokens are revoked immediately and its data is deleted within 30 days, unless the law requires retention.",
+      ],
+    },
+  ],
+};

@@ -54,6 +54,7 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
         <nav className="site-footer-links" aria-label={copy.footer.linksLabel}>
           <Link href="/termos">{copy.nav.terms}</Link>
           <Link href="/privacidade">{copy.nav.privacy}</Link>
+          <Link href="/seguranca">{copy.nav.security}</Link>
           <Link href="/login">{copy.nav.signIn}</Link>
         </nav>
       </footer>

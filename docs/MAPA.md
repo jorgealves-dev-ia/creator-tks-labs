@@ -82,7 +82,7 @@
 
 **Ligações:** → **Login** («Entrar») · → **Do produto à venda** (o TikTok pede)
 
-**Código:** `src/app/(public)/layout.tsx` · `src/app/(public)/site.css` · `src/app/(public)/inicio/page.tsx` · `src/app/(public)/termos/page.tsx` · `src/app/(public)/privacidade/page.tsx` · `src/components/site/canvas-demo.tsx` · `src/components/site/legal-page.tsx` · `src/lib/site/legal.ts` · `src/lib/site/operator.ts` · `src/lib/supabase/proxy.ts` · `src/components/brand/brand.tsx`
+**Código:** `src/app/(public)/layout.tsx` · `src/app/(public)/site.css` · `src/app/(public)/inicio/page.tsx` · `src/app/(public)/termos/page.tsx` · `src/app/(public)/privacidade/page.tsx` · `src/app/(public)/seguranca/page.tsx` · `src/components/site/canvas-demo.tsx` · `src/components/site/legal-page.tsx` · `src/lib/site/legal.ts` · `src/lib/site/operator.ts` · `src/lib/supabase/proxy.ts` · `src/components/brand/brand.tsx`
 
 **Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) § T0 · Os cadastros
 

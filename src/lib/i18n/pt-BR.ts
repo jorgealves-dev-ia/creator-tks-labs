@@ -27,6 +27,7 @@ export const t = {
       howItWorks: "Como funciona",
       terms: "Termos de uso",
       privacy: "Privacidade",
+      security: "Segurança",
       signIn: "Entrar",
     },
     footer: {

@@ -10,7 +10,7 @@ import { publicEnv } from "@/lib/env";
  * Policy — is here because TikTok reviews the website before it lets an app
  * link accounts, and a website that answers with a login page is refused.
  */
-const PUBLIC_PATH_PREFIXES = ["/login", "/auth", "/inicio", "/termos", "/privacidade"] as const;
+const PUBLIC_PATH_PREFIXES = ["/login", "/auth", "/inicio", "/termos", "/privacidade", "/seguranca"] as const;
 
 /** What a visitor without a session sees at `/`: the public home page. */
 const PUBLIC_HOME = "/inicio";
