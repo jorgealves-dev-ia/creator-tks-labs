@@ -140,26 +140,79 @@ dono** (regra de autonomia do `CLAUDE.md`).
 
 - **Uma coluna.** À vista: **uma linha de configuração do motor** (modelo, formato, qualidade, duração, som, quantidade),
   as etiquetas de estilo, personagem e referências, e o botão com o preço.
-- **O resultado sai do bloco e vai para o canvas, sempre à vista** *(dono: «ela sempre venha para frente do canvas»)*. Cada
-  imagem ou vídeo pronto vira um cartão de Resultado **sozinho**, numa coluna ao lado do bloco que o fez, **um abaixo do
-  outro**, e a tela vai até ele. A coluna **se arruma sozinha**; o cartão que ele arrastar fica onde ele pôs *(«com a
-  flexibilidade de eu poder organizar do jeito que eu quiser»)*. No bloco fica só uma linha com o andamento da fila
-  («2 na fila · 1 pronta»). *Hoje o cartão só nasce quando a pessoa pede, e o segundo cai 48 px abaixo do primeiro,
-  quase em cima dele.*
+- **O resultado fica à vista nos dois lugares** *(dono: «ela sempre venha para frente do canvas»; e, nas capturas, as
+  últimas geradas «logo abaixo ali do resultado final, em uma versão miniatura, com a opção de fazer o download»)*:
+  - **no bloco**, a moldura do alto mostra a última — ou a animação de «gerando» — e, logo abaixo, **as recentes em
+    miniatura, cada uma com download**;
+  - **no canvas**, cada imagem ou vídeo pronto vira um cartão de Resultado **sozinho**, numa coluna ao lado do bloco,
+    **um abaixo do outro**, e a tela vai até ele. É o cartão que se liga ao próximo bloco. A coluna **se arruma
+    sozinha**; o cartão que ele arrastar fica onde ele pôs *(«com a flexibilidade de eu poder organizar do jeito que eu
+    quiser»)*. *Hoje o cartão só nasce quando a pessoa pede, e o segundo cai 48 px abaixo do primeiro, quase em cima dele.*
 - **Os ajustes abrem no próprio canvas, nunca num painel de fora** *(«continuar no Canvas ali, ela sempre ir para
   frente»)*: «Ajustes» abre o bloco ali mesmo, por cima dos outros, e **a tela se move e aproxima até o bloco inteiro
   caber, em tamanho de leitura**. É o conserto do que ele descreveu — *«eu tenho que ficar movimentando ali o canvas»*. A
   régua dele, para tudo: **quem usa sempre vê o que acabou de pedir.**
 - **Produto:** foto, nome, os lugares **Frente, Costas e Lado** à vista e um **«?»** — passar o mouse mostra a descrição;
   o aviso de público vira um ponto no próprio «?». **O nome continua digitável.**
-- **«Ler a foto» fica no card, menor, com a escolha do modelo** *(decisão do dono: a leitura tem custo, então é um clique,
-  nunca automática)*. Lê o **Gemini 3.7 Flash, do Google, por 4 ⚡** (o padrão); o seletor oferece também Claude Haiku e
+- **«Ler a foto» fica no card, discreto, com a escolha do modelo** *(decisão do dono: a leitura tem custo, então é um
+  clique, nunca automática; e vale a pena — *«para a gente ser mais assertivo na leitura da imagem»*)*. Lê o **Gemini 3.7 Flash, do Google, por 4 ⚡** (o padrão); o seletor oferece também Claude Haiku e
   GPT-5 mini (4 ⚡), GPT-5 e Grok 4 (10 ⚡), Claude Sonnet (20 ⚡) e Claude Opus (30 ⚡).
 - **A invariante 12 muda com o código**, no mesmo commit, e a mudança vai ao diário: a ordem do bloco deixa de terminar no
   resultado, porque o resultado passa a morar no canvas. **O que não muda:** o preço antes do clique, multiplicado; toda
   referência com um card ligado por fio; as referências nascendo desligadas.
 - **Prova, 0 ⚡:** largura e altura de cada bloco antes e depois; e os pedidos de geração **idênticos** aos de hoje — muda a
-  tela, não o que se pede ao modelo.
+  tela, não o que se pede ao modelo. *(A única exceção possível é a ordem das referências por porta, abaixo: se entrar,
+  entra com a prova de que só a ordem mudou.)*
+
+#### T1 · o que as 7 capturas do dono ensinam *(16/12/2026)*
+
+O dono pausou o vídeo do sistema de mercado e mandou 7 capturas do canvas (no `scratchpad`, fora do repositório). O
+ponto que ele quer bem amarrado: **cada conector tem um nome, um lugar e uma função, e isso conversa com o motor** —
+*«a altura, onde é que ele fica localizado […] isso tudo conversa com o objetivo do motor»*.
+
+**O que vimos lá, e o que vira aqui:**
+
+| nas capturas | hoje no TKS | na T1 |
+|---|---|---|
+| **Conector com nome e cor**: com nada ligado, o buraquinho mostra o que ele recebe («rosto», «produto», «fala»), e o fio sai na cor do tipo (rosa para pessoa, laranja para produto) | o Gerar Imagem tem **uma** entrada que aceita tudo; o Gerar Vídeo tem duas (a imagem de partida e «De costas") | **portas com tipo**, no mapa abaixo: nome à vista enquanto vazia, cor do tipo no fio, e o card errado recusado com uma frase |
+| **Ícone fantasma ao lado da porta vazia** (pessoa, texto, imagem): um clique cria o bloco certo, já ligado | o «+» da faixa cria um Input de Imagem ligado | cada porta vazia tem o seu «+», que cria o card **do tipo dela** |
+| **Botões do próximo passo** na lateral direita do bloco (imagem, vídeo, agente) | «Continuar deste vídeo»; «Preparar a imagem de costas» | o fio preenchido: «Fazer vídeo desta imagem», «Variação», e, com a T4, «Publicar» |
+| **Selo de estado no cabeçalho**: «Prompt pronto», «Gerando», «Em alta», «Do elenco», «2 entradas» | o estado aparece no meio do bloco | um selo no cabeçalho, sempre no mesmo canto |
+| **Aviso do que falta, dentro do bloco**: «Falta ligar a influencer»; «Sem influencer ligada: a ferramenta inventa uma pessoa» | avisos parecidos só para o prompt vazio com `@` | uma linha amarela por porta importante vazia, dizendo **a consequência** — avisa, não trava |
+| **Gerando**: moldura no formato do resultado (9:16), ícone girando, barra correndo, borda do bloco acesa e **o fio de entrada animado** | a grade de caixinhas com uma barra | a mesma ideia, **e melhor**: a etapa (na fila · gerando · trazendo o arquivo), o tempo que falta pela mediana já gravada, o fio animado até o bloco e o resultado aparecendo suave |
+| **Caixa de prompt pequena**, com editar, ampliar e **Copiar**; editando, contador («1.553 / 4.000») e Cancelar / Salvar; selo «Editado» | a caixa grande, sempre aberta | a caixa de **4 linhas**, com copiar e colar, ampliar e o contador ao editar. *Lá ela mostra o pedido inteiro em inglês; aqui ela é o texto da pessoa — o pedido compilado continua só para a conta dona (invariante 4, 15/12).* |
+| **Barra de baixo**: «− x1 +», modelo, 9:16, 10 s, Som, e o botão Gerar | a configuração ocupa a metade de cima | a linha de configuração do desenho v01 |
+| **Custo**: «≈ 1 crédito», e às vezes **«O custo aparece ao gerar»** | o preço exato no botão | **o preço exato no botão, sempre** — «aparece ao gerar» é justamente o que a R1 proíbe |
+| **Barra de atalhos** no rodapé (botão direito, espaço + arrastar, Ctrl Z, ?) e o minimapa | o minimapa | a barra de atalhos |
+| **Fotos para usar fora do app**, com download de cada referência | — | entra junto das miniaturas recentes: baixar o que entrou e o que saiu |
+
+**O mapa das portas — de cima para baixo, porque a altura diz a ordem em que o motor lê** *(proposta, a conferir no
+código)*:
+
+| bloco | porta | recebe | o que muda no pedido |
+|---|---|---|---|
+| **Gerar Imagem** | **Personagem** | o card da personagem ou o Input de Character Sheet | é a âncora: a folha vai como **imagem 1** |
+| | **Produto** | Input de Produto (até 5 fotos, com frente, costas e lado) | as fotos e o texto do produto |
+| | **Cenário** | Input de Cenário | o lugar, nunca as pessoas da foto |
+| | **Pose** | Input de Pose/Ângulo | o corpo e o ângulo |
+| | **Referência** | Input de Imagem e Resultado | estilo visual ou outro, pelo chip do card |
+| | **Texto** | Input de Prompt | soma ao prompt do bloco |
+| | *saída* | — | o Resultado |
+| **Gerar Vídeo** | **Imagem de partida** | Resultado ou Input de Imagem | o primeiro quadro |
+| | **De costas** | Resultado | a segunda imagem (Kling 3.0) — *já existe* |
+| | **Produto** | Input de Produto | o Diretor escreve o movimento a partir dele |
+| | **Cenário** | Input de Cenário | — |
+| | **Movimento** | o Input de Movimento (E6) | o movimento copiado |
+| | **Texto e fala** | Input de Prompt | o que a cena diz (e, com a Voz, a fala) |
+| | *saída* | — | o Resultado (vídeo) |
+
+**Por que a ordem importa ao motor:** hoje o número de cada referência no pedido («reference image 2») sai da **ordem em
+que os fios foram ligados**. Com portas, ele pode sair **da porta** — o mesmo bloco ligado em outra ordem pede a mesma
+coisa. Isso muda o texto do pedido; se entrar na T1, entra com a prova de que **só a numeração mudou**.
+
+**Fica para depois, com dinheiro:** «Ler a foto» nos outros cards, como o Cenário — o dono achou útil *(«se é cenário, o
+que quer que seja»)*. É leitura paga nova: precisa de função de cobrança na lista fechada do invariante 5, e por isso é
+fase própria, não a T1.
 
 ### T2 · Muse de imagem
 

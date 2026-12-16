@@ -16,7 +16,10 @@ abriu. **A proposta:** fases T0 a T7 — os cadastros no TikTok começam já, e 
 **✅ Ordem adotada pelo dono no mesmo dia** («Adotar essa ordem»): T0 a T7 passam na frente da fila
 ([`ROADMAP.md`](ROADMAP.md) §4); a Publicação sobe e o Modo Rápido volta como Estúdio. **O dono respondeu o desenho da T1**
 no mesmo dia: o resultado sai do bloco e vai para o canvas, em coluna arrumada sozinha; os ajustes abrem no próprio
-bloco, com a tela indo até ele; «Ler a foto» fica, menor, com o modelo à escolha. **Achado da T0:** o site está atrás do
+bloco, com a tela indo até ele; «Ler a foto» fica, discreto, com o modelo à escolha. **Depois, 7 capturas do sistema de mercado:** conectores com nome,
+cor e lugar (a altura diz a ordem em que o motor lê), «+» na porta vazia, aviso da consequência, animação de gerando, prompt
+pequeno com copiar e colar, recentes com baixar — o mapa das portas está no plano (T1), e o desenho v02 no `scratchpad`.
+**Achado da T0:** o site está atrás do
 login da Vercel e sem domínio próprio, e o TikTok pede um site público com Termos e Privacidade. **Próximo gesto:** dele,
 o domínio e os dados da empresa; do Claude, as três páginas públicas e a construção da T1.
 
