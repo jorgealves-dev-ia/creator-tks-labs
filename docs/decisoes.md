@@ -8713,3 +8713,40 @@ sempre ver as coisas ali»*, pensando também em quem vai usar o TKS como servi�
 - **Frente, costas e lado** já existiam (E5b, 15/12) e já viajam para o pedido; passam a ficar à vista no card enxuto.
 - **O cadastro no TikTok esbarra no site:** a produção está atrás da Vercel Authentication e sem domínio próprio, e o TikTok
   exige um site público com Termos e Privacidade à vista. A T0 ganha o domínio e três páginas públicas.
+
+---
+
+## 16/12/2026 — O site público, e por que `/` reescreve em vez de redirecionar
+
+O TikTok só deixa um app ligar contas e publicar se o site dele for **público**, «não página de entrada nem de login»,
+com Termos e Privacidade **à vista, sem abrir menu**, e com os endereços verificados. Até hoje, todo endereço do TKS sem
+sessão respondia um 307 para `/login`.
+
+- **Três rotas públicas** no grupo `(public)`: `/inicio`, `/termos` e `/privacidade`. O proxy as deixa passar.
+- **`/` sem login é reescrito para `/inicio`**, não redirecionado: o endereço continua `/` e responde 200, e quem
+  está logado segue vendo os clientes no mesmo endereço. *Por quê:* a verificação de endereço do TikTok trata qualquer
+  3xx como falha, e o endereço do site que vai no cadastro é a raiz do domínio.
+- **O domínio sem `www`, sem redirecionamento** — pelo mesmo motivo. A Vercel sugere o redirecionamento do domínio
+  principal para o `www`; ficou desmarcado.
+- **Os dados do responsável nascem nulos** (`src/lib/site/operator.ts`). A empresa é um MEI, e razão social, CNPJ e
+  e-mail são do dono; ninguém os copia de outro lugar. Enquanto faltarem, a página diz que estão em atualização.
+- **A página inicial mostra o canvas novo em movimento** — o desenho v02 dos blocos enxutos, a pedido do dono: portas com
+  nome e cor, o fio correndo enquanto gera, a etapa por extenso e a coluna de resultados. É ilustração: não chama
+  servidor, não gera, não cobra. Os fios **medem as portas** no navegador; a primeira versão, com coordenadas fixas,
+  errou o encaixe na tela.
+- **O domínio é o `creatortkslabs.shop`**, por um ano, decisão do dono: os testes decidem o nome e o `.com.br`.
+
+---
+
+## 16/12/2026 — A marca oficial
+
+O dono desenhou o logotipo do Creator TKS Labs: um play com o «TKS» dentro e as **portas coloridas do canvas** ligadas
+por fios — o mesmo vocabulário dos blocos enxutos. Veio em duas peças, e cada uma tem o seu lugar:
+
+- **O ícone** (só o símbolo) onde o espaço é pouco: o cabeçalho do site, o dos clientes, o botão de voltar do canvas e a
+  aba do navegador (`src/app/icon.png` e `apple-icon.png`; o `favicon.ico` padrão do Next saiu, para não brigar com ele).
+  Substitui o ⚡ que fazia as vezes de marca — **o ⚡ continua sendo o Spark**, e só ele.
+- **O logotipo com o nome** onde a marca tem espaço: o rodapé do site e a tela de entrada.
+- **Os originais ficam fora do repositório**, na pasta do projeto; entram no git só os recortes da web em
+  `public/brand/`, todos por `src/components/brand/brand.tsx`. O fundo das peças é o escuro do canvas; sobre a
+  superfície do rodapé, um tom mais clara, `mix-blend-mode: lighten` apaga a caixa do recorte.

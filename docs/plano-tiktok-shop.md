@@ -96,6 +96,21 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
 
 ### T0 · Os cadastros
 
+**Andamento em 16/12/2026:**
+
+- ✅ **Domínio:** `creatortkslabs.shop` (Hostinger, só o primeiro ano — decisão do dono: um ano de testes, e o nome e o
+  `.com.br` se decidem depois). Na Vercel, ligado à produção **sem** o redirecionamento para o `www` (o TikTok recusa
+  endereço que redireciona). Na Hostinger, o registro **A** do `@` trocado do estacionamento para a Vercel, e um **TXT**
+  com o código de verificação do TikTok. **Faltava, ao fim do dia, o registro do `.shop` publicar o domínio** — os
+  servidores da Hostinger já respondiam, os públicos ainda não.
+- ✅ **O site público, no código:** `/` sem login mostra a página inicial (por *rewrite*, sem 3xx), com o canvas
+  animado do desenho v02; `/termos` e `/privacidade` abertos, com os links à vista no cabeçalho e no rodapé. Os dados
+  do responsável moram em `src/lib/site/operator.ts` e **estão nulos** até o dono mandar razão social, CNPJ e e-mail.
+- 🟡 **O app no TikTok for Developers** (tipo «Outro», na conta-organização do dono): ícone, categoria *Photo & Video*,
+  descrição, plataforma Web e os três endereços preenchidos — **o portal só salva depois de verificar o domínio**, então
+  o formulário espera a propagação. Produtos (Login Kit, Content Posting API) e escopos vêm depois de salvo.
+- ⏳ **Partner Center:** ainda não começado.
+
 **O que os dois portais pedem** *(lido nas páginas oficiais em 16/12/2026)*:
 
 | portal | pede | temos? |
@@ -120,6 +135,13 @@ públicas no site:
    vista; quem está logado continua indo direto para os clientes;
 2. **Termos de uso** (`/termos`);
 3. **Política de privacidade** (`/privacidade`) — inclusive o que o TKS faz com os dados das contas do TikTok ligadas.
+
+**A empresa é um MEI** *(dono, 16/12/2026)* — a razão social é o nome dele com o CPF. **Isso não trava nada:** o TikTok pede
+que o nome da **organização** seja o nome legal completo, igual ao documento (e ele não se edita depois), mas o nome do
+**app** é o do site, `Creator TKS Labs`. Nos Termos, a frase de sempre: *«o Creator TKS Labs é operado por [razão social],
+CNPJ [número]»*. Nome fantasia no MEI é opcional (as fontes divergem sobre o campo no Portal do Empreendedor; conferir lá).
+A verificação de empresa do TikTok for Developers é exigida para minijogos e monetização — não para publicar vídeo. **Não
+confirmado:** se o cadastro de desenvolvedor do Partner Center aceita MEI; o de **vendedor** aceita, com o CCMEI.
 
 **Do dono** *(conta, senha, documentos e aceite de termos são dele)*:
 

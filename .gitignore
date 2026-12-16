@@ -49,3 +49,5 @@ supabase/.branches
 # logs
 logs/
 *.log
+# arquivos de trabalho temporários (regra global do Jorge)
+.tmp/

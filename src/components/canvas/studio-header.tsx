@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { BrandIcon } from "@/components/brand/brand";
 import { signOut } from "@/lib/auth/actions";
 import { t } from "@/lib/i18n/pt-BR";
 import { useProjectStatusFeed, useSeedFlowStatus } from "@/lib/projects/status-feed";
@@ -79,11 +80,9 @@ export function StudioHeader({
       <Link
         href="/"
         title={t.dashboard.backHint}
-        className="flex size-7 shrink-0 items-center justify-center rounded-lg
-                   bg-accent text-xs font-semibold text-white transition-colors
-                   hover:bg-accent-hover"
+        className="shrink-0 rounded-[22%] transition-[box-shadow] hover:shadow-[0_0_0_1px_var(--color-accent),0_0_14px_var(--color-accent)]"
       >
-        <span aria-hidden>⚡</span>
+        <BrandIcon size={30} />
         <span className="sr-only">{t.dashboard.backHint}</span>
       </Link>
 

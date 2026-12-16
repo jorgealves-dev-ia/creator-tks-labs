@@ -3,8 +3,17 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { publicEnv } from "@/lib/env";
 
-/** Paths reachable without a session. Everything else requires sign-in. */
-const PUBLIC_PATH_PREFIXES = ["/login", "/auth"] as const;
+/**
+ * Paths reachable without a session. Everything else requires sign-in.
+ *
+ * The public site (16/12/2026) — the home page, the Terms and the Privacy
+ * Policy — is here because TikTok reviews the website before it lets an app
+ * link accounts, and a website that answers with a login page is refused.
+ */
+const PUBLIC_PATH_PREFIXES = ["/login", "/auth", "/inicio", "/termos", "/privacidade"] as const;
+
+/** What a visitor without a session sees at `/`: the public home page. */
+const PUBLIC_HOME = "/inicio";
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATH_PREFIXES.some(
@@ -56,6 +65,15 @@ export async function updateSession(request: NextRequest) {
   const isSignedIn = Boolean(data?.claims);
 
   const { pathname } = request.nextUrl;
+
+  // The front door of the domain. A rewrite, not a redirect: the address stays
+  // `/`, answers 200, and whoever signs in gets the clients' screen at the same
+  // address. TikTok's URL check treats any 3xx as a failure.
+  if (!isSignedIn && pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = PUBLIC_HOME;
+    return withSessionCookies(NextResponse.rewrite(url), supabaseResponse);
+  }
 
   if (!isSignedIn && !isPublicPath(pathname)) {
     // An API route is answered, never redirected.

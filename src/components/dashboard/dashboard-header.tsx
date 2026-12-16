@@ -1,3 +1,4 @@
+import { BrandIcon } from "@/components/brand/brand";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { signOut } from "@/lib/auth/actions";
 import { t } from "@/lib/i18n/pt-BR";
@@ -21,13 +22,7 @@ export function DashboardHeader({ balanceCents, isOwner }: { balanceCents: numbe
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-canvas/80 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-5">
-        <span
-          aria-hidden
-          className="flex size-7 shrink-0 items-center justify-center rounded-lg
-                     bg-accent text-xs font-semibold text-white"
-        >
-          ⚡
-        </span>
+        <BrandIcon size={30} />
         <span className="text-sm font-medium text-ink">{t.app.name}</span>
 
         <div className="ml-4 h-6 w-px shrink-0 bg-line" />

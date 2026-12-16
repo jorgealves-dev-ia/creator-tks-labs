@@ -20,6 +20,96 @@ export const t = {
     tagline: "Estúdio de criação com IA",
   },
 
+  /** O site público: a página inicial, os Termos e a Privacidade (16/12/2026). */
+  site: {
+    navLabel: "Navegação do site",
+    nav: {
+      howItWorks: "Como funciona",
+      terms: "Termos de uso",
+      privacy: "Privacidade",
+      signIn: "Entrar",
+    },
+    footer: {
+      tagline: "Do produto ao vídeo que vende.",
+      linksLabel: "Links do rodapé",
+    },
+    hero: {
+      eyebrow: "Estúdio de vídeo com IA para TikTok Shop",
+      title: "Do produto ao vídeo que vende.",
+      lead:
+        "Ligue a sua personagem, o produto e o cenário. O Creator TKS Labs monta a cena, gera o vídeo e deixa tudo à vista no canvas — com o preço dito antes do clique.",
+      primary: "Entrar no estúdio",
+      secondary: "Ver como funciona",
+    },
+    demo: {
+      label: "Um fluxo no canvas: três cards ligados ao bloco Gerar Vídeo",
+      person: "Personagem",
+      personMeta: "O mesmo rosto em toda cena",
+      product: "Produto",
+      productMeta: "Frente e costas no mesmo vídeo",
+      scene: "Cenário",
+      sceneMeta: "O lugar, nunca as pessoas da foto",
+      generator: "Gerar Vídeo",
+      ready: "Pronto para gerar",
+      queued: "Na fila",
+      generating: "Gerando",
+      fetching: "Trazendo o arquivo",
+      done: "Pronto",
+      ports: {
+        start: "imagem de partida",
+        person: "personagem",
+        product: "produto",
+        scene: "cenário",
+        text: "texto e fala",
+      },
+      prompt: "Ela gira devagar mostrando a blusa e sorri para a câmera.",
+      model: "Kling 3.0",
+      button: "Gerar · 470 ⚡",
+      result: "Resultado",
+    },
+    how: {
+      title: "Como funciona",
+      lead: "Cada card tem uma porta com nome. O fio diz ao motor o que é cada coisa — e a altura da porta, a ordem em que ele lê.",
+      steps: [
+        {
+          title: "Ligue o que entra",
+          text: "Personagem, produto com frente e costas, cenário, movimento e fala. Cada um encaixa na sua porta, na cor dele.",
+        },
+        {
+          title: "Escolha o estilo e o motor",
+          text: "POV, provador, unboxing, sem rosto. O modelo, a duração e o formato numa linha só, e o preço exato no botão.",
+        },
+        {
+          title: "Veja tudo à vista",
+          text: "O vídeo aparece no bloco e numa coluna ao lado, que se arruma sozinha. Arraste o que quiser: ele fica onde você pôs.",
+        },
+      ],
+    },
+    features: {
+      title: "Feito para quem vende em vídeo",
+      items: [
+        { title: "Personagem consistente", text: "Uma ficha de personagem 100% sintética, com o mesmo rosto em toda cena." },
+        { title: "Produto que é o produto", text: "As fotos entram como referência, com frente, costas e lado marcados." },
+        { title: "Estilos de TikTok", text: "Receitas prontas de vídeo que vende, com ajustes de marcar." },
+        { title: "Preço antes do clique", text: "Créditos pré-pagos. Nenhuma geração começa sem o valor dito na tela." },
+        { title: "Publicar no TikTok", text: "Em breve: ligar a sua conta e publicar o vídeo que você aprovou." },
+        { title: "Do jeito do seu fluxo", text: "Canvas livre para quem quer montar, e um estúdio simples para quem quer só criar." },
+      ],
+    },
+    cta: {
+      title: "O estúdio está em fase de testes.",
+      text: "Por enquanto, o acesso é por convite.",
+      button: "Entrar",
+    },
+    legal: {
+      updated: "Atualizado em",
+      operatorPending:
+        "Os dados do responsável (razão social, CNPJ e e-mail de contato) estão em atualização e aparecem aqui em breve.",
+      operator: "O Creator TKS Labs é operado por",
+      contact: "Contato:",
+    },
+  },
+
   auth: {
     signInTitle: "Entrar no estúdio",
     signInSubtitle: "Use seu e-mail e senha para continuar.",

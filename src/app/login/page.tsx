@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { BrandLogo } from "@/components/brand/brand";
 import { t } from "@/lib/i18n/pt-BR";
 
 import { LoginForm } from "./login-form";
@@ -25,18 +26,9 @@ export default async function LoginPage(props: PageProps<"/login">) {
       />
 
       <div className="relative w-full max-w-sm">
-        <div className="mb-10 flex items-center gap-2.5">
-          <span
-            aria-hidden
-            className="flex size-8 items-center justify-center rounded-lg bg-accent
-                       text-sm font-semibold text-white"
-          >
-            ⚡
-          </span>
-          <div className="leading-tight">
-            <p className="text-sm font-semibold text-ink">{t.app.name}</p>
-            <p className="text-xs text-ink-faint">{t.app.tagline}</p>
-          </div>
+        <div className="mb-10 flex flex-col items-start gap-2">
+          <BrandLogo width={200} />
+          <p className="text-xs text-ink-faint">{t.app.tagline}</p>
         </div>
 
         <LoginForm initialError={initialError} />

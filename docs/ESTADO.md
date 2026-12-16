@@ -19,7 +19,11 @@ no mesmo dia: o resultado sai do bloco e vai para o canvas, em coluna arrumada s
 bloco, com a tela indo até ele; «Ler a foto» fica, discreto, com o modelo à escolha. **Depois, 7 capturas do sistema de mercado:** conectores com nome,
 cor e lugar (a altura diz a ordem em que o motor lê), «+» na porta vazia, aviso da consequência, animação de gerando, prompt
 pequeno com copiar e colar, recentes com baixar — o mapa das portas está no plano (T1), e o desenho v02 no `scratchpad`.
-**Achado da T0:** o site está atrás do
+**A marca oficial entrou no mesmo dia** — o logotipo do dono (ícone e versão com o nome) no site, na entrada, nos
+cabeçalhos do sistema e na aba do navegador; os originais ficam fora do repositório, os recortes em `public/brand/`.
+**T0 andou no mesmo dia:** domínio `creatortkslabs.shop` comprado pelo dono e ligado (Vercel + DNS na
+Hostinger), o site público escrito (página inicial animada, Termos, Privacidade) e o app do TikTok preenchido — **o
+TikTok só salva o app depois que o `.shop` publicar o domínio**, o que ainda não tinha acontecido. **Achado da T0:** o site estava atrás do
 login da Vercel e sem domínio próprio, e o TikTok pede um site público com Termos e Privacidade. **Próximo gesto:** dele,
 o domínio e os dados da empresa; do Claude, as três páginas públicas e a construção da T1.
 

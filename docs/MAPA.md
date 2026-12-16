@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-16** · 67 peças · 107 ligações · 4 jornadas.
+**Atualizado em 2026-12-16** · 68 peças · 109 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -12,7 +12,7 @@
 
 | camada | o que mostra | peças |
 |---|---|---|
-| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 26 |
+| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 27 |
 | **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 37 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 25 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 9 |
@@ -59,13 +59,32 @@
 
 - O TKS só fica logado no perfil do Chrome «Jorge Alves - DevIA» (regra (f) do navegador).
 
-**Ligações:** → **Clientes** (entra)
+**Ligações:** ← **Site público** («Entrar») · → **Clientes** (entra)
 
 **Código:** `src/app/login/page.tsx` · `src/app/login/login-form.tsx` · `src/app/auth/callback/route.ts` · `src/lib/auth/actions.ts` · `src/lib/supabase/proxy.ts`
 
 **Banco:** `profiles` · `handle_new_user`
 
 **Docs:** [`CLAUDE.md`](../CLAUDE.md) § Navegador
+
+<a id="site-publico"></a>
+### Site público — ✅ feito
+
+*A página inicial, os Termos e a Privacidade, sem login* · camadas: Uso · tela: `/inicio`
+
+**O que é.** O que qualquer pessoa vê sem entrar: a página inicial com o canvas animado (o desenho v02 dos blocos enxutos), os Termos de uso e a Política de privacidade. Quem chega em `/` sem login vê a inicial, sem redirecionamento; logado, `/` continua sendo os clientes.
+
+**Como usar.** Abrir creatortkslabs.shop sem estar logado. Termos e Privacidade ficam no cabeçalho e no rodapé, à vista.
+
+- Nasceu para o cadastro no TikTok (T0): o site tem de ser público, sem tela de login, com Termos e Privacidade à vista.
+- Os dados do responsável (razão social, CNPJ, e-mail) ficam em `src/lib/site/operator.ts`; enquanto nulos, a página diz que estão em atualização.
+- A marca oficial (16/12/2026) mora em `public/brand/` e entra por `src/components/brand/brand.tsx`: o ícone nos cabeçalhos (site, clientes, canvas) e na aba do navegador; o logotipo com o nome no rodapé e na tela de entrada.
+
+**Ligações:** → **Login** («Entrar») · → **Do produto à venda** (o TikTok pede)
+
+**Código:** `src/app/(public)/layout.tsx` · `src/app/(public)/site.css` · `src/app/(public)/inicio/page.tsx` · `src/app/(public)/termos/page.tsx` · `src/app/(public)/privacidade/page.tsx` · `src/components/site/canvas-demo.tsx` · `src/components/site/legal-page.tsx` · `src/lib/site/legal.ts` · `src/lib/site/operator.ts` · `src/lib/supabase/proxy.ts` · `src/components/brand/brand.tsx`
+
+**Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) § T0 · Os cadastros
 
 <a id="clientes"></a>
 ### Clientes — ✅ feito
@@ -1276,7 +1295,7 @@
 - T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público
 - T1: construir os blocos enxutos, com o resultado indo para o canvas
 
-**Ligações:** → **Publicação** (publicar e agendar) · → **Modo Rápido** (o Estúdio) · → **Input de Produto** (o produto em alta)
+**Ligações:** ← **Site público** (o TikTok pede) · → **Publicação** (publicar e agendar) · → **Modo Rápido** (o Estúdio) · → **Input de Produto** (o produto em alta)
 
 **Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md)
 
