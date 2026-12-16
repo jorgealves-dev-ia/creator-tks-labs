@@ -14,8 +14,11 @@ produto também existem, **mas o Brasil nelas não está confirmado**; a fonte p
 clientes sem autorização por escrito**; o Muse de **imagem** já está na fal (≈ 10 ⚡), e o de **vídeo** a Meta ainda não
 abriu. **A proposta:** fases T0 a T7 — os cadastros no TikTok começam já, e os blocos enxutos são a primeira obra.
 **✅ Ordem adotada pelo dono no mesmo dia** («Adotar essa ordem»): T0 a T7 passam na frente da fila
-([`ROADMAP.md`](ROADMAP.md) §4); a Publicação sobe e o Modo Rápido volta como Estúdio. **Próximo gesto:** o desenho dos
-blocos enxutos (T1), para ele aprovar antes de código; e, dele, os dois cadastros no TikTok (T0).
+([`ROADMAP.md`](ROADMAP.md) §4); a Publicação sobe e o Modo Rápido volta como Estúdio. **O dono respondeu o desenho da T1**
+no mesmo dia: o resultado sai do bloco e vai para o canvas, em coluna arrumada sozinha; os ajustes abrem no próprio
+bloco, com a tela indo até ele; «Ler a foto» fica, menor, com o modelo à escolha. **Achado da T0:** o site está atrás do
+login da Vercel e sem domínio próprio, e o TikTok pede um site público com Termos e Privacidade. **Próximo gesto:** dele,
+o domínio e os dados da empresa; do Claude, as três páginas públicas e a construção da T1.
 
 *Antes, 15/12, à noite —* **👗 E5c: frente e costas no mesmo vídeo, publicada, 0 ⚡** ([`plano-estilos-video.md`](plano-estilos-video.md), E5c). **O que muda:** o Resultado do Provador ganha «Preparar a
 imagem de costas», que monta o bloco já ligado e não gera nada; o Gerar Vídeo ganha um segundo lugar, opcional, «De

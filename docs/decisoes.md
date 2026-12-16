@@ -8693,3 +8693,23 @@ oficial para trazer isso ao TKS. A pesquisa e as fases estão no [`plano-tiktok-
   vem marcado, o mesmo vídeo em várias contas ganha aviso, e o limite diário do programa piloto aparece na tela.
 - **Ficam abertas** (§6 do plano), cada uma para a fase em que pesa: o nome das duas telas, a invariante 12, onde moram as
   autorizações das contas, se a primeira publicação real é dele, e a fonte paga.
+
+---
+
+## 16/12/2026 — Blocos enxutos: o resultado vai para o canvas, e tudo abre à vista
+
+O dono viu o desenho v01 da T1 ([`plano-tiktok-shop.md`](plano-tiktok-shop.md)) e respondeu as três perguntas. A régua
+dele vale para o canvas inteiro: **quem usa sempre vê o que acabou de pedir** — *«ela tem que ter essa boa experiência de
+sempre ver as coisas ali»*, pensando também em quem vai usar o TKS como serviço.
+
+- **O resultado sai do bloco.** Cada imagem ou vídeo pronto nasce como cartão no canvas, numa coluna ao lado do bloco, um
+  abaixo do outro, arrumada sozinha — e o cartão que ele mover fica onde ele pôs. Isso muda a invariante 12 (a ordem do
+  bloco terminava no resultado); o `CLAUDE.md` muda no commit do código.
+- **Sem painel de fora.** O desenho propunha os ajustes num painel na borda da tela; ele quer tudo no canvas. «Ajustes»
+  abre o próprio bloco, e a tela vai até ele em tamanho de leitura.
+- **«Ler a foto» continua um clique**, menor, com o modelo à escolha. A regra que ele deu: *se tem custo, é botão; se
+  não tivesse, podia ser automático.* Tem custo — 4 ⚡ no padrão, o Gemini 3.7 Flash —, então é botão (e a R1 pede o
+  preço antes do clique).
+- **Frente, costas e lado** já existiam (E5b, 15/12) e já viajam para o pedido; passam a ficar à vista no card enxuto.
+- **O cadastro no TikTok esbarra no site:** a produção está atrás da Vercel Authentication e sem domínio próprio, e o TikTok
+  exige um site público com Termos e Privacidade à vista. A T0 ganha o domínio e três páginas públicas.

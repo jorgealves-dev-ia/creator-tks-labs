@@ -1006,7 +1006,8 @@
       "docs": [{ "file": "docs/plano-tiktok-shop.md" }],
       "missing": [
         "T0: os cadastros nos dois portais do TikTok, do dono",
-        "T1: o desenho dos blocos enxutos, para o dono aprovar"
+        "T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público",
+        "T1: construir os blocos enxutos, com o resultado indo para o canvas"
       ]
     }
   ],

@@ -96,27 +96,68 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
 
 ### T0 · Os cadastros
 
-**Do dono** *(conta, senha e aceite de termos são dele)*:
+**O que os dois portais pedem** *(lido nas páginas oficiais em 16/12/2026)*:
 
-1. **TikTok for Developers** — criar o app com os produtos *Login Kit* e *Content Posting API*;
-2. **TikTok Shop Partner Center** — cadastro de desenvolvedor, mercado Brasil, e olhar **quais permissões aparecem**: mais
-   vendidos, afiliado (vitrine, pedidos, busca) e publicar vídeo com produto. É isso que responde às dúvidas do §7;
-3. dizer que contas ele tem: afiliado? loja com CNPJ?
+| portal | pede | temos? |
+|---|---|---|
+| **TikTok for Developers** ([developers.tiktok.com](https://developers.tiktok.com/)) | conta de desenvolvedor, de preferência em nome de uma **organização** | — do dono |
+| | nome, ícone e descrição do app (o nome aparece na tela de autorização) | ✍️ o Claude escreve |
+| | **um site de verdade e público** — «não pode ser página de entrada nem de login» —, com os links de **Termos** e **Privacidade** à vista, sem abrir menu | ❌ **hoje o site exige login da Vercel e não tem domínio próprio** (ver abaixo) |
+| | os três endereços **verificados** (site, termos, privacidade), por um arquivo de assinatura posto no site | ❌ depende do domínio |
+| | o endereço de retorno do login (*redirect URI*) | ✍️ o Claude cria |
+| | **um vídeo de demonstração** do fluxo inteiro, feito no ambiente de teste (*sandbox*) do portal, e a explicação de cada permissão | ✍️ depois da T4 construída |
+| | o app não pode estar «em desenvolvimento» nem ser «para uso pessoal» | ✍️ o texto diz para quem é |
+| **TikTok Shop Partner Center** ([partner.tiktokshop.com](https://partner.tiktokshop.com/)) | cadastro de desenvolvedor (ISV) com **o certificado da empresa e os dados de registro** — número e data de registro, iguais aos documentos | — do dono (CNPJ) |
+| | dá para salvar e voltar depois; **sem a certificação concluída, nenhum app é publicado** | — |
+| | o app **personalizado** (só para contas que nós autorizamos) costuma dispensar a revisão de cadastro, até 25 contas | — |
 
-**Do Claude, antes:** as páginas de **termos** e de **privacidade** no site, que o cadastro pede; o passo a passo de cada
-portal, com o texto pronto de cada campo; e a carta ao FastMoss e ao EchoTik pedindo a autorização por escrito.
+**O ponto que trava os dois: o site.** Pelo que está registrado em 13/08 ([`arquitetura.md`](arquitetura.md)), a
+produção está atrás da *Vercel Authentication* e não tem domínio próprio — um revisor do TikTok cairia numa tela de login.
+**O conserto:** o domínio próprio (o `creatortkslabs.com.br` já é citado nos documentos) ligado na Vercel, e três páginas
+públicas no site:
+
+1. **a página inicial pública** — o que o TKS faz, para quem, como funciona, e os links de Termos e Privacidade no rodapé, à
+   vista; quem está logado continua indo direto para os clientes;
+2. **Termos de uso** (`/termos`);
+3. **Política de privacidade** (`/privacidade`) — inclusive o que o TKS faz com os dados das contas do TikTok ligadas.
+
+**Do dono** *(conta, senha, documentos e aceite de termos são dele)*:
+
+1. **o domínio** — confirmar se `creatortkslabs.com.br` está registrado em nome dele (no Registro.br); se não, registrar;
+2. **os dados da empresa** que vão nos Termos e no Partner Center: razão social, CNPJ, endereço e o e-mail de contato;
+3. **criar as duas contas de desenvolvedor**, pelos links da tabela, e no Partner Center olhar **quais permissões aparecem
+   para o Brasil**: mais vendidos, afiliado (vitrine, pedidos, busca) e publicar vídeo com produto. É isso que responde às
+   dúvidas do §7;
+4. dizer que contas do TikTok ele tem: afiliado? loja com CNPJ?
+
+**Do Claude** *(0 ⚡)*: as três páginas públicas; o arquivo de verificação no lugar certo; o texto pronto de cada campo dos
+dois portais; e a carta ao FastMoss e ao EchoTik pedindo a autorização por escrito. **Ligar o domínio na Vercel pede o ok do
+dono** (regra de autonomia do `CLAUDE.md`).
 
 ### T1 · Blocos enxutos
 
-- **Uma coluna.** À vista: o resultado, **uma linha de configuração do motor** (modelo, formato, qualidade, duração, som,
-  quantidade) e o botão com o preço.
-- **O resto abre num painel ao lado da tela**, sempre no tamanho normal, sem depender do zoom: instrução, ajustes,
-  referências e o histórico das miniaturas. É o conserto do que ele descreveu — *«eu tenho que ficar movimentando ali o
-  canvas»*.
-- **Produto:** foto, nome e um **«?»**. Passar o mouse mostra a descrição; clicar abre a edição. O aviso de público vira um
-  ponto no próprio «?».
-- **Primeiro um desenho na tela, para ele aprovar.** Só depois o código: a ordem do Gerar Imagem é a **invariante 12**, e
-  mudá-la pede decisão registrada. **O que não muda:** o preço antes do clique, e toda referência com um card no canvas.
+**O desenho v01 foi mostrado em 16/12, e o dono respondeu as três perguntas no mesmo dia.** O que vale:
+
+- **Uma coluna.** À vista: **uma linha de configuração do motor** (modelo, formato, qualidade, duração, som, quantidade),
+  as etiquetas de estilo, personagem e referências, e o botão com o preço.
+- **O resultado sai do bloco e vai para o canvas, sempre à vista** *(dono: «ela sempre venha para frente do canvas»)*. Cada
+  imagem ou vídeo pronto vira um cartão de Resultado **sozinho**, numa coluna ao lado do bloco que o fez, **um abaixo do
+  outro**, e a tela vai até ele. A coluna **se arruma sozinha**; o cartão que ele arrastar fica onde ele pôs *(«com a
+  flexibilidade de eu poder organizar do jeito que eu quiser»)*. No bloco fica só uma linha com o andamento da fila
+  («2 na fila · 1 pronta»). *Hoje o cartão só nasce quando a pessoa pede, e o segundo cai 48 px abaixo do primeiro,
+  quase em cima dele.*
+- **Os ajustes abrem no próprio canvas, nunca num painel de fora** *(«continuar no Canvas ali, ela sempre ir para
+  frente»)*: «Ajustes» abre o bloco ali mesmo, por cima dos outros, e **a tela se move e aproxima até o bloco inteiro
+  caber, em tamanho de leitura**. É o conserto do que ele descreveu — *«eu tenho que ficar movimentando ali o canvas»*. A
+  régua dele, para tudo: **quem usa sempre vê o que acabou de pedir.**
+- **Produto:** foto, nome, os lugares **Frente, Costas e Lado** à vista e um **«?»** — passar o mouse mostra a descrição;
+  o aviso de público vira um ponto no próprio «?». **O nome continua digitável.**
+- **«Ler a foto» fica no card, menor, com a escolha do modelo** *(decisão do dono: a leitura tem custo, então é um clique,
+  nunca automática)*. Lê o **Gemini 3.7 Flash, do Google, por 4 ⚡** (o padrão); o seletor oferece também Claude Haiku e
+  GPT-5 mini (4 ⚡), GPT-5 e Grok 4 (10 ⚡), Claude Sonnet (20 ⚡) e Claude Opus (30 ⚡).
+- **A invariante 12 muda com o código**, no mesmo commit, e a mudança vai ao diário: a ordem do bloco deixa de terminar no
+  resultado, porque o resultado passa a morar no canvas. **O que não muda:** o preço antes do clique, multiplicado; toda
+  referência com um card ligado por fio; as referências nascendo desligadas.
 - **Prova, 0 ⚡:** largura e altura de cada bloco antes e depois; e os pedidos de geração **idênticos** aos de hoje — muda a
   tela, não o que se pede ao modelo.
 
@@ -183,7 +224,7 @@ quem usa não tomar punição.
 |---|---|---|
 | 1 | **A ordem** T0 a T7 — a Publicação sobe, o Modo Rápido volta | ✅ **aprovada em 16/12** — «Adotar essa ordem» |
 | 2 | **O nome.** Hoje os documentos chamam o canvas de «Estúdio» | a tela amigável vira **Estúdio**, e o canvas passa a se chamar **Canvas** |
-| 3 | **A invariante 12** muda na T1 | decidir olhando o desenho, não antes |
+| 3 | **A invariante 12** muda na T1 | ✅ **decidido em 16/12**: o resultado sai do bloco para o canvas, e os ajustes abrem no próprio bloco (§4, T1) |
 | 4 | **Onde moram as autorizações das contas.** São muitas, e não cabem em variável de ambiente | cifradas no Vault do Supabase — uma exceção às regras de Segurança, **registrada antes da primeira conta** |
 | 5 | **A primeira publicação de verdade é dele?** Não gasta Spark, mas é pública e sem volta | sim — responde à pergunta que o ROADMAP §4 deixou aberta |
 | 6 | **A Voz** ocupa a espera da aprovação | ✅ faz parte da ordem aprovada |

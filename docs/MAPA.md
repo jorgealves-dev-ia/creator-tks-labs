@@ -44,7 +44,7 @@
 | [Modo Take](#modo-take) | ◌ projeção | — |
 | [Painel de modelos](#painel-modelos) | ◌ projeção | — |
 | [Direto na fonte](#direto-na-fonte) | ◌ projeção | — |
-| [Do produto à venda](#produto-a-venda) | ⏳ na fila | T0: os cadastros nos dois portais do TikTok, do dono · T1: o desenho dos blocos enxutos, para o dono aprovar |
+| [Do produto à venda](#produto-a-venda) | ⏳ na fila | T0: os cadastros nos dois portais do TikTok, do dono · T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público · T1: construir os blocos enxutos, com o resultado indo para o canvas |
 
 ## Entrar e acompanhar
 
@@ -1273,7 +1273,8 @@
 
 **Falta:**
 - T0: os cadastros nos dois portais do TikTok, do dono
-- T1: o desenho dos blocos enxutos, para o dono aprovar
+- T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público
+- T1: construir os blocos enxutos, com o resultado indo para o canvas
 
 **Ligações:** → **Publicação** (publicar e agendar) · → **Modo Rápido** (o Estúdio) · → **Input de Produto** (o produto em alta)
 
