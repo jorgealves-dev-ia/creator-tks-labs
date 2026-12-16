@@ -4,10 +4,20 @@ import { useEffect, useMemo, useState, type ChangeEvent, type ClipboardEvent } f
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 
 import { NodeHeader } from "@/components/nodes/node-header";
-import { NodeIcon } from "@/components/nodes/node-icons";
 import { useInputPicture } from "@/components/nodes/use-input-picture";
 import { useProductReadingCatalog } from "@/components/nodes/use-product-reading-catalog";
 import { ModelSelect } from "@/components/ui/model-select";
+import {
+  addPhotos,
+  placePhoto,
+  PRODUCT_SIDES,
+  readProductPhotos,
+  removePhoto,
+  unmarkedPhotos,
+  type ProductPhotos,
+  type ProductSide,
+  type ProductSides,
+} from "@/lib/canvas/product-sides";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { t } from "@/lib/i18n/pt-BR";
@@ -85,6 +95,8 @@ export type InputProductNodeData = {
   nome?: string;
   /** Its photos, in the order they will be numbered. */
   assetIds?: string[];
+  /** Which photo is the front, the back and the side. Every one optional (E5b). */
+  sides?: ProductSides;
   /**
    * The Descrição. The key is the one the «Instrução» always had: renaming it
    * would have emptied every card made before 02/10/2026.
@@ -105,7 +117,8 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
   const updateNodeData = useCanvasStore((state) => state.updateNodeData);
 
   const nome = data.nome ?? "";
-  const assetIds = data.assetIds ?? [];
+  const photos = readProductPhotos(data);
+  const { assetIds } = photos;
   const descricao = data.instrucao ?? "";
 
   /**
@@ -202,9 +215,19 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
   }
 
   // ── The photos ───────────────────────────────────────────────────────────
+  /** The photo being told which side it shows — one of «Outras fotos». */
+  const [marking, setMarking] = useState<string | null>(null);
+
   const atCeiling = assetIds.length >= MAX_PHOTOS;
   const blockIsFull = freeInBlocks !== null && freeInBlocks < 1;
   const canAdd = !atCeiling && !blockIsFull && !waiting;
+
+  /** Read fresh: the modal outlives the render that opened it. */
+  function currentPhotos(): ProductPhotos {
+    const node = useCanvasStore.getState().nodes.find((entry) => entry.id === id);
+
+    return readProductPhotos(node?.data ?? {});
+  }
 
   function openPicker() {
     const roomLeft = MAX_PHOTOS - assetIds.length;
@@ -217,26 +240,50 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
       remaining: freeInBlocks === null ? roomLeft : Math.min(roomLeft, freeInBlocks),
       limit: MAX_PHOTOS,
       onConfirm: (picked) => {
-        // Read fresh: the modal outlives the render that opened it.
-        const node = useCanvasStore.getState().nodes.find((entry) => entry.id === id);
-        const current = Array.isArray(node?.data.assetIds)
-          ? (node.data.assetIds as string[])
-          : [];
+        const current = currentPhotos();
+        const next = addPhotos(
+          current,
+          picked.map((image) => image.assetId),
+          MAX_PHOTOS,
+        );
 
-        const added = picked
-          .map((image) => image.assetId)
-          .filter((assetId) => !current.includes(assetId));
-
-        if (added.length > 0) {
-          updateNodeData(id, { assetIds: [...current, ...added].slice(0, MAX_PHOTOS) });
-        }
+        if (next.assetIds.length > current.assetIds.length) updateNodeData(id, next);
       },
     });
   }
 
-  function removePhoto(assetId: string) {
-    updateNodeData(id, { assetIds: assetIds.filter((entry) => entry !== assetId) });
+  /** One photo for one side: a new one, or one already in the card. */
+  function openSidePicker(side: ProductSide) {
+    useReferencePicker.getState().open({
+      key: `${id}-${side}`,
+      scope: "produto",
+      remaining: 1,
+      limit: 1,
+      onConfirm: (picked) => {
+        const image = picked[0];
+
+        if (!image) return;
+
+        const next = placePhoto(currentPhotos(), side, image.assetId);
+
+        if (next.assetIds.length <= MAX_PHOTOS) updateNodeData(id, next);
+      },
+    });
   }
+
+  function removeFromCard(assetId: string) {
+    setMarking(null);
+    updateNodeData(id, removePhoto(currentPhotos(), assetId));
+  }
+
+  const others = unmarkedPhotos(photos);
+  const addHint = waiting
+    ? copy.photosLocked
+    : atCeiling
+      ? copy.full
+      : blockIsFull
+        ? copy.blockFull
+        : null;
 
   return (
     <div
@@ -275,27 +322,70 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {assetIds.map((assetId) => (
-            <div key={assetId} className="group/photo relative">
-              <ProductPhoto assetId={assetId} />
+        {/* Three places with a name, and none of them asked for: the back is the
+            one that changes what can be drawn, because nobody can copy what was
+            never shown. */}
+        <div className="grid grid-cols-3 gap-1.5">
+          {PRODUCT_SIDES.map((side) => {
+            const assetId = photos.sides[side];
+            const label = copy.sides[side];
 
+            return (
+              <div key={side} className="text-center" data-product-side={side}>
+                <div className="group/photo relative">
+                  <button
+                    type="button"
+                    disabled={waiting || (!assetId && !canAdd)}
+                    onClick={() => openSidePicker(side)}
+                    title={
+                      assetId
+                        ? waiting
+                          ? copy.photosLocked
+                          : copy.sideReplace(label)
+                        : (addHint ?? copy.sideAdd(label))
+                    }
+                    aria-label={assetId ? copy.sideReplace(label) : copy.sideAdd(label)}
+                    className={`nodrag flex aspect-square w-full items-center justify-center
+                               overflow-hidden rounded-md border bg-canvas text-ink-faint
+                               transition-colors hover:border-line-strong hover:text-ink
+                               disabled:cursor-not-allowed ${
+                                 assetId ? "border-line" : "border-dashed border-line disabled:opacity-40"
+                               }`}
+                  >
+                    {assetId ? <ProductPicture assetId={assetId} /> : <PlusGlyph />}
+                  </button>
+
+                  {assetId ? (
+                    <RemovePhotoButton locked={waiting} onRemove={() => removeFromCard(assetId)} />
+                  ) : null}
+                </div>
+                <span className="mt-0.5 block text-[10px] text-ink-faint">{label}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        <p className="mb-1 mt-2 text-[10px] text-ink-faint">{copy.otherPhotos}</p>
+
+        <div className="flex flex-wrap gap-1.5">
+          {others.map((assetId) => (
+            <div key={assetId} className="group/photo relative">
               <button
                 type="button"
                 disabled={waiting}
-                onClick={() => removePhoto(assetId)}
-                title={waiting ? copy.photosLocked : copy.removePhotoHint}
-                aria-label={copy.removePhoto}
-                className="nodrag absolute -right-1 -top-1 flex size-4 items-center justify-center
-                           rounded-full border border-line bg-surface text-[9px] leading-none
-                           text-ink-muted opacity-0 transition-opacity
-                           hover:border-negative hover:text-negative
-                           focus:opacity-100 group-hover/photo:opacity-100
-                           disabled:cursor-not-allowed disabled:hover:border-line
-                           disabled:hover:text-ink-muted"
+                onClick={() => setMarking((current) => (current === assetId ? null : assetId))}
+                title={waiting ? copy.photosLocked : copy.otherPhotoHint}
+                aria-label={copy.otherPhotoHint}
+                aria-expanded={marking === assetId}
+                className={`nodrag block size-12 overflow-hidden rounded-md border bg-canvas
+                           transition-colors hover:border-line-strong disabled:cursor-not-allowed ${
+                             marking === assetId ? "border-accent" : "border-line"
+                           }`}
               >
-                ✕
+                <ProductPicture assetId={assetId} />
               </button>
+
+              <RemovePhotoButton locked={waiting} onRemove={() => removeFromCard(assetId)} />
             </div>
           ))}
 
@@ -303,30 +393,36 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
             type="button"
             disabled={!canAdd}
             onClick={openPicker}
-            title={
-              waiting
-                ? copy.photosLocked
-                : atCeiling
-                  ? copy.full
-                  : blockIsFull
-                    ? copy.blockFull
-                    : copy.addPhoto
-            }
+            title={addHint ?? copy.addPhoto}
             aria-label={copy.addPhoto}
             className="nodrag flex size-12 shrink-0 items-center justify-center rounded-md border
                        border-dashed border-line text-ink-faint transition-colors
                        hover:border-line-strong hover:text-ink
                        disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {assetIds.length === 0 ? (
-              <NodeIcon kind="input-product" className="size-4" />
-            ) : (
-              <svg viewBox="0 0 14 14" className="size-3.5" aria-hidden>
-                <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-            )}
+            <PlusGlyph />
           </button>
         </div>
+
+        {marking !== null && others.includes(marking) && !waiting ? (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1" data-product-marking>
+            <span className="text-[10px] text-ink-faint">{copy.markAs}</span>
+            {PRODUCT_SIDES.map((side) => (
+              <button
+                key={side}
+                type="button"
+                onClick={() => {
+                  updateNodeData(id, placePhoto(currentPhotos(), side, marking));
+                  setMarking(null);
+                }}
+                className="nodrag rounded-full border border-line px-2 py-0.5 text-[10px]
+                           text-ink-muted transition-colors hover:border-accent hover:text-ink"
+              >
+                {copy.sides[side]}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         {/* The refusal, in words, exactly where the click would have been. */}
         <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">
@@ -698,6 +794,35 @@ function AudienceTerms({
   );
 }
 
+function PlusGlyph() {
+  return (
+    <svg viewBox="0 0 14 14" className="size-3.5" aria-hidden>
+      <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function RemovePhotoButton({ locked, onRemove }: { locked: boolean; onRemove: () => void }) {
+  return (
+    <button
+      type="button"
+      disabled={locked}
+      onClick={onRemove}
+      title={locked ? copy.photosLocked : copy.removePhotoHint}
+      aria-label={copy.removePhoto}
+      className="nodrag absolute -right-1 -top-1 flex size-4 items-center justify-center
+                 rounded-full border border-line bg-surface text-[9px] leading-none
+                 text-ink-muted opacity-0 transition-opacity
+                 hover:border-negative hover:text-negative
+                 focus:opacity-100 group-hover/photo:opacity-100
+                 disabled:cursor-not-allowed disabled:hover:border-line
+                 disabled:hover:text-ink-muted"
+    >
+      ✕
+    </button>
+  );
+}
+
 /**
  * One photo of the product, in its tile.
  *
@@ -715,18 +840,14 @@ function AudienceTerms({
  * square that does not change size, on the same dark ground the other cards'
  * frames use.
  */
-function ProductPhoto({ assetId }: { assetId: string }) {
+function ProductPicture({ assetId }: { assetId: string }) {
   const shown = useInputPicture(assetId);
 
-  return (
-    <span className="block size-12 overflow-hidden rounded-md border border-line bg-canvas">
-      {shown ? (
-        /* Short-lived signed URLs for a private bucket — or the file itself. */
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={shown} alt="" className="size-full object-contain" />
-      ) : null}
-    </span>
-  );
+  return shown ? (
+    /* Short-lived signed URLs for a private bucket — or the file itself. */
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={shown} alt="" className="size-full object-contain" />
+  ) : null;
 }
 
 const FIELD_CLASS =

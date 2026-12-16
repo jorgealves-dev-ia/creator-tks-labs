@@ -9,6 +9,7 @@ import { IMMUTABLE_CACHE_CONTROL, thumbnailPath } from "@/lib/assets/thumbnail-p
 import { SUBJECT_BY_GENERO, type GeneroApresentacao } from "@/lib/character-sheet/dictionary";
 import { parseSheet, type CharacterSheet } from "@/lib/character-sheet/schema";
 import { loadImagePayloads } from "@/lib/generation/asset-payloads";
+import { PRODUCT_SIDES } from "@/lib/canvas/product-sides";
 import type {
   CanvasGenerationFailure,
   CanvasGenerationResult,
@@ -143,7 +144,9 @@ const referenceSchema = z.object({
    * a fixed English clause from the dictionary — the browser names a role, never
    * a sentence.
    */
-  papel: z.enum(["pose", "folha"]).nullable().default(null),
+  papel: z.enum(["pose", "folha", "cenario"]).nullable().default(null),
+  /** Which side of a product the photo shows (E5b). Absent = nobody marked one. */
+  lado: z.enum(PRODUCT_SIDES).nullable().default(null),
   /**
    * Which card handed the image over — "input-product" is the one whose text is
    * a Descrição (F2). A plain string, defaulted, and compared for equality only:
@@ -225,6 +228,7 @@ const generateSchema = z.object({
  * promises needs four answers, not one exception that cancels the others.
  */
 export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerationResult> {
+  const startedAt = Date.now();
   const parsed = generateSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -529,6 +533,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     descricao: productDescriptionAt(texts, index, translation.translations),
     origem: reference.origem,
     papel: reference.papel,
+    lado: reference.lado,
     grupoId: reference.groupId,
     // The row wins when there is a row. A product in the old Arsenal has a name
     // this side can verify, and a verified name beats a supplied one every time;
@@ -620,6 +625,8 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
   //     outfit never reaches a directed scene in the first place.
   let image;
   let usage;
+  const modelStartedAt = Date.now();
+  let modelMs = 0;
 
   try {
     const result = await provider.generateImage({
@@ -634,6 +641,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
 
     image = result.image;
     usage = result.usage;
+    modelMs = Date.now() - modelStartedAt;
   } catch (error) {
     const kind = error instanceof ProviderError ? error.kind : "provider";
 
@@ -711,7 +719,12 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     p_status: "succeeded",
     p_entity_id: character?.entityId ?? undefined,
     p_prompt_compiled: promptCompiled,
-    p_params: params,
+    // The time is measured here and not by the database: this row is born with
+    // the image already made, so its own clock starts at the end.
+    p_params: {
+      ...params,
+      tempo: { total_ms: Date.now() - startedAt, modelo_ms: modelMs },
+    },
     p_input_tokens: usage.inputTokens,
     p_output_tokens: usage.outputTokens,
     p_real_cost_cents: imageRealCostCents(model.slug, request.imageSize, usage) ?? undefined,

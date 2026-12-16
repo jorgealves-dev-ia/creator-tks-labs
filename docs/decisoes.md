@@ -8635,3 +8635,22 @@ Pergunta do dono: as imagens do canvas demoram segundos a aparecer, ao entrar e 
   endereços mora só no servidor, que é quem sabe quando um arquivo some — continua de pé.
 - **O Roteiro e a Máquina ficaram de fora:** a leitura da Máquina alimenta o motorista de lote, e velocidade de tela
   não é motivo para encostar nele.
+
+---
+
+## 15/12/2026 — E5b: a foto diz o lado, e o que não tem foto não se mostra
+
+O dono aprovou o primeiro vídeo e pediu os ajustes. O desenho está no [`plano-estilos-video.md`](plano-estilos-video.md), E5b.
+
+- **O que não tem foto não se mostra.** É a regra por trás de três escolhas: sem foto das costas, o espelho não as
+  reflete; sem calçado ligado, os pés ficam fora do quadro; e o vídeo não vira de costas se a imagem de partida não as
+  mostra. *O modelo inventa o que pedimos e não mostramos.*
+- **Corpo inteiro não é regra** (decisão do dono): é um ajuste, e o padrão depende do que está ligado. Sem calçado, o
+  quadro vai até a barra da roupa, e não «ao joelho», que cortaria um vestido longo.
+- **Frente, costas e lado são opcionais e valem para qualquer produto.** Não há «Input de Calçado»: o calçado é um
+  Produto, e o motor o reconhece pelo nome.
+- **O 4:5 continua o formato em que o bloco nasce** (decisão do dono: ele escolhe à mão).
+- **O inglês da leitura não é mais jogado fora inteiro.** Muda a condição de 02/10: uma palavra de público descartava o
+  texto todo, e na E5 o macaquinho foi ao modelo como «short sweatshirt», da tradução que entrou no lugar. Sai só a
+  palavra, com o conector que a trazia. O que entra continua passando limpo pelo aviso.
+- **Tempo é controle, não regra** (dono): gravado em `params.tempo`, sem migration, e mostrado como mediana.

@@ -230,7 +230,10 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // 4. A imagem de partida. RLS responde de quem ela é: um id de outra pessoa
   //    simplesmente não carrega.
-  const payloads = await loadImagePayloads(supabase, [request.sourceAssetId]);
+  const [payloads, source] = await Promise.all([
+    loadImagePayloads(supabase, [request.sourceAssetId]),
+    request.style ? readSourceFacts(supabase, request.sourceAssetId) : NO_SOURCE_FACTS,
+  ]);
 
   if (!payloads || payloads.length === 0) return fail("missing_reference");
 
@@ -267,6 +270,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
           withAudio: price.withAudio,
           extraEn: scenePt === "" ? "" : sceneEn,
           director: timeline,
+          backVisible: source.backVisible,
         })
       : null;
 
@@ -287,7 +291,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   let director: (DirectorOutcome & { produto_lido: boolean }) | null = null;
 
   if (request.style) {
-    const productEn = await readProductText(supabase, request.sourceAssetId);
+    const { productEn } = source;
     const { data: wallet } = await supabase
       .from("wallets")
       .select("balance_cents")
@@ -304,6 +308,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
             durationSeconds: request.durationSeconds,
             productEn,
             extraEn: scenePt === "" ? "" : sceneEn,
+            backVisible: source.backVisible,
             timeoutMs: ACTION_BUDGET_MS - RESERVED_AFTER_DIRECTOR_MS - (Date.now() - startedAt),
           })
         : { origem: "casa" as const, motivo: "sem_saldo" as const, modelo: null, ms: 0 }),
@@ -366,6 +371,9 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
         source_asset_id: request.sourceAssetId,
         prompt_pt: scenePt,
         aspect_ratio: aspectRatio,
+        // From the click to this row. The rest of the wait is the row's own:
+        // `created_at` to `completed_at`.
+        tempo: { preparo_ms: Date.now() - startedAt },
         ...(request.style ? { estilo: request.style } : {}),
       },
       p_summary: {
@@ -464,16 +472,25 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   };
 }
 
+/** O que a geração da imagem de partida conta sobre ela. */
+type SourceFacts = { productEn: string | null; backVisible: boolean };
+
+const NO_SOURCE_FACTS: SourceFacts = { productEn: null, backVisible: false };
+
 /**
  * O texto do produto da imagem de partida, em inglês — quando ela nasceu de um
  * Gerar Imagem com um card de Produto que falava (a F2 da Frente 1 gravou
  * `descricao_en` em cada referência). Lido da geração que fez a imagem, pela
  * RLS: o navegador não manda texto de produto, e não poderia mandar um falso.
+ *
+ * E se as costas da roupa aparecem nela (E5b): só quando a receita da imagem pôs
+ * o espelho, que por sua vez só entra com a foto das costas. Uma imagem enviada,
+ * ou feita sem estilo, não diz nada — e o silêncio lê como «não aparecem».
  */
-async function readProductText(
+async function readSourceFacts(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   assetId: string,
-): Promise<string | null> {
+): Promise<SourceFacts> {
   const { data } = await supabase
     .from("generations")
     .select("prompt_compiled")
@@ -484,6 +501,7 @@ async function readProductText(
   const parsed = z
     .object({
       structure: z.object({
+        receita: z.object({ espelho: z.string().nullish() }).nullish().catch(null),
         referencias: z
           .array(
             z.object({
@@ -496,7 +514,7 @@ async function readProductText(
     })
     .safeParse(data?.prompt_compiled);
 
-  if (!parsed.success) return null;
+  if (!parsed.success) return NO_SOURCE_FACTS;
 
   const seen = new Set<string>();
   const texts: string[] = [];
@@ -513,7 +531,10 @@ async function readProductText(
     texts.push(label ? `${label}: ${text}` : text);
   }
 
-  return texts.length > 0 ? texts.join(" | ") : null;
+  return {
+    productEn: texts.length > 0 ? texts.join(" | ") : null,
+    backVisible: parsed.data.structure.receita?.espelho === "com",
+  };
 }
 
 function directorRecord(director: DirectorOutcome & { produto_lido: boolean }) {

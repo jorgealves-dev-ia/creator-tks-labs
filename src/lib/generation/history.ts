@@ -7,6 +7,7 @@ import {
   structureSchema,
   type StoredPromptStructure,
 } from "@/lib/generation/prompt-structure";
+import { generationMs } from "@/lib/generation/timing";
 import { signWithThumbnails } from "@/lib/assets/signing";
 import { readCarriedStyle, type CarriedStyle } from "@/lib/styles/menu";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -258,6 +259,8 @@ export type VideoJobRow = {
   createdAt: string;
   /** Há quanto tempo o trabalho está em voo, para o botão de reconciliar. */
   ageSeconds: number;
+  /** Do clique ao arquivo — nulo enquanto não terminou, ou quando não dá para saber. */
+  tookMs: number | null;
 };
 
 export async function listNodeVideos(input: unknown): Promise<VideoJobRow[]> {
@@ -275,7 +278,7 @@ export async function listNodeVideos(input: unknown): Promise<VideoJobRow[]> {
   const { data: rows } = await supabase
     .from("generations")
     .select(
-      "id, status, created_at, started_at, result_asset_id, error_message, sparks_charged, params",
+      "id, status, created_at, started_at, completed_at, result_asset_id, error_message, sparks_charged, params",
     )
     .eq("project_id", parsed.data.projectId)
     .eq("node_id", parsed.data.nodeId)
@@ -329,6 +332,7 @@ export async function listNodeVideos(input: unknown): Promise<VideoJobRow[]> {
       durationSeconds: typeof duration === "number" ? duration : null,
       createdAt: row.created_at,
       ageSeconds: Math.max(0, Math.round((now - new Date(since).getTime()) / 1000)),
+      tookMs: row.status === "succeeded" ? generationMs({ ...row, media_kind: "video" }) : null,
     };
   });
 }

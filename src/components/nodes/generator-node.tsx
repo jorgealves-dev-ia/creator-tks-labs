@@ -9,6 +9,8 @@ import { NodeHeader } from "@/components/nodes/node-header";
 import { PromptField } from "@/components/nodes/prompt-field";
 import { ReferenceStrip, type ReferenceEntry } from "@/components/nodes/reference-strip";
 import { ResultFrame, type FrameImage } from "@/components/nodes/result-frame";
+import { TimeEstimate } from "@/components/nodes/time-estimate";
+import { WiredPromptNote } from "@/components/nodes/wired-prompt-note";
 import {
   RESULT_GRID_SIZE,
   ResultGrid,
@@ -30,6 +32,7 @@ import {
   ILUMINACAO,
 } from "@/lib/character-sheet/dictionary";
 import { openingGenerations } from "@/lib/canvas/opening";
+import { joinPrompt, wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
 import { findGoverningScene, useCanvasStore } from "@/lib/canvas/store";
 import { useEntitiesStore } from "@/lib/entities/store";
@@ -37,6 +40,7 @@ import type { CanvasGenerationResult } from "@/lib/generation/canvas-contract";
 import {
   generatorCapacity,
   mentionedCharacter,
+  PROMPT_MAX_LENGTH,
   sheetAnchorSlots,
 } from "@/lib/generation/capacity";
 import { useGenerationTick } from "@/lib/generation/generation-feed";
@@ -53,6 +57,9 @@ import {
   IMAGE_SIZES,
   findPreset,
 } from "@/lib/generation/presets";
+import { imageTimeKey } from "@/lib/generation/timing";
+import { refreshGenerationTimes } from "@/lib/generation/timing-store";
+import { asksFrame, asksMirror, outfitOf, resolveMirror } from "@/lib/styles/outfit";
 import {
   freeSlots,
   liveCount,
@@ -252,7 +259,13 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   /** "Usar no fluxo" está buscando a legenda do cartão. */
   const [attaching, setAttaching] = useState(false);
 
-  const prompt = data.prompt ?? "";
+  /** The box of this block. */
+  const ownPrompt = data.prompt ?? "";
+  /** The words that arrive by wire, read from the cards and never copied here. */
+  const cardPrompt = useCanvasStore((state) => wiredPrompt(state.nodes, state.edges, id));
+  /** What is asked: everything below that reasons about the text uses this one. */
+  const prompt = joinPrompt(cardPrompt, ownPrompt);
+  const promptTooLong = prompt.length > PROMPT_MAX_LENGTH;
   const presetId = data.presetId ?? DEFAULT_PRESET_ID;
   const imageSize = data.imageSize ?? DEFAULT_IMAGE_SIZE;
   const quantity = clampQuantity(data.quantity);
@@ -266,7 +279,16 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const asksExpression = styleEntry?.showsFace ?? true;
 
   const activeAdjustments = [
-    ...(style ? [style.angle, style.scenario, style.body, style.finish] : [anguloKey]),
+    ...(style
+      ? [
+          style.angle,
+          style.scenario,
+          style.body,
+          style.finish,
+          asksFrame(style.key) ? style.frame : null,
+          asksMirror(style.key) ? style.mirror : null,
+        ]
+      : [anguloKey]),
     iluminacaoKey,
     asksExpression ? expressaoKey : null,
   ].filter((key) => key !== null).length;
@@ -343,6 +365,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     hasIdentity:
       mentions.length > 0 || heard.some((reference) => reference.papel === "folha"),
     visualKey: estiloKey ?? inheritedStyle.key,
+    outfit: outfitOf(heard),
   };
   const isProduct = (reference: ReferenceEntry) =>
     reference.kind === "produto" || reference.kind === "roupa";
@@ -428,6 +451,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     if (!draining.current) return;
 
     draining.current = false;
+    refreshGenerationTimes();
     setHistoryKey((current) => current + 1);
     router.refresh();
   }, [live, router]);
@@ -757,7 +781,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             />
             <CharacterSelect
               id={`character-${id}`}
-              prompt={prompt}
+              prompt={ownPrompt}
+              cardPrompt={cardPrompt}
               // Um prompt regido por uma ficha tem dono, e não é esta lista.
               disabled={governing !== null}
               onChange={(next) => updateNodeData(id, { prompt: next })}
@@ -1066,6 +1091,11 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                     angle: styleContext.poseHeard ? null : style.angle,
                     scenario: styleContext.scenarioHeard ? null : style.scenario,
                     body: styleContext.hasIdentity ? null : style.body,
+                    frame: styleContext.poseHeard || !asksFrame(style.key) ? null : style.frame,
+                    mirror:
+                      resolveMirror({ choice: style, ...styleContext }) === style.mirror
+                        ? style.mirror
+                        : null,
                   },
                   { finish: isPhotographicVisual(styleContext.visualKey) },
                 )}
@@ -1126,14 +1156,20 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               Com um estilo marcado, quem dirige é ele: o campo vira «Dizer algo a
               mais» e nasce recolhido. Um prompt regido por uma ficha fica sempre à
               vista — ele tem dono, e esconder isso seria esconder a ficha. */}
+          <WiredPromptNote
+            text={cardPrompt}
+            total={prompt.length}
+            limit={PROMPT_MAX_LENGTH}
+          />
+
           <PromptShell
             collapsed={style !== null && governing === null}
-            inUse={!emptyScene}
+            inUse={sceneWithoutMentions(ownPrompt, findMentions(ownPrompt)) !== ""}
             htmlFor={`prompt-${id}`}
           >
             <PromptField
               id={`prompt-${id}`}
-              value={prompt}
+              value={ownPrompt}
               onChange={(value) => updateNodeData(id, { prompt: value })}
               /*
                 Travado enquanto a ficha rege.
@@ -1229,7 +1265,14 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               aparece depois não é teto. */}
           <button
             type="button"
-            disabled={queueBlocked || nothingToDo || !modelId || !projectId || !sizeOffered}
+            disabled={
+              queueBlocked ||
+              nothingToDo ||
+              promptTooLong ||
+              !modelId ||
+              !projectId ||
+              !sizeOffered
+            }
             title={
               queueBlocked
                 ? queueRoomMessage(free, quantity)
@@ -1274,6 +1317,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               </p>
             )
           ) : null}
+
+          <TimeEstimate timeKey={modelId ? imageTimeKey(modelId, imageSize) : null} />
 
           {/* O que a fila já compromete, quando o saldo pode não alcançar.
               "Podem" e não "vão": quem decide é o saldo no instante em que cada

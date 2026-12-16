@@ -523,6 +523,8 @@ Macaquinho bege, @luna, Provador, feito pelo dono no site: leitura 4 ⚡ + image
 
 ### E5b · o que a E5 pediu — aprovado pelo dono em 15/12/2026, à noite (0 ⚡, nenhuma chamada paga)
 
+**Status: ✅ escrita, provada sem rede, conferida no Chrome e publicada em 15/12.**
+
 **As decisões do dono:** o bloco **continua nascendo em 4:5** (ele escolhe o formato à mão); as fotos de **frente, costas e
 lado** são **opcionais** e valem para qualquer produto (vestido, blusa, calça, calçado); o espelho entra já, mas **sem foto
 das costas nada mostra as costas**; mostrar os pés **não é regra** — sem um calçado ligado, o modelo inventaria o calçado;
@@ -536,7 +538,7 @@ e entram um **Input de Cenário** e um **Input de Prompt**. Sem gastar Sparks ne
 |---|---|---|
 | 1 | **O card de Produto ganha lugares para Frente, Costas e Lado** | três lugares opcionais e «Outras fotos»; até 5 no total. A frente vai primeiro (é a que a leitura lê). O pedido diz que foto mostra que lado. Card antigo, sem lado marcado: o pedido não muda |
 | 2 | **Da foto, só a peça** | com estilo, o pedido diz para não copiar o corte, o fundo nem a pessoa da foto do produto |
-| 3 | **Enquadramento, no Provador** | «Corpo inteiro · Do joelho para cima · Da cintura para cima». **O motor escolhe:** corpo inteiro com um calçado ligado; sem, do joelho para cima. Corpo inteiro sem calçado ligado pede um calçado neutro, sem marca |
+| 3 | **Enquadramento, no Provador** | «Corpo inteiro · A roupa inteira, sem os pés · Do joelho para cima · Da cintura para cima». **O motor escolhe:** corpo inteiro com um calçado ligado; sem, até logo abaixo da barra da roupa, para um vestido longo não sair cortado. Corpo inteiro sem calçado ligado pede um calçado neutro, sem marca |
 | 4 | **Espelho, no Provador** | com a foto das costas, o espelho mostra as costas da peça, igual à foto; sem ela, provador sem espelho. Ajuste «Espelho» para desligar |
 | 5 | **O vídeo não inventa as costas** | sem foto das costas, nenhum gesto da casa nem do Diretor vira de costas. Se a pessoa escrever para virar, vale o que ela escreveu |
 | 6 | **A câmera não briga com o quadro** | o Provador deixa de exigir «corpo inteiro» no vídeo e passa a manter a peça inteira à vista. Começar longe e chegar perto = imagem de corpo inteiro + câmera «Aproxima» |
@@ -544,5 +546,21 @@ e entram um **Input de Cenário** e um **Input de Prompt**. Sem gastar Sparks ne
 | 8 | **Input de Prompt** | card de texto, ligável ao Gerar Imagem e ao Gerar Vídeo; soma-se ao que está escrito no bloco, com fio vivo |
 | 9 | **O inglês da leitura não é mais jogado fora** | sai só a palavra de público, e o resto entra. Ajusta a condição de 02/10: o que entra continua passando limpo pelo aviso |
 | 10 | **O tempo de cada geração** | gravado em toda imagem e todo vídeo, e a tela mostra a estimativa pela mediana das últimas do mesmo modelo. É controle, não regra |
+
+**O limite das costas no vídeo.** O modelo de vídeo só recebe **a imagem de partida**, nunca as fotos do produto. Então as
+costas só entram nos gestos quando essa imagem já as mostra no espelho; fora disso, um giro completo seria inventado. Se a
+pessoa escrever «faça ela virar», o pedido vai, e a tela avisa que o modelo inventa o que a imagem não mostra.
+
+**Provado sem rede, 0 ⚡** (`scratchpad\evidencias\estilos-e5b\`): a prova nova 79 de 79 — os lados, o calçado, os
+enquadramentos, o espelho, três produtos mais cenário com a numeração certa, o vídeo sem costas, os cards de texto, os
+tempos —, com **9 estragos de propósito, todos acusados**; as telas 13 de 13; lint, tipos e build verdes. **As provas
+antigas seguem:** sem estilo e sem lado marcado, o pedido da imagem e o do vídeo são os de antes, byte a byte (só o tempo
+medido é novo); e nos nove estilos de vídeo fora Provador e Sem rosto nada mudou. O vermelho da E1 é o conhecido: as 34
+idas ao Diretor.
+
+**Conferido no Chrome** (perfil «Jorge Alves - DevIA», porta 5599, sem clicar em Gerar nem em Ler a foto): seis cards e cinco
+fios postos à mão; frente, costas e lado; o motor passando de «sem espelho» para «com espelho» quando o cenário sai; F5 com
+tudo no lugar; 0 erros no console; banco igual antes e depois. A tela achou duas coisas, consertadas: faltava o botão
+«Roupa inteira, sem os pés», e o seletor de uma foto só dizia «o limite é 1».
 
 **O que estas provas não dizem:** se o modelo obedece. Isso só uma imagem paga mostra, e quem decide quando é o dono.

@@ -6,16 +6,22 @@ import { useCallback, useEffect, useState } from "react";
 import { Collapsible } from "@/components/nodes/choice-controls";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { VideoStylePanel } from "@/components/nodes/style-picker";
+import { TimeEstimate } from "@/components/nodes/time-estimate";
+import { WiredPromptNote } from "@/components/nodes/wired-prompt-note";
 import { useVideoCatalog } from "@/components/nodes/use-video-catalog";
 import { VideoConfig, videoChoiceSummary } from "@/components/nodes/video-config";
 import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
 import { signAssets } from "@/lib/assets/sign-batch";
 import { type LastFrameFailure } from "@/lib/assets/last-frame";
 import { openingVideos } from "@/lib/canvas/opening";
+import { joinPrompt, wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { useCanvasStore } from "@/lib/canvas/store";
+import { PROMPT_MAX_LENGTH } from "@/lib/generation/capacity";
 import { useGenerationTick } from "@/lib/generation/generation-feed";
 import { listNodeVideos, type VideoJobRow } from "@/lib/generation/history";
 import { findMentions } from "@/lib/generation/mentions";
+import { durationLabel, videoTimeKey } from "@/lib/generation/timing";
+import { refreshGenerationTimes } from "@/lib/generation/timing-store";
 import {
   reconcileVideo,
   requestVideoGeneration,
@@ -165,9 +171,13 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   const [continuing, setContinuing] = useState(false);
   const [continueNote, setContinueNote] = useState<string | null>(null);
 
-  const prompt = data.prompt ?? "";
+  const ownPrompt = data.prompt ?? "";
+  /** As palavras que chegam por fio, lidas dos cards e nunca copiadas para cá. */
+  const cardPrompt = useCanvasStore((state) => wiredPrompt(state.nodes, state.edges, id));
+  const prompt = joinPrompt(cardPrompt, ownPrompt);
   const sourceAssetId = data.sourceAssetId ?? null;
   const style = readVideoStyle(data.style);
+  const promptLimit = style ? EXTRA_TEXT_MAX : PROMPT_MAX_LENGTH;
 
   // -------------------------------------------------------------------------
   // O catálogo decide o modelo, a duração e o preço — nesta ordem
@@ -203,6 +213,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   useEffect(() => {
     if (tick > 0) {
       reload();
+      refreshGenerationTimes();
       return;
     }
 
@@ -263,11 +274,13 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
         ? "no_still"
         : hasMention
           ? "mention"
-          : queueFull
-            ? "queue_full"
-            : noBalance
-              ? "balance"
-              : null;
+          : cardPrompt !== "" && prompt.trim().length > promptLimit
+            ? "too_long"
+            : queueFull
+              ? "queue_full"
+              : noBalance
+                ? "balance"
+                : null;
 
   async function generate() {
     if (!projectId || !model || !option || !sourceAssetId || blocked || submitting) return;
@@ -489,14 +502,16 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
               estilo, quem dirige é o estilo: o campo vira «Dizer algo a mais»,
               recolhido, e vazio é o caso normal.
              ---------------------------------------------------------- */}
+          <WiredPromptNote text={cardPrompt} total={prompt.trim().length} limit={promptLimit} />
+
           {style ? (
             <Collapsible
               title={t.styles.extra}
-              note={prompt.trim() === "" ? t.styles.extraNote : t.styles.extraInUse}
-              startOpen={prompt.trim() !== ""}
+              note={ownPrompt.trim() === "" ? t.styles.extraNote : t.styles.extraInUse}
+              startOpen={ownPrompt.trim() !== ""}
             >
               <MotionText
-                value={prompt}
+                value={ownPrompt}
                 label={t.styles.extra}
                 placeholder={t.styles.extraVideoPlaceholder}
                 maxLength={EXTRA_TEXT_MAX}
@@ -507,9 +522,9 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             <label className="block">
               <span className="mb-1 block text-[11px] text-ink-muted">{copy.promptLabel}</span>
               <MotionText
-                value={prompt}
+                value={ownPrompt}
                 placeholder={copy.promptPlaceholder}
-                maxLength={2000}
+                maxLength={PROMPT_MAX_LENGTH}
                 onChange={(value) => updateNodeData(id, { prompt: value })}
               />
             </label>
@@ -548,6 +563,10 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
           <p className="text-center text-[11px] text-ink-muted">
             {copy.costWillPrefix} {price} ⚡ · {copy.balanceLabel}: {balance} ⚡
           </p>
+
+          <TimeEstimate
+            timeKey={model && option ? videoTimeKey(model.id, option.seconds, option.resolution) : null}
+          />
 
           {blocked === "no_still" ? (
             <p className="text-center text-[11px] text-ink-faint">{copy.errors.no_source_image}</p>
@@ -647,7 +666,11 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
 
                 <span className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">
                   {job.status === "succeeded"
-                    ? `${job.durationSeconds ?? 5}s · ${job.sparksCharged} ⚡`
+                    ? `${job.durationSeconds ?? 5}s · ${job.sparksCharged} ⚡${
+                        job.tookMs === null
+                          ? ""
+                          : ` · ${t.generation.timing.took(durationLabel(job.tookMs))}`
+                      }`
                     : job.status === "failed" || job.status === "canceled"
                       ? (job.errorMessage ?? copy.statusFailed)
                       : job.status === "queued"

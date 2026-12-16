@@ -772,6 +772,16 @@ const INPUT_TYPES: readonly { kind: NodeKind; label: string; hint: string }[] = 
     hint: t.inputs.sidebarHint,
   },
   {
+    kind: "input-scene",
+    label: t.inputs.scene.title,
+    hint: t.inputs.sidebarHint,
+  },
+  {
+    kind: "input-prompt",
+    label: t.inputs.prompt.title,
+    hint: t.inputs.sidebarHint,
+  },
+  {
     kind: "input-sheet",
     label: t.inputs.sheet.title,
     hint: t.inputs.sidebarHint,

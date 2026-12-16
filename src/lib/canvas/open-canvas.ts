@@ -3,6 +3,7 @@ import "server-only";
 import { signAssetUrls, type SignedAssetUrls } from "@/lib/assets/actions";
 import type { CharacterEntity } from "@/lib/entities/types";
 import { listNodeGenerations, listNodeVideos } from "@/lib/generation/history";
+import { listGenerationTimes } from "@/lib/generation/timing-actions";
 
 import type { CanvasGraph } from "./graph";
 import { assetIdsInGraph, type CanvasOpening } from "./opening";
@@ -46,6 +47,7 @@ export function openCanvas(input: {
 
   return {
     urls: orNull(signAll(ids)),
+    times: orNull(listGenerationTimes()),
     generations: Object.fromEntries(
       blocks("generator").map((node) => [
         node.id,

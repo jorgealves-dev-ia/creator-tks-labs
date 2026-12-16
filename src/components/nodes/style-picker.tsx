@@ -10,6 +10,10 @@ import {
   BODY_KEYS,
   BODY_LABELS,
   CAMERA_LABELS,
+  FRAME_KEYS,
+  FRAME_LABELS,
+  MIRROR_KEYS,
+  MIRROR_LABELS,
   FINISH_KEYS,
   FINISH_LABELS,
   MOVEMENT_KEYS,
@@ -26,6 +30,14 @@ import {
   type StyleKey,
   type VideoStyleChoice,
 } from "@/lib/styles/menu";
+import {
+  asksFrame,
+  asksMirror,
+  needsPlainFootwear,
+  resolveFrame,
+  resolveMirror,
+  type Outfit,
+} from "@/lib/styles/outfit";
 
 const copy = t.styles;
 
@@ -118,6 +130,8 @@ export type ImageStyleContext = {
   /** A character is mentioned, or a Character Sheet card is heard. */
   hasIdentity: boolean;
   visualKey: string;
+  /** The products on the heard wires: a shoe among them, every back photographed. */
+  outfit: Outfit;
 };
 
 /**
@@ -135,9 +149,51 @@ export function ImageStyleAdjustments({
   onChange: (style: ImageStyleChoice) => void;
 }) {
   const entry = STYLE_MENU[style.key];
+  const { outfit, scenarioHeard } = context;
+  // What the engine would do if nobody chose — said on the chip that leaves it
+  // to the engine, so «o motor escolhe» is never a closed box.
+  const autoFrame = resolveFrame({ ...style, frame: null }, outfit);
+  const autoMirror = resolveMirror({ choice: { ...style, mirror: null }, outfit, scenarioHeard });
 
   return (
     <>
+      {asksFrame(style.key) && !context.poseHeard ? (
+        <div>
+          <ChoiceRow
+            label={copy.frame}
+            auto={
+              autoFrame === "corpo_inteiro"
+                ? copy.frameAuto.corpo_inteiro
+                : copy.frameAuto.ate_a_barra
+            }
+            options={FRAME_KEYS}
+            labels={FRAME_LABELS}
+            value={style.frame}
+            onChange={(frame) => onChange({ ...style, frame })}
+          />
+          {needsPlainFootwear(style, outfit) ? (
+            <p className="mt-1 text-[10px] leading-snug text-ink-faint">{copy.plainFootwear}</p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {asksMirror(style.key) && outfit.pieces > 0 ? (
+        outfit.backs ? (
+          <ChoiceRow
+            label={copy.mirror}
+            auto={copy.mirrorAuto(autoMirror === "com")}
+            options={MIRROR_KEYS}
+            labels={MIRROR_LABELS}
+            value={style.mirror}
+            onChange={(mirror) => onChange({ ...style, mirror })}
+          />
+        ) : (
+          <p className="text-[10px] leading-snug text-ink-faint" data-mirror-hint>
+            {copy.mirrorNeedsBack(outfit.missingBack[0] ?? "")}
+          </p>
+        )
+      ) : null}
+
       {context.poseHeard ? (
         <p className="text-[10px] leading-snug text-ink-faint">{copy.poseRules}</p>
       ) : entry.angles.length > 1 ? (
@@ -202,11 +258,14 @@ export function ImageStyleAdjustments({
 export function CharacterSelect({
   id,
   prompt,
+  cardPrompt = "",
   disabled,
   onChange,
 }: {
   id: string;
   prompt: string;
+  /** The words of the wired Prompt cards: a `@` there already says who it is. */
+  cardPrompt?: string;
   disabled: boolean;
   onChange: (prompt: string) => void;
 }) {
@@ -217,7 +276,8 @@ export function CharacterSelect({
   const offered = order
     .map((characterId) => characters[characterId])
     .filter((character) => character !== undefined && linkedIds.has(character.id));
-  const mentioned = distinctHandles(findMentions(prompt));
+  const fromCard = distinctHandles(findMentions(cardPrompt));
+  const mentioned = [...new Set([...distinctHandles(findMentions(prompt)), ...fromCard])];
 
   if (offered.length === 0 && mentioned.length === 0) return null;
 
@@ -235,7 +295,8 @@ export function CharacterSelect({
       <select
         id={id}
         value={many ? "" : current}
-        disabled={disabled || many}
+        disabled={disabled || many || fromCard.length > 0}
+        title={fromCard.length > 0 ? copy.characterFromCard : undefined}
         onChange={(event) =>
           onChange(withMentionedHandle(prompt, event.target.value === "" ? null : event.target.value))
         }
@@ -308,6 +369,13 @@ export function VideoStylePanel({
             onChange={(camera) => onChange({ ...style, camera })}
           />
         </Collapsible>
+      ) : null}
+
+      {style?.camera === "afasta" ? (
+        <p className="text-[10px] leading-snug text-warning">{copy.cameraAway}</p>
+      ) : null}
+      {style?.key === "provador" ? (
+        <p className="text-[10px] leading-snug text-ink-faint">{copy.backInVideo}</p>
       ) : null}
 
       {style ? (

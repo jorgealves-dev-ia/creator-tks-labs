@@ -10,6 +10,8 @@ import {
 } from "@xyflow/react";
 import { create } from "zustand";
 
+import { readProductPhotos, sideOfPhoto, type ProductSide } from "@/lib/canvas/product-sides";
+import { isPromptSource, takesPrompt } from "@/lib/canvas/prompt-cards";
 import type { SceneDirective } from "@/lib/storyboard/scene-prompt";
 import {
   imageChoiceOf,
@@ -116,6 +118,8 @@ type StoredReference = {
    * an extra clause — "pose" or "folha". Null for everything else.
    */
   papel?: string | null;
+  /** Which side of the product this photo shows — only when the card marks one (E5b). */
+  lado?: ProductSide;
   /**
    * The reading that wrote a product card's Descrição — `extractions.id` (F2).
    * Rewritten by `syncInputInto` like everything else here, so a new reading
@@ -125,7 +129,7 @@ type StoredReference = {
   readingId?: string | null;
   /**
    * The node type of the card that contributed it — "input-image",
-   * "input-product", "input-pose", "input-sheet".
+   * "input-product", "input-pose", "input-scene", "input-sheet".
    *
    * Written for the interface, never for the model: it is what lets the strip
    * name the card a thumbnail came from instead of guessing. Guessing is what
@@ -307,6 +311,7 @@ const ATTACHING_SOURCES = new Set([
   "input-image",
   "input-product",
   "input-pose",
+  "input-scene",
   "input-sheet",
 ]);
 
@@ -323,9 +328,7 @@ function inputReferences(node: Node): StoredReference[] {
   const instrucao = typeof node.data.instrucao === "string" ? node.data.instrucao : "";
 
   if (node.type === "input-product") {
-    const assetIds = Array.isArray(node.data.assetIds)
-      ? node.data.assetIds.filter((id): id is string => typeof id === "string")
-      : [];
+    const { assetIds, sides } = readProductPhotos(node.data);
 
     const nome = typeof node.data.nome === "string" ? node.data.nome.trim() : "";
 
@@ -333,16 +336,21 @@ function inputReferences(node: Node): StoredReference[] {
     // to ask again — otherwise one photo of a bikini could be labelled "cenário"
     // while the other two stayed "produto", and the compiled prompt would
     // describe two different things.
-    return assetIds.map((assetId) => ({
-      assetId,
-      kind: "produto",
-      instrucao,
-      origem: "input",
-      groupId: node.id,
-      groupLabel: nome,
-      inputType: node.type,
-      readingId: typeof node.data.readingId === "string" ? node.data.readingId : null,
-    }));
+    return assetIds.map((assetId) => {
+      const lado = sideOfPhoto(sides, assetId);
+
+      return {
+        assetId,
+        kind: "produto",
+        instrucao,
+        origem: "input",
+        groupId: node.id,
+        groupLabel: nome,
+        inputType: node.type,
+        readingId: typeof node.data.readingId === "string" ? node.data.readingId : null,
+        ...(lado ? { lado } : {}),
+      };
+    });
   }
 
   const assetId = node.data.assetId;
@@ -361,6 +369,20 @@ function inputReferences(node: Node): StoredReference[] {
         origem: "input",
         groupId: node.id,
         papel: "pose",
+        inputType: node.type,
+      },
+    ];
+  }
+
+  if (node.type === "input-scene") {
+    return [
+      {
+        assetId,
+        kind: "cenario",
+        instrucao,
+        origem: "input",
+        groupId: node.id,
+        papel: "cenario",
         inputType: node.type,
       },
     ];
@@ -393,7 +415,13 @@ function inputReferences(node: Node): StoredReference[] {
 }
 
 /** The card types that hand images to a generating block from the canvas. */
-const INPUT_SOURCES = new Set(["input-image", "input-product", "input-pose", "input-sheet"]);
+const INPUT_SOURCES = new Set([
+  "input-image",
+  "input-product",
+  "input-pose",
+  "input-scene",
+  "input-sheet",
+]);
 
 /** Matches `w-56` on the input cards — used only to place one beside a block. */
 const INPUT_NODE_WIDTH = 224;
@@ -1348,6 +1376,21 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
 
   onConnect: (connection) =>
     set((state) => {
+      // The words of an Input de Prompt. The wire is the whole link — nothing is
+      // copied into the block — and a block with no sentence to add to refuses
+      // it: a wire drawn where it does nothing is a promise the canvas breaks.
+      if (isPromptSource(state.nodes.find((node) => node.id === connection.source))) {
+        if (!takesPrompt(state.nodes.find((node) => node.id === connection.target))) return state;
+
+        return {
+          nodes: state.nodes,
+          edges: addEdge(connection, state.edges),
+          revision: state.revision + 1,
+          saveStatus: "dirty" as const,
+          notice: null,
+        };
+      }
+
       // Wiring something into a generating block *is* attaching a reference —
       // the drag is the gesture, the list in the node is the state. Two ways in
       // (the picker and the wire), one place where what is attached lives.

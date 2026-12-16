@@ -66,6 +66,10 @@ export function referenceSourceLabel(source: ReferenceSource): ReferenceSourceLa
     return { short: copy.pose, long: copy.poseLong, name: null };
   }
 
+  if (source.inputType === "input-scene" || source.papel === "cenario") {
+    return { short: copy.scene, long: copy.sceneLong, name: null };
+  }
+
   if (source.inputType === "input-product" || source.kind === "produto") {
     return { short: copy.product, long: copy.productLong, name };
   }

@@ -4,6 +4,12 @@ import { estiloOption } from "@/lib/character-sheet/dictionary";
 import { positionPhrase } from "@/lib/generation/references";
 import type { StylePiece } from "@/lib/styles/compose-video";
 import { isPhotographicVisual, STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
+import {
+  needsPlainFootwear,
+  resolveFrame,
+  resolveMirror,
+  type Outfit,
+} from "@/lib/styles/outfit";
 import { STYLE_RECIPES, type StyleCatalogue } from "@/lib/styles/recipes";
 
 /**
@@ -37,6 +43,12 @@ export type ImageRecipeAudit = {
   /** How the products on the wires enter the picture. Null without a product. */
   produto: string | null;
   travas: string[];
+  /**
+   * The mirror of this picture (E5b): «com» reflects the back of the outfit from
+   * its photo. The video reads it — it is the only way the clip knows whether the
+   * back can be seen in its first frame. Null: nothing was said about one.
+   */
+  espelho: "com" | "sem" | null;
   /** What was there and did not enter, by field. */
   em_pausa: string[];
 };
@@ -55,6 +67,10 @@ export type ComposeImageInput = {
   visualKey: string;
   /** One entry per PRODUCT (not per photo), with the positions it occupies. */
   productPositions: readonly (readonly number[])[];
+  /** Where the photos of the products' backs are, when there are any. */
+  backPositions: readonly number[];
+  /** What the products are: a shoe among them, every back photographed. */
+  outfit: Outfit;
 };
 
 
@@ -67,9 +83,21 @@ export function composeImageRecipe(
   const recipe = catalogue.styles[choice.key].image;
   const quadro: StylePiece[] = [];
   const paused: string[] = [];
+  const locks: string[] = [];
+
+  /**
+   * What the engine decides by itself gives way to what the person wrote: «na
+   * praia», «descalça» or «com um espelho ao lado» must win over a detail nobody
+   * chose. What was marked does not.
+   */
+  const unlessDirected = (frase: string) =>
+    input.hasSceneText ? `Unless the direction below says otherwise, ${frase}` : frase;
+
+  const frame = resolveFrame(choice, input.outfit);
 
   if (input.poseHeard) {
     paused.push("enquadramento");
+    if (choice.frame) paused.push("corte");
     if (choice.angle) paused.push("angulo");
   } else {
     quadro.push({
@@ -78,6 +106,16 @@ export function composeImageRecipe(
       origem: "pessoa",
       frase: recipe.framing,
     });
+
+    if (frame) {
+      quadro.push({
+        campo: "corte",
+        chave: frame,
+        origem: choice.frame ? "pessoa" : "estilo",
+        frase: catalogue.frames[frame].framing,
+      });
+      locks.push(catalogue.frames[frame].lock);
+    }
 
     // Only when the person chose: the framing already says where the camera is.
     if (choice.angle) {
@@ -108,6 +146,44 @@ export function composeImageRecipe(
       frase: input.hasSceneText
         ? `Unless the direction below says otherwise, the setting is ${recipe.scenario}`
         : `The setting is ${recipe.scenario}`,
+    });
+  }
+
+  const mirror = resolveMirror({
+    choice,
+    outfit: input.outfit,
+    scenarioHeard: input.scenarioHeard,
+  });
+
+  // Asked for, and there is no photo of the back to reflect.
+  if (choice.mirror === "com" && mirror !== "com") paused.push("espelho");
+
+  if (mirror) {
+    const frase = mirror === "com" ? catalogue.mirror.present : catalogue.mirror.absent;
+    const chosen = choice.mirror === mirror;
+
+    quadro.push({
+      campo: "espelho",
+      chave: mirror,
+      origem: chosen ? "pessoa" : "estilo",
+      frase: chosen ? frase : unlessDirected(frase),
+    });
+
+    if (mirror === "com") {
+      locks.push(
+        catalogue.mirror.reflection.replaceAll("{refs}", positionPhrase(input.backPositions)),
+      );
+    }
+  }
+
+  // Feet in the picture and no shoe among the products: something plain, said out
+  // loud, instead of whatever the model would invent.
+  if (!input.poseHeard && needsPlainFootwear(choice, input.outfit)) {
+    quadro.push({
+      campo: "calcado",
+      chave: null,
+      origem: "estilo",
+      frase: unlessDirected(catalogue.plainFootwear),
     });
   }
 
@@ -152,10 +228,15 @@ export function composeImageRecipe(
             positionPhrase(products.flat()),
           ),
     travas: [
+      ...(products.length === 0
+        ? []
+        : [catalogue.productOnly.replaceAll("{refs}", positionPhrase(products.flat()))]),
+      ...locks,
       recipe.lock,
       ...(input.hasCharacter ? [] : [catalogue.imageLocks.single]),
       catalogue.imageLocks.clean,
     ],
+    espelho: mirror,
     em_pausa: paused,
   };
 }

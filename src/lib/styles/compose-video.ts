@@ -83,6 +83,12 @@ export type ComposeVideoInput = {
   extraEn: string;
   /** The Diretor's timeline, when it answered and passed. Absent = the house's. */
   director?: DirectorTimeline | null;
+  /**
+   * The back of the outfit is visible in the first frame — in its mirror (E5b).
+   * The video model receives that frame and nothing else, so a back that is not
+   * in it would be invented. Absent reads as «not visible».
+   */
+  backVisible?: boolean;
 };
 
 export function composeVideoPrompt(
@@ -111,10 +117,24 @@ export function composeVideoPrompt(
   ];
 
   const extra = input.extraEn.replace(/\s+/g, " ").trim();
+  const backVisible = input.backVisible === true;
+
+  // The person's own words win: «ela vira de costas», written by them, turns her.
+  const backLock: StylePiece[] = backVisible
+    ? [piece("espelho", locks.mirror)]
+    : recipe.guardsBack
+      ? [
+          piece(
+            "sem_costas",
+            extra ? `Unless the extra direction below says otherwise, ${locks.noBack}` : locks.noBack,
+          ),
+        ]
+      : [];
 
   const after: StylePiece[] = [
     piece("trava_do_produto", locks.product),
     piece("trava_da_pessoa", locks.person),
+    ...backLock,
     piece("ambiente", locks.ambience),
     piece("movimento", catalogue.movements[movement], movement, choice.movement !== null),
     piece("plano_unico", locks.take),
@@ -166,13 +186,14 @@ export function composeVideoPrompt(
     }
   }
 
-  const wanted = beatCount(durationSeconds, recipe.beats.length);
+  const beats = beatsFor(recipe.beats, backVisible);
+  const wanted = beatCount(durationSeconds, beats.length);
 
   // The gestures are what gives way when the text does not fit — never a lock.
   // A clip with one gesture fewer is a calmer clip; a clip without the lock on
   // the product is the wrong product.
   for (let count = wanted; count >= MIN_BEATS; count -= 1) {
-    const steps = timeline(recipe.beats, durationSeconds, count);
+    const steps = timeline(beats, durationSeconds, count);
     const text = render(before, steps, after);
 
     if (text.length <= VIDEO_PROMPT_LIMIT) {
@@ -214,6 +235,20 @@ function aspectPhrase(aspectRatio: string | null): string {
   return ` ${shape} ${aspectRatio}`;
 }
 
+type Beat = { text: string; rank: number; back: boolean };
+
+/** Without a back to show, the gesture that shows it leaves and the ranks close up. */
+function beatsFor(beats: readonly Beat[], backVisible: boolean): readonly Beat[] {
+  if (backVisible || !beats.some((beat) => beat.back)) return beats;
+
+  const kept = beats.filter((beat) => !beat.back);
+
+  return kept.map((beat) => ({
+    ...beat,
+    rank: kept.filter((other) => other.rank <= beat.rank).length,
+  }));
+}
+
 function beatCount(seconds: number, available: number): number {
   return Math.min(available, Math.max(MIN_BEATS, Math.round(seconds / SECONDS_PER_BEAT)));
 }
@@ -227,8 +262,9 @@ export function houseTimeline(
   choice: VideoStyleChoice,
   durationSeconds: number,
   catalogue: StyleCatalogue = STYLE_RECIPES,
+  backVisible = false,
 ): VideoTimelineStep[] {
-  const beats = catalogue.styles[choice.key].video.beats;
+  const beats = beatsFor(catalogue.styles[choice.key].video.beats, backVisible);
 
   return timeline(beats, durationSeconds, beatCount(durationSeconds, beats.length));
 }

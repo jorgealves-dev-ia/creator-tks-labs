@@ -1,4 +1,5 @@
 import type { GenerationThumb, VideoJobRow } from "@/lib/generation/history";
+import type { TimedGeneration } from "@/lib/generation/timing";
 import type { SignedAssetUrls } from "@/lib/assets/actions";
 
 /**
@@ -36,6 +37,8 @@ export type CanvasOpening = {
   generations: Record<string, Promise<GenerationThumb[] | null>>;
   /** By node id — the jobs of each Gerar Vídeo. */
   videos: Record<string, Promise<VideoJobRow[] | null>>;
+  /** How long this account's latest generations took. */
+  times: Promise<TimedGeneration[] | null>;
 };
 
 /** How long after arriving an opening still answers. */
@@ -111,6 +114,12 @@ export function openingVideos(nodeId: string): Promise<VideoJobRow[] | null> {
   const promise = live()?.videos[nodeId];
 
   return promise ? settle(promise) : Promise.resolve(null);
+}
+
+export function openingTimes(): Promise<TimedGeneration[] | null> {
+  const opening = live();
+
+  return opening ? settle(opening.times) : Promise.resolve(null);
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

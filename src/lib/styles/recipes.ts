@@ -39,6 +39,8 @@ const phrase = z
 
 const beatSchema = z.object({
   text: phrase,
+  /** Shows the back: only enters when the first frame already shows it (E5b). */
+  back: z.boolean().default(false),
   /** 1 is the last one to be dropped when the clip is short. */
   rank: z.int().positive(),
 });
@@ -72,6 +74,8 @@ const styleSchema = z.object({
     cameraLock: phrase,
     movement: z.enum(MOVEMENT_KEYS),
     faceLock: phrase.nullable(),
+    /** True when the clip could turn the person around: the back is then spoken for. */
+    guardsBack: z.boolean().default(false),
     beats: beatsSchema,
   }),
 });
@@ -92,9 +96,12 @@ const directorSchema = z.object({
   system: template
     .includes("{count}")
     .includes("{houseTimeline}")
-    .includes("{faceRule}"),
+    .includes("{faceRule}")
+    .includes("{backRule}"),
   faceRule: template,
   faceShownRule: template,
+  backRule: template,
+  backShownRule: template,
   user: template.includes("{product}").includes("{extra}"),
   noProduct: template,
   noExtra: template,
@@ -118,6 +125,19 @@ const catalogueSchema = z.object({
     table: productPhrase,
   }),
   imageLocks: z.object({ single: phrase, clean: phrase }),
+  /** How much of the body is in the picture, for the styles that ask (E5b). */
+  frames: z.record(
+    z.enum(["corpo_inteiro", "ate_a_barra", "joelho", "cintura"]),
+    z.object({ framing: phrase, lock: phrase }),
+  ),
+  plainFootwear: phrase,
+  mirror: z.object({
+    present: phrase,
+    reflection: phrase.includes("{refs}"),
+    absent: phrase,
+  }),
+  /** With a product: its photo lends the product and nothing else. */
+  productOnly: phrase.includes("{refs}"),
   hiddenFaceAnchor: phrase,
   videoLocks: z.object({
     product: phrase,
@@ -127,6 +147,8 @@ const catalogueSchema = z.object({
     silentFace: phrase,
     silentNoFace: phrase,
     sound: phrase,
+    noBack: phrase,
+    mirror: phrase,
   }),
   styles: z.record(z.enum(STYLE_KEYS), styleSchema),
   director: directorSchema,

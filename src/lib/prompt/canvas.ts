@@ -13,6 +13,7 @@ import {
   referenceDescription,
   referenceFidelity,
   referenceRoleClause,
+  referenceSides,
   referenceSubject,
   referenceUnity,
   type ReferenceKind,
@@ -25,7 +26,9 @@ import {
   hiddenFaceAnchor,
   type ImageRecipeAudit,
 } from "@/lib/styles/compose-image";
+import type { ProductSide } from "@/lib/canvas/product-sides";
 import { STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
+import { outfitOf } from "@/lib/styles/outfit";
 
 /**
  * The canvas compilation — §6 of docs/nodes-geracao.md.
@@ -92,6 +95,8 @@ export type CanvasReferenceInput = {
   grupoRotulo?: string | null;
   /** Which specialised input handed it over, when one did. */
   papel?: ReferenceRole | null;
+  /** Which side of the product this photo shows, when the card says so (E5b). */
+  lado?: ProductSide | null;
   /**
    * Frente 1 · F2 — a product card's own words, already in English. Set by the
    * route on the first photo of a product card, and only there: the compiler
@@ -239,6 +244,12 @@ export type CanvasReferenceDirective = {
   descricao_origem: ProductTextOrigin | null;
   /** The sentence that went to the model: "Product in reference image 2: …". */
   descricao_frase_en: string | null;
+  /**
+   * Which side of the product this photo shows, and the sentence that says it —
+   * once, on the photo that speaks. Absent when the card marks no side (E5b).
+   */
+  lado?: ProductSide;
+  lados_en?: string;
 };
 
 /**
@@ -520,6 +531,14 @@ export function buildCanvasPrompt({
     // line, whatever the field held: a pasted page keeps its words, not its breaks.
     const descricao = speaks ? (reference.descricao ?? null) : null;
     const descricaoEn = descricao ? descricao.en.replace(/\s+/g, " ").trim() : "";
+    const sides = speaks
+      ? referenceSides(
+          positions.map((position) => ({
+            position,
+            lado: referencias[position - firstAttached]?.lado ?? null,
+          })),
+        )
+      : null;
 
     return {
       ordem,
@@ -548,6 +567,8 @@ export function buildCanvasPrompt({
       descricao_en: descricaoEn || null,
       descricao_origem: descricaoEn ? (descricao?.origem ?? null) : null,
       descricao_frase_en: descricaoEn ? referenceDescription(positions, descricaoEn) : null,
+      ...(reference.lado ? { lado: reference.lado } : {}),
+      ...(sides ? { lados_en: sides } : {}),
     };
   });
 
@@ -582,6 +603,20 @@ export function buildCanvasPrompt({
         scenarioHeard: referencias.some((reference) => reference.kind === "cenario"),
         visualKey: estilo.chave,
         productPositions,
+        backPositions: referencias.flatMap((reference, index) =>
+          reference.lado === "costas" ? [firstAttached + index] : [],
+        ),
+        // The same question the block asks on screen, over the same words: the
+        // card's Nome and Descrição, in Portuguese.
+        outfit: outfitOf(
+          referencias.map((reference) => ({
+            kind: reference.kind,
+            groupId: reference.grupoId,
+            groupLabel: reference.grupoRotulo,
+            instrucao: reference.descricao?.pt ?? reference.instrucaoPt,
+            lado: reference.lado,
+          })),
+        ),
       })
     : null;
 
@@ -687,6 +722,7 @@ function renderText(structure: CanvasPromptStructure): string {
     ...structure.referencias.flatMap((reference) =>
       [
         reference.unidade_en ?? "",
+        reference.lados_en ?? "",
         reference.descricao_frase_en ?? "",
         reference.diretiva_en,
         reference.papel_en ?? "",

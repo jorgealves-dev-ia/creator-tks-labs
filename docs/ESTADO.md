@@ -6,12 +6,17 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 15/12/2026, à noite — **🎬 E5: o primeiro vídeo para valer saiu, e o dono aprovou** (394 ⚡; saldo
-2.701) ([`plano-estilos-video.md`](plano-estilos-video.md), «O que a E5 ensinou»). **Aberto:** a imagem de Provador saiu
-cortada na coxa (causa provável: a foto do produto tem o mesmo corte, e o bloco nasce em 4:5); o inglês da leitura
-descartado por uma palavra de público; o espelho sem reflexo (radar do dono); o tempo de cada geração, que a imagem não
-grava. **Próximo gesto:** o ok do dono às mudanças propostas ali (0 ⚡); depois, conferir o vídeo por id no painel da fal e
-publicá-lo como primeiro exemplo da biblioteca.
+**Última reescrita:** 15/12/2026, à noite — **👗 E5b: os ajustes que o primeiro vídeo pediu, publicados,
+0 ⚡** ([`plano-estilos-video.md`](plano-estilos-video.md), E5b). **O que muda:** o Produto ganha lugares opcionais para
+Frente, Costas e Lado; o espelho do Provador reflete as costas só quando há foto delas; Enquadramento de marcar (sem
+calçado ligado, os pés ficam fora do quadro); **Input de Cenário** e **Input de Prompt**; o inglês do produto perde só a
+palavra de público; e cada geração grava o tempo, com estimativa no bloco. **Provado:** 79 de 79, telas 13 de 13, 9
+estragos de propósito acusados, as provas antigas no lugar, lint, tipos e build verdes, e conferido no Chrome com o banco
+igual antes e depois
+(`scratchpad\evidencias\estilos-e5b\`). **O que isso não prova:** se o modelo obedece — só a próxima imagem do dono diz.
+**Aberto, da E5** (o
+primeiro vídeo, aprovado pelo dono; 394 ⚡, saldo 2.701): conferir o vídeo por id no painel da fal e publicá-lo como
+primeiro exemplo da biblioteca. **Próximo gesto:** o plano das várias imagens no vídeo, abaixo. **O dono não quer gastar Sparks agora.**
 
 *Antes, no mesmo dia —* **🖼️ As imagens do canvas demoravam a aparecer: causa achada e
 conserto publicado, 0 ⚡** ([`plano-egress.md`](plano-egress.md) §6). Pedido do dono, antes da E5. **A causa, no log de
@@ -22,51 +27,10 @@ Paulo. **Provado sem rede:** 13 de 13, 6 de 6 estragos acusados; tipos, lint e b
 imagens começam a vir em 1,8 s, 0 quebradas, 0 erros (as 6 da Máquina seguem na fila). **Medido em
 produção, na entrada seguinte do dono: de 30 s para 4 s.**
 
-*Antes, no mesmo dia —* **📚 A biblioteca de estilos (E4), publicada (`9f10243`), 0 ⚡**
-([`plano-estilos-video.md`](plano-estilos-video.md) §9, «O desenho da E4» e «O que a E4 fez»). **O que existe agora:**
-uma grade com os 11 estilos da casa e os salvos, aberta por «Ver a biblioteca» (sob o seletor de Estilo dos dois
-blocos) e pela «Biblioteca de estilos» do menu; **«Usar»** marca o estilo no bloco, ou põe o fluxo pronto (Produto →
-Gerar Imagem ligados, Gerar Vídeo esperando o Resultado, que se liga sozinho quando nasce); **«Salvar como estilo»**
-no Resultado de vídeo — inclusive os vídeos de antes dos estilos —; **«Publicar para todos»** só para a conta dona, e
-o último publicado de cada estilo vira o exemplo do cartão da casa. **No banco:** a migration `20261215162523` **em
-produção** (22 → 23 tabelas, o balde privado `style-library`, 6 políticas, a função `set_style_published`;
-gerações 720, lançamentos 116, ledger = carteiras = 3.095, iguais antes e depois); os tipos regerados. **Provado sem
-rede:** o banco 28 de 28, salvar-ler-publicar-apagar 24 de 24 (com o RLS de verdade), o canvas 15 de 15, 5 estragos
-de propósito acusados, as provas antigas verdes e a varredura de órfãos aceitando as colunas novas
-(`scratchpad\evidencias\estilos-e4\`). **Conferido no Chrome** (perfil «Jorge Alves - DevIA», porta 5599, sem
-clicar em Gerar): os 11 cartões, o fluxo pronto, o «Usar» num bloco, um filme salvo, publicado — o exemplo tocando no
-cartão Provador — e apagado; 0 erros no console; no fim, 0 estilos e 0 arquivos no balde novo, o fluxo de teste
-apagado. **Publicada no mesmo dia** (a Vercel concluiu; o site publicado não foi aberto). **Próximo gesto:** **a E5 —
-o primeiro vídeo para valer, do dono** (pior caso escrito antes do clique, e o túnel do webhook no comando), que,
-publicado, vira o primeiro exemplo da biblioteca.
-
-*Antes, no mesmo dia —* **🎬 O Diretor (E3) e o conserto do fio** — **publicados** (`6f15ee2`) ([`plano-estilos-video.md`](plano-estilos-video.md) §9, «O que a E3 fez»). **O que existe agora:** no Gerar
-Vídeo com estilo, um modelo de texto (o Gemini 3.7 Flash do catálogo) olha a imagem de partida e o texto do produto e
-**escreve os gestos para aquela peça**, com até 3 detalhes que viram trava; **nunca portão** — falhou, demorou ou não
-passou na conferência (fala, rosto num estilo sem rosto, corte, cor que o produto não tem), vai a linha da casa, com o
-motivo gravado; **uma submissão, o mesmo preço, nenhum lançamento**. E **ligar uma imagem nova num Gerar Vídeo tira o
-fio da anterior** (o item 16 de antes). **Provado sem rede:** o Diretor 52 de 52, com 5 estragos de propósito, todos
-acusados; o fio 6 de 6, vermelho→verde contra o store de ontem; as provas antigas verdes (E0 30, E2 43, A3 37, F2 23,
-telas 20 e 20, o teto do lote) — a da E1 dá 20 de 21, e o vermelho é o esperado: **as 34 idas ao Diretor**, uma por
-clique com estilo (`scratchpad\evidencias\estilos-e3\`). **Medido com o modelo de verdade:** 30 chamadas, **R$ 0,14
-conhecidos** (até ~R$ 0,17 a mais nas cortadas), conta do Google; **com o teto final, 9 de 12 passaram**, mediana 15,5
-s, ~1 ¢ cada; os gestos citam a peça de verdade («levanta pelos ombros e pelas mangas bufantes», «bate nas marcas de
-medida do copo»). **O achado:** o modelo leva 10 a 21 s, e o teto virou o relógio do clique, até 30 s — **o clique de
-vídeo com estilo espera ~15 s a mais**. **A Voz segue parada na V0.**
-
-*Antes, no mesmo dia —* **🎭 O Estilo funciona nos dois blocos: E0, E1 e E2 prontas, 0 ⚡** — **publicado** (`568a51d`)
-([`plano-estilos-video.md`](plano-estilos-video.md) §9). Plano aprovado pelo dono no mesmo dia («Sim, aprovo»). **O
-que existe agora:** no Gerar Imagem, escolhe-se um de **11 estilos**, liga-se o produto e gera-se **sem digitar
-nada**; os ajustes são de marcar e nascem em «O motor escolhe»; o estilo **viaja no fio** para o Gerar Vídeo, onde
-vira movimento com linha do tempo e travas. O pedido não aparece para quem usa — o «Ver prompt» só abre na conta
-dona. **Provado sem rede:** o catálogo 30 de 30, o vídeo 21 de 21, a imagem 43 de 43 (com 4 estragos de propósito,
-todos acusados) e os blocos desenhados 20 de 20; **sem estilo, o pedido é o de antes, byte a byte**; preço, portão,
-cobrança e motorista não mudaram (`scratchpad\evidencias\estilos-e0\`, `estilos-e1\`, `estilos-e2\`). **O que
-isso NÃO prova:** que a imagem e o vídeo saem bons — nenhuma receita gerou nada de verdade ainda; é a E5, o primeiro
-vídeo para valer, do dono. **Conferido no Chrome no mesmo dia**
-(perfil «Jorge Alves - DevIA», porta 5599, sem clicar em Gerar): o estilo, os ajustes, os avisos, o fio, a lista
-«Personagem» e a recarga, 0 erros no console; banco igual antes e depois (720 gerações, 116 lançamentos, 3.095 ⚡).
-**O clipe pago de teste, com som, não é mais o próximo gesto** — ele não quer pagar clipe de teste.
+*Antes, no mesmo dia —* **os estilos, E0 a E4, publicados** (`568a51d`, `6f15ee2`, `9f10243`): os 11 estilos nos dois
+blocos, o Diretor, que escreve o movimento a partir do produto (o clique espera ~15 s a mais), e a biblioteca com «Usar»,
+«Salvar como estilo» e «Publicar para todos». O que cada fase fez e provou está no
+[`plano-estilos-video.md`](plano-estilos-video.md) §9. **A Voz segue parada na V0.**
 
 *Antes, na mesma noite —* **🎬 O catálogo de vídeo completo e a barra de configuração do Gerar Vídeo**
 ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10). Pedido direto do dono: **a sincronia labial é a do

@@ -123,6 +123,15 @@ O card diz **o que o produto é**, em palavras — porque *nome não é foto*: s
 
 **Provado ao vivo em 23/11/2026** (a metade do dono, 16 ⚡): 3 leituras pelo Gemini 3.7 Flash e 1 releitura pelo Haiku com a Descrição apagada — «2 preenchidos» ×3 e «1 preenchido · 1 preservado», um débito de 4 ⚡ por leitura, e o aviso acendendo só onde havia termo («Feminino» / «feminino»). → [`decisoes.md`](decisoes.md), 23/11/2026.
 
+### Os lados do Produto, o Input de Cenário e o Input de Prompt *(15/12/2026, E5b dos estilos)*
+
+- **Produto com três lugares opcionais: Frente, Costas e Lado**, e «Outras fotos», até 5 no total. Vale para qualquer produto. A frente vai primeiro (é a que a leitura lê), as costas e o lado por último, e o pedido diz que foto mostra que lado. Card antigo, sem lado marcado, gera o mesmo pedido de antes.
+- **Cada peça é um card.** Blusa, saia e calçado são três Inputs de Produto no mesmo bloco, dentro do teto de referências do modelo.
+- **Input de Cenário:** uma foto do lugar, ligável a vários blocos e à Máquina. Copia o lugar, nunca pessoas ou produtos da foto.
+- **Input de Prompt:** um texto, ligável ao Gerar Imagem e ao Gerar Vídeo; a Máquina e o Resultado recusam o fio. O texto do bloco vem primeiro, o do card depois, e o bloco mostra o que chegou. O teto é um só, para a soma dos dois; a menção `@` escrita no card vale como a do bloco.
+- **O inglês da leitura perde só as palavras de público.** Antes, uma palavra de público descartava o texto inteiro. Se não sobrar frase inteira, ou se a própria pessoa manteve o público no português, o campo é traduzido.
+- **O tempo de cada geração** fica gravado em `generations.params.tempo`, e os dois blocos mostram a estimativa: a mediana das últimas 15 do mesmo modelo, com a mesma duração e qualidade. Sem histórico, nada é dito. É controle, não regra.
+
 ## 3.2 A Máquina de Storyboard (anatomia) *(02/09/2026, Frente Storyboard Ciclo 3)*
 
 **Normativa, como a §3.** A Máquina é **maestro, não motor**: ela não tem rota própria,
@@ -200,6 +209,8 @@ Um **Estilo** (POV, Sem rosto, Provador…) é uma receita pronta. A pessoa esco
 - **O Diretor** *(E3)*: no Gerar Vídeo com estilo, um modelo de texto olha a imagem de partida e escreve os gestos para aquele produto, e os detalhes que viram trava. **Ajudante, nunca portão** — falhou, demorou ou não passou na conferência, vai a linha da casa; o clique espera até 30 s por ele. Nada na tela muda.
 - **Um fio de imagem só no Gerar Vídeo:** ligar uma imagem nova tira o fio da anterior.
 - **A biblioteca** *(E4)*: «Ver a biblioteca», sob o seletor de Estilo, abre a grade e o «Usar» marca o estilo naquele bloco (o texto a mais entra só no campo vazio). Pelo menu, o «Usar» põe Produto → Gerar Imagem ligados e o Gerar Vídeo esperando o Resultado (`awaitsResultOf`); quando o Resultado nasce, liga-se sozinho. «Salvar como estilo» fica no Resultado de vídeo.
+- **Enquadramento e Espelho, só no Provador** *(E5b)*. O motor escolhe corpo inteiro quando há um calçado ligado; sem ele, a roupa inteira com os pés fora do quadro. A pessoa pode marcar outro; corpo inteiro sem calçado avisa e pede um calçado simples. **O espelho só reflete as costas com a foto das costas ligada.**
+- **O vídeo não vira de costas** se a imagem de partida não as mostra, porque é só ela que o modelo recebe. O que a pessoa escrever vale mais.
 - **Sem estilo, o bloco e o pedido são os de antes.**
 
 ## 4. O seletor de referências (a Galeria)

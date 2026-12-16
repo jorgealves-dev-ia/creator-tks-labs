@@ -1,3 +1,4 @@
+import type { ProductSide } from "@/lib/canvas/product-sides";
 import type { ReferenceKind, ReferenceOrigin } from "@/lib/generation/references";
 import type { ImageStyleChoice } from "@/lib/styles/menu";
 
@@ -59,8 +60,10 @@ export type CanvasReferencePayload = {
    * and a card has no row.
    */
   groupLabel?: string;
-  /** Which specialised input handed it over: "pose", "folha", or nothing. */
+  /** Which specialised input handed it over: "pose", "folha", "cenario", or nothing. */
   papel?: string | null;
+  /** Which side of a product this photo shows, when the card says so. */
+  lado?: ProductSide | null;
   /** Which card handed it over. "input-product" makes `instrucao` a Descrição (F2). */
   inputType?: string | null;
   /** The reading that wrote a product card's Descrição — named, never its text (F2). */

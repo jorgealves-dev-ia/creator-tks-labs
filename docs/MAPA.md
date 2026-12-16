@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-15** · 64 peças · 98 ligações · 4 jornadas.
+**Atualizado em 2026-12-15** · 66 peças · 104 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -12,7 +12,7 @@
 
 | camada | o que mostra | peças |
 |---|---|---|
-| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 24 |
+| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 26 |
 | **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 37 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 25 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 9 |
@@ -175,7 +175,7 @@
 
 **Como usar.** Passar o ponteiro no trilho e arrastar ou clicar no tipo.
 
-**Ligações:** ← **Fluxos (abas)** (no canvas) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card)
+**Ligações:** ← **Fluxos (abas)** (no canvas) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card) · → **Input de Cenário** (cria o card) · → **Input de Prompt** (cria o card)
 
 **Código:** `src/components/canvas/node-sidebar.tsx` · `src/lib/canvas/drag.ts`
 
@@ -203,7 +203,7 @@
 <a id="input-produto"></a>
 ### Input de Produto — ✅ feito
 
-*Nome, até 5 fotos e a descrição* · camadas: Uso · frente: [`docs/plano-produto-diz.md`](plano-produto-diz.md)
+*Nome, até 5 fotos (frente, costas, lado) e a descrição* · camadas: Uso · frente: [`docs/plano-produto-diz.md`](plano-produto-diz.md)
 
 **O que é.** O produto como uma unidade: as fotos entram juntas no gerador, e a descrição vira palavra no prompt.
 
@@ -253,6 +253,40 @@
 **Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (pose ou ângulo)
 
 **Código:** `src/components/nodes/input-pose-node.tsx`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3.1 Os nodes de Input
+
+<a id="input-cenario"></a>
+### Input de Cenário — ✅ feito
+
+*A foto do lugar* · camadas: Uso · frente: [`docs/plano-estilos-video.md`](plano-estilos-video.md)
+
+**O que é.** Card que entrega uma foto do lugar: o motor copia o lugar, nunca as pessoas nem os produtos da foto.
+
+**Como usar.** Criar pela prateleira, pôr a foto e ligar a quantos geradores quiser, ou à Máquina.
+
+- Com ele ligado, o cenário do Estilo se cala e o motor não põe espelho sozinho.
+
+**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (o lugar) · → **Máquina** (o lugar)
+
+**Código:** `src/components/nodes/input-scene-node.tsx`
+
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3.1 Os nodes de Input
+
+<a id="input-prompt"></a>
+### Input de Prompt — ✅ feito
+
+*Um texto que serve a vários blocos* · camadas: Uso · frente: [`docs/plano-estilos-video.md`](plano-estilos-video.md)
+
+**O que é.** Card de texto que se soma ao que está escrito no bloco. O fio é vivo: editar o card muda todos os blocos ligados.
+
+**Como usar.** Criar pela prateleira, escrever e ligar ao Gerar Imagem ou ao Gerar Vídeo.
+
+- Não liga na Máquina nem no Resultado. O texto do bloco vem primeiro, o do card depois.
+
+**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (o texto) · → **Gerar Vídeo** (o texto)
+
+**Código:** `src/components/nodes/input-prompt-node.tsx` · `src/components/nodes/wired-prompt-note.tsx` · `src/lib/canvas/prompt-cards.ts`
 
 **Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3.1 Os nodes de Input
 
@@ -346,7 +380,7 @@
 - A anatomia é normativa (invariante 12).
 - Imagem cabe no request (exceção N5); vídeo nunca.
 
-**Ligações:** ← **Input de Imagem** (referência pelo fio) · ← **Input de Produto** (fotos + descrição) · ← **Input de Pose/Ângulo** (pose ou ângulo) · ← **Input de Character Sheet** (a folha) · ← **Personagem (@)** (@ — versão congelada) · ← **Formatos por canal** (o formato) · ← **Estilos de vídeo** (o quadro de partida) · ← **Carrossel 📌** (a sequência) · ← **Modo Rápido** (o mesmo núcleo) · → **Resultado** (a imagem) · → **Compilador de prompt** (prompt em português)
+**Ligações:** ← **Input de Imagem** (referência pelo fio) · ← **Input de Produto** (fotos + descrição) · ← **Input de Pose/Ângulo** (pose ou ângulo) · ← **Input de Character Sheet** (a folha) · ← **Input de Cenário** (o lugar) · ← **Input de Prompt** (o texto) · ← **Personagem (@)** (@ — versão congelada) · ← **Formatos por canal** (o formato) · ← **Estilos de vídeo** (o quadro de partida) · ← **Carrossel 📌** (a sequência) · ← **Modo Rápido** (o mesmo núcleo) · → **Resultado** (a imagem) · → **Compilador de prompt** (prompt em português)
 
 **Código:** `src/components/nodes/generator-node.tsx` · `src/components/nodes/prompt-field.tsx` · `src/components/nodes/reference-strip.tsx` · `src/components/nodes/reference-picker.tsx` · `src/components/nodes/use-image-catalog.ts` · `src/lib/generation/canvas-generate.ts` · `src/lib/generation/canvas-contract.ts` · `src/lib/generation/references.ts` · `src/app/api/generations/canvas/route.ts`
 
@@ -388,7 +422,7 @@
 - A mesma configuração na Máquina (A1)
 - «Voz e fala»: a voz escolhida no bloco (V3)
 
-**Ligações:** ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Estilos de vídeo** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
+**Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Estilos de vídeo** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
 
 **Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
 
@@ -483,7 +517,7 @@
 - Escolher o modelo de vídeo na Máquina (A1)
 - A pergunta 0.3 — a aba escondida
 
-**Ligações:** ← **Roteiro** (as cenas) · ← **Input de Produto** (o slot do produto) · → **Filme montado** (os clipes) · → **Motorista de lote** (o lote fechado)
+**Ligações:** ← **Input de Cenário** (o lugar) · ← **Roteiro** (as cenas) · ← **Input de Produto** (o slot do produto) · → **Filme montado** (os clipes) · → **Motorista de lote** (o lote fechado)
 
 **Código:** `src/components/nodes/machine-node.tsx` · `src/lib/storyboard/machine-actions.ts` · `src/lib/storyboard/machine-state.ts` · `src/lib/storyboard/machine-produto.ts` · `src/lib/storyboard/scene-prompt.ts`
 

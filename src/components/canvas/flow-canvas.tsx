@@ -24,6 +24,8 @@ import { VideoGeneratorNode } from "@/components/nodes/video-generator-node";
 import { InputImageNode } from "@/components/nodes/input-image-node";
 import { InputProductNode } from "@/components/nodes/input-product-node";
 import { InputPoseNode } from "@/components/nodes/input-pose-node";
+import { InputPromptNode } from "@/components/nodes/input-prompt-node";
+import { InputSceneNode } from "@/components/nodes/input-scene-node";
 import { InputSheetNode } from "@/components/nodes/input-sheet-node";
 import { LegacyProductNode } from "@/components/nodes/legacy-product-node";
 import { ResultNode } from "@/components/nodes/result-node";
@@ -42,6 +44,7 @@ import {
   mentionedCharacter,
   sheetAnchorSlots,
 } from "@/lib/generation/capacity";
+import { joinPrompt, wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { useGenerationFeed } from "@/lib/generation/generation-feed";
 import { t } from "@/lib/i18n/pt-BR";
 
@@ -60,6 +63,8 @@ const nodeTypes: NodeTypes = {
   "input-image": InputImageNode,
   "input-product": InputProductNode,
   "input-pose": InputPoseNode,
+  "input-scene": InputSceneNode,
+  "input-prompt": InputPromptNode,
   "input-sheet": InputSheetNode,
 };
 
@@ -382,7 +387,11 @@ function personagemDoBloco(
   if (bloco.type !== "machine") {
     const prompt = typeof bloco.data.prompt === "string" ? bloco.data.prompt : "";
 
-    return mentionedCharacter(prompt, characters);
+    // Um `@` escrito num Input de Prompt ligado reserva a vaga do mesmo jeito.
+    return mentionedCharacter(
+      joinPrompt(wiredPrompt(nodes, edges, bloco.id), prompt),
+      characters,
+    );
   }
 
   const roteiroId = findGoverningBoard(edges, bloco.id);

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-15.2",
+  "version": "2026-12-15.3",
   "finishes": {
     "ugc": {
       "image": "Casual creator look, as if a friend had taken it with a recent phone: natural light, an ordinary real place, nothing staged, still sharp and realistic",
@@ -74,6 +74,31 @@
     "single": "This is one single photograph of one moment — not a grid, not a collage, not a before-and-after",
     "clean": "No added text, captions, stickers, watermarks or app interface anywhere in the picture"
   },
+  "frames": {
+    "corpo_inteiro": {
+      "framing": "Full-body framing from head to shoes, with a little space above the head and below the feet",
+      "lock": "The whole body is in frame, with no cropping of head, hands or feet"
+    },
+    "ate_a_barra": {
+      "framing": "Framed from the top of the head to just below the hem of the outfit: around the knees for a short piece, at the ankles for a long one, with a little space above the head",
+      "lock": "Every piece of the outfit is whole inside the frame, hem included, and the feet stay out of the frame"
+    },
+    "joelho": {
+      "framing": "Framed from the knees up, with a little space above the head",
+      "lock": "The frame ends at the knees: the lower legs and the feet stay out of it"
+    },
+    "cintura": {
+      "framing": "Framed from the waist up, with a little space above the head",
+      "lock": "The frame ends just below the waist: the legs stay out of it"
+    }
+  },
+  "plainFootwear": "the footwear is plain, neutral and discreet, with no brand",
+  "mirror": {
+    "present": "a tall, plain standing mirror is behind the person, slightly to one side",
+    "reflection": "The mirror reflects the person from behind: the back of the outfit in the reflection is exactly the back shown in reference {refs}, and the reflection agrees with the pose, the body and the light, with no camera and no other person in it",
+    "absent": "the walls are plain, matte and bare, with no mirror"
+  },
+  "productOnly": "From reference {refs}, take only the product itself: do not copy the cropping, the background, the pose or any person in those photos",
   "hiddenFaceAnchor": "Reference image 1 is the character reference sheet of this exact person: match the body proportions, skin tone and hair to it precisely, for the parts of the person that are in frame",
   "videoLocks": {
     "product": "The product stays identical to the first frame in every second: same shape, colors, pattern, materials, print and details, with no detail added, removed or displaced",
@@ -82,7 +107,9 @@
     "take": "One single continuous take: no cuts, no transitions, no captions, no added text, no watermark",
     "silentFace": "Nobody speaks: the mouth stays closed and relaxed, with no lip movement",
     "silentNoFace": "Nobody speaks",
-    "sound": "Sound: only the natural sounds of the scene — no voice, no narration, no music"
+    "sound": "Sound: only the natural sounds of the scene — no voice, no narration, no music",
+    "noBack": "the person never turns their back to the camera",
+    "mirror": "The mirror reflection follows the person's movement exactly and keeps showing the same back of the outfit as in the first frame"
   },
   "styles": {
     "pov": {
@@ -120,6 +147,7 @@
         "cameraLock": "The framing never rises above the shoulders",
         "movement": "delicados",
         "faceLock": "The face stays out of frame from start to end",
+        "guardsBack": true,
         "beats": [
           { "text": "the person shifts their weight softly from one leg to the other, and the piece moves with the body", "rank": 1 },
           { "text": "one hand glides along the waist, following the fit", "rank": 4 },
@@ -156,21 +184,22 @@
     },
     "provador": {
       "image": {
-        "framing": "Full-body framing from head to shoes, the person standing in a relaxed posture, with a little space above the head and below the feet",
+        "framing": "A try-on picture: the person stands in a relaxed posture, facing the camera, showing how the outfit fits",
         "scenario": "a bright, simple fitting room with neutral walls and soft, even light",
         "productUse": "worn",
-        "lock": "The whole body is in frame, with no cropping of head, hands or feet, and the clothes are fully visible with nothing covering them"
+        "lock": "Nothing covers the clothes"
       },
       "video": {
-        "opening": "a try-on clip in full body, where the person shows how the outfit fits",
-        "cameraLock": "The whole body stays in frame",
+        "opening": "a try-on clip, where the person shows how the outfit fits",
+        "cameraLock": "The clip starts from the framing of the first frame, and the outfit never leaves the frame",
         "movement": "elegantes",
         "faceLock": null,
+        "guardsBack": true,
         "beats": [
           { "text": "the person looks down at the outfit and adjusts it lightly", "rank": 1 },
           { "text": "one hand glides along the waist, following the fit", "rank": 4 },
           { "text": "a slow turn to one side shows the fit in profile", "rank": 2 },
-          { "text": "the turn continues and shows the back", "rank": 6 },
+          { "text": "the turn continues and shows the back", "rank": 6, "back": true },
           { "text": "the person returns to the front with a small step, and the fabric follows", "rank": 5 },
           { "text": "the fingers touch the most distinctive detail of the piece", "rank": 7 },
           { "text": "the person faces the camera again and settles in a relaxed pose with a light smile", "rank": 3 }
@@ -340,9 +369,11 @@
     }
   },
   "director": {
-    "system": "You are the movement director of a short image-to-video clip that sells a product.\nYou see the first frame of the clip. Write what happens in it, gesture by gesture, so the clip shows off THIS product.\nThe clip: {opening}. It lasts {seconds} seconds.\nCamera: {camera}.\n{movement}.\nThe house timeline below is the pattern — the rhythm, the framing, the kind of gesture. Keep its spirit and make every gesture specific to the product in the image:\n{houseTimeline}\nRules:\n1. Write exactly {count} gestures, in the order they happen, each about {beat} seconds long. One gesture is one short clause in the present tense, 6 to 25 words, in English.\n2. Every gesture touches, moves or shows a part of the product you can SEE in the image — the sleeve, the strap, the cap, the buckle — named by what it looks like. Never invent a feature, a color or a material that is not visible.\n3. Start from the exact pose and place of the first frame. Only movements a real body can make in a few seconds. No new objects, no other people, no change of clothes, no cuts.\n4. Nobody speaks, and nothing is written on screen.\n{faceRule}\n5. List up to 3 small details of the product that the clip must keep intact (for example: the gold buckle on the left strap). An empty list when nothing small stands out.\nAnswer only with the JSON object.",
+    "system": "You are the movement director of a short image-to-video clip that sells a product.\nYou see the first frame of the clip. Write what happens in it, gesture by gesture, so the clip shows off THIS product.\nThe clip: {opening}. It lasts {seconds} seconds.\nCamera: {camera}.\n{movement}.\nThe house timeline below is the pattern — the rhythm, the framing, the kind of gesture. Keep its spirit and make every gesture specific to the product in the image:\n{houseTimeline}\nRules:\n1. Write exactly {count} gestures, in the order they happen, each about {beat} seconds long. One gesture is one short clause in the present tense, 6 to 25 words, in English.\n2. Every gesture touches, moves or shows a part of the product you can SEE in the image — the sleeve, the strap, the cap, the buckle — named by what it looks like. Never invent a feature, a color or a material that is not visible.\n3. Start from the exact pose and place of the first frame. Only movements a real body can make in a few seconds. No new objects, no other people, no change of clothes, no cuts.\n4. Nobody speaks, and nothing is written on screen.\n{faceRule}\n{backRule}\n5. List up to 3 small details of the product that the clip must keep intact (for example: the gold buckle on the left strap). An empty list when nothing small stands out.\nAnswer only with the JSON object.",
     "faceRule": "The face is never in frame: never mention the face, eyes, mouth, lips, smile, head or looking at the camera.",
     "faceShownRule": "The face may be in frame, but the gestures are about the product, not about expressions.",
+    "backRule": "The back of the product was not photographed: never turn the person or the product around to show it, unless the extra direction asks for it.",
+    "backShownRule": "The back of the outfit is already visible in the mirror of the first frame: a gesture may turn to show it, exactly as it is reflected there.",
     "user": "The product, as described by the person who uploaded it: {product}\nExtra direction from the person, to be respected: {extra}\nWrite the {count} gestures and the details.",
     "noProduct": "not described — read it from the image",
     "noExtra": "none",

@@ -14,6 +14,8 @@
  * cannot drift apart.
  */
 
+import type { ProductSide } from "@/lib/canvas/product-sides";
+
 export type ReferenceKind =
   | "produto"
   | "roupa"
@@ -175,7 +177,7 @@ export function referenceFidelity(
  * Null for everything else, which is most things: an image, a product photo and
  * a wired Resultado all say what they are with the chip alone.
  */
-export type ReferenceRole = "pose" | "folha";
+export type ReferenceRole = "pose" | "folha" | "cenario";
 
 /**
  * The clause each role adds, on top of the chip's subject and fidelity.
@@ -193,6 +195,10 @@ export type ReferenceRole = "pose" | "folha";
  * order to combine them instead of averaging two strangers. It is written to be
  * true both when a mention brought its own sheet and when this card is the only
  * identity in the call.
+ *
+ * **cenario** (E5b) — the Input de Cenário. The chip already says to keep the
+ * place; what it does not say is what to leave behind. A photo of a shop has
+ * people and products in it, and none of them was asked for.
  */
 export const REFERENCE_ROLES: Record<ReferenceRole, string> = {
   pose:
@@ -203,16 +209,52 @@ export const REFERENCE_ROLES: Record<ReferenceRole, string> = {
     "Reference {n} is a character reference sheet: match the face, hair, body " +
     "proportions and skin tone to it precisely. Where more than one identity " +
     "reference is given, they are the same person",
+  cenario:
+    "Use reference {n} for the place only: do not copy any person, product, " +
+    "clothing or text that appears in it",
 };
+
+const ROLE_KEYS: ReadonlySet<string> = new Set(Object.keys(REFERENCE_ROLES));
+
+function isRole(papel: string | null): papel is ReferenceRole {
+  return papel !== null && ROLE_KEYS.has(papel);
+}
 
 /** The role's clause, positioned — or null when the reference has no role. */
 export function referenceRoleClause(
   papel: string | null,
   positions: readonly number[],
 ): string | null {
-  const clause = papel === "pose" || papel === "folha" ? REFERENCE_ROLES[papel] : null;
+  const clause = isRole(papel) ? REFERENCE_ROLES[papel] : null;
 
   return clause ? atPositions(clause, positions) : null;
+}
+
+const SIDE_WORDS: Record<ProductSide, string> = {
+  frente: "front",
+  costas: "back",
+  lado: "side",
+};
+
+/**
+ * Which photo shows which side of the product (E5b) — null when nobody marked
+ * any, which is every card made before 15/12/2026.
+ *
+ * Without it, «photographed from different angles» leaves the model to guess
+ * which picture is the back, and a back guessed wrong is worn on the front.
+ */
+export function referenceSides(
+  photos: readonly { position: number; lado: ProductSide | null }[],
+): string | null {
+  const parts = photos.flatMap((photo) =>
+    photo.lado ? [`reference image ${photo.position} shows its ${SIDE_WORDS[photo.lado]}`] : [],
+  );
+
+  if (parts.length === 0) return null;
+
+  const last = parts[parts.length - 1];
+
+  return `Of this product, ${parts.length === 1 ? last : `${parts.slice(0, -1).join(", ")} and ${last}`}`;
 }
 
 /**

@@ -59,7 +59,8 @@ export function UnlinkCharacter({
   const cards = nodes.filter((node) => node.data.entityId === entityId).length;
 
   const mentions = nodes.filter((node) => {
-    const prompt = node.data.prompt;
+    // Um Input de Prompt guarda as palavras em `text`; os blocos, em `prompt`.
+    const prompt = node.type === "input-prompt" ? node.data.text : node.data.prompt;
 
     if (typeof prompt !== "string") return false;
 

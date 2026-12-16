@@ -91,6 +91,7 @@ export type DirectorFallback =
   | "rosto"
   | "corte"
   | "atributo"
+  | "costas"
   | "sem_saldo"
   | "sem_tempo";
 
@@ -122,6 +123,8 @@ export type DirectorRequestInput = {
   productEn: string | null;
   /** «Dizer algo a mais», already in English. */
   extraEn: string;
+  /** The back of the outfit can be seen in the first frame (E5b). */
+  backVisible?: boolean;
 };
 
 export type DirectorRequest = {
@@ -138,7 +141,7 @@ export function buildDirectorRequest(
   const { choice, durationSeconds } = input;
   const menu = STYLE_MENU[choice.key];
   const recipe = catalogue.styles[choice.key].video;
-  const house = houseTimeline(choice, durationSeconds, catalogue);
+  const house = houseTimeline(choice, durationSeconds, catalogue, input.backVisible === true);
   const count = house.length;
   const director = catalogue.director;
   const camera = catalogue.cameras[choice.camera ?? menu.cameras[0]];
@@ -154,6 +157,7 @@ export function buildDirectorRequest(
     count: String(count),
     beat: String(beat),
     faceRule: menu.showsFace ? director.faceShownRule : director.faceRule,
+    backRule: input.backVisible === true ? director.backShownRule : director.backRule,
   });
 
   const product = clean(input.productEn ?? "").slice(0, PRODUCT_TEXT_LIMIT);
@@ -226,6 +230,13 @@ const FACE =
 const CUT = /\b(cuts? (?:to|away)|jump cut|transition\w*|new scene|scene changes?|fade\w* (?:in|out|to))\b/i;
 
 /**
+ * A gesture that would show a back nobody photographed (E5b). «Turns back to the
+ * front» is not one, and neither is a hand going «back» to the waist.
+ */
+const BACK =
+  /\b(?:(?:show\w*|reveal\w*|display\w*|present\w*|see\w*) (?:off )?(?:the|its|their|her|his) back(?! to\b)|back (?:view|side|panel|of the (?:product|piece|outfit|dress|garment|body))|from behind|full (?:turn|spin|rotation)|(?:turns?|turning|spins?|spinning|rotat\w*|twirl\w*) (?:all the way |completely |fully )?around|360|(?:her|his|their|the) back (?:to|toward|towards|facing) the camera)\b/i;
+
+/**
  * The colours a sentence can name. «Never invent an attribute» cannot be fully
  * checked without seeing the image — that is the model's job — but one kind of
  * invention can: when the product's own text names its colours, a GESTURE that
@@ -252,7 +263,7 @@ export type CheckedAnswer =
 
 export function checkDirectorAnswer(
   raw: string,
-  rules: { count: number; showsFace: boolean; productEn: string | null },
+  rules: { count: number; showsFace: boolean; productEn: string | null; allowBack?: boolean },
 ): CheckedAnswer {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
@@ -299,6 +310,12 @@ export function checkDirectorAnswer(
 
       if (face) return { ok: false, motivo: "rosto", detalhe: face[0] };
     }
+  }
+
+  if (rules.allowBack === false) {
+    const back = gestos.map((gesture) => gesture.match(BACK)).find((found) => found !== null);
+
+    if (back) return { ok: false, motivo: "costas", detalhe: back[0] };
   }
 
   const known = coloursIn(rules.productEn ?? "");
@@ -393,6 +410,8 @@ export async function runDirector(input: RunDirectorInput): Promise<DirectorOutc
       count: request.count,
       showsFace: STYLE_MENU[input.choice.key].showsFace,
       productEn: input.productEn,
+      // What the person wrote may ask for the turn, and then it is theirs to ask.
+      allowBack: input.backVisible === true || input.extraEn.trim() !== "",
     });
 
     if (!checked.ok) {

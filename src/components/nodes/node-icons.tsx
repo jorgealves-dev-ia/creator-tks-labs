@@ -19,6 +19,8 @@ export type NodeKind =
   | "input-image"
   | "input-product"
   | "input-pose"
+  | "input-scene"
+  | "input-prompt"
   | "input-sheet";
 
 export function NodeIcon({ kind, className }: { kind: NodeKind; className?: string }) {
@@ -136,6 +138,23 @@ const PATHS: Record<NodeKind, React.ReactNode> = {
     <>
       <path d="M2 5.4h2.6l1-1.6h4.8l1 1.6H14v7.2H2V5.4z" {...STROKE} />
       <circle cx="8" cy="9" r="2.3" {...STROKE} />
+    </>
+  ),
+
+  // A horizon with its sun: the place, and nobody in it.
+  "input-scene": (
+    <>
+      <rect x="1.5" y="2.5" width="13" height="11" rx="2" {...STROKE} />
+      <path d="M2 11l3.6-3.6 2.6 2.6 2-2L14 11.6" {...STROKE} />
+      <circle cx="10.9" cy="5.7" r="1.1" {...STROKE} />
+    </>
+  ),
+
+  // Lines of text: the one input that hands over words.
+  "input-prompt": (
+    <>
+      <rect x="1.8" y="2.5" width="12.4" height="11" rx="1.6" {...STROKE} />
+      <path d="M4.6 5.9h6.8M4.6 8h6.8M4.6 10.1h4" {...STROKE} />
     </>
   ),
 

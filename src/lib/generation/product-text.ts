@@ -1,4 +1,4 @@
-import { findAudienceTerms } from "@/lib/product-reading/audience-terms";
+import { findAudienceTerms, removeAudienceTerm } from "@/lib/product-reading/audience-terms";
 import type { ProductTextOrigin } from "@/lib/prompt/canvas";
 
 /**
@@ -14,7 +14,14 @@ import type { ProductTextOrigin } from "@/lib/prompt/canvas";
  * reading wrote enters only when it is the faithful translation of a Portuguese
  * that is still, character for character, the one in the field — **and** the
  * warning's own function finds nothing in that English. Anything else, and the
- * route translates what is in the field. Nothing enters the prompt that did not
+ * route translates what is in the field.
+ *
+ * **Adjusted on 15/12/2026 (E5b), by the owner:** a reading's English is no longer
+ * thrown away whole for one word of audience. «A beige women's short romper» was
+ * refused for «women's», and the translation that took its place called the piece
+ * a sweatshirt. The word goes, the sentence stays — and it still only enters when
+ * the warning finds nothing left in it, and when the Portuguese has none either:
+ * a word the person kept in the field is theirs, and is translated. Nothing enters the prompt that did not
  * pass under the person's eye and under the warning.
  */
 
@@ -56,8 +63,9 @@ export function isProductCard(reference: Pick<HeardReferenceText, "inputType">):
  *
  * The three outcomes of a product card (resposta 9.2 and the 02/10 condition):
  *
- *   Descrição filled, identical to its reading, and the warning finds nothing in
- *   the reading's English               → the reading's English · `leitura`
+ *   Descrição filled, identical to its reading, and the reading's English is
+ *   clean, or is once the audience words leave it
+ *                                       → the reading's English · `leitura`
  *   Descrição filled, any other case    → translate the field     · `traducao`
  *   Descrição empty, Nome filled        → translate the Nome      · `nome`
  *   both empty                          → nothing: the directive of today
@@ -98,13 +106,13 @@ export function planReferenceTexts(
 
     if (descricao !== "") {
       const reading = reference.readingId ? readings.get(reference.readingId) : undefined;
-      const readingEn = reading?.en.trim() ?? "";
+      const readingEn =
+        reading && findAudienceTerms(descricao).length === 0 ? withoutAudience(reading.en) : "";
 
       if (
         reading &&
         reading.pt.trim() === descricao &&
-        readingEn !== "" &&
-        findAudienceTerms(readingEn).length === 0
+        readingEn !== ""
       ) {
         products.set(index, { pt: descricao, origem: "leitura", en: readingEn });
         return;
@@ -124,6 +132,41 @@ export function planReferenceTexts(
   });
 
   return { leaders, items, products };
+}
+
+/** Enough for any description; a text that needs more is not a description. */
+const MAX_AUDIENCE_REMOVALS = 40;
+
+/** What only exists to introduce the audience: "made for a", "designed for", "and". */
+const AUDIENCE_LEAD =
+  /(?:\b(?:(?:made|designed|cut|intended|suitable|perfect|ideal|worn)\s+)?(?:for|by)\s+(?:(?:a|an|the|young)\s+)?|\b(?:and|or)\s+|&\s*)$/i;
+
+/**
+ * The text with every audience word taken out, by the same function the card's
+ * one-click removal uses — plus the words that led to it, which would otherwise
+ * stay hanging ("a dress for, with ruffles"). Nothing, when something is still
+ * left to find or no word is left to send.
+ */
+function withoutAudience(english: string): string {
+  let text = english.trim();
+
+  for (let round = 0; round < MAX_AUDIENCE_REMOVALS; round += 1) {
+    const [term] = findAudienceTerms(text);
+
+    if (!term) return /\p{L}/u.test(text) ? text : "";
+
+    const lead = AUDIENCE_LEAD.exec(text.slice(0, term.start));
+    const shorter = removeAudienceTerm(text, {
+      start: lead ? lead.index : term.start,
+      end: term.end,
+    }).trim();
+
+    if (shorter === text) return "";
+
+    text = shorter;
+  }
+
+  return "";
 }
 
 /** The product block's words for one position, once the translations are back. */

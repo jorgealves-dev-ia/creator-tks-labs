@@ -23,7 +23,8 @@
 > Google foram para produção à parte (`8e4b456` e `19dc765`).
 >
 > **✅ F2 FECHADA em 10/12/2026** — o texto do card vira palavra no prompt: *«Product in reference image 2: …»*,
-> com o inglês da leitura só quando o português do card é idêntico **e** o aviso não acha nada nele. Provada sem
+> com o inglês da leitura só quando o português do card é idêntico **e** o aviso não acha nada nele *(mudou em
+> 15/12/2026: sai só a palavra de público e o resto do inglês entra — `decisoes.md`)*. Provada sem
 > rede (**23 de 23**) e na tela, 0 ⚡ — *O que a F2 fez*, no fim da seção F2.
 >
 > **✅ F3 FECHADA em 11/12/2026 — e com ela A FRENTE 1.** O card da blusa foi lido (4 ⚡) e gerou uma imagem num

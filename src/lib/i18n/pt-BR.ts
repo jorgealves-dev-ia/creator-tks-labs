@@ -922,7 +922,14 @@ export const t = {
       namePlaceholder: "Biquíni cortininha verde",
       photosLabel: "Fotos",
       photosOf: "de",
-      photosHint: "Frente, verso, detalhe, etiqueta — cada foto entra na geração.",
+      photosHint: "Tudo opcional. Com a foto de costas, o motor pode mostrar o verso sem inventar.",
+      /** Os três encaixes — um lado por foto, e nenhum é obrigatório (E5b). */
+      sides: { frente: "Frente", costas: "Costas", lado: "Lado" },
+      sideAdd: (lado: string) => `Escolher a foto: ${lado}`,
+      sideReplace: (lado: string) => `Trocar a foto: ${lado}`,
+      otherPhotos: "Outras fotos",
+      otherPhotoHint: "Dizer que lado esta foto mostra",
+      markAs: "Esta foto mostra:",
       addPhoto: "Adicionar foto",
       removePhoto: "Remover foto",
       removePhotoHint: "A foto sai do produto e continua na galeria.",
@@ -1069,6 +1076,27 @@ export const t = {
       outputHandle: "Liga a um bloco de geração",
       remove: "Tirar este input do canvas (a imagem fica na galeria)",
     },
+    scene: {
+      title: "Input de Cenário",
+      choose: "Escolher foto do lugar",
+      replace: "Trocar a foto",
+      loading: "Carregando…",
+      instructionPlaceholder: "o que aproveitar deste lugar (opcional)",
+      hint: "Só o lugar entra: pessoas e objetos da foto ficam de fora.",
+      emptyHint: "Escolha uma foto para poder conectar este input.",
+      outputHandle: "Liga a um bloco de geração",
+      remove: "Tirar este input do canvas (a foto fica na galeria)",
+    },
+    prompt: {
+      title: "Input de Prompt",
+      hint: "Ligue num Gerar Imagem ou num Gerar Vídeo. O texto entra junto com o que estiver escrito no bloco.",
+      outputHandle: "Liga a um Gerar Imagem ou a um Gerar Vídeo",
+      remove: "Tirar este input do canvas (o texto sai junto)",
+      /** No bloco que recebe: o texto que chegou pelo fio. */
+      fromCard: "Do Input de Prompt",
+      tooLong: (tem: number, cabe: number) =>
+        `O texto do bloco somado ao do Input de Prompt tem ${tem.toLocaleString("pt-BR")} letras, e cabem ${cabe.toLocaleString("pt-BR")}. Encurte um dos dois.`,
+    },
     sheet: {
       title: "Input de Character Sheet",
       choose: "Escolher folha",
@@ -1183,6 +1211,25 @@ export const t = {
     productMuted: "O produto está ligado, mas não vai entrar: as referências estão desligadas.",
     productUnmute: "Usar as referências",
     poseRules: "A foto do Input de Pose decide o enquadramento.",
+    /** Quanto do corpo aparece — escolha, nunca regra (decisão do dono, 15/12/2026). */
+    frame: "Enquadramento",
+    frameAuto: {
+      corpo_inteiro: "O motor escolhe (corpo inteiro)",
+      ate_a_barra: "O motor escolhe (a roupa inteira, sem os pés)",
+    },
+    plainFootwear:
+      "Os pés aparecem e não há calçado ligado: o motor pede um calçado simples. Para escolher qual, ligue um Input de Produto com ele.",
+    mirror: "Espelho",
+    mirrorAuto: (entra: boolean) =>
+      entra ? "O motor escolhe (com espelho)" : "O motor escolhe (sem espelho)",
+    mirrorNeedsBack: (peca: string) =>
+      peca
+        ? `Para um espelho mostrar as costas, ponha a foto de costas em «${peca}».`
+        : "Para um espelho mostrar as costas, ponha a foto de costas no Input de Produto.",
+    /** No vídeo: o modelo só recebe a imagem de partida. */
+    backInVideo: "As costas da roupa só aparecem se já estiverem na imagem de partida, no espelho.",
+    cameraAway: "Afastar mostra o que está fora da imagem — o modelo inventa essa parte.",
+    characterFromCard: "A personagem vem do Input de Prompt ligado.",
     scenarioFromCard: "O cenário é o da imagem ligada.",
     drawingPausesFinish: "O acabamento é de fotografia e não entra neste Visual.",
     emptyRequest: "Ligue um produto, escolha uma personagem ou escreva algo.",
@@ -2045,6 +2092,14 @@ export const t = {
       "Este campo ainda não é usado por nada: a voz chega numa fase futura. Escreva se quiser adiantar o texto.",
   },
   generation: {
+    /** Quanto costuma levar — medido nesta conta, só informação (E5b). */
+    timing: {
+      estimate: (costuma: string, ultima: string, medidas: number) =>
+        medidas === 1
+          ? `A última levou ${ultima}`
+          : `Costuma levar ~${costuma} · a última levou ${ultima}`,
+      took: (tempo: string) => `levou ${tempo}`,
+    },
     node: {
       title: "Gerar Imagem",
       sidebarHint: "Escreva a cena e gere a imagem",
@@ -2292,6 +2347,8 @@ export const t = {
       imageLong: "Input de Imagem",
       pose: "Pose/Ângulo",
       poseLong: "Input de Pose/Ângulo",
+      scene: "Cenário",
+      sceneLong: "Input de Cenário",
       /** Um Resultado do canvas ligado por fio: não é card de input, mas tem node. */
       result: "Resultado",
       resultLong: "Resultado conectado",
@@ -2384,6 +2441,7 @@ export const t = {
       },
       close: "Fechar",
       remainingPrefix: "Você pode acrescentar",
+      chooseOne: "Escolha uma imagem.",
       filters: {
         todas: "Todas",
         geradas: "Geradas",

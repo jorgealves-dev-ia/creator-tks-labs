@@ -67,7 +67,19 @@ export const CAMERA_KEYS = [
   "acompanha",
 ] as const;
 
+/**
+ * How much of the body is in the picture (E5b) — asked by «Provador». Showing the
+ * feet is a choice and never a rule: with no shoe among the products, the model
+ * would invent one.
+ */
+export const FRAME_KEYS = ["corpo_inteiro", "ate_a_barra", "joelho", "cintura"] as const;
+
+/** A mirror behind the person, reflecting the back of the outfit (E5b). */
+export const MIRROR_KEYS = ["com", "sem"] as const;
+
 export type StyleKey = (typeof STYLE_KEYS)[number];
+export type FrameKey = (typeof FRAME_KEYS)[number];
+export type MirrorKey = (typeof MIRROR_KEYS)[number];
 export type FinishKey = (typeof FINISH_KEYS)[number];
 export type AngleKey = (typeof ANGLE_KEYS)[number];
 export type ScenarioKey = (typeof SCENARIO_KEYS)[number];
@@ -131,7 +143,7 @@ export const STYLE_MENU: Readonly<Record<StyleKey, StyleMenuEntry>> = {
   },
   provador: {
     pt: "Provador",
-    hint: "A personagem vestindo o produto, de corpo inteiro.",
+    hint: "A personagem vestindo o produto, como num provador.",
     finish: "ugc",
     angles: ["de_frente", "de_lado"],
     cameras: ["parada", "aproxima", "afasta", "orbita"],
@@ -272,6 +284,18 @@ export const BODY_LABELS: Readonly<Record<BodyKey, string>> = {
   plus_size: "Plus size",
 };
 
+export const FRAME_LABELS: Readonly<Record<FrameKey, string>> = {
+  corpo_inteiro: "Corpo inteiro",
+  ate_a_barra: "Roupa inteira, sem os pés",
+  joelho: "Do joelho para cima",
+  cintura: "Da cintura para cima",
+};
+
+export const MIRROR_LABELS: Readonly<Record<MirrorKey, string>> = {
+  com: "Com espelho",
+  sem: "Sem espelho",
+};
+
 export const MOVEMENT_LABELS: Readonly<Record<MovementKey, string>> = {
   delicados: "Delicados e fluidos",
   dinamicos: "Dinâmicos",
@@ -304,6 +328,8 @@ export const imageStyleSchema = z
     scenario: z.enum(SCENARIO_KEYS).nullable().default(null),
     body: z.enum(BODY_KEYS).nullable().default(null),
     finish: z.enum(FINISH_KEYS).nullable().default(null),
+    frame: z.enum(FRAME_KEYS).nullable().default(null),
+    mirror: z.enum(MIRROR_KEYS).nullable().default(null),
   })
   .refine((choice) => choice.angle === null || STYLE_MENU[choice.key].angles.includes(choice.angle))
   .refine((choice) => choice.body === null || STYLE_MENU[choice.key].showsBody);
@@ -374,7 +400,15 @@ export type StylePick = {
 export function imageChoiceOf(pick: StylePick): ImageStyleChoice {
   return pick.imageChoice?.key === pick.key
     ? pick.imageChoice
-    : { key: pick.key, angle: null, scenario: null, body: null, finish: null };
+    : {
+        key: pick.key,
+        angle: null,
+        scenario: null,
+        body: null,
+        finish: null,
+        frame: null,
+        mirror: null,
+      };
 }
 
 export function videoChoiceOf(pick: StylePick): VideoStyleChoice {
@@ -396,6 +430,8 @@ export function readImageStyle(value: unknown): ImageStyleChoice | null {
     scenario: memberOf(SCENARIO_KEYS, field(value, "scenario")),
     body: entry.showsBody ? memberOf(BODY_KEYS, field(value, "body")) : null,
     finish: memberOf(FINISH_KEYS, field(value, "finish")),
+    frame: memberOf(FRAME_KEYS, field(value, "frame")),
+    mirror: memberOf(MIRROR_KEYS, field(value, "mirror")),
   };
 }
 
@@ -429,7 +465,9 @@ export function imageStyleSummary(
 ): string {
   return [
     STYLE_MENU[choice.key].pt,
+    choice.frame ? FRAME_LABELS[choice.frame].toLowerCase() : null,
     choice.angle ? ANGLE_LABELS[choice.angle].toLowerCase() : null,
+    choice.mirror ? MIRROR_LABELS[choice.mirror].toLowerCase() : null,
     choice.scenario ? SCENARIO_LABELS[choice.scenario].toLowerCase() : null,
     choice.body ? BODY_LABELS[choice.body].toLowerCase() : null,
     shows.finish ? FINISH_LABELS[choice.finish ?? STYLE_MENU[choice.key].finish] : null,

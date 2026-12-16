@@ -285,7 +285,9 @@ function PickerDialog() {
                 galleryCopy.subtitle
               ) : (
                 <>
-                  {copy.remainingPrefix} {remaining} {scopeCopy.remainingSuffix} {limit}.
+                  {limit === 1
+                    ? copy.chooseOne
+                    : `${copy.remainingPrefix} ${remaining} ${scopeCopy.remainingSuffix} ${limit}.`}
                 </>
               )}
             </p>

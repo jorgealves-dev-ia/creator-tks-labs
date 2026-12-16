@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { signAssets } from "@/lib/assets/sign-batch";
+import type { ProductSide } from "@/lib/canvas/product-sides";
 import {
   anchorLabel,
   positionsLabel,
@@ -42,8 +43,10 @@ export type ReferenceEntry = {
   groupId?: string | null;
   /** What to call the group. Rewritten by the store on every edit of the card. */
   groupLabel?: string;
-  /** Which specialised input handed it over: "pose", "folha", or nothing. */
+  /** Which specialised input handed it over: "pose", "folha", "cenario", or nothing. */
   papel?: string | null;
+  /** Which side of a product this photo shows, when the card says so. */
+  lado?: ProductSide | null;
   /** The node type of the card it came from — what the tooltip names. */
   inputType?: string | null;
 };
