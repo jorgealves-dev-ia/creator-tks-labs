@@ -105,7 +105,8 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
   respondem 200 em `https://creatortkslabs.shop`, sem login, e `/studio` segue indo para o login.
 - ✅ **O site público, no código:** `/` sem login mostra a página inicial (por *rewrite*, sem 3xx), com o canvas
   animado do desenho v02; `/termos` e `/privacidade` abertos, com os links à vista no cabeçalho e no rodapé. Os dados
-  do responsável moram em `src/lib/site/operator.ts` e **estão nulos** até o dono mandar razão social, CNPJ e e-mail.
+  do responsável moram em `src/lib/site/operator.ts`: **preenchidos pelo dono no mesmo dia** — a razão social como
+  está no cartão do CNPJ, o CNPJ e o e-mail profissional dele (o e-mail não precisa ser o da conta de desenvolvedor).
 - 🟡 **O app no TikTok for Developers** (tipo «Outro», na conta-organização do dono): **o domínio
   `creatortkslabs.shop` está verificado** (por DNS). O formulário de Produção — ícone, categoria *Photo & Video*,
   descrição, plataforma Web e os três endereços — **não salva sem o texto da revisão e o vídeo de demonstração**, e o
