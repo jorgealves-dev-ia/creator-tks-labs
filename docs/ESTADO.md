@@ -6,7 +6,14 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 16/12/2026 — **✅ T1a no ar: o resultado vem para a frente.** Toda imagem ou vídeo pronto vira
+**Última reescrita:** 16/12/2026 — **✅ T1b no ar: o gerando à vista.** A moldura anima no formato pedido, com a etapa
+e o tempo que falta pela mediana medida; o bloco acende e o fio que entra nele corre; a imagem pronta entra suave, e as
+outras do clique viram «+N gerando». Provado: 39 provas fora do navegador e a tela em `localhost` com um slot falso
+(evidência em `scratchpad/evidencias/t1b-gerando/`). **Aberto:** o «faltam cerca de» ao vivo (nenhuma imagem da conta tem
+tempo gravado ainda) e o vídeo gerando ao vivo — os dois na próxima geração de verdade. **Próximo gesto:** a T1c (uma
+coluna só, ~400 px — muda o invariante 12, a anatomia do bloco), 0 ⚡.
+
+**Antes, no mesmo dia** — **✅ T1a no ar: o resultado vem para a frente.** Toda imagem ou vídeo pronto vira
 cartão sozinho numa **coluna ao lado do bloco** (`lib/canvas/result-column.ts`), que se arruma sozinha, segue o bloco
 e respeita o cartão arrastado; a tela vai até o cartão quando ele nasce fora da vista. Provado: 14 + 13 provas fora do
 navegador e a tela em `localhost` (evidência em `scratchpad/evidencias/t1a-coluna/`). **Aberto:** ver o cartão nascer

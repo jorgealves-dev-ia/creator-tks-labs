@@ -168,6 +168,17 @@ body {
     animation: none !important;
     opacity: 0.55;
   }
+
+  /*
+   * The same reasoning for the T1b frame: the light and the sheen stop where
+   * they are, the clip and its words stay. The running wire stops too; its
+   * colour still says which block is busy.
+   */
+  .generating-spin,
+  .generating-sheen,
+  .react-flow__edge.edge-busy .react-flow__edge-path {
+    animation: none !important;
+  }
 }
 
 /* React Flow: match the canvas palette instead of its default light theme. */
@@ -228,6 +239,67 @@ body {
 .react-flow__edge.selected .react-flow__edge-path {
   stroke: var(--color-accent);
   stroke-width: 3.5;
+}
+
+/*
+ * T1b — the wire into a generating block runs, in the accent colour.
+ * React Flow's own `animated` dash does the running; this only colours it.
+ */
+.react-flow__edge.edge-busy .react-flow__edge-path {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+/*
+ * T1b — the frame while generating: a light going round the clip and a sheen
+ * passing over it. The words sit above both (generating-frame.tsx).
+ */
+.generating-spin {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, transparent 0 70%, rgb(123 92 250 / 0.4) 85%, transparent 100%);
+  animation: generating-spin 2.4s linear infinite;
+}
+
+.generating-sheen {
+  position: absolute;
+  inset: 2px;
+  border-radius: 5px;
+  background: linear-gradient(110deg, #17151f 30%, #221d33 50%, #17151f 70%) 0 0 / 250% 100%;
+  animation: generating-sheen 1.6s linear infinite;
+}
+
+@keyframes generating-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes generating-sheen {
+  to {
+    background-position: -250% 0;
+  }
+}
+
+/* T1b — the block that is generating glows; the glow lasts exactly as long as the job. */
+.node-busy {
+  border-color: var(--color-accent) !important;
+  box-shadow:
+    0 0 0 1px var(--color-accent),
+    0 0 34px rgb(123 92 250 / 0.33);
+}
+
+/* T1b — the result arrives softly instead of popping in. */
+@keyframes result-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: scale(0.96);
+  }
+}
+
+.animate-result-in {
+  animation: result-in 0.7s ease;
 }
 
 /* React Flow's attribution is kept (MIT allows removing it — your call). */

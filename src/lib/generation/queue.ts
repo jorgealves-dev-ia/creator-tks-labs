@@ -154,10 +154,22 @@ export type QueueSlot = {
    * — nem o que a pessoa já apagou de propósito.
    */
   placed?: boolean;
+  /**
+   * De qual clique este slot é (T1b, 16/12/2026) — um contador, como o
+   * `settledOrder`. A moldura mostra a animação de «gerando» enquanto nenhuma
+   * imagem **deste** clique chegou; sem ele, a imagem do clique anterior taparia
+   * a animação do clique de agora.
+   */
+  batch?: number;
+  /** `Date.now()` de quando o slot saiu da fila para o provedor — o relógio da moldura. */
+  startedAt?: number;
 };
 
 /** Monotônico por sessão. Só compara consigo mesmo, então nunca precisa zerar. */
 let settleCounter = 0;
+
+/** O número do clique, pelo mesmo raciocínio do `settleCounter`. */
+let batchCounter = 0;
 
 type QueueState = {
   /** Por id de node. Mais recente primeiro, que é a ordem da grade. */
@@ -213,12 +225,16 @@ export const useQueue = create<QueueState>((set, get) => ({
      */
     const frozen = structuredClone(request);
 
+    batchCounter += 1;
+    const batch = batchCounter;
+
     const fresh: QueueSlot[] = Array.from({ length: quantity }, () => ({
       id: crypto.randomUUID(),
       status: "queued",
       request: frozen,
       result: null,
       settledOrder: null,
+      batch,
       tag,
       onSettled,
     }));
@@ -286,7 +302,7 @@ async function runSlot(nodeId: string, slotId: string, set: Set, get: Get): Prom
 
   if (!slot || slot.status !== "queued") return;
 
-  patchSlot(nodeId, slotId, { status: "running" }, set);
+  patchSlot(nodeId, slotId, { status: "running", startedAt: Date.now() }, set);
 
   // Nunca lança: uma rede que caiu e um provedor que recusou são o mesmo tipo
   // de evento para a fila — algo a dizer numa caixinha, não uma exceção a
@@ -346,3 +362,4 @@ function patchSlot(
     };
   });
 }
+

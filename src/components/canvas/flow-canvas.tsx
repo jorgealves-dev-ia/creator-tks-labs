@@ -13,7 +13,7 @@ import {
   type NodeTypes,
   type OnNodesChange,
 } from "@xyflow/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { HelperLinesOverlay } from "@/components/canvas/helper-lines-overlay";
 import { UploadPreviews } from "@/components/canvas/upload-preview";
@@ -33,6 +33,7 @@ import { MachineNode } from "@/components/nodes/machine-node";
 import { StoryboardNode } from "@/components/nodes/storyboard-node";
 import { useImageCatalog } from "@/components/nodes/use-image-catalog";
 import { defaultModelId, findModel } from "@/components/ui/model-select";
+import { useBusyNodes, withBusyEdges } from "@/lib/canvas/busy-nodes";
 import { NODE_TYPE_MIME } from "@/lib/canvas/drag";
 import type { CanvasGraph } from "@/lib/canvas/graph";
 import { applyHelperLines, NO_LINES, type HelperLines } from "@/lib/canvas/helper-lines";
@@ -83,6 +84,10 @@ type FlowCanvasProps = {
 export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvasProps) {
   const nodes = useCanvasStore((state) => state.nodes);
   const edges = useCanvasStore((state) => state.edges);
+  // T1b: the wires entering a generating block run. Drawn only — the store's
+  // edges, which are what gets saved, are never touched.
+  const busy = useBusyNodes((state) => state.busy);
+  const drawnEdges = useMemo(() => withBusyEdges(edges, busy), [edges, busy]);
   const onNodesChange = useCanvasStore((state) => state.onNodesChange);
   const onEdgesChange = useCanvasStore((state) => state.onEdgesChange);
   const markDirty = useCanvasStore((state) => state.markDirty);
@@ -233,7 +238,7 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
     >
       <ReactFlow
         nodes={nodes}
-        edges={edges}
+        edges={drawnEdges}
         nodeTypes={nodeTypes}
         onNodesChange={handleNodesChange}
         onEdgesChange={onEdgesChange}

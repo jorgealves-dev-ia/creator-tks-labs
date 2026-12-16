@@ -8796,3 +8796,24 @@ um sobe os de baixo; mover o bloco leva a coluna; **o cartão arrastado sai da c
 - **Reabrir o canvas não o marca como alterado:** a coluna recalculada igual devolve o mesmo array, e nada é gravado.
 - **Gerar volta a alterar o documento** — o cartão novo é grafo. É o efeito oposto ao registrado em 13/08, e é o que se
   pediu.
+
+---
+
+## 16/12/2026 — O gerando à vista, só com o que se enxerga (T1b)
+
+O desenho v02 tinha três etapas: na fila, gerando, **trazendo o arquivo**. A terceira saiu. A imagem volta do servidor já
+guardada, e o webhook do vídeo guarda o arquivo antes de mudar o estado — nenhum sinal do nosso lado diz «agora está
+trazendo». Uma etapa que a tela não enxerga seria uma frase que a tela inventa. As etapas ficaram **Na fila → Gerando →
+Pronto**, as três observáveis.
+
+- **Tempo, sem barra.** O que falta vem da mediana que a própria conta mediu (`lib/generation/timing.ts`), dito como
+  estimativa («faltam cerca de 30 s · pela média de 6»). Barra que enche pelo relógio continua recusada — é a «barra parada
+  em 90%» de 13/08. Passou da mediana, diz «está levando mais que o normal», em amarelo, em vez de contar negativo. Sem
+  medida, diz há quanto tempo — o único número que é sempre verdade.
+- **O clique de agora decide.** A fila ganhou o número do clique (`batch`) e a hora em que cada slot começou
+  (`startedAt`). A animação fica até chegar uma imagem **deste** clique; uma pronta do clique anterior não a tapa.
+- **A moldura continua quadrada.** Quem toma o formato do pedido é o recorte dentro dela: o bloco não muda de tamanho.
+- **O fio corre só no desenho.** Quem está gerando mora num store à parte (`lib/canvas/busy-nodes.ts`), e o canvas pinta
+  os fios que entram no bloco ocupado por cima das arestas do store — que são as que se salvam, e nunca mudam por isso.
+- **Achado na prova de tela:** a imagem «promovida» era, sem promoção nenhuma, a primeira da grade, e tapava a animação.
+  A promoção só ganha da animação quando alguém promoveu de fato.

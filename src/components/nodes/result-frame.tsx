@@ -1,6 +1,8 @@
 "use client";
 
+import { GeneratingFrame } from "@/components/nodes/generating-frame";
 import { useLightbox } from "@/components/nodes/lightbox";
+import type { ProgressView } from "@/lib/generation/progress";
 import { t } from "@/lib/i18n/pt-BR";
 
 /**
@@ -43,13 +45,26 @@ export function ResultFrame({
   image,
   attaching,
   onUseInFlow,
+  generating = null,
+  moreRunning = 0,
 }: {
   image: FrameImage | null;
   /** O clique em "Usar no fluxo" está buscando a legenda do cartão. */
   attaching: boolean;
   onUseInFlow: () => void;
+  /**
+   * T1b: nenhuma imagem do clique de agora chegou ainda — a moldura mostra a
+   * animação no formato pedido, com a etapa e o tempo, no lugar da imagem.
+   */
+  generating?: { ratio: string | null; view: ProgressView } | null;
+  /** Quantas do clique ainda estão a caminho, com uma já na moldura. */
+  moreRunning?: number;
 }) {
   const openLightbox = useLightbox((state) => state.open);
+
+  if (generating) {
+    return <GeneratingFrame ratio={generating.ratio} view={generating.view} />;
+  }
 
   if (!image) {
     return (
@@ -82,11 +97,26 @@ export function ResultFrame({
                 sem cortar nenhum dos três. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              // A chave é a imagem: cada imagem nova entra suave (T1b), e
+              // trocar a moldura entre imagens prontas também.
+              key={image.assetId}
               src={image.url}
               alt={copy.resultAlt}
-              className="size-full object-contain"
+              className="animate-result-in size-full object-contain"
             />
           </button>
+
+          {moreRunning > 0 ? (
+            <span
+              className="pointer-events-none absolute left-1.5 top-1.5 flex items-center gap-1
+                         rounded-md border border-accent/40 bg-canvas/85 px-1.5 py-0.5 text-[10px]
+                         text-ink backdrop-blur-sm"
+              data-more-running
+            >
+              <span className="size-1.5 animate-pulse rounded-full bg-accent-hover" aria-hidden />
+              {t.generation.progress.moreRunning(moreRunning)}
+            </span>
+          ) : null}
 
           {/* Aparece no hover e no foco pelo mesmo motivo do botão de ampliar do
               cartão Resultado: é uma ação sobre a imagem, e uma ação sobre a

@@ -8,6 +8,7 @@ import { Collapsible } from "@/components/nodes/choice-controls";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { PromptField } from "@/components/nodes/prompt-field";
 import { ReferenceStrip, type ReferenceEntry } from "@/components/nodes/reference-strip";
+import { useNow } from "@/components/nodes/generating-frame";
 import { ResultFrame, type FrameImage } from "@/components/nodes/result-frame";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
 import { useResultColumn } from "@/components/nodes/use-result-column";
@@ -57,8 +58,10 @@ import {
   IMAGE_SIZES,
   findPreset,
 } from "@/lib/generation/presets";
-import { imageTimeKey } from "@/lib/generation/timing";
-import { refreshGenerationTimes } from "@/lib/generation/timing-store";
+import { imageFrameState } from "@/lib/generation/progress";
+import { estimateFor, imageTimeKey } from "@/lib/generation/timing";
+import { refreshGenerationTimes, useGenerationTimes } from "@/lib/generation/timing-store";
+import { useBusyNodes } from "@/lib/canvas/busy-nodes";
 import {
   asksFrame,
   asksMirror,
@@ -221,6 +224,28 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const slots = useQueue((state) => state.byNode[id]);
   const enqueue = useQueue((state) => state.enqueue);
   const markPlaced = useQueue((state) => state.markPlaced);
+
+  /**
+   * T1b — o gerando à vista. A moldura anima no formato pedido enquanto nada do
+   * clique de agora chegou, o bloco acende e os fios que entram nele correm. O
+   * relógio só bate enquanto há trabalho vivo.
+   */
+  const timed = useGenerationTimes((state) => state.timed);
+  const hasLive = (slots ?? []).some(
+    (slot) => slot.status === "queued" || slot.status === "running",
+  );
+  const now = useNow(hasLive);
+  const frameState = imageFrameState(slots, now, (modelId, size) =>
+    estimateFor(timed, imageTimeKey(modelId, size)),
+  );
+  const setBusy = useBusyNodes((state) => state.setBusy);
+
+  useEffect(() => {
+    setBusy(id, frameState.busy);
+  }, [id, frameState.busy, setBusy]);
+
+  // Um bloco apagado no meio da geração não deixa fio correndo para lugar nenhum.
+  useEffect(() => () => setBusy(id, false), [id, setBusy]);
 
   /**
    * O resultado vem para a frente (T1a, 16/12/2026): toda imagem que fica pronta
@@ -747,7 +772,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
       */
       className={`group/node w-[42rem] rounded-xl border bg-surface-raised shadow-lg
                   shadow-black/30 transition-colors
-                  ${selected ? "border-accent" : "border-line"}`}
+                  ${selected ? "border-accent" : "border-line"}
+                  ${frameState.busy ? "node-busy" : ""}`}
     >
       <NodeHeader
         nodeId={id}
@@ -1395,6 +1421,16 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             image={frameImage}
             attaching={attaching}
             onUseInFlow={() => void handleUseInFlow()}
+            // A imagem que a pessoa promoveu ganha da animação, como ganha de tudo.
+            generating={
+              frameState.generating && !(promotedAssetId !== null && promotedImage)
+                ? {
+                    ratio: findPreset(frameState.generating.presetId)?.ratio ?? null,
+                    view: frameState.generating.view,
+                  }
+                : null
+            }
+            moreRunning={frameState.moreRunning}
           />
 
           <ResultGrid

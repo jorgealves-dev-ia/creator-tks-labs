@@ -238,6 +238,12 @@ O **node Resultado** é a imagem como peça do fluxo: título curto, a imagem, e
 
 ## 5.2 A grade de resultados, e a inversão do cartão *(13/08/2026)*
 
+> **O gerando, à vista (T1b, 16/12/2026).** Enquanto nada do clique de agora chegou, a moldura mostra um recorte no
+> formato pedido — a moldura continua quadrada e do mesmo tamanho —, com a etapa («Na fila» · «Gerando») e o tempo que
+> falta pela mediana que a conta mediu (sem medida: há quanto tempo; passou da mediana: diz, em amarelo). O bloco acende
+> e o fio que entra nele corre — só no desenho: os fios salvos nunca mudam (`lib/canvas/busy-nodes.ts`). A primeira
+> imagem do clique toma a moldura, entrando suave, e as outras viram «+N gerando». A grade de dezesseis não mudou.
+
 > ⚠️ **A inversão foi desfeita em 16/12/2026** (T1a, [`plano-tiktok-shop.md`](plano-tiktok-shop.md)). Toda imagem ou
 > vídeo pronto volta a virar cartão sozinho — agora numa **coluna ao lado do bloco**, um abaixo do outro, que se arruma
 > sozinha e respeita o cartão que a pessoa arrastou. A resposta ao amontoado que motivou a regra abaixo é a coluna, não

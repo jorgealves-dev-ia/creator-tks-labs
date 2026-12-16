@@ -2214,6 +2214,23 @@ export const t = {
           : `Costuma levar ~${costuma} · a última levou ${ultima}`,
       took: (tempo: string) => `levou ${tempo}`,
     },
+    /** T1b — o que a moldura diz enquanto gera. Só etapas que acontecem de verdade. */
+    progress: {
+      queued: "Na fila",
+      queuedDetail: "começa assim que houver vaga",
+      running: "Gerando",
+      runningDetail: "o provedor está trabalhando",
+      many: (quantas: number) => ` · ${quantas} imagens`,
+      elapsed: (tempo: string) => `há ${tempo}`,
+      remaining: (tempo: string, medidas: number) =>
+        medidas === 1
+          ? `faltam cerca de ${tempo} · pela última`
+          : `faltam cerca de ${tempo} · pela média de ${medidas}`,
+      almost: "quase lá",
+      overdue: (costuma: string) => `está levando mais que o normal (costuma ${costuma})`,
+      steps: ["Na fila", "Gerando", "Pronto"] as const,
+      moreRunning: (quantas: number) => (quantas === 1 ? "+1 gerando" : `+${quantas} gerando`),
+    },
     node: {
       title: "Gerar Imagem",
       sidebarHint: "Escreva a cena e gere a imagem",

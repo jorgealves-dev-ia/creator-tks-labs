@@ -4,6 +4,7 @@ import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyfl
 import { useCallback, useEffect, useState } from "react";
 
 import { Collapsible } from "@/components/nodes/choice-controls";
+import { GeneratingFrame, useNow } from "@/components/nodes/generating-frame";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { VideoStylePanel } from "@/components/nodes/style-picker";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
@@ -22,8 +23,10 @@ import { PROMPT_MAX_LENGTH } from "@/lib/generation/capacity";
 import { useGenerationTick } from "@/lib/generation/generation-feed";
 import { listNodeVideos, type VideoJobRow } from "@/lib/generation/history";
 import { findMentions } from "@/lib/generation/mentions";
-import { durationLabel, videoTimeKey } from "@/lib/generation/timing";
-import { refreshGenerationTimes } from "@/lib/generation/timing-store";
+import { videoFrameState } from "@/lib/generation/progress";
+import { durationLabel, estimateFor, videoTimeKey } from "@/lib/generation/timing";
+import { refreshGenerationTimes, useGenerationTimes } from "@/lib/generation/timing-store";
+import { useBusyNodes } from "@/lib/canvas/busy-nodes";
 import {
   reconcileVideo,
   requestVideoGeneration,
@@ -297,6 +300,29 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   // O que o botão sabe antes do clique
   // -------------------------------------------------------------------------
   const live = jobs.filter(isLive);
+
+  /**
+   * T1b — o gerando à vista, pela mesma regra do bloco de imagem: a moldura
+   * anima no formato escolhido enquanto o vídeo mais novo pedido não tem arquivo,
+   * o bloco acende e os fios que entram nele correm.
+   */
+  const timed = useGenerationTimes((state) => state.timed);
+  const now = useNow(live.length > 0);
+  const frameState = videoFrameState(
+    jobs,
+    now,
+    model && option
+      ? estimateFor(timed, videoTimeKey(model.id, option.seconds, option.resolution))
+      : null,
+  );
+  const setBusy = useBusyNodes((state) => state.setBusy);
+
+  useEffect(() => {
+    setBusy(id, frameState.busy);
+  }, [id, frameState.busy, setBusy]);
+
+  useEffect(() => () => setBusy(id, false), [id, setBusy]);
+
   const hasMention = findMentions(prompt).length > 0;
   const queueFull = live.length >= MAX_LIVE_VIDEOS;
   // `null` é "a página ainda não semeou a carteira", não "zero". Bloquear nesse
@@ -456,7 +482,8 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
     <div
       className={`group/node w-[42rem] rounded-xl border bg-surface-raised shadow-lg
                   shadow-black/30 transition-colors
-                  ${selected ? "border-accent" : "border-line"}`}
+                  ${selected ? "border-accent" : "border-line"}
+                  ${frameState.busy ? "node-busy" : ""}`}
     >
       <NodeHeader nodeId={id} kind="video-generator" title={copy.title} removeHint={copy.remove} />
 
@@ -672,22 +699,38 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
           {/* Moldura de tamanho fixo, como a de imagem e pelo mesmo motivo: uma
               moldura que muda de forma faz os controles da esquerda pularem sob
               o ponteiro por um motivo que não tem nada a ver com eles. */}
-          <div className="flex aspect-square w-full items-center justify-center overflow-hidden
+          {frameState.generating ? (
+            <GeneratingFrame ratio={aspectRatio} view={frameState.generating} />
+          ) : (
+          <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden
                           rounded-lg border border-line bg-canvas">
+            {frameState.moreRunning > 0 ? (
+              <span
+                className="pointer-events-none absolute left-1.5 top-1.5 z-10 flex items-center gap-1
+                           rounded-md border border-accent/40 bg-canvas/85 px-1.5 py-0.5 text-[10px]
+                           text-ink backdrop-blur-sm"
+                data-more-running
+              >
+                <span className="size-1.5 animate-pulse rounded-full bg-accent-hover" aria-hidden />
+                {t.generation.progress.moreRunning(frameState.moreRunning)}
+              </span>
+            ) : null}
             {featured?.url ? (
               // `controls` e nada mais: sem autoplay, porque um canvas com três
               // blocos tocaria três vídeos de uma vez. `preload="metadata"` faz
               // o navegador desenhar o primeiro quadro sem baixar o arquivo.
               <video
+                key={featured.generationId}
                 src={featured.url}
                 controls
                 preload="metadata"
-                className="nodrag size-full object-contain"
+                className="nodrag animate-result-in size-full object-contain"
               />
             ) : (
               <p className="px-3 text-center text-[11px] text-ink-faint">{copy.emptyResult}</p>
             )}
           </div>
+          )}
 
           {/*
             O ELO — só existe quando existe vídeo pronto na moldura.
