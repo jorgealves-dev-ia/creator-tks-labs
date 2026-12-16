@@ -18,9 +18,26 @@ import "./site.css";
  */
 export default function PublicLayout({ children }: LayoutProps<"/">) {
   const copy = t.site;
+  // Os dados da empresa no formato que robôs leem (schema.org), para o
+  // verificador do TikTok Shop achar a razão social sem depender do layout.
+  const organization = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: t.app.name,
+    legalName: SITE_OPERATOR.legalName,
+    taxID: SITE_OPERATOR.cnpj,
+    email: SITE_OPERATOR.contactEmail,
+    url: "https://creatortkslabs.shop",
+    foundingDate: "2022-11-04",
+  };
 
   return (
     <div className="site-root">
+      <script
+        type="application/ld+json"
+        // O objeto é nosso, sem texto de usuário: serializar é seguro.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}
+      />
       <header className="site-header">
         <Link href="/inicio" className="site-brand">
           <BrandIcon size={34} className="site-brand-mark" />
@@ -28,6 +45,7 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
         </Link>
         <nav className="site-nav" aria-label={copy.navLabel}>
           <Link href="/inicio#como-funciona">{copy.nav.howItWorks}</Link>
+          <Link href="/sobre">{copy.nav.about}</Link>
           <Link href="/termos">{copy.nav.terms}</Link>
           <Link href="/privacidade">{copy.nav.privacy}</Link>
           <Link href="/login" className="site-nav-cta">
@@ -52,6 +70,7 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
           ) : null}
         </div>
         <nav className="site-footer-links" aria-label={copy.footer.linksLabel}>
+          <Link href="/sobre">{copy.nav.about}</Link>
           <Link href="/termos">{copy.nav.terms}</Link>
           <Link href="/privacidade">{copy.nav.privacy}</Link>
           <Link href="/seguranca">{copy.nav.security}</Link>

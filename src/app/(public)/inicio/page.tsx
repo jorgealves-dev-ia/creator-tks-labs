@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BrandIcon } from "@/components/brand/brand";
 import { CanvasDemo } from "@/components/site/canvas-demo";
 import { t } from "@/lib/i18n/pt-BR";
+import { SITE_OPERATOR } from "@/lib/site/operator";
 
 export const metadata: Metadata = {
   title: { absolute: `${t.app.name} · ${t.site.hero.title}` },
@@ -37,6 +38,11 @@ export default function SiteHomePage() {
             {copy.hero.secondary}
           </Link>
         </div>
+        {SITE_OPERATOR.legalName && SITE_OPERATOR.cnpj ? (
+          <p className="hero-operator reveal" style={{ animationDelay: "300ms" }}>
+            {copy.hero.operatedBy} {SITE_OPERATOR.legalName} · CNPJ {SITE_OPERATOR.cnpj}
+          </p>
+        ) : null}
         <div className="hero-demo reveal" style={{ animationDelay: "340ms" }}>
           <CanvasDemo />
         </div>

@@ -28,6 +28,7 @@ export const t = {
       terms: "Termos de uso",
       privacy: "Privacidade",
       security: "Segurança",
+      about: "Sobre",
       signIn: "Entrar",
     },
     footer: {
@@ -42,6 +43,7 @@ export const t = {
         "Ligue a sua personagem, o produto e o cenário. O Creator TKS Labs monta a cena, gera o vídeo e deixa tudo à vista no canvas — com o preço dito antes do clique.",
       primary: "Entrar no estúdio",
       secondary: "Ver como funciona",
+      operatedBy: "Um produto de",
     },
     demo: {
       label: "Um fluxo no canvas: três cards ligados ao bloco Gerar Vídeo",
