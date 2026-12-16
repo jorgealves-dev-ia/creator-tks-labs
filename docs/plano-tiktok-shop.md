@@ -113,7 +113,14 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
   vídeo só existe com a publicação pronta. Então ficou sem salvar, de propósito: **o caminho para os testes do dono é o
   Sandbox** (ainda não criado), que pede o endereço de retorno do login — nasce junto com o código da T4. O ícone do app
   está em `scratchpad/tiktok-app/icone-app.png` (a trocar pelo logotipo oficial quando o app for preenchido de novo).
-- ⏳ **Partner Center:** ainda não começado.
+- 🟡 **Partner Center** (16/12/2026, pelo dono, guiado aqui): conta de **Desenvolvedor de aplicativos**, mercado
+  **Brasil**, categorias da conta *Conteúdo com produtos à venda*, *Colaborações do criador* e *Análise e relatórios*.
+  **App criado** — *Creator TKS Labs*, **serviço personalizado** (não listado; só quem recebe o convite autoriza — é o
+  modo do ano de testes, e o público se cria depois), vendedor **local** do Brasil, API ligada, endereço de retorno
+  `https://creatortkslabs.shop/api/auth/tiktok-shop/callback` (**a rota nasce na T4**, com esse caminho). As chaves
+  moram no `.env.local` do dono (`TIKTOK_SHOP_APP_KEY` / `TIKTOK_SHOP_APP_SECRET`), nunca no git. **Faltam** a
+  avaliação do registro de parceiro (CCMEI novo, representante legal, textos do negócio) e o questionário de segurança e
+  privacidade; a avaliação do app vem depois de publicar, com a integração pronta.
 
 **O que os dois portais pedem** *(lido nas páginas oficiais em 16/12/2026)*:
 
