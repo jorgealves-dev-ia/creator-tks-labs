@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { DownloadButton } from "@/components/nodes/download-button";
 import { t } from "@/lib/i18n/pt-BR";
 
 /**
@@ -233,7 +234,9 @@ function ResultBox({
     return <div className={`${BOX_CLASS} border-line bg-surface/60`} />;
   }
 
+  // T1f: each ready box can be saved, without promoting it.
   return (
+    <div className="group/pic relative">
     <button
       type="button"
       onClick={() => onPromote(promoted ? null : item.assetId)}
@@ -246,5 +249,8 @@ function ResultBox({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={item.url} alt="" className="size-full object-cover" />
     </button>
+
+      <DownloadButton assetId={item.assetId} variant="mini" className="right-0.5 top-0.5" />
+    </div>
   );
 }

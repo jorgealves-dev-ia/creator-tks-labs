@@ -1,6 +1,7 @@
 "use client";
 
 import { GeneratingFrame } from "@/components/nodes/generating-frame";
+import { DownloadButton } from "@/components/nodes/download-button";
 import { useLightbox } from "@/components/nodes/lightbox";
 import type { ProgressView } from "@/lib/generation/progress";
 import { t } from "@/lib/i18n/pt-BR";
@@ -80,7 +81,7 @@ export function ResultFrame({
 
   return (
     <div
-      className="group/frame relative aspect-square w-full overflow-hidden rounded-lg border
+      className="group/frame group/pic relative aspect-square w-full overflow-hidden rounded-lg border
                  border-line bg-canvas"
     >
       {image.url ? (
@@ -105,6 +106,9 @@ export function ResultFrame({
               className="animate-result-in size-full object-contain"
             />
           </button>
+
+          {/* T1f: what came out, saved as a file. */}
+          <DownloadButton assetId={image.assetId} className="right-1.5 top-1.5" label />
 
           {moreRunning > 0 ? (
             <span

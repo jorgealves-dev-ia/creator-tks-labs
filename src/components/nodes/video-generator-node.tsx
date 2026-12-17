@@ -13,6 +13,7 @@ import {
 import { Collapsible } from "@/components/nodes/choice-controls";
 import { GeneratingFrame, useNow } from "@/components/nodes/generating-frame";
 import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
+import { DownloadButton } from "@/components/nodes/download-button";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { VideoStylePanel } from "@/components/nodes/style-picker";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
@@ -531,8 +532,15 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
           {frameState.generating ? (
             <GeneratingFrame ratio={aspectRatio} view={frameState.generating} />
           ) : (
-          <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden
+          <div className="group/pic relative flex aspect-square w-full items-center justify-center overflow-hidden
                           rounded-lg border border-line bg-canvas">
+            {/* T1f: the video in the frame, saved as a file. Top right: the
+                bottom belongs to the player's own bar. */}
+            <DownloadButton
+              assetId={featured?.url ? featured.assetId : null}
+              className="right-1.5 top-1.5"
+              label
+            />
             {frameState.moreRunning > 0 ? (
               <span
                 className="pointer-events-none absolute left-1.5 top-1.5 z-10 flex items-center gap-1
@@ -621,6 +629,10 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
                         ? copy.statusQueued
                         : copy.statusRunning}
                 </span>
+
+                {job.status === "succeeded" && job.assetId ? (
+                  <DownloadButton assetId={job.assetId} variant="inline" />
+                ) : null}
 
                 {/* O botão que impede um node de ficar Gerando para sempre. Só
                     aparece quando a espera já saiu do normal — antes disso ele

@@ -270,8 +270,8 @@ estrutural e prova de tela em `localhost:5599` (regra 8, fora de dinheiro). A or
 | **T1b · Gerando** | a moldura no formato do resultado, a etapa (na fila · gerando · ~~trazendo o arquivo~~ **pronto**), o tempo que falta pela mediana gravada, a borda do bloco acesa e o fio de entrada animado. **A etapa «trazendo o arquivo» saiu:** nada do nosso lado a enxerga (a imagem volta já guardada; o webhook do vídeo guarda antes de mudar o estado), e uma etapa que não se vê seria frase inventada | 39 provas fora do navegador (frases 11, moldura de imagem 12, de vídeo 8, fios 8); tela em `localhost` com um slot falso posto na fila do navegador (sem enqueue, nada ao provedor): recorte 9:16 = 0,562 e 16:9 = 1,778 dentro da moldura quadrada, bloco aceso, o fio de entrada correndo, o canvas «Salvo». **O «faltam cerca de» ao vivo** espera a primeira imagem medida: nenhuma das 55 da conta tem tempo gravado | ✅ **16/12** |
 | **T1c · Uma coluna** | os dois blocos numa coluna só de 400 px (eram 672), na ordem abaixo: o resultado no alto (moldura de 374 px), as recentes em fileira de 5, o prompt de 4 linhas com Colar, Copiar, Ampliar e contador, a linha amarela, o motor, as etiquetas, o botão com o preço e os Ajustes, que nascem fechados, abrem no próprio bloco e enquadram o bloco inteiro. **A invariante 12 mudou no mesmo commit** | o código que monta o pedido: **0 linhas** de antes tiradas ou mudadas, nenhuma linha nova que o toque; no desenho, 54 de 57 linhas de comportamento iguais na imagem (as 3 outras: o botão de Ajustes, a trava do botão com as mesmas condições, o texto com o preço) e 16 de 16 no vídeo. Tela em `localhost`: imagem 672 × 756 → 400 × 1068, vídeo 672 × 897 → 400 × 1167 (área −16% e −23%; mais estreitos, mais altos); os gestos todos, sem clicar em Gerar. **Fica para depois:** a barra do motor do vídeo continua a de 14/12 (312 px de altura) — compactá-la é trabalho próprio | ✅ **16/12** |
 | **T1d · Produto** | foto, nome digitável, Frente/Costas/Lado à vista, o «?» com a descrição e o ponto do aviso de público; «Ler a foto · 4 ⚡ · modelo ▾» numa linha discreta. **Como ficou:** o nome ao lado do «?»; passar o mouse mostra a descrição (dentro da largura do card, para nunca cair embaixo de outro node); o clique abre o campo **no card**, com o contador, o corte do colar e o aviso com as fichas de tirar; o ponto amarelo no «?» quando há palavra de público. As outras fotos e o «+» numa fileira só. A linha da leitura: o botão com o preço, o modelo num seletor compacto (a lista aberta é a mesma, com os preços) e, embaixo, o saldo. **O motivo de o botão estar desligado** vai para a dica dele quando não pede nada à pessoa (campos cheios, sem foto); fica escrito quando pede (sem saldo, catálogo que falhou, leitura perdida). O resultado da última leitura (o cobrado) continua à vista | tela em `localhost`, 0 ⚡: 256 × 672 → 256 × 315 (o card com aviso, 846 → 315; aberto, 639); os 7 preços do seletor iguais aos de `ai_models`, o padrão Gemini 3.7 Flash a 4 ⚡; o ponto só no card com «Feminino»; nenhum fluxo regravado, 0 lançamentos, 0 leituras. **Achado na prova e consertado:** o enquadrar ao abrir deixava o alto do card embaixo da barra de abas (y = 25, a barra termina em 68) — agora mede a barra (y = 81); vale também para os Ajustes da T1c | ✅ **16/12** |
-| **T1e · Portas com nome** | as portas do mapa acima, com nome à vista vazias, cor do tipo no fio, recusa com frase, o «+» que cria o card certo e a linha amarela da consequência. **Como ficou** (o mapa conferido no código, abaixo): 7 portas no Gerar Imagem e 3 no Gerar Vídeo; a porta é desenho, e o fio guardado é o de antes; o card na porta errada não vira fio e o bloco diz onde ele entra; o «+» nasce à altura da porta, sem encostar em nenhum card; «Sem personagem: se a cena tiver uma pessoa, o modelo inventa uma.» quando não há `@` nem ficha | **os pedidos idênticos:** o mesmo canvas ligado pelo caminho de antes e pelo das portas deixa o store igual byte a byte (26 provas; um mutante que guarda o nome da porta no fio fica vermelho); o código que monta o pedido, 0 linhas tocadas. Tela em `localhost`, 0 ⚡: as 7 e as 3 portas com cor e nome, o fio laranja do Produto, a recusa («Um Input de Produto entra na porta Produto.»), o «+» da Pose; os dois fluxos usados terminaram com o mesmo `md5` de antes. **Achados e consertados:** o «+» nascia em cima de um card vizinho; os nomes encostavam num card a 66 px. **Sem prova ao vivo:** a porta acesa durante o arrasto | ✅ **16/12** |
-| **T1f · Atalhos e downloads** | a barra de atalhos do rodapé e o download do que entrou e do que saiu | tela | — |
+| **T1e · Portas com nome** | as portas do mapa acima, com nome à vista vazias, cor do tipo no fio, recusa com frase, o «+» que cria o card certo e a linha amarela da consequência. **Como ficou** (o mapa conferido no código, abaixo): 7 portas no Gerar Imagem e 3 no Gerar Vídeo; a porta é desenho, e o fio guardado é o de antes; o card na porta errada não vira fio e o bloco diz onde ele entra; o «+» nasce à altura da porta, sem encostar em nenhum card; «Sem personagem: se a cena tiver uma pessoa, o modelo inventa uma.» quando não há `@` nem ficha | **os pedidos idênticos:** o mesmo canvas ligado pelo caminho de antes e pelo das portas deixa o store igual byte a byte (26 provas; um mutante que guarda o nome da porta no fio fica vermelho); o código que monta o pedido, 0 linhas tocadas. Tela em `localhost`, 0 ⚡: as 7 e as 3 portas com cor e nome, o fio laranja do Produto, a recusa («Um Input de Produto entra na porta Produto.»), o «+» da Pose; os dois fluxos usados terminaram com o mesmo `md5` de antes. **Achados e consertados:** o «+» nascia em cima de um card vizinho; os nomes encostavam num card a 66 px. **A porta acesa durante o arrasto:** conferida pelo dono, na tela, em 16/12 | ✅ **16/12** |
+| **T1f · Atalhos e downloads** | a barra de atalhos do rodapé e o download do que entrou e do que saiu. **Como ficou** (conferido no código, abaixo): a barra só lista gesto que existe, e por isso a fase construiu o **Ctrl Z** (desfazer e refazer o canvas) e o **botão direito** («Adicionar aqui», no ponto do clique); o «?» abre a lista inteira; «Baixar» na moldura, nas Recentes, nos vídeos, no Resultado e nas fotos dos Inputs, com o nome curto e **a extensão do que o arquivo é** | fora do navegador, 28 provas contra o store de verdade, com quatro mutantes vermelhos e nenhuma ida à rede ao desfazer. Tela em `localhost`, 0 ⚡: a barra e a lista; o Ctrl Z de um arrasto e de um card apagado (que volta **com o fio**); o Ctrl Z do campo de texto, que é do campo; o card do botão direito nascendo no ponto do clique; os links do «Baixar» com `.jpg` e `.webp`; o fluxo terminou com o mesmo `md5`. **Achados:** o «Baixar» antigo chamava todo arquivo de `.png` (38 vídeos e 7 WebP no banco); «espaço + arrastar» não se confirmou e saiu da lista | ✅ **16/12** |
 
 **A T1a desfaz uma decisão de 13/08/2026** — *a inversão do cartão*: o cartão deixou de nascer sozinho porque «quatro
 cliques de quantidade 4 plantavam dezesseis caixas». O dono pediu o contrário em 16/12, com a coluna que se arruma
@@ -367,6 +367,57 @@ Sheet**, que já vira referência; o card da personagem é recusado com uma fras
 
 **Prova, 0 ⚡:** os fios guardados antes e depois de ligar, iguais campo a campo; o pedido montado por um bloco igual nos
 dois códigos; na tela, cada porta com nome e cor, a recusa com frase, o «+» que cria o card certo.
+
+#### T1f · atalhos e downloads, conferidos no código *(16/12/2026)*
+
+**A régua: a barra só lista gesto que existe.** Lida no código, a lista das capturas (botão direito, espaço + arrastar,
+Ctrl Z, «?») tinha dois furos: **o canvas não tinha desfazer**, e **o botão direito não fazia nada**. Uma barra que
+dissesse «Ctrl Z» seria a primeira mentira da tela. Então a T1f constrói os dois, e a barra nasce verdadeira.
+
+**1 · A barra de atalhos**, no rodapé, no meio (o canto esquerdo é onde a barra lateral se abre; o direito é do minimapa
+e do zoom): uma linha discreta — *arrastar o fundo · mover*, *roda · zoom*, *Ctrl Z · desfazer*, *botão direito ·
+adicionar* — e um **«?»** que abre a lista inteira. A tecla **?** abre e fecha a lista; **Esc** fecha.
+
+| na lista inteira | gesto |
+|---|---|
+| Mover a tela | arrastar o fundo *(«espaço + arrastar» ficou de fora: no teste de tela, o arrasto sobre um card moveu o card, não a tela)* |
+| Aproximar e afastar | roda do mouse, ou pinça no trackpad |
+| Selecionar vários | Shift + arrastar; Ctrl + clique |
+| Apagar | Delete ou Backspace |
+| Desfazer · Refazer | Ctrl Z · Ctrl Shift Z (ou Ctrl Y) |
+| Colar uma imagem | Ctrl V |
+| Adicionar um card ali | botão direito no fundo |
+| Ver tudo | o botão de enquadrar, ao lado do zoom |
+
+**2 · Ctrl Z, desfazer e refazer.** O que volta é **o canvas**: os cards, as posições, os fios, o que se escreveu nos
+cards. Fora dele: a tela (zoom e posição da vista), a seleção e o que está no banco.
+- **Um gesto, um passo.** Mudanças seguidas (um arrasto, uma palavra digitada) viram um passo só, fechado depois de meio
+  segundo parado. Até 50 passos. **Trocar de fluxo zera** — desfazer nunca atravessa fluxos.
+- **Dentro de um campo de texto, o Ctrl Z é o do campo** (desfaz letras), nunca o do canvas.
+- **Desfazer nunca gasta.** Nenhum lote nem geração sai de dado do fluxo: o lote da Máquina vive no próprio bloco e só
+  começa pelo clique (R2). Desfazer pode trazer de volta um bloco apagado, nunca o clique que ele recebeu.
+- **Desfazer que tira fios conta como fio tirado pela pessoa** — a trava do grafo (04/09) continua valendo para o
+  resto: só a gravação que perde fio **sem ninguém mandar** é recusada.
+- **O que é contabilidade do bloco fica como está agora** (a lista dos vídeos que já viraram cartão, `placedResults`):
+  desfazer que a voltasse faria o cartão de um vídeo nascer de novo.
+
+**3 · O botão direito no fundo** abre «Adicionar aqui»: os seis Inputs da prateleira e os quatro blocos (Gerar Imagem,
+Gerar Vídeo, Roteiro, Máquina), criados **no ponto do clique**, os mesmos que a barra lateral cria.
+
+**4 · Baixar o que entrou e o que saiu.** Um botão **Baixar**, que aparece ao passar o mouse:
+- **o que saiu:** a moldura do Gerar Imagem, cada caixinha pronta das Recentes, o vídeo da moldura e cada vídeo pronto da
+  lista do Gerar Vídeo, e o cartão Resultado (que já tinha);
+- **o que entrou:** a foto dos Inputs de Imagem, Pose, Cenário e Character Sheet, e cada foto do Produto;
+- a faixa de referências do bloco, **não** — ela é espelho, e o card de onde a foto veio já tem o seu.
+- **O nome do arquivo:** curto, sem acento, minúsculas e hífen (até 30 letras), tirado do nome da imagem, e **a extensão
+  do que o arquivo é**. *Achado na leitura: hoje o «Baixar» do Resultado chama todo arquivo de `.png` — um vídeo
+  inclusive.*
+- O link continua assinado e de vida curta, e o banco só assina arquivo de quem pede.
+
+**Prova, 0 ⚡:** fora do navegador, o desfazer (passos, junção do arrasto, refazer, a troca de fluxo, a trava dos fios, a
+contabilidade preservada) e o nome do arquivo (acentos, tamanho, extensão por tipo); um mutante em cada. Na tela: a
+barra e a lista, o Ctrl Z trazendo de volta um card apagado **com os fios**, o menu do botão direito criando o card no
+ponto, e o link de cada «Baixar» com o nome e a extensão certos — lido no endereço, sem baixar nada.
 
 ### T2 · Muse de imagem
 

@@ -15,6 +15,7 @@ import {
 } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { AddHereMenu, ShortcutBar } from "@/components/canvas/canvas-shortcuts";
 import { HelperLinesOverlay } from "@/components/canvas/helper-lines-overlay";
 import { UploadPreviews } from "@/components/canvas/upload-preview";
 import { useImageGestures, type GestureStatus } from "@/components/canvas/use-image-gestures";
@@ -37,6 +38,7 @@ import { useBusyNodes, withBusyEdges } from "@/lib/canvas/busy-nodes";
 import { NODE_TYPE_MIME } from "@/lib/canvas/drag";
 import type { CanvasGraph } from "@/lib/canvas/graph";
 import { applyHelperLines, NO_LINES, type HelperLines } from "@/lib/canvas/helper-lines";
+import { createCanvasHistory, historyKeyOf, isTypingTarget } from "@/lib/canvas/history";
 import { resolvePortConnection, withPortEdges } from "@/lib/canvas/ports";
 import { findGoverningBoard, useCanvasStore } from "@/lib/canvas/store";
 import { useWorkflowAutosave } from "@/lib/canvas/use-autosave";
@@ -242,6 +244,48 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
   // abririam seis conexões para ouvir a mesma tabela com o mesmo filtro.
   useGenerationFeed(projectId);
 
+  // T1f: Ctrl Z · Ctrl Shift Z (or Ctrl Y). One history per mounted canvas; a
+  // flow switch or a reload empties it (the history watches the store for
+  // that). Inside a text field the key is the field's own undo.
+  const [historyFlash, setHistoryFlash] = useState<string | null>(null);
+
+  useEffect(() => {
+    const history = createCanvasHistory(useCanvasStore);
+    const said = t.studio.shortcuts;
+    let flashTimer: ReturnType<typeof setTimeout> | null = null;
+
+    function say(text: string) {
+      setHistoryFlash(text);
+      if (flashTimer !== null) clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => setHistoryFlash(null), 1400);
+    }
+
+    function onKey(event: KeyboardEvent) {
+      if (isTypingTarget(event.target)) return;
+
+      const key = historyKeyOf(event);
+
+      if (!key) return;
+
+      event.preventDefault();
+
+      if (key === "undo") say(history.undo() ? said.undone : said.nothingToUndo);
+      else say(history.redo() ? said.redone : said.nothingToRedo);
+    }
+
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      if (flashTimer !== null) clearTimeout(flashTimer);
+      history.dispose();
+    };
+  }, []);
+
+  // T1f: the right click on the background — «Adicionar aqui».
+  const [addAt, setAddAt] = useState<{ x: number; y: number } | null>(null);
+  const closeAddMenu = useCallback(() => setAddAt(null), []);
+
   // One frame while the store catches up with the newly opened project.
   if (loadedWorkflowId !== workflowId) {
     return <div className="size-full bg-canvas" />;
@@ -284,6 +328,11 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
         maxZoom={2}
         proOptions={{ hideAttribution: false }}
         deleteKeyCode={["Backspace", "Delete"]}
+        onPaneContextMenu={(event) => {
+          event.preventDefault();
+          setAddAt({ x: event.clientX, y: event.clientY });
+        }}
+        onMoveStart={closeAddMenu}
       >
         <Background
           variant={BackgroundVariant.Dots}
@@ -308,7 +357,10 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
           maskColor="rgba(10, 10, 14, 0.7)"
           nodeColor="#3a3a48"
         />
+        <ShortcutBar flash={historyFlash} />
       </ReactFlow>
+
+      {addAt ? <AddHereMenu at={addAt} onClose={closeAddMenu} /> : null}
 
       {nodes.length === 0 ? <EmptyCanvasHint /> : null}
 

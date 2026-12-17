@@ -128,8 +128,8 @@
       "front": "docs/plano-clientes-fluxos.md",
       "what": "Cada cliente tem um ou mais fluxos — um canvas infinito de nodes cada. O «+» pergunta como começar: em branco ou Storyboard.",
       "howToUse": "Abrir um cliente; trocar de fluxo pelas abas; o canvas salva sozinho.",
-      "notes": ["O cliente nunca fica sem fluxo: o banco recusa apagar o último."],
-      "code": ["src/app/studio/page.tsx", "src/components/canvas/studio.tsx", "src/components/canvas/studio-header.tsx", "src/components/canvas/flow-tabs.tsx", "src/components/canvas/project-tab.tsx", "src/components/canvas/flow-canvas.tsx", "src/components/canvas/save-indicator.tsx", "src/lib/workflows/actions.ts", "src/lib/canvas/store.ts", "src/lib/canvas/use-autosave.ts", "src/lib/canvas/actions.ts", "src/lib/canvas/graph.ts"],
+      "notes": ["O cliente nunca fica sem fluxo: o banco recusa apagar o último.", "Desde a T1f (16/12/2026): Ctrl Z / Ctrl Shift Z desfazem o canvas (nunca o banco, nunca gasta); o botão direito no fundo adiciona um card ali; a barra do rodapé e o «?» listam os atalhos."],
+      "code": ["src/app/studio/page.tsx", "src/components/canvas/studio.tsx", "src/components/canvas/studio-header.tsx", "src/components/canvas/flow-tabs.tsx", "src/components/canvas/canvas-shortcuts.tsx", "src/lib/canvas/history.ts", "src/components/canvas/project-tab.tsx", "src/components/canvas/flow-canvas.tsx", "src/components/canvas/save-indicator.tsx", "src/lib/workflows/actions.ts", "src/lib/canvas/store.ts", "src/lib/canvas/use-autosave.ts", "src/lib/canvas/actions.ts", "src/lib/canvas/graph.ts"],
       "db": ["workflows", "create_default_workflow", "keep_last_workflow", "number_new_workflow", "workflow_status_now", "flow_status_now"],
       "docs": [{ "file": "docs/plano-clientes-fluxos.md" }],
       "screen": "/studio"
@@ -318,7 +318,7 @@
       "what": "O node que recebe o que foi gerado, com a grade, o lightbox, o estilo com que nasceu e — só para a conta dona — o inspetor do prompt.",
       "howToUse": "Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo.",
       "notes": [],
-      "code": ["src/components/nodes/result-node.tsx", "src/components/nodes/result-grid.tsx", "src/components/nodes/result-frame.tsx", "src/components/nodes/lightbox.tsx", "src/components/nodes/prompt-inspector.tsx", "src/lib/generation/history.ts"],
+      "code": ["src/components/nodes/result-node.tsx", "src/components/nodes/download-button.tsx", "src/lib/assets/download-name.ts", "src/components/nodes/result-grid.tsx", "src/components/nodes/result-frame.tsx", "src/components/nodes/lightbox.tsx", "src/components/nodes/prompt-inspector.tsx", "src/lib/generation/history.ts"],
       "db": ["generations"],
       "docs": [{ "file": "docs/nodes-geracao.md", "section": "5. O node Resultado" }]
     },

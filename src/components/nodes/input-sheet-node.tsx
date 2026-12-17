@@ -3,6 +3,7 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 
 import { NodeHeader } from "@/components/nodes/node-header";
+import { DownloadButton } from "@/components/nodes/download-button";
 import { NodeIcon } from "@/components/nodes/node-icons";
 import { useInputPicture } from "@/components/nodes/use-input-picture";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
@@ -68,6 +69,8 @@ export function InputSheetNode({ id, data, selected }: NodeProps<InputSheetNodeT
       <NodeHeader nodeId={id} kind="input-sheet" title={copy.title} removeHint={copy.remove} />
 
       <div className="p-3">
+        {/* T1f: the picture can be saved — what went into the block. */}
+        <div className="group/pic relative">
         <button
           type="button"
           onClick={choose}
@@ -94,6 +97,9 @@ export function InputSheetNode({ id, data, selected }: NodeProps<InputSheetNodeT
             </span>
           )}
         </button>
+
+          <DownloadButton assetId={shown ? assetId : null} className="right-1.5 top-1.5" label />
+        </div>
 
         <input
           type="text"

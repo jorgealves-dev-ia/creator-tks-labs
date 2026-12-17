@@ -299,6 +299,45 @@ export const t = {
   },
 
   studio: {
+    /**
+     * T1f (16/12/2026): a barra de atalhos do rodapé, o «?» com a lista inteira,
+     * e o menu do botão direito. A barra só lista gesto que existe.
+     */
+    shortcuts: {
+      bar: "Atalhos do canvas",
+      short: [
+        { keys: "arrastar o fundo", does: "mover" },
+        { keys: "roda", does: "zoom" },
+        { keys: "Ctrl Z", does: "desfazer" },
+        { keys: "botão direito", does: "adicionar" },
+      ],
+      open: "Ver todos os atalhos (tecla ?)",
+      title: "Atalhos do canvas",
+      close: "Fechar",
+      closeHint: "Fechar (Esc)",
+      list: [
+        { does: "Mover a tela", keys: "arrastar o fundo" },
+        { does: "Aproximar e afastar", keys: "roda do mouse · pinça no trackpad" },
+        { does: "Selecionar vários", keys: "Shift + arrastar · Ctrl + clique" },
+        { does: "Apagar o que está selecionado", keys: "Delete · Backspace" },
+        { does: "Desfazer", keys: "Ctrl Z" },
+        { does: "Refazer", keys: "Ctrl Shift Z · Ctrl Y" },
+        { does: "Colar uma imagem", keys: "Ctrl V" },
+        { does: "Adicionar um card ali", keys: "botão direito no fundo" },
+        { does: "Ver tudo", keys: "o botão de enquadrar, ao lado do zoom" },
+        { does: "Abrir e fechar esta lista", keys: "?" },
+      ],
+      note: "Dentro de um campo de texto, o Ctrl Z desfaz as letras do campo.",
+      undone: "Desfeito",
+      redone: "Refeito",
+      nothingToUndo: "Nada para desfazer",
+      nothingToRedo: "Nada para refazer",
+    },
+    addMenu: {
+      title: "Adicionar aqui",
+      inputs: "Inputs",
+      blocks: "Blocos",
+    },
     newProject: "Novo cliente",
     /**
      * O nome de quem nasce sem nome. Os que já nasceram «Projeto sem título N»
@@ -2499,6 +2538,12 @@ export const t = {
      * que a pessoa vê ali: o que este bloco produziu, do mais novo ao mais
      * velho — a fila apenas ocupa o topo da lista antes de virar imagem.
      */
+    /** T1f: baixar o que entrou e o que saiu. */
+    download: {
+      action: "Baixar",
+      busy: "Preparando…",
+      hint: "Baixar o arquivo",
+    },
     recent: {
       title: "Recentes",
       seeAll: "Ver todas",

@@ -3,6 +3,7 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 
 import { NodeHeader } from "@/components/nodes/node-header";
+import { DownloadButton } from "@/components/nodes/download-button";
 import { NodeIcon } from "@/components/nodes/node-icons";
 import { useInputPicture } from "@/components/nodes/use-input-picture";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
@@ -78,6 +79,8 @@ export function InputImageNode({ id, data, selected }: NodeProps<InputImageNodeT
       <NodeHeader nodeId={id} kind="input-image" title={copy.title} removeHint={copy.remove} />
 
       <div className="p-3">
+        {/* T1f: the picture can be saved — what went into the block. */}
+        <div className="group/pic relative">
         <button
           type="button"
           onClick={choose}
@@ -105,6 +108,9 @@ export function InputImageNode({ id, data, selected }: NodeProps<InputImageNodeT
             </span>
           )}
         </button>
+
+          <DownloadButton assetId={shown ? assetId : null} className="right-1.5 top-1.5" label />
+        </div>
 
         {/* The purpose, as the same closed list the strip offers — one
             vocabulary for "what is this picture for", wherever it is answered. */}

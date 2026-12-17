@@ -6,16 +6,28 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 16/12/2026 — **✅ T1e: as portas com nome.** O Gerar Imagem tem 7 portas na borda esquerda
+**Última reescrita:** 16/12/2026 — **✅ T1f: atalhos e downloads. A T1 inteira está fechada (T1a a T1f).** No rodapé
+do canvas, uma barra com os gestos que existem — e, para ela poder dizê-los, nasceram dois: **Ctrl Z / Ctrl Shift Z**
+(desfazer e refazer o canvas: cards, posições, fios, textos dos cards; um gesto é um passo; trocar de fluxo zera; nunca
+gasta) e o **botão direito no fundo** («Adicionar aqui», com os 6 Inputs e os 4 blocos, no ponto do clique). O **«?»**
+abre a lista inteira. **«Baixar»** na moldura, nas Recentes, nos vídeos, no Resultado e nas fotos dos Inputs, com o nome
+curto e a extensão do que o arquivo é — o «Baixar» antigo chamava tudo de `.png`, vídeo inclusive. Provado: 28 provas
+fora do navegador contra o store de verdade, com quatro mutantes vermelhos; e em `localhost`, 0 ⚡ (evidência em
+`scratchpad/evidencias/t1f-atalhos/`). **«Espaço + arrastar» não se confirmou e ficou fora da lista.** **A porta acesa
+durante o arrasto (T1e) foi conferida pelo dono.** **Aberto:** o «Baixar» de vídeo e o dos Inputs de Imagem, Pose,
+Cenário e Character Sheet foram provados por dentro, não na tela (o fluxo da prova não tem esses cards); a numeração das
+referências pela porta segue para fase própria. **Próximo gesto:** a T2 (Muse de imagem) — a primeira que encosta em
+catálogo; ligar o modelo é o último passo.
+
+**Antes, no mesmo dia** — **✅ T1e: as portas com nome.** O Gerar Imagem tem 7 portas na borda esquerda
 (Personagem, Cena, Produto, Cenário, Pose, Referência, Texto) e o Gerar Vídeo, 3 (Imagem de partida, De costas, Texto),
 cada uma na cor do que recebe, com o nome à vista enquanto vazia e um «+» que cria o card certo, já ligado. O card na
 porta errada não vira fio, e o bloco diz onde ele entra. **A porta é desenho: o fio guardado e o pedido são os de
 antes** — o mesmo canvas, ligado pelos dois caminhos, deixa o store igual byte a byte (26 provas, com um mutante
 vermelho). Provado em `localhost`, 0 ⚡ (evidência em `scratchpad/evidencias/t1e-portas/`). **O mapa do plano mudou
 ao ser conferido:** o vídeo tem 3 portas, não 6 (produto, cenário e movimento não têm lugar no pedido de vídeo hoje), e o
-card da personagem não tem porta (ela entra pelo `@`). **Aberto:** a porta acesa durante o arrasto, sem prova ao vivo; a
-numeração das referências pela porta, que mudaria o pedido, ficou para fase própria. **Próximo gesto:** a T1f (atalhos e
-downloads), 0 ⚡.
+card da personagem não tem porta (ela entra pelo `@`). **A porta acesa durante o arrasto** foi conferida pelo dono, na
+tela. **Próximo gesto:** a T1f (atalhos e downloads), 0 ⚡.
 
 **Antes, no mesmo dia** — **✅ T1d: o card de Produto enxuto.** À vista ficam o nome (digitável), as fotos Frente,
 Costas e Lado, a fileira das outras fotos e uma linha discreta «Ler a foto · 4 ⚡ · Gemini 3.7 Flash ▾», com o saldo embaixo.

@@ -7,6 +7,7 @@ import {
   structureSchema,
   type StoredPromptStructure,
 } from "@/lib/generation/prompt-structure";
+import { downloadFileName } from "@/lib/assets/download-name";
 import { generationMs } from "@/lib/generation/timing";
 import { signWithThumbnails } from "@/lib/assets/signing";
 import { readCarriedStyle, type CarriedStyle } from "@/lib/styles/menu";
@@ -787,17 +788,14 @@ export async function signAssetDownload(input: unknown): Promise<string | null> 
 
   if (!asset) return null;
 
-  const extension = asset.mime_type.includes("jpeg") ? "jpg" : "png";
-  const name = (asset.label ?? "imagem")
-    // A file name, not a caption: anything a file system would object to goes.
-    .replace(/[^\p{L}\p{N} _-]/gu, "")
-    .trim()
-    .slice(0, 60);
+  // T1f: the extension from what the file is (a video was leaving as .png),
+  // and the name short, lowercase and without accents.
+  const fileName = downloadFileName(asset.label, asset.mime_type);
 
   const { data: signed } = await supabase.storage
     .from("assets")
     .createSignedUrl(asset.storage_path, SIGNED_URL_TTL_SECONDS, {
-      download: `${name || "imagem"}.${extension}`,
+      download: fileName,
     });
 
   return signed?.signedUrl ?? null;

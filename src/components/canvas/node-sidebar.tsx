@@ -755,7 +755,7 @@ export function NodeSidebar() {
  * One entry per type, and adding the next three is three lines here plus a node
  * component — which is the point of the shelf being types rather than things.
  */
-const INPUT_TYPES: readonly { kind: NodeKind; label: string; hint: string }[] = [
+export const INPUT_TYPES: readonly { kind: NodeKind; label: string; hint: string }[] = [
   {
     kind: "input-image",
     label: t.inputs.image.title,

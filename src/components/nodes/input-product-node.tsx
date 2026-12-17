@@ -6,6 +6,7 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { ToolButton, useFrameNode } from "@/components/nodes/block-parts";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { useInputPicture } from "@/components/nodes/use-input-picture";
+import { DownloadButton } from "@/components/nodes/download-button";
 import { useProductReadingCatalog } from "@/components/nodes/use-product-reading-catalog";
 import { ModelSelect } from "@/components/ui/model-select";
 import {
@@ -475,7 +476,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
 
             return (
               <div key={side} className="text-center" data-product-side={side}>
-                <div className="group/photo relative">
+                <div className="group/photo group/pic relative">
                   <button
                     type="button"
                     disabled={waiting || (!assetId && !canAdd)}
@@ -499,7 +500,10 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                   </button>
 
                   {assetId ? (
-                    <RemovePhotoButton locked={waiting} onRemove={() => removeFromCard(assetId)} />
+                    <>
+                      <RemovePhotoButton locked={waiting} onRemove={() => removeFromCard(assetId)} />
+                      <DownloadButton assetId={assetId} variant="mini" className="-bottom-1 -right-1" />
+                    </>
                   ) : null}
                 </div>
                 <span className="mt-0.5 block text-[10px] text-ink-faint">{label}</span>
@@ -514,7 +518,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
             <span className="text-[10px] text-ink-faint">{copy.otherPhotos}</span>
           ) : null}
           {others.map((assetId) => (
-            <div key={assetId} className="group/photo relative">
+            <div key={assetId} className="group/photo group/pic relative">
               <button
                 type="button"
                 disabled={waiting}
@@ -531,6 +535,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
               </button>
 
               <RemovePhotoButton locked={waiting} onRemove={() => removeFromCard(assetId)} />
+              <DownloadButton assetId={assetId} variant="mini" className="-bottom-1 -right-1" />
             </div>
           ))}
 

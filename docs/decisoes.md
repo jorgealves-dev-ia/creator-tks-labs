@@ -8891,3 +8891,26 @@ cada fio na porta do tipo do card que o manda, como a T1b já fazia com o fio qu
   ponto) — o «+» da porta agora compara retângulos e anda para a esquerda; e os nomes das portas encostavam num card a
   66 px do bloco — ganharam fundo.
 - **0 ⚡:** nada foi gerado nem cobrado; os dois fluxos usados na prova terminaram com o mesmo `md5` de antes.
+
+## 16/12/2026 — O Ctrl Z e o botão direito nascem para a barra de atalhos poder dizê-los (T1f)
+
+**A decisão:** a barra de atalhos do rodapé **só lista gesto que existe**. Lida no código, a lista das capturas do dono
+tinha dois furos — o canvas não tinha desfazer, e o botão direito não fazia nada —, então a T1f construiu os dois antes
+de a barra nomeá-los. O detalhe está em [`plano-tiktok-shop.md`](plano-tiktok-shop.md), «T1f · atalhos e downloads».
+
+- **O que o Ctrl Z desfaz é o canvas** — cards, posições, fios, o que se escreveu nos cards —, nunca a vista, a seleção
+  ou o banco. Um gesto é um passo (fechado depois de meio segundo parado), até 50, e trocar de fluxo zera. Dentro de um
+  campo de texto, o Ctrl Z é o do campo.
+- **Desfazer nunca gasta**, e não por cuidado de quem usa: nenhum lote nem geração sai de dado do fluxo. O lote da
+  Máquina vive no próprio bloco e só começa pelo clique (R2). Provado: nenhuma ida à rede durante desfazer e refazer.
+- **Desfazer que tira fio conta como fio tirado pela pessoa.** A trava do grafo (04/09) recusa a gravação que perde fio
+  sem ninguém mandar; o Ctrl Z é alguém mandando.
+- **A contabilidade do bloco fica fora** (`placedResults`, a lista de vídeos que já viraram cartão): desfazê-la faria o
+  cartão de um vídeo nascer de novo, e anotá-la não é um passo que alguém queira desfazer.
+- **O nome do arquivo baixado segue a regra do dono para todo arquivo** — curto, minúsculas, sem acento, hífen — **e a
+  extensão vem do tipo do arquivo.** O «Baixar» do Resultado chamava tudo de `.png`: no banco, 38 vídeos e 7 WebP
+  sairiam com a extensão errada.
+- **«Espaço + arrastar» não entrou na lista:** no teste de tela, o arrasto sobre um card moveu o card. Gesto não
+  confirmado não se anuncia.
+- **A porta acesa durante o arrasto (T1e)**, que tinha ficado sem prova ao vivo, foi conferida pelo dono na tela.
+- **0 ⚡:** nada gerado nem cobrado; o fluxo usado na prova terminou com o mesmo `md5` de antes.

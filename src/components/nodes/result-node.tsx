@@ -4,13 +4,13 @@ import { SaveAsStyle } from "@/components/styles/save-as-style";
 import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useEffect, useState } from "react";
 
+import { useAssetDownload } from "@/components/nodes/download-button";
 import { useLightbox } from "@/components/nodes/lightbox";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { signAssets } from "@/lib/assets/sign-batch";
 import { backViewPlan } from "@/lib/canvas/back-view";
 import { usePromptInspector } from "@/lib/canvas/prompt-inspector-store";
 import { useCanvasStore } from "@/lib/canvas/store";
-import { signAssetDownload } from "@/lib/generation/history";
 import { t } from "@/lib/i18n/pt-BR";
 import { ANGLE_LABELS, readCarriedStyle, STYLE_MENU } from "@/lib/styles/menu";
 import { lerLinhagemDoFilme } from "@/lib/video/linhagem-actions";
@@ -70,7 +70,6 @@ export type ResultNodeType = Node<ResultNodeData, "result">;
 export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
   const [url, setUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [downloading, setDownloading] = useState(false);
   /**
    * As peças do filme, quando este cartão é um filme — Fase 4 · item 2.
    *
@@ -92,6 +91,7 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
   const openLightbox = useLightbox((state) => state.open);
 
   const assetId = data.assetId;
+  const downloader = useAssetDownload(assetId);
   const ehVideo = data.kind === "video";
   const style = readCarriedStyle(data.style);
 
@@ -318,28 +318,15 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
         <div className="flex items-center justify-between gap-1 border-t border-line px-2 py-1.5">
           <button
             type="button"
-            disabled={downloading}
-            onClick={async () => {
-              setDownloading(true);
-
-              const href = await signAssetDownload(assetId);
-
-              setDownloading(false);
-
-              // An ordinary anchor: the disposition is signed into the URL, so
-              // the browser saves the file without the bytes passing through
-              // this page at all.
-              if (href) {
-                const anchor = document.createElement("a");
-                anchor.href = href;
-                anchor.rel = "noopener";
-                anchor.click();
-              }
-            }}
+            data-download={assetId}
+            disabled={downloader.busy}
+            // The same download the other cards use (T1f): the name and the
+            // extension signed into the link — a video no longer leaves as .png.
+            onClick={() => void downloader.download()}
             className="nodrag rounded px-1.5 py-1 text-[10px] text-ink-faint transition-colors
                        hover:bg-surface-hover hover:text-ink disabled:opacity-50"
           >
-            {downloading ? copy.downloading : copy.download}
+            {downloader.busy ? copy.downloading : copy.download}
           </button>
 
           <button

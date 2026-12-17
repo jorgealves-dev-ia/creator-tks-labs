@@ -177,10 +177,11 @@
 **Como usar.** Abrir um cliente; trocar de fluxo pelas abas; o canvas salva sozinho.
 
 - O cliente nunca fica sem fluxo: o banco recusa apagar o último.
+- Desde a T1f (16/12/2026): Ctrl Z / Ctrl Shift Z desfazem o canvas (nunca o banco, nunca gasta); o botão direito no fundo adiciona um card ali; a barra do rodapé e o «?» listam os atalhos.
 
 **Ligações:** ← **Clientes** (abre o cliente) · → **Prateleira de tipos** (no canvas)
 
-**Código:** `src/app/studio/page.tsx` · `src/components/canvas/studio.tsx` · `src/components/canvas/studio-header.tsx` · `src/components/canvas/flow-tabs.tsx` · `src/components/canvas/project-tab.tsx` · `src/components/canvas/flow-canvas.tsx` · `src/components/canvas/save-indicator.tsx` · `src/lib/workflows/actions.ts` · `src/lib/canvas/store.ts` · `src/lib/canvas/use-autosave.ts` · `src/lib/canvas/actions.ts` · `src/lib/canvas/graph.ts`
+**Código:** `src/app/studio/page.tsx` · `src/components/canvas/studio.tsx` · `src/components/canvas/studio-header.tsx` · `src/components/canvas/flow-tabs.tsx` · `src/components/canvas/canvas-shortcuts.tsx` · `src/lib/canvas/history.ts` · `src/components/canvas/project-tab.tsx` · `src/components/canvas/flow-canvas.tsx` · `src/components/canvas/save-indicator.tsx` · `src/lib/workflows/actions.ts` · `src/lib/canvas/store.ts` · `src/lib/canvas/use-autosave.ts` · `src/lib/canvas/actions.ts` · `src/lib/canvas/graph.ts`
 
 **Banco:** `workflows` · `create_default_workflow` · `keep_last_workflow` · `number_new_workflow` · `workflow_status_now` · `flow_status_now`
 
@@ -421,7 +422,7 @@
 
 **Ligações:** ← **Gerar Imagem** (a imagem) · ← **Gerar Vídeo** (o clipe) · ← **Tempo real** (aparece no canvas) · → **Gerar Vídeo** (quadro inicial) · → **Continuar pelo último quadro** (último quadro) · → **Galeria** (fica guardado)
 
-**Código:** `src/components/nodes/result-node.tsx` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts`
+**Código:** `src/components/nodes/result-node.tsx` · `src/components/nodes/download-button.tsx` · `src/lib/assets/download-name.ts` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts`
 
 **Banco:** `generations`
 
