@@ -3,6 +3,13 @@
 import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useCallback, useEffect, useState } from "react";
 
+import {
+  AdjustmentsToggle,
+  StatusPill,
+  TagRow,
+  ToolButton,
+  useFrameNode,
+} from "@/components/nodes/block-parts";
 import { Collapsible } from "@/components/nodes/choice-controls";
 import { GeneratingFrame, useNow } from "@/components/nodes/generating-frame";
 import { NodeHeader } from "@/components/nodes/node-header";
@@ -34,7 +41,7 @@ import {
 } from "@/lib/generation/video-contract";
 import { t } from "@/lib/i18n/pt-BR";
 import { useBalance } from "@/lib/sparks/balance-store";
-import { EXTRA_TEXT_MAX, readVideoStyle } from "@/lib/styles/menu";
+import { EXTRA_TEXT_MAX, STYLE_MENU, readVideoStyle } from "@/lib/styles/menu";
 import { resolveVideoChoice } from "@/lib/video/video-options";
 
 const copy = t.videoNode;
@@ -42,8 +49,8 @@ const copy = t.videoNode;
 /** Largura do card de Input de Imagem (`w-56`), só para centralizar a tela nele. */
 const INPUT_CARD_WIDTH = 224;
 
-/** Largura deste próprio bloco (`w-[42rem]`), para enquadrar o par recém-criado. */
-const VIDEO_NODE_WIDTH = 672;
+/** Largura deste próprio bloco (`w-[25rem]`, T1c), para enquadrar o par recém-criado. */
+const VIDEO_NODE_WIDTH = 400;
 
 /**
  * O bloco Gerar Vídeo — a estreia do assíncrono na tela.
@@ -195,6 +202,19 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   const sourceAssetId = data.sourceAssetId ?? null;
   const backAssetId = data.backAssetId ?? null;
   const style = readVideoStyle(data.style);
+  /** Fechados, os Ajustes dizem quantos estão em uso: o estilo e o que se marcou nele. */
+  const adjustmentsInUse = style
+    ? 1 + [style.movement, style.camera, style.finish].filter((key) => key !== null).length
+    : 0;
+  // Nasce fechado (T1c): a etiqueta mostra o estilo e o botão, quantos estão em uso.
+  const [adjustmentsOpen, setAdjustmentsOpen] = useState(false);
+  const frameNode = useFrameNode(id);
+
+  /** Ajustes abre dentro do bloco, e a tela enquadra o bloco inteiro (T1c). */
+  function openAdjustments() {
+    setAdjustmentsOpen(true);
+    frameNode();
+  }
   const promptLimit = style ? EXTRA_TEXT_MAX : PROMPT_MAX_LENGTH;
 
   // -------------------------------------------------------------------------
@@ -480,222 +500,31 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
 
   return (
     <div
-      className={`group/node w-[42rem] rounded-xl border bg-surface-raised shadow-lg
+      className={`group/node w-[25rem] rounded-xl border bg-surface-raised shadow-lg
                   shadow-black/30 transition-colors
                   ${selected ? "border-accent" : "border-line"}
                   ${frameState.busy ? "node-busy" : ""}`}
     >
-      <NodeHeader nodeId={id} kind="video-generator" title={copy.title} removeHint={copy.remove} />
+      <NodeHeader
+        nodeId={id}
+        kind="video-generator"
+        title={copy.title}
+        removeHint={copy.remove}
+        meta={
+          <StatusPill state={frameState.busy ? "busy" : blocked !== null ? "blocked" : "ready"} />
+        }
+      />
 
-      <div className="flex divide-x divide-line">
-        {/* --------------------------------------------------------------
-            A pergunta
-           -------------------------------------------------------------- */}
-        <div className="min-w-0 flex-1 space-y-3 p-3">
-          {/* O estilo vem antes da configuração: é o que a pessoa sabe dizer. O
-              resto do bloco já nasce com uma resposta. */}
-          <VideoStylePanel
-            nodeId={id}
-            style={style}
-            fromImage={data.styleFrom === "image"}
-            backInUse={backInUse}
-            onChange={(next) => updateNodeData(id, { style: next, styleFrom: "user" })}
-          />
-
-          {data.awaitsResultOf && !data.sourceAssetId ? (
-            <p className="rounded-md bg-accent-soft px-2 py-1.5 text-[10px] leading-snug text-ink-muted" data-awaits-result>
-              {t.styleLibrary.flowWaiting}
-            </p>
-          ) : null}
-
-          <section className="space-y-2">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">
-              {copy.configTitle}
-            </p>
-
-            {/* Modelo, qualidade, duração, proporção e som — tudo antes do clique
-                (decisão do dono, 14/12/2026). Cada troca grava a VONTADE no node;
-                a linha do catálogo que ela compra é recalculada acima. */}
-            <VideoConfig
-              models={models}
-              model={model}
-              option={option}
-              aspectRatio={aspectRatio}
-              onModel={(modelId) => updateNodeData(id, { modelId })}
-              onChoice={(patch) =>
-                updateNodeData(id, {
-                  ...(patch.seconds !== undefined ? { durationSeconds: patch.seconds } : {}),
-                  ...(patch.resolution !== undefined ? { resolution: patch.resolution } : {}),
-                  ...(patch.withAudio !== undefined ? { withAudio: patch.withAudio } : {}),
-                })
-              }
-              onAspectRatio={(value) => updateNodeData(id, { aspectRatio: value })}
-            />
-          </section>
-
-          {/* ----------------------------------------------------------
-              A imagem de partida — espelho do fio, nunca porta de entrada
-             ---------------------------------------------------------- */}
-          <section className="space-y-1.5">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">
-              {copy.stillTitle}
-            </p>
-
-            {sourceAssetId ? (
-              <div className="flex items-center gap-2 rounded-lg border border-line bg-surface p-1.5">
-                <span className="size-12 shrink-0 overflow-hidden rounded bg-canvas">
-                  {stillUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={stillUrl} alt={copy.stillAlt} className="size-full object-cover" />
-                  ) : null}
-                </span>
-                <p className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">
-                  {copy.stillFromPrefix} {data.sourceNodeId ? "card conectado" : "—"}
-                </p>
-              </div>
-            ) : (
-              <p
-                title={copy.stillEmptyHint}
-                className="rounded-lg border border-dashed border-line px-2 py-3 text-center
-                           text-[11px] text-ink-faint"
-              >
-                {copy.stillEmpty}
-              </p>
-            )}
-
-            {/* A segunda imagem, opcional (E5c). O lugar existe em todo modelo,
-                porque o fio fica quando se troca de modelo; a frase diz se este a
-                usa — antes do clique, nunca depois. */}
-            <div className="flex items-center gap-2" data-back-slot={backInUse ? "em_uso" : backAssetId ? "fora" : "vazio"}>
-              {backAssetId ? (
-                <span
-                  className={`size-12 shrink-0 overflow-hidden rounded border border-line bg-canvas
-                              ${backInUse ? "" : "opacity-40"}`}
-                >
-                  {backUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={backUrl} alt={copy.backAlt} className="size-full object-cover" />
-                  ) : null}
-                </span>
-              ) : null}
-              <p
-                title={copy.backHint}
-                className={`min-w-0 flex-1 text-[10px] leading-snug
-                            ${backAssetId && !backInUse ? "text-warning" : "text-ink-faint"}`}
-              >
-                <span className="font-medium text-ink-muted">{copy.backTitle}</span>
-                {" · "}
-                {backAssetId !== null && backAssetId === sourceAssetId
-                  ? copy.backSame
-                  : backInUse
-                    ? copy.backInUse
-                    : model && !model.secondView
-                      ? copy.backUnsupported(model.displayName, backModels)
-                      : copy.backEmpty}
-              </p>
-            </div>
-          </section>
-
-          {/* ----------------------------------------------------------
-              O texto. Sem estilo, é a direção do clipe e fica à vista. Com
-              estilo, quem dirige é o estilo: o campo vira «Dizer algo a mais»,
-              recolhido, e vazio é o caso normal.
-             ---------------------------------------------------------- */}
-          <WiredPromptNote text={cardPrompt} total={prompt.trim().length} limit={promptLimit} />
-
-          {style ? (
-            <Collapsible
-              title={t.styles.extra}
-              note={ownPrompt.trim() === "" ? t.styles.extraNote : t.styles.extraInUse}
-              startOpen={ownPrompt.trim() !== ""}
-            >
-              <MotionText
-                value={ownPrompt}
-                label={t.styles.extra}
-                placeholder={t.styles.extraVideoPlaceholder}
-                maxLength={EXTRA_TEXT_MAX}
-                onChange={(value) => updateNodeData(id, { prompt: value })}
-              />
-            </Collapsible>
-          ) : (
-            <label className="block">
-              <span className="mb-1 block text-[11px] text-ink-muted">{copy.promptLabel}</span>
-              <MotionText
-                value={ownPrompt}
-                placeholder={copy.promptPlaceholder}
-                maxLength={PROMPT_MAX_LENGTH}
-                onChange={(value) => updateNodeData(id, { prompt: value })}
-              />
-            </label>
-          )}
-
-          {/* A recusa da menção é dita aqui, antes do clique — e o botão trava
-              junto. Descobrir depois seria descobrir com o vídeo já pago. */}
-          {hasMention ? (
-            <p className="rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5 text-[11px] text-ink">
-              {copy.mentionRefused}
-            </p>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={generate}
-            disabled={blocked !== null || submitting}
-            className="nodrag h-9 w-full rounded-lg bg-accent text-xs font-medium text-canvas
-                       transition-opacity hover:opacity-90 disabled:cursor-not-allowed
-                       disabled:bg-surface disabled:text-ink-faint"
-          >
-            {copy.generate}
-            {option ? ` · ${price} ⚡` : ""}
-          </button>
-
-          {/* A escolha inteira numa linha, colada ao botão: o que este clique
-              compra, sem precisar reler a configuração lá em cima. */}
-          {model && option ? (
-            <p className="text-center text-[10px] leading-snug text-ink-faint">
-              {videoChoiceSummary(model, option, aspectRatio)}
-            </p>
-          ) : null}
-
-          {/* Custo e saldo sob o botão, no futuro do indicativo — a anatomia da
-              §3: um número no canto é rótulo, embaixo do botão é preço. */}
-          <p className="text-center text-[11px] text-ink-muted">
-            {copy.costWillPrefix} {price} ⚡ · {copy.balanceLabel}: {balance} ⚡
-          </p>
-
-          <TimeEstimate
-            timeKey={model && option ? videoTimeKey(model.id, option.seconds, option.resolution) : null}
-          />
-
-          {blocked === "no_still" ? (
-            <p className="text-center text-[11px] text-ink-faint">{copy.errors.no_source_image}</p>
-          ) : null}
-          {blocked === "queue_full" ? (
-            <p className="text-center text-[11px] text-ink-faint">
-              {MAX_LIVE_VIDEOS} vídeos já estão na fila deste bloco.
-            </p>
-          ) : null}
-          {blocked === "balance" ? (
-            <p className="text-center text-[11px] text-ink-faint">
-              {copy.errors.insufficient_balance}
-            </p>
-          ) : null}
-
-          {message ? (
-            <p className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px] text-ink">
-              {message}
-            </p>
-          ) : null}
-        </div>
-
-        {/* --------------------------------------------------------------
-            A resposta
-           -------------------------------------------------------------- */}
-        <div className="w-[19rem] shrink-0 space-y-2 p-3">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">
-            {copy.resultTitle}
-          </p>
-
+      {/*
+        Uma coluna só (T1c, 16/12/2026 — invariante 12 revista, §3 de
+        docs/nodes-geracao.md): o resultado no alto, depois o prompt, o que vai
+        dar errado, o motor, o que entra no pedido, o botão com o preço e os
+        Ajustes. As peças são as mesmas de antes, na ordem nova: o pedido que
+        este bloco monta não mudou.
+      */}
+      <div className="space-y-3 p-3">
+        {/* ── 2 · O resultado, no alto ── */}
+        <div className="space-y-2">
           {/* Moldura de tamanho fixo, como a de imagem e pelo mesmo motivo: uma
               moldura que muda de forma faz os controles da esquerda pularem sob
               o ponteiro por um motivo que não tem nada a ver com eles. */}
@@ -817,6 +646,228 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             <p className="text-[10px] text-ink-faint">{copy.generatingHint}</p>
           ) : null}
         </div>
+
+        {/* ── 4 · O prompt ── */}
+        {/* ----------------------------------------------------------
+            O texto. Sem estilo, é a direção do clipe e fica à vista. Com
+            estilo, quem dirige é o estilo: o campo vira «Dizer algo a mais»,
+            recolhido, e vazio é o caso normal.
+           ---------------------------------------------------------- */}
+        <WiredPromptNote text={cardPrompt} total={prompt.trim().length} limit={promptLimit} />
+
+        {style ? (
+          <Collapsible
+            title={t.styles.extra}
+            note={ownPrompt.trim() === "" ? t.styles.extraNote : t.styles.extraInUse}
+            startOpen={ownPrompt.trim() !== ""}
+          >
+            <MotionText
+              value={ownPrompt}
+              label={t.styles.extra}
+              placeholder={t.styles.extraVideoPlaceholder}
+              maxLength={EXTRA_TEXT_MAX}
+              onChange={(value) => updateNodeData(id, { prompt: value })}
+            />
+          </Collapsible>
+        ) : (
+          <MotionText
+            value={ownPrompt}
+            label={copy.promptLabel}
+            showLabel
+            placeholder={copy.promptPlaceholder}
+            maxLength={PROMPT_MAX_LENGTH}
+            onChange={(value) => updateNodeData(id, { prompt: value })}
+          />
+        )}
+
+
+        {/* ── 5 · A linha amarela: o que vai dar errado, num lugar só ── */}
+        <div className="space-y-1.5 empty:hidden" data-warning-line>
+          {data.awaitsResultOf && !data.sourceAssetId ? (
+            <p className="rounded-md bg-accent-soft px-2 py-1.5 text-[10px] leading-snug text-ink-muted" data-awaits-result>
+              {t.styleLibrary.flowWaiting}
+            </p>
+          ) : null}
+          {/* A recusa da menção é dita aqui, antes do clique — e o botão trava
+              junto. Descobrir depois seria descobrir com o vídeo já pago. */}
+          {hasMention ? (
+            <p className="rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5 text-[11px] text-ink">
+              {copy.mentionRefused}
+            </p>
+          ) : null}
+
+          {blocked === "no_still" ? (
+            <p className="text-center text-[11px] text-ink-faint">{copy.errors.no_source_image}</p>
+          ) : null}
+          {blocked === "queue_full" ? (
+            <p className="text-center text-[11px] text-ink-faint">
+              {MAX_LIVE_VIDEOS} vídeos já estão na fila deste bloco.
+            </p>
+          ) : null}
+          {blocked === "balance" ? (
+            <p className="text-center text-[11px] text-ink-faint">
+              {copy.errors.insufficient_balance}
+            </p>
+          ) : null}
+
+          {message ? (
+            <p className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px] text-ink">
+              {message}
+            </p>
+          ) : null}
+        </div>
+
+        {/* ── 6 · O motor ── */}
+        <div data-engine-bar>
+          <section className="space-y-2">
+
+            {/* Modelo, qualidade, duração, proporção e som — tudo antes do clique
+                (decisão do dono, 14/12/2026). Cada troca grava a VONTADE no node;
+                a linha do catálogo que ela compra é recalculada acima. */}
+            <VideoConfig
+              models={models}
+              model={model}
+              option={option}
+              aspectRatio={aspectRatio}
+              onModel={(modelId) => updateNodeData(id, { modelId })}
+              onChoice={(patch) =>
+                updateNodeData(id, {
+                  ...(patch.seconds !== undefined ? { durationSeconds: patch.seconds } : {}),
+                  ...(patch.resolution !== undefined ? { resolution: patch.resolution } : {}),
+                  ...(patch.withAudio !== undefined ? { withAudio: patch.withAudio } : {}),
+                })
+              }
+              onAspectRatio={(value) => updateNodeData(id, { aspectRatio: value })}
+            />
+          </section>
+
+        </div>
+
+        {/* ── 7 · O que entra no pedido ── */}
+        <div data-tags>
+          <TagRow style={style ? STYLE_MENU[style.key].pt : null} onOpen={openAdjustments} />
+          {/* ----------------------------------------------------------
+              A imagem de partida — espelho do fio, nunca porta de entrada
+             ---------------------------------------------------------- */}
+          <section className="space-y-1.5">
+            <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">
+              {copy.stillTitle}
+            </p>
+
+            {sourceAssetId ? (
+              <div className="flex items-center gap-2 rounded-lg border border-line bg-surface p-1.5">
+                <span className="size-12 shrink-0 overflow-hidden rounded bg-canvas">
+                  {stillUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={stillUrl} alt={copy.stillAlt} className="size-full object-cover" />
+                  ) : null}
+                </span>
+                <p className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">
+                  {copy.stillFromPrefix} {data.sourceNodeId ? "card conectado" : "—"}
+                </p>
+              </div>
+            ) : (
+              <p
+                title={copy.stillEmptyHint}
+                className="rounded-lg border border-dashed border-line px-2 py-3 text-center
+                           text-[11px] text-ink-faint"
+              >
+                {copy.stillEmpty}
+              </p>
+            )}
+
+            {/* A segunda imagem, opcional (E5c). O lugar existe em todo modelo,
+                porque o fio fica quando se troca de modelo; a frase diz se este a
+                usa — antes do clique, nunca depois. */}
+            <div className="flex items-center gap-2" data-back-slot={backInUse ? "em_uso" : backAssetId ? "fora" : "vazio"}>
+              {backAssetId ? (
+                <span
+                  className={`size-12 shrink-0 overflow-hidden rounded border border-line bg-canvas
+                              ${backInUse ? "" : "opacity-40"}`}
+                >
+                  {backUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={backUrl} alt={copy.backAlt} className="size-full object-cover" />
+                  ) : null}
+                </span>
+              ) : null}
+              <p
+                title={copy.backHint}
+                className={`min-w-0 flex-1 text-[10px] leading-snug
+                            ${backAssetId && !backInUse ? "text-warning" : "text-ink-faint"}`}
+              >
+                <span className="font-medium text-ink-muted">{copy.backTitle}</span>
+                {" · "}
+                {backAssetId !== null && backAssetId === sourceAssetId
+                  ? copy.backSame
+                  : backInUse
+                    ? copy.backInUse
+                    : model && !model.secondView
+                      ? copy.backUnsupported(model.displayName, backModels)
+                      : copy.backEmpty}
+              </p>
+            </div>
+          </section>
+
+        </div>
+
+        {/* ── 8 · O botão, com o preço ── */}
+        <div>
+          <button
+            type="button"
+            onClick={generate}
+            disabled={blocked !== null || submitting}
+            className="nodrag h-9 w-full rounded-lg bg-accent text-xs font-medium text-canvas
+                       transition-opacity hover:opacity-90 disabled:cursor-not-allowed
+                       disabled:bg-surface disabled:text-ink-faint"
+          >
+            {copy.generate}
+            {option ? ` · ${price} ⚡` : ""}
+          </button>
+
+          {/* A escolha inteira numa linha, colada ao botão: o que este clique
+              compra, sem precisar reler a configuração lá em cima. */}
+          {model && option ? (
+            <p className="text-center text-[10px] leading-snug text-ink-faint">
+              {videoChoiceSummary(model, option, aspectRatio)}
+            </p>
+          ) : null}
+
+          {/* Custo e saldo sob o botão, no futuro do indicativo — a anatomia da
+              §3: um número no canto é rótulo, embaixo do botão é preço. */}
+          <p className="text-center text-[11px] text-ink-muted">
+            {copy.costWillPrefix} {price} ⚡ · {copy.balanceLabel}: {balance} ⚡
+          </p>
+
+          <TimeEstimate
+            timeKey={model && option ? videoTimeKey(model.id, option.seconds, option.resolution) : null}
+          />
+
+        </div>
+
+        {/* ── 9 · Ajustes, dentro do bloco ── */}
+        <div>
+          <AdjustmentsToggle
+            open={adjustmentsOpen}
+            inUse={adjustmentsInUse}
+            onToggle={() => (adjustmentsOpen ? setAdjustmentsOpen(false) : openAdjustments())}
+          />
+
+          {adjustmentsOpen ? (
+            <div className="mt-2 space-y-3 rounded-lg border border-line bg-surface/40 p-2.5" data-adjustments>
+              {/* O estilo vem antes da configuração: é o que a pessoa sabe dizer. O
+                  resto do bloco já nasce com uma resposta. */}
+              <VideoStylePanel
+                nodeId={id}
+                style={style}
+                fromImage={data.styleFrom === "image"}
+                backInUse={backInUse}
+                onChange={(next) => updateNodeData(id, { style: next, styleFrom: "user" })}
+              />
+
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {/* Só entrada. Nada consome vídeo ainda, e um conector que não liga a
@@ -876,28 +927,76 @@ function useThumb(assetId: string | null): string | null {
 function MotionText({
   value,
   label,
+  showLabel,
   placeholder,
   maxLength,
   onChange,
 }: {
   value: string;
-  /** Só quando não há um `<label>` em volta. */
   label?: string;
+  /** O rótulo escrito no alto da caixa; sem ele, o rótulo só é lido pelo leitor de tela. */
+  showLabel?: boolean;
   placeholder: string;
   maxLength: number;
   onChange: (value: string) => void;
 }) {
+  // A caixa compacta do bloco de uma coluna (T1c): 4 linhas, que se ampliam.
+  const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  async function paste() {
+    try {
+      const pasted = await navigator.clipboard.readText();
+      if (pasted !== "") onChange((value + pasted).slice(0, maxLength));
+    } catch {
+      // Sem permissão: Ctrl+V continua valendo.
+    }
+  }
+
+  async function copyText() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Sem permissão: o texto continua selecionável à mão.
+    }
+  }
+
   return (
-    <textarea
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      aria-label={label}
-      placeholder={placeholder}
-      rows={3}
-      maxLength={maxLength}
-      className="nodrag w-full resize-none rounded-lg border border-line bg-surface px-2 py-1.5
-                 text-xs text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
-    />
+    <div>
+      <div className="mb-1 flex items-center gap-1">
+        <span className="flex-1 text-[11px] text-ink-muted">{showLabel ? label : null}</span>
+        <ToolButton label={t.generation.node.promptPaste} onClick={() => void paste()} />
+        <ToolButton
+          label={copied ? t.generation.node.promptCopied : t.generation.node.promptCopy}
+          disabled={value === ""}
+          onClick={() => void copyText()}
+        />
+        <ToolButton
+          label={expanded ? t.generation.node.promptShrink : t.generation.node.promptExpand}
+          onClick={() => setExpanded((current) => !current)}
+        />
+      </div>
+      <textarea
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label={label}
+        placeholder={placeholder}
+        rows={expanded ? 12 : 4}
+        maxLength={maxLength}
+        className="nodrag nowheel w-full resize-none rounded-lg border border-line bg-surface px-2 py-1.5
+                   text-xs text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+      />
+      <p
+        aria-hidden
+        className={`mt-0.5 text-right text-[10px] tabular-nums ${
+          value.length > maxLength * 0.9 ? "text-warning" : "text-ink-faint"
+        }`}
+      >
+        {value.length} / {maxLength}
+      </p>
+    </div>
   );
 }
 

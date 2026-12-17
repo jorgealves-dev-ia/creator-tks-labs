@@ -6,7 +6,16 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 16/12/2026 — **✅ T1b no ar: o gerando à vista.** A moldura anima no formato pedido, com a etapa
+**Última reescrita:** 16/12/2026 — **✅ T1c: os blocos de geração numa coluna só.** Gerar Imagem e Gerar Vídeo têm 400 px
+(eram 672), com o resultado no alto (moldura de 374 px), as recentes em fileira de 5 («Ver as 16» abre a grade), o prompt de
+4 linhas com Colar, Copiar e Ampliar, uma linha amarela só para os avisos, o motor, as etiquetas, o botão com o preço e os
+Ajustes, que nascem fechados e abrem dentro do bloco. **A invariante 12 mudou no mesmo commit.** Provado: o código que monta o
+pedido sem nenhuma linha tirada ou mudada; a tela em `localhost` com as medidas de antes e depois (evidência em
+`scratchpad/evidencias/t1c-coluna/`), sem clicar em Gerar. **Aberto:** a barra do motor do vídeo, ainda alta (312 px); os
+cartões de resultado criados antes da T1c continuam onde estavam (a coluna agora nasce a 400 + 72 do bloco). **Próximo
+gesto:** a T1d (o card de Produto), 0 ⚡.
+
+**Antes, no mesmo dia** — **✅ T1b no ar: o gerando à vista.** A moldura anima no formato pedido, com a etapa
 e o tempo que falta pela mediana medida; o bloco acende e o fio que entra nele corre; a imagem pronta entra suave, e as
 outras do clique viram «+N gerando». Provado: 39 provas fora do navegador e a tela em `localhost` com um slot falso
 (evidência em `scratchpad/evidencias/t1b-gerando/`). **Aberto:** o «faltam cerca de» ao vivo (nenhuma imagem da conta tem

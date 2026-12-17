@@ -8817,3 +8817,24 @@ Pronto**, as três observáveis.
   os fios que entram no bloco ocupado por cima das arestas do store — que são as que se salvam, e nunca mudam por isso.
 - **Achado na prova de tela:** a imagem «promovida» era, sem promoção nenhuma, a primeira da grade, e tapava a animação.
   A promoção só ganha da animação quando alguém promoveu de fato.
+
+## 16/12/2026 — Uma coluna só nos blocos de geração (T1c); a invariante 12 muda
+
+**A decisão:** Gerar Imagem e Gerar Vídeo deixam as duas colunas de 10/08 e ficam numa coluna de 400 px, com o resultado
+no alto. Aprovada pelo dono no mesmo dia («Aprovo, pode construir»), com a ordem escrita antes do código em
+[`plano-tiktok-shop.md`](plano-tiktok-shop.md) (T1c). A invariante 12 do `CLAUDE.md` e a §3 de
+[`nodes-geracao.md`](nodes-geracao.md) mudaram no mesmo commit.
+
+**Por que a regra de 10/08 cede:** ela pôs a configuração no alto e o resultado à direita para o preço ficar colado ao botão
+que o gasta. O preço continua colado ao botão — agora dentro dele («Gerar Conteúdo · 75 ⚡») e na linha de baixo. O que
+muda é que o resultado, que é o que se olha, vem primeiro, como no desenho v02 e no sistema de mercado estudado.
+
+- **O pedido é o mesmo.** Só o JSX mudou de lugar; o código que monta o pedido não perdeu nem trocou linha, e nenhuma linha
+  nova o toca (conferido por comparação linha a linha, nos dois blocos).
+- **Ajustes nascem fechados.** Na prova de tela, o vídeo com estilo abria com os Ajustes abertos e chegava a 1.373 px. A
+  regra antiga («a seção abre sozinha quando há ajuste salvo») existia porque recolhido nada dizia; agora o botão fechado
+  diz «Ajustes · N» e as etiquetas mostram estilo e personagem — o que muda o resultado continua à vista.
+- **Mais estreito, mais alto.** 672 × 756 → 400 × 1068 na imagem; 672 × 897 → 400 × 1167 no vídeo. A área cai 16% e 23%,
+  e a moldura cresce de 291 para 374 px. **A barra do motor do vídeo** (a de 14/12, 312 px) é o que mais pesa, e ficou como
+  estava: compactá-la é trabalho próprio, não parte de mudar a ordem.
+- **«Trazendo o arquivo» e o baixar nas recentes** não entraram: a primeira saiu na T1b; o baixar é da T1f.

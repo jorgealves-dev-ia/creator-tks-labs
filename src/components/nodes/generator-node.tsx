@@ -4,6 +4,12 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import {
+  AdjustmentsToggle,
+  StatusPill,
+  TagRow,
+  useFrameNode,
+} from "@/components/nodes/block-parts";
 import { Collapsible } from "@/components/nodes/choice-controls";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { PromptField } from "@/components/nodes/prompt-field";
@@ -348,9 +354,17 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     asksExpression ? expressaoKey : null,
   ].filter((key) => key !== null).length;
 
-  // Initial state only: a block reopened with a saved adjustment shows it
-  // without a click, the same way a field with details already open does.
-  const [adjustmentsOpen, setAdjustmentsOpen] = useState(activeAdjustments > 0);
+  // Nasce fechado (T1c): fechado, o botão diz quantos ajustes estão em uso
+  // («Ajustes · 3») e as etiquetas mostram estilo e personagem — nada que muda o
+  // resultado fica escondido, e o bloco abre do tamanho de quem só quer gerar.
+  const [adjustmentsOpen, setAdjustmentsOpen] = useState(false);
+  const frameNode = useFrameNode(id);
+
+  /** Ajustes abre dentro do bloco, e a tela enquadra o bloco inteiro (T1c). */
+  function openAdjustments() {
+    setAdjustmentsOpen(true);
+    frameNode();
+  }
 
   // Resolved rather than stored: writing a default into the node on mount would
   // mark the canvas dirty just for having been opened.
@@ -751,9 +765,26 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     committedSparks > 0 &&
     committedSparks + quantity * (sizePrice?.sparks ?? 0) > balance;
 
+  /** O mesmo «não dá» do botão, lido também pelo selo do cabeçalho. */
+  const generateBlocked =
+    queueBlocked ||
+    nothingToDo ||
+    backPhotoMissing ||
+    promptTooLong ||
+    !modelId ||
+    !projectId ||
+    !sizeOffered;
+  const totalSparks = sizePrice ? quantity * sizePrice.sparks : null;
+  /** Fechados, os Ajustes dizem quantos estão em uso — o Visual escolhido conta. */
+  const adjustmentsInUse = activeAdjustments + (estiloKey ? 1 : 0);
+
   return (
     <div
       /*
+        25rem, de 42 *(16/12/2026 — T1c, uma coluna só)*: o resultado no alto e o
+        resto embaixo dele, como no desenho v02. O que segue é o porquê dos 42,
+        guardado porque o formato truncando continua sendo verdade nos selects.
+
         42rem, de 38 *(13/08/2026 — harmonização)*.
 
         Medido, não estimado: o bloco cresceu 64px e a coluna de resultados 67 —
@@ -770,7 +801,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
         se vê. **O conserto de verdade é dar a linha inteira ao formato, e isso é
         trabalho do Passe de UI/UX** — está registrado em `decisoes.md`.
       */
-      className={`group/node w-[42rem] rounded-xl border bg-surface-raised shadow-lg
+      className={`group/node w-[25rem] rounded-xl border bg-surface-raised shadow-lg
                   shadow-black/30 transition-colors
                   ${selected ? "border-accent" : "border-line"}
                   ${frameState.busy ? "node-busy" : ""}`}
@@ -780,55 +811,243 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
         kind="generator"
         title={copy.node.title}
         removeHint={copy.node.remove}
+        meta={
+          <StatusPill
+            state={frameState.busy ? "busy" : generateBlocked ? "blocked" : "ready"}
+          />
+        }
       />
 
       {/*
-        Two columns: the question on the left, the answer on the right.
-
-        The left column is the anatomy of the block, in order — configuration,
-        then what it is looking at, then what it is being told, then the button,
-        then the price. It reads the way the decision is actually made. The old
-        single column opened with an empty frame where the image would eventually
-        be (the *answer* first, the question underneath it) and kept the price in
-        the top corner, three centimetres from the button that spends it.
-
-        Stacking all of that vertically made the card taller than the screen: to
-        read the controls you scrolled, and to see the whole card you zoomed out
-        far enough that you could no longer read them. Putting the result beside
-        the controls instead of below them is what keeps the block a single
-        glance — which is the only reason a canvas beats a form.
+        Uma coluna só (T1c, 16/12/2026 — invariante 12 revista, §3 de
+        docs/nodes-geracao.md). De cima para baixo: o resultado, as recentes, o
+        prompt, o que vai dar errado, o motor, o que entra no pedido, o botão com
+        o preço e os Ajustes. As peças são as mesmas de antes, na ordem nova: o
+        pedido que este bloco monta não mudou.
       */}
-      <div className="flex gap-3 p-3">
-        <div className="min-w-0 flex-1">
-          {/* ── Estilo e personagem ───────────────────────────────────────
+      <div className="p-3">
+        {/* ── 2 · O resultado, no alto ── */}
+        <ResultFrame
+          image={frameImage}
+          attaching={attaching}
+          onUseInFlow={() => void handleUseInFlow()}
+          // A imagem que a pessoa promoveu ganha da animação, como ganha de tudo.
+          generating={
+            frameState.generating && !(promotedAssetId !== null && promotedImage)
+              ? {
+                  ratio: findPreset(frameState.generating.presetId)?.ratio ?? null,
+                  view: frameState.generating.view,
+                }
+              : null
+          }
+          moreRunning={frameState.moreRunning}
+        />
 
-              Antes da configuração, porque são as duas coisas que qualquer pessoa
-              sabe dizer: que tipo de imagem, e quem aparece nela. O resto do
-              bloco já nasce com uma resposta. */}
-          <div className="mb-3 grid grid-cols-2 gap-2">
-            <StyleSelect
-              id={`content-style-${id}`}
-              value={style?.key ?? null}
-              libraryFor={id}
-              onChange={(key) => updateNodeData(id, { style: withImageStyleKey(style, key) })}
-            />
-            <CharacterSelect
-              id={`character-${id}`}
-              prompt={ownPrompt}
-              cardPrompt={cardPrompt}
-              // Um prompt regido por uma ficha tem dono, e não é esta lista.
-              disabled={governing !== null}
-              onChange={(next) => updateNodeData(id, { prompt: next })}
-            />
+        <ResultGrid
+          items={boxes}
+          // Só conta como promoção o que a grade consegue mostrar: uma imagem
+          // que saiu das dezesseis não pode deixar a frase "vendo uma imagem
+          // anterior" acesa sobre uma moldura que já voltou ao normal.
+          promotedAssetId={promotedImage ? promotedAssetId : null}
+          onPromote={setPromotedAssetId}
+          onSeeAll={() => {
+            if (projectId) useReferencePicker.getState().browse({ projectId });
+          }}
+        />
+
+        {/* ── 4 · O prompt ── */}
+        {/* ── Prompt principal ───────────────────────────────────────────
+
+            Com um estilo marcado, quem dirige é ele: o campo vira «Dizer algo a
+            mais» e nasce recolhido. Um prompt regido por uma ficha fica sempre à
+            vista — ele tem dono, e esconder isso seria esconder a ficha. */}
+        <WiredPromptNote
+          text={cardPrompt}
+          total={prompt.length}
+          limit={PROMPT_MAX_LENGTH}
+        />
+
+        <PromptShell
+          collapsed={style !== null && governing === null}
+          inUse={sceneWithoutMentions(ownPrompt, findMentions(ownPrompt)) !== ""}
+          htmlFor={`prompt-${id}`}
+        >
+          <PromptField
+            id={`prompt-${id}`}
+            value={ownPrompt}
+            onChange={(value) => updateNodeData(id, { prompt: value })}
+            /*
+              Travado enquanto a ficha rege.
+
+              Deixá-lo editável daria ao produto as duas coisas ao mesmo tempo: um
+              gesto de assumir o prompt **e** um jeito de perder o que se escreveu
+              sem nunca ter usado, porque a próxima edição da ficha passaria por
+              cima. Um campo travado com o destravador ao lado ensina o gesto na
+              primeira vez que alguém tenta digitar.
+            */
+            readOnly={governing !== null}
+            toolbar={{ label: copy.node.promptLabel }}
+          />
+        </PromptShell>
+
+        {/* ── A ficha que rege este bloco, e como tomar o prompt dela ──── */}
+        {governing ? (
+          <div className="mt-1 space-y-1">
+            <p className="flex items-baseline gap-1.5 text-[10px] leading-relaxed text-ink-faint">
+              <span className={governing.directive ? "text-accent" : "text-warning"}>
+                {governing.directive
+                  ? copy.node.sceneBound(governing.ordem)
+                  : copy.node.sceneGone(governing.ordem)}
+              </span>
+              <button
+                type="button"
+                onClick={() => cutSceneWire({ generatorId: id })}
+                title={copy.node.sceneReleaseHint}
+                className="nodrag shrink-0 underline decoration-dotted underline-offset-2
+                           transition-colors hover:text-ink"
+              >
+                {copy.node.sceneRelease}
+              </button>
+            </p>
+
+            {/* A ponte não anexa foto nenhuma, e diz isso onde atrapalha. */}
+            {governing.directive?.produto ? (
+              <p className="text-[10px] leading-relaxed text-ink-faint">
+                {copy.node.sceneProduct(governing.directive.produto)}
+              </p>
+            ) : null}
           </div>
-
-          {/* ── Configuração ─────────────────────────────────────────────── */}
-          <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-faint">
-            {copy.node.configTitle}
+        ) : (
+          <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">
+            {nothingToDo
+              ? nothingToDoHint
+              : style
+                ? null
+                : emptyScene
+                  ? copy.node.emptyPromptWithCharacter
+                  : copy.node.promptHint}
           </p>
+        )}
 
-          <div className="grid grid-cols-2 gap-2">
-            <div className="col-span-2">
+        {/* ── O fio de ficha esperando resposta ─────────────────────────
+
+            A pergunta da emenda de 18/08/2026, e ela só aparece quando há
+            texto a perder: prompt vazio ou idêntico ao da ficha é substituído
+            em silêncio, porque um aviso que aparece à toa é um aviso que se
+            aprende a fechar sem ler. */}
+        {pendingScene ? (
+          <div className="mt-1.5 rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5">
+            <p className="text-[10px] leading-relaxed text-ink">
+              {copy.node.sceneOverwrite(pendingScene.ordem)}
+            </p>
+            <div className="mt-1.5 flex gap-1.5">
+              <button
+                type="button"
+                onClick={confirmSceneOverwrite}
+                className="nodrag rounded-md bg-accent px-2 py-1 text-[10px] font-medium
+                           text-canvas transition-colors hover:bg-accent-hover"
+              >
+                {copy.node.sceneOverwriteConfirm}
+              </button>
+              <button
+                type="button"
+                onClick={clearNotice}
+                className="nodrag rounded-md border border-line px-2 py-1 text-[10px]
+                           text-ink-muted transition-colors hover:text-ink"
+              >
+                {copy.node.sceneOverwriteCancel}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+
+        {/* ── 5 · A linha amarela: o que vai dar errado, num lugar só ── */}
+        <div data-warning-line>
+          {/* The ceiling, said where the wire was aimed and before anything was
+              spent — which is the only moment at which a ceiling is a ceiling.
+              Beside the strip it refused to fill, not at the foot of the card. */}
+          {refusedWire ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
+              {copy.errors.productOverLimitPrefix} {refusedWire.needed}{" "}
+              {copy.errors.productOverLimitMiddle} {refusedWire.free}.{" "}
+              {copy.errors.productOverLimitSuffix}
+            </p>
+          ) : null}
+
+          {/* O que o estilo precisa e ainda não tem — dito ao lado da faixa onde se
+              conserta, e antes do clique. A chave continua nascendo desligada
+              (invariante 12); com um produto ligado a um estilo, ligá-la é UM toque
+              aqui, em vez de uma imagem paga sem o produto. */}
+          {style && productMuted ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
+              {t.styles.productMuted}{" "}
+              <button
+                type="button"
+                onClick={() => updateNodeData(id, { referencesEnabled: true })}
+                className="nodrag font-medium underline underline-offset-2 hover:text-ink"
+              >
+                {t.styles.productUnmute}
+              </button>
+            </p>
+          ) : style && productMissing ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
+              {t.styles.needsProduct(STYLE_MENU[style.key].pt)}
+            </p>
+          ) : backPhotoMissing ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-warning" data-back-photo-missing>
+              {t.styles.backPhotoMissing(styleContext.outfit.missingBack[0] ?? "")}
+            </p>
+          ) : styleContext.frontHeard ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-ink-faint" data-front-heard>
+              {t.styles.frontHeard}
+            </p>
+          ) : null}
+
+          {/* O que a fila já compromete, quando o saldo pode não alcançar.
+              "Podem" e não "vão": quem decide é o saldo no instante em que cada
+              slot entra em execução, e até lá pode ter entrado crédito. */}
+          {shortOnBalance ? (
+            <p className="mt-1.5 text-center text-[10px] leading-relaxed text-warning">
+              {copy.node.queueCommittedPrefix} {committedSparks.toLocaleString("pt-BR")} ⚡{" "}
+              {copy.node.queueCommittedSuffix}
+            </p>
+          ) : null}
+
+          {/* A fila cheia, dita onde a decisão é tomada. */}
+          {queueBlocked ? (
+            <p className="mt-2 text-[10px] leading-relaxed text-warning">
+              {queueRoomMessage(free, quantity)}
+            </p>
+          ) : null}
+
+          {live > 0 ? (
+            <p className="mt-2 text-[10px] leading-relaxed text-ink-faint">
+              {copy.node.generatingHint}
+            </p>
+          ) : null}
+
+          {notice ?? arrivedNote ? (
+            <p className="mt-2 text-[10px] leading-relaxed text-ink-muted">
+              {notice ?? arrivedNote}
+            </p>
+          ) : null}
+
+          {/* A recusa mais recente, por extenso. A caixinha guarda o motivo no
+              hover, para conferir depois; esta frase é para entender agora. */}
+          {message ?? failureNote ? (
+            <p className="mt-2 text-[10px] leading-relaxed text-warning">
+              {message ?? failureNote}
+            </p>
+          ) : null}
+        </div>
+
+        {/* ── 6 · O motor ── */}
+        <div className="mt-3" data-engine-bar>
+          {/* Modelo na linha inteira; qualidade, formato e quantidade numa fileira
+              só — o motor inteiro em duas linhas, perto do botão que o usa. */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="col-span-3">
               <label
                 htmlFor={`model-${id}`}
                 className="mb-1 block text-[11px] font-medium text-ink-muted"
@@ -862,45 +1081,6 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                 {FORMAT_PRESETS.map((entry) => (
                   <option key={entry.id} value={entry.id}>
                     {entry.pt} · {entry.ratio}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              {/* Where the style comes from belongs to the label; what it is
-                  belongs to the value. Reading "Da personagem · Fotorrealista"
-                  inside the option asked one control to answer two questions, and
-                  made the inherited value look like a different style from the
-                  explicit one of the same name. */}
-              <label
-                htmlFor={`style-${id}`}
-                className="mb-1 block truncate text-[11px] font-medium text-ink-muted"
-              >
-                {copy.node.styleLabel}
-                <span className="font-normal text-ink-faint">
-                  {" · "}
-                  {estiloKey
-                    ? copy.node.styleFromNode
-                    : mentioned
-                      ? copy.node.styleFromCharacter
-                      : copy.node.styleFromDefault}
-                </span>
-              </label>
-              <select
-                id={`style-${id}`}
-                value={estiloKey ?? ""}
-                onChange={(event) =>
-                  updateNodeData(id, { estiloKey: event.target.value === "" ? null : event.target.value })
-                }
-                className={SELECT_CLASS}
-              >
-                {/* Never an empty or "none" option: the node picks *which* style,
-                    never whether there is one (compilation rule 11). */}
-                <option value="">{inheritedStyle.pt}</option>
-                {ESTILO_RENDERIZACAO.map((option) => (
-                  <option key={option.key} value={option.key}>
-                    {option.pt}
                   </option>
                 ))}
               </select>
@@ -972,171 +1152,15 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             </div>
           </div>
 
-          {/* Rule 4 of §6, exercised. Unlike the style selector, "Auto" here is a
-              plain word on purpose: showing the inherited value would be honest
-              only in "padrões" mode — in a directed scene the sheet's default
-              does not enter at all, so a label promising it would lie half the
-              time. */}
-          <div className="mt-3">
-            <button
-              type="button"
-              onClick={() => setAdjustmentsOpen((current) => !current)}
-              aria-expanded={adjustmentsOpen}
-              className="nodrag flex items-center gap-1.5 text-[11px] font-medium text-ink-muted
-                         transition-colors hover:text-ink"
-            >
-              <svg
-                viewBox="0 0 10 10"
-                className={`size-2.5 transition-transform ${adjustmentsOpen ? "rotate-90" : ""}`}
-                aria-hidden
-              >
-                <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-              {style ? t.styles.adjustments : copy.node.sceneAdjustments}
-              <span className="font-normal text-ink-faint">
-                {" · "}
-                {!adjustmentsOpen && activeAdjustments > 0
-                  ? `${activeAdjustments} ${copy.node.sceneAdjustmentsCountSuffix}`
-                  : style
-                    ? t.styles.adjustmentsNote
-                    : copy.node.sceneAdjustmentsOptional}
-              </span>
-            </button>
+        </div>
 
-            {adjustmentsOpen ? (
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {style ? (
-                  <div className="col-span-2 space-y-2.5">
-                    <ImageStyleAdjustments
-                      style={style}
-                      context={styleContext}
-                      onChange={(next) => updateNodeData(id, { style: next })}
-                    />
-                  </div>
-                ) : (
-                  <div className="col-span-2">
-                    <label
-                      htmlFor={`angle-${id}`}
-                      className="mb-1 block text-[11px] font-medium text-ink-muted"
-                    >
-                      {copy.node.cameraAngleLabel}
-                      {anglePaused ? (
-                        <span className="font-normal text-warning">
-                          {" · "}
-                          {copy.node.anglePaused}
-                        </span>
-                      ) : null}
-                    </label>
-                    <select
-                      id={`angle-${id}`}
-                      value={anguloKey ?? ""}
-                      // Two controls over one axis, and the image outranks the
-                      // word. The selector says so instead of being quietly
-                      // ignored — see buildCanvasPrompt for the rule.
-                      disabled={anglePaused}
-                      title={anglePaused ? copy.node.anglePausedHint : undefined}
-                      onChange={(event) =>
-                        updateNodeData(id, {
-                          anguloKey: event.target.value === "" ? null : event.target.value,
-                        })
-                      }
-                      className={SELECT_CLASS}
-                    >
-                      <option value="">{copy.node.adjustmentAuto}</option>
-                      {ANGULO_CAMERA.map((option) => (
-                        <option key={option.key} value={option.key}>
-                          {option.pt}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                <div>
-                  <label
-                    htmlFor={`lighting-${id}`}
-                    className="mb-1 block text-[11px] font-medium text-ink-muted"
-                  >
-                    {copy.node.lightingLabel}
-                  </label>
-                  <select
-                    id={`lighting-${id}`}
-                    value={iluminacaoKey ?? ""}
-                    onChange={(event) =>
-                      updateNodeData(id, {
-                        iluminacaoKey: event.target.value === "" ? null : event.target.value,
-                      })
-                    }
-                    className={SELECT_CLASS}
-                  >
-                    <option value="">{copy.node.adjustmentAuto}</option>
-                    {ILUMINACAO.map((option) => (
-                      <option key={option.key} value={option.key}>
-                        {option.pt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {asksExpression ? (
-                  <div>
-                    <label
-                      htmlFor={`expression-${id}`}
-                      className="mb-1 block text-[11px] font-medium text-ink-muted"
-                    >
-                      {copy.node.expressionLabel}
-                    </label>
-                    <select
-                      id={`expression-${id}`}
-                      value={expressaoKey ?? ""}
-                      onChange={(event) =>
-                        updateNodeData(id, {
-                          expressaoKey: event.target.value === "" ? null : event.target.value,
-                        })
-                      }
-                      className={SELECT_CLASS}
-                    >
-                      <option value="">{copy.node.adjustmentAuto}</option>
-                      {EXPRESSAO.map((option) => (
-                        <option key={option.key} value={option.key}>
-                          {option.pt}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : null}
-
-                {style ? null : (
-                  <p className="col-span-2 text-[10px] leading-relaxed text-ink-faint">
-                    {copy.node.sceneAdjustmentsHint}
-                  </p>
-                )}
-              </div>
-            ) : null}
-
-            {/* O que está marcado, numa linha — é tudo que se lê do pedido. */}
-            {style ? (
-              <p className="mt-1.5 text-[10px] leading-snug text-ink-muted" data-style-summary>
-                {/* Só o que vai entrar: um ajuste em pausa não aparece como escolhido. */}
-                {imageStyleSummary(
-                  {
-                    ...style,
-                    angle: styleContext.poseHeard ? null : style.angle,
-                    scenario:
-                      styleContext.scenarioHeard || styleContext.frontHeard ? null : style.scenario,
-                    body: styleContext.hasIdentity || styleContext.frontHeard ? null : style.body,
-                    frame: styleContext.poseHeard || !asksFrame(style.key) ? null : style.frame,
-                    mirror:
-                      resolveMirror({ choice: style, ...styleContext }) === style.mirror
-                        ? style.mirror
-                        : null,
-                  },
-                  { finish: isPhotographicVisual(styleContext.visualKey) },
-                )}
-              </p>
-            ) : null}
-          </div>
-
+        {/* ── 7 · O que entra no pedido ── */}
+        <div className="mt-3" data-tags>
+          <TagRow
+            style={styleEntry?.pt ?? null}
+            character={mentioned ? `@${mentioned.handle}` : null}
+            onOpen={openAdjustments}
+          />
           {/* ── Referências ──────────────────────────────────────────────── */}
           <ReferenceStrip
             references={references}
@@ -1153,298 +1177,294 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             onRemove={(index) => removeReference({ nodeId: id, index })}
           />
 
-          {/* The ceiling, said where the wire was aimed and before anything was
-              spent — which is the only moment at which a ceiling is a ceiling.
-              Beside the strip it refused to fill, not at the foot of the card. */}
-          {refusedWire ? (
-            <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
-              {copy.errors.productOverLimitPrefix} {refusedWire.needed}{" "}
-              {copy.errors.productOverLimitMiddle} {refusedWire.free}.{" "}
-              {copy.errors.productOverLimitSuffix}
+        </div>
+
+        {/* ── 8 · O botão, com o preço ── */}
+        {/* ── O botão, e logo abaixo o que ele custa ─────────────────────
+
+            **Ele não trava mais enquanto a fila anda** *(13/08/2026)*. Não
+            fica desabilitado, não vira "Gerando…" e não espera nada: quem
+            mostra o progresso são as caixinhas, que sabem mostrar quatro de
+            uma vez. Ele só recusa quando o clique **não cabe** na fila — e
+            nesse caso diz o número, antes do clique, porque um teto que só
+            aparece depois não é teto. */}
+        <button
+          type="button"
+          disabled={generateBlocked}
+          title={
+            queueBlocked
+              ? queueRoomMessage(free, quantity)
+              : nothingToDo
+                ? nothingToDoHint
+                : backPhotoMissing
+                  ? t.styles.backPhotoMissing(styleContext.outfit.missingBack[0] ?? "")
+                  : undefined
+          }
+          onClick={handleEnqueue}
+          className="nodrag mt-3 h-9 w-full rounded-lg bg-accent text-xs font-medium text-canvas
+                     transition-colors hover:bg-accent-hover disabled:cursor-not-allowed
+                     disabled:bg-surface-hover disabled:text-ink-faint"
+        >
+          {totalSparks === null ? copy.node.generate : `${copy.node.generate} · ${totalSparks} ⚡`}
+        </button>
+
+        {/* Under the button, in the future tense, with the balance beside it.
+            Both halves are needed to answer the only question anyone asks here:
+            can I afford this one? */}
+        {model ? (
+          sizePrice ? (
+            /* The truth, multiplied. "Custará 3 × 75 = 225 ⚡" shows the sum
+               and the working, because the number that surprises somebody is
+               the total and the number that explains it is the unit. */
+            <p className="mt-1.5 text-center text-[11px] text-ink-faint">
+              {copy.node.costWillPrefix}{" "}
+              {quantity > 1 ? `${quantity} × ${sizePrice.sparks} = ` : null}
+              <strong className="font-medium text-ink-muted">
+                {quantity * sizePrice.sparks} ⚡
+              </strong>
+              {balance === null ? null : (
+                <>
+                  {" · "}
+                  {copy.node.balanceLabel}: {balance.toLocaleString("pt-BR")} ⚡
+                </>
+              )}
             </p>
-          ) : null}
-
-          {/* O que o estilo precisa e ainda não tem — dito ao lado da faixa onde se
-              conserta, e antes do clique. A chave continua nascendo desligada
-              (invariante 12); com um produto ligado a um estilo, ligá-la é UM toque
-              aqui, em vez de uma imagem paga sem o produto. */}
-          {style && productMuted ? (
-            <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
-              {t.styles.productMuted}{" "}
-              <button
-                type="button"
-                onClick={() => updateNodeData(id, { referencesEnabled: true })}
-                className="nodrag font-medium underline underline-offset-2 hover:text-ink"
-              >
-                {t.styles.productUnmute}
-              </button>
+          ) : (
+            /* No price, so no price is shown. Falling back to the model's base
+               figure would quote one number and charge another. */
+            <p className="mt-1.5 text-center text-[11px] leading-relaxed text-warning">
+              {copy.errors.unsupportedSize}
             </p>
-          ) : style && productMissing ? (
-            <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
-              {t.styles.needsProduct(STYLE_MENU[style.key].pt)}
-            </p>
-          ) : backPhotoMissing ? (
-            <p className="mt-1.5 text-[10px] leading-relaxed text-warning" data-back-photo-missing>
-              {t.styles.backPhotoMissing(styleContext.outfit.missingBack[0] ?? "")}
-            </p>
-          ) : styleContext.frontHeard ? (
-            <p className="mt-1.5 text-[10px] leading-relaxed text-ink-faint" data-front-heard>
-              {t.styles.frontHeard}
-            </p>
-          ) : null}
+          )
+        ) : null}
 
-          {/* ── Prompt principal ───────────────────────────────────────────
+        <TimeEstimate timeKey={modelId ? imageTimeKey(modelId, imageSize) : null} />
 
-              Com um estilo marcado, quem dirige é ele: o campo vira «Dizer algo a
-              mais» e nasce recolhido. Um prompt regido por uma ficha fica sempre à
-              vista — ele tem dono, e esconder isso seria esconder a ficha. */}
-          <WiredPromptNote
-            text={cardPrompt}
-            total={prompt.length}
-            limit={PROMPT_MAX_LENGTH}
-          />
 
-          <PromptShell
-            collapsed={style !== null && governing === null}
-            inUse={sceneWithoutMentions(ownPrompt, findMentions(ownPrompt)) !== ""}
-            htmlFor={`prompt-${id}`}
-          >
-            <PromptField
-              id={`prompt-${id}`}
-              value={ownPrompt}
-              onChange={(value) => updateNodeData(id, { prompt: value })}
-              /*
-                Travado enquanto a ficha rege.
+        {/* ── 9 · Ajustes, dentro do bloco ── */}
+        <AdjustmentsToggle
+          open={adjustmentsOpen}
+          inUse={adjustmentsInUse}
+          onToggle={() => (adjustmentsOpen ? setAdjustmentsOpen(false) : openAdjustments())}
+        />
 
-                Deixá-lo editável daria ao produto as duas coisas ao mesmo tempo: um
-                gesto de assumir o prompt **e** um jeito de perder o que se escreveu
-                sem nunca ter usado, porque a próxima edição da ficha passaria por
-                cima. Um campo travado com o destravador ao lado ensina o gesto na
-                primeira vez que alguém tenta digitar.
-              */
-              readOnly={governing !== null}
-            />
-          </PromptShell>
+        {adjustmentsOpen ? (
+          <div className="mt-2 space-y-3 rounded-lg border border-line bg-surface/40 p-2.5" data-adjustments>
+            {/* ── Estilo e personagem ───────────────────────────────────────
 
-          {/* ── A ficha que rege este bloco, e como tomar o prompt dela ──── */}
-          {governing ? (
-            <div className="mt-1 space-y-1">
-              <p className="flex items-baseline gap-1.5 text-[10px] leading-relaxed text-ink-faint">
-                <span className={governing.directive ? "text-accent" : "text-warning"}>
-                  {governing.directive
-                    ? copy.node.sceneBound(governing.ordem)
-                    : copy.node.sceneGone(governing.ordem)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => cutSceneWire({ generatorId: id })}
-                  title={copy.node.sceneReleaseHint}
-                  className="nodrag shrink-0 underline decoration-dotted underline-offset-2
-                             transition-colors hover:text-ink"
+                Antes da configuração, porque são as duas coisas que qualquer pessoa
+                sabe dizer: que tipo de imagem, e quem aparece nela. O resto do
+                bloco já nasce com uma resposta. */}
+            <div className="grid grid-cols-2 gap-2">
+              <StyleSelect
+                id={`content-style-${id}`}
+                value={style?.key ?? null}
+                libraryFor={id}
+                onChange={(key) => updateNodeData(id, { style: withImageStyleKey(style, key) })}
+              />
+              <CharacterSelect
+                id={`character-${id}`}
+                prompt={ownPrompt}
+                cardPrompt={cardPrompt}
+                // Um prompt regido por uma ficha tem dono, e não é esta lista.
+                disabled={governing !== null}
+                onChange={(next) => updateNodeData(id, { prompt: next })}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                {/* Where the style comes from belongs to the label; what it is
+                    belongs to the value. Reading "Da personagem · Fotorrealista"
+                    inside the option asked one control to answer two questions, and
+                    made the inherited value look like a different style from the
+                    explicit one of the same name. */}
+                <label
+                  htmlFor={`style-${id}`}
+                  className="mb-1 block truncate text-[11px] font-medium text-ink-muted"
                 >
-                  {copy.node.sceneRelease}
-                </button>
+                  {copy.node.styleLabel}
+                  <span className="font-normal text-ink-faint">
+                    {" · "}
+                    {estiloKey
+                      ? copy.node.styleFromNode
+                      : mentioned
+                        ? copy.node.styleFromCharacter
+                        : copy.node.styleFromDefault}
+                  </span>
+                </label>
+                <select
+                  id={`style-${id}`}
+                  value={estiloKey ?? ""}
+                  onChange={(event) =>
+                    updateNodeData(id, { estiloKey: event.target.value === "" ? null : event.target.value })
+                  }
+                  className={SELECT_CLASS}
+                >
+                  {/* Never an empty or "none" option: the node picks *which* style,
+                      never whether there is one (compilation rule 11). */}
+                  <option value="">{inheritedStyle.pt}</option>
+                  {ESTILO_RENDERIZACAO.map((option) => (
+                    <option key={option.key} value={option.key}>
+                      {option.pt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+            </div>
+            {/* Rule 4 of §6, exercised. Unlike the style selector, "Auto" here is a
+                plain word on purpose: showing the inherited value would be honest
+                only in "padrões" mode — in a directed scene the sheet's default
+                does not enter at all, so a label promising it would lie half the
+                time. */}
+            <div>
+              {/* Dentro dos Ajustes (T1c), um título e não outro botão: uma caixa
+                  recolhida dentro de outra esconderia o que se acabou de abrir. */}
+              <p className="text-[11px] font-medium text-ink-muted">
+                {style ? t.styles.adjustments : copy.node.sceneAdjustments}
+                <span className="font-normal text-ink-faint">
+                  {" · "}
+                  {style ? t.styles.adjustmentsNote : copy.node.sceneAdjustmentsOptional}
+                </span>
               </p>
 
-              {/* A ponte não anexa foto nenhuma, e diz isso onde atrapalha. */}
-              {governing.directive?.produto ? (
-                <p className="text-[10px] leading-relaxed text-ink-faint">
-                  {copy.node.sceneProduct(governing.directive.produto)}
+              {adjustmentsOpen ? (
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {style ? (
+                    <div className="col-span-2 space-y-2.5">
+                      <ImageStyleAdjustments
+                        style={style}
+                        context={styleContext}
+                        onChange={(next) => updateNodeData(id, { style: next })}
+                      />
+                    </div>
+                  ) : (
+                    <div className="col-span-2">
+                      <label
+                        htmlFor={`angle-${id}`}
+                        className="mb-1 block text-[11px] font-medium text-ink-muted"
+                      >
+                        {copy.node.cameraAngleLabel}
+                        {anglePaused ? (
+                          <span className="font-normal text-warning">
+                            {" · "}
+                            {copy.node.anglePaused}
+                          </span>
+                        ) : null}
+                      </label>
+                      <select
+                        id={`angle-${id}`}
+                        value={anguloKey ?? ""}
+                        // Two controls over one axis, and the image outranks the
+                        // word. The selector says so instead of being quietly
+                        // ignored — see buildCanvasPrompt for the rule.
+                        disabled={anglePaused}
+                        title={anglePaused ? copy.node.anglePausedHint : undefined}
+                        onChange={(event) =>
+                          updateNodeData(id, {
+                            anguloKey: event.target.value === "" ? null : event.target.value,
+                          })
+                        }
+                        className={SELECT_CLASS}
+                      >
+                        <option value="">{copy.node.adjustmentAuto}</option>
+                        {ANGULO_CAMERA.map((option) => (
+                          <option key={option.key} value={option.key}>
+                            {option.pt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div>
+                    <label
+                      htmlFor={`lighting-${id}`}
+                      className="mb-1 block text-[11px] font-medium text-ink-muted"
+                    >
+                      {copy.node.lightingLabel}
+                    </label>
+                    <select
+                      id={`lighting-${id}`}
+                      value={iluminacaoKey ?? ""}
+                      onChange={(event) =>
+                        updateNodeData(id, {
+                          iluminacaoKey: event.target.value === "" ? null : event.target.value,
+                        })
+                      }
+                      className={SELECT_CLASS}
+                    >
+                      <option value="">{copy.node.adjustmentAuto}</option>
+                      {ILUMINACAO.map((option) => (
+                        <option key={option.key} value={option.key}>
+                          {option.pt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {asksExpression ? (
+                    <div>
+                      <label
+                        htmlFor={`expression-${id}`}
+                        className="mb-1 block text-[11px] font-medium text-ink-muted"
+                      >
+                        {copy.node.expressionLabel}
+                      </label>
+                      <select
+                        id={`expression-${id}`}
+                        value={expressaoKey ?? ""}
+                        onChange={(event) =>
+                          updateNodeData(id, {
+                            expressaoKey: event.target.value === "" ? null : event.target.value,
+                          })
+                        }
+                        className={SELECT_CLASS}
+                      >
+                        <option value="">{copy.node.adjustmentAuto}</option>
+                        {EXPRESSAO.map((option) => (
+                          <option key={option.key} value={option.key}>
+                            {option.pt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
+
+                  {style ? null : (
+                    <p className="col-span-2 text-[10px] leading-relaxed text-ink-faint">
+                      {copy.node.sceneAdjustmentsHint}
+                    </p>
+                  )}
+                </div>
+              ) : null}
+
+              {/* O que está marcado, numa linha — é tudo que se lê do pedido. */}
+              {style ? (
+                <p className="mt-1.5 text-[10px] leading-snug text-ink-muted" data-style-summary>
+                  {/* Só o que vai entrar: um ajuste em pausa não aparece como escolhido. */}
+                  {imageStyleSummary(
+                    {
+                      ...style,
+                      angle: styleContext.poseHeard ? null : style.angle,
+                      scenario:
+                        styleContext.scenarioHeard || styleContext.frontHeard ? null : style.scenario,
+                      body: styleContext.hasIdentity || styleContext.frontHeard ? null : style.body,
+                      frame: styleContext.poseHeard || !asksFrame(style.key) ? null : style.frame,
+                      mirror:
+                        resolveMirror({ choice: style, ...styleContext }) === style.mirror
+                          ? style.mirror
+                          : null,
+                    },
+                    { finish: isPhotographicVisual(styleContext.visualKey) },
+                  )}
                 </p>
               ) : null}
             </div>
-          ) : (
-            <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">
-              {nothingToDo
-                ? nothingToDoHint
-                : style
-                  ? null
-                  : emptyScene
-                    ? copy.node.emptyPromptWithCharacter
-                    : copy.node.promptHint}
-            </p>
-          )}
 
-          {/* ── O fio de ficha esperando resposta ─────────────────────────
-
-              A pergunta da emenda de 18/08/2026, e ela só aparece quando há
-              texto a perder: prompt vazio ou idêntico ao da ficha é substituído
-              em silêncio, porque um aviso que aparece à toa é um aviso que se
-              aprende a fechar sem ler. */}
-          {pendingScene ? (
-            <div className="mt-1.5 rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5">
-              <p className="text-[10px] leading-relaxed text-ink">
-                {copy.node.sceneOverwrite(pendingScene.ordem)}
-              </p>
-              <div className="mt-1.5 flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={confirmSceneOverwrite}
-                  className="nodrag rounded-md bg-accent px-2 py-1 text-[10px] font-medium
-                             text-canvas transition-colors hover:bg-accent-hover"
-                >
-                  {copy.node.sceneOverwriteConfirm}
-                </button>
-                <button
-                  type="button"
-                  onClick={clearNotice}
-                  className="nodrag rounded-md border border-line px-2 py-1 text-[10px]
-                             text-ink-muted transition-colors hover:text-ink"
-                >
-                  {copy.node.sceneOverwriteCancel}
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {/* ── O botão, e logo abaixo o que ele custa ─────────────────────
-
-              **Ele não trava mais enquanto a fila anda** *(13/08/2026)*. Não
-              fica desabilitado, não vira "Gerando…" e não espera nada: quem
-              mostra o progresso são as caixinhas, que sabem mostrar quatro de
-              uma vez. Ele só recusa quando o clique **não cabe** na fila — e
-              nesse caso diz o número, antes do clique, porque um teto que só
-              aparece depois não é teto. */}
-          <button
-            type="button"
-            disabled={
-              queueBlocked ||
-              nothingToDo ||
-              backPhotoMissing ||
-              promptTooLong ||
-              !modelId ||
-              !projectId ||
-              !sizeOffered
-            }
-            title={
-              queueBlocked
-                ? queueRoomMessage(free, quantity)
-                : nothingToDo
-                  ? nothingToDoHint
-                  : backPhotoMissing
-                    ? t.styles.backPhotoMissing(styleContext.outfit.missingBack[0] ?? "")
-                    : undefined
-            }
-            onClick={handleEnqueue}
-            className="nodrag mt-3 h-9 w-full rounded-lg bg-accent text-xs font-medium text-canvas
-                       transition-colors hover:bg-accent-hover disabled:cursor-not-allowed
-                       disabled:bg-surface-hover disabled:text-ink-faint"
-          >
-            {copy.node.generate}
-          </button>
-
-          {/* Under the button, in the future tense, with the balance beside it.
-              Both halves are needed to answer the only question anyone asks here:
-              can I afford this one? */}
-          {model ? (
-            sizePrice ? (
-              /* The truth, multiplied. "Custará 3 × 75 = 225 ⚡" shows the sum
-                 and the working, because the number that surprises somebody is
-                 the total and the number that explains it is the unit. */
-              <p className="mt-1.5 text-center text-[11px] text-ink-faint">
-                {copy.node.costWillPrefix}{" "}
-                {quantity > 1 ? `${quantity} × ${sizePrice.sparks} = ` : null}
-                <strong className="font-medium text-ink-muted">
-                  {quantity * sizePrice.sparks} ⚡
-                </strong>
-                {balance === null ? null : (
-                  <>
-                    {" · "}
-                    {copy.node.balanceLabel}: {balance.toLocaleString("pt-BR")} ⚡
-                  </>
-                )}
-              </p>
-            ) : (
-              /* No price, so no price is shown. Falling back to the model's base
-                 figure would quote one number and charge another. */
-              <p className="mt-1.5 text-center text-[11px] leading-relaxed text-warning">
-                {copy.errors.unsupportedSize}
-              </p>
-            )
-          ) : null}
-
-          <TimeEstimate timeKey={modelId ? imageTimeKey(modelId, imageSize) : null} />
-
-          {/* O que a fila já compromete, quando o saldo pode não alcançar.
-              "Podem" e não "vão": quem decide é o saldo no instante em que cada
-              slot entra em execução, e até lá pode ter entrado crédito. */}
-          {shortOnBalance ? (
-            <p className="mt-1.5 text-center text-[10px] leading-relaxed text-warning">
-              {copy.node.queueCommittedPrefix} {committedSparks.toLocaleString("pt-BR")} ⚡{" "}
-              {copy.node.queueCommittedSuffix}
-            </p>
-          ) : null}
-
-          {/* A fila cheia, dita onde a decisão é tomada. */}
-          {queueBlocked ? (
-            <p className="mt-2 text-[10px] leading-relaxed text-warning">
-              {queueRoomMessage(free, quantity)}
-            </p>
-          ) : null}
-
-          {live > 0 ? (
-            <p className="mt-2 text-[10px] leading-relaxed text-ink-faint">
-              {copy.node.generatingHint}
-            </p>
-          ) : null}
-
-          {notice ?? arrivedNote ? (
-            <p className="mt-2 text-[10px] leading-relaxed text-ink-muted">
-              {notice ?? arrivedNote}
-            </p>
-          ) : null}
-
-          {/* A recusa mais recente, por extenso. A caixinha guarda o motivo no
-              hover, para conferir depois; esta frase é para entender agora. */}
-          {message ?? failureNote ? (
-            <p className="mt-2 text-[10px] leading-relaxed text-warning">
-              {message ?? failureNote}
-            </p>
-          ) : null}
-        </div>
-
-        {/*
-          ── O que saiu ───────────────────────────────────────────────────
-
-          A linha vertical *(13/08/2026)*. As duas colunas sempre foram duas
-          coisas — a pergunta e a resposta —, e o que as separava era espaço
-          vazio, que a certos zooms some. Um traço de um pixel diz o que o vazio
-          só sugeria, e diz em qualquer zoom. É divisor, não moldura: ele separa
-          as colunas e não desenha caixa em volta de nenhuma das duas.
-        */}
-        <div className="w-[19rem] shrink-0 border-l border-line pl-3">
-          <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-faint">
-            {copy.node.resultTitle}
-          </p>
-
-          <ResultFrame
-            image={frameImage}
-            attaching={attaching}
-            onUseInFlow={() => void handleUseInFlow()}
-            // A imagem que a pessoa promoveu ganha da animação, como ganha de tudo.
-            generating={
-              frameState.generating && !(promotedAssetId !== null && promotedImage)
-                ? {
-                    ratio: findPreset(frameState.generating.presetId)?.ratio ?? null,
-                    view: frameState.generating.view,
-                  }
-                : null
-            }
-            moreRunning={frameState.moreRunning}
-          />
-
-          <ResultGrid
-            items={boxes}
-            // Só conta como promoção o que a grade consegue mostrar: uma imagem
-            // que saiu das dezesseis não pode deixar a frase "vendo uma imagem
-            // anterior" acesa sobre uma moldura que já voltou ao normal.
-            promotedAssetId={promotedImage ? promotedAssetId : null}
-            onPromote={setPromotedAssetId}
-            onSeeAll={() => {
-              if (projectId) useReferencePicker.getState().browse({ projectId });
-            }}
-          />
-        </div>
+          </div>
+        ) : null}
       </div>
 
       {/* Decision N1: the connector is always visible on the edge, and clicking
@@ -1589,14 +1609,10 @@ function PromptShell({
     );
   }
 
-  return (
-    <>
-      <label htmlFor={htmlFor} className="mb-1 mt-3 block text-[11px] font-medium text-ink-muted">
-        {copy.node.promptLabel}
-      </label>
-      {children}
-    </>
-  );
+  // O rótulo mora no alto da caixa compacta, junto de Colar, Copiar e Ampliar (T1c);
+  // `htmlFor` segue no contrato porque o rótulo continua apontando para o campo.
+  void htmlFor;
+  return <div className="mt-3">{children}</div>;
 }
 
 /** One end of the stepper. */

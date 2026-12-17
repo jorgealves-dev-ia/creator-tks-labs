@@ -30,6 +30,29 @@ O estúdio deixa de ser fábrica de personagens e vira **linha de produção de 
 
 ## 3. O node Gerar Imagem (anatomia)
 
+> **Uma coluna desde 16/12/2026 (T1c — [`plano-tiktok-shop.md`](./plano-tiktok-shop.md), aprovada pelo dono).** Os dois
+> blocos, Gerar Imagem e Gerar Vídeo, têm a mesma ordem, numa coluna de **400 px** (era 672), de cima para baixo:
+>
+> 1. **Cabeçalho** — o de sempre, com um **selo** no canto: Pronto · Gerando · Falta algo (o mesmo «não dá» do botão).
+> 2. **Resultado** — a moldura quadrada, agora de **374 px** (era 291 na imagem, 280 no vídeo), com a animação da T1b.
+> 3. **Recentes** — na imagem, uma fileira de **5** caixinhas; «Ver as 16» abre a grade da §5.2 dentro do bloco. No vídeo,
+>    a lista de trabalhos de sempre, sob «Continuar deste vídeo».
+> 4. **Prompt** — caixa de **4 linhas**, com Colar, Copiar e Ampliar (12 linhas) no alto e o contador embaixo; o `@` segue.
+> 5. **Linha amarela** — um lugar só para o que vai dar errado: o teto de referências, o produto mudo, a foto de costas
+>    que falta, a fila cheia, o saldo comprometido, a última recusa. Vazia, não ocupa espaço.
+> 6. **Motor** — imagem: modelo na linha inteira e, embaixo, formato · qualidade · quantidade. Vídeo: a barra de
+>    configuração de 14/12, sem o título.
+> 7. **Etiquetas** — estilo e personagem (um clique abre os Ajustes) e a faixa das referências com a chave; no vídeo, a
+>    imagem de partida e «De costas».
+> 8. **Botão com o preço** — «Gerar Conteúdo · 75 ⚡», e embaixo dele a linha de custo e saldo, igual à de antes.
+> 9. **Ajustes ▾** — **nasce fechado** e, fechado, diz quantos estão em uso («Ajustes · 3»). Aberto, fica **dentro do
+>    bloco**, e a tela enquadra o bloco inteiro quando ele deixa de caber. Na imagem: estilo, personagem, Visual e os
+>    ajustes de cena (ou os do estilo). No vídeo: o estilo e os ajustes dele.
+>
+> **O que não mudou** é o resto desta seção: o preço antes do clique, a chave que nasce desligada, a faixa espelho, N
+> pedidos independentes. **E o pedido ao modelo é o mesmo**: as peças mudaram de lugar, não de conteúdo — conferido linha
+> a linha no código que monta o pedido. A anatomia de 10/08, abaixo, fica como registro do porquê de cada regra.
+
 > **Reordenada em 10/08/2026 (Canvas 4).** A anatomia abaixo é normativa: ela é a estrutura do bloco, não uma sugestão de layout. A anterior — resultado em cima, prompt no meio, configuração embaixo, custo no canto do cabeçalho — abria o card pela **resposta** e deixava a pergunta por baixo dela, e punha o preço a três centímetros do botão que o gasta. A referência é o padrão do Studio Oikos: configuração no topo, chave de inputs, prompt grande, botão, resultado.
 
 **Cabeçalho** (linha inteira) — o padrão universal de todos os nodes: ícone + nome + Duplicar + **lixeira**, esta **sempre com confirmação** (ver as notas de 10/08 em [`decisoes.md`](./decisoes.md)).

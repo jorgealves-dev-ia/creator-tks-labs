@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { t } from "@/lib/i18n/pt-BR";
 
 /**
@@ -50,6 +52,13 @@ const copy = t.generation.recent;
 export const RESULT_GRID_SIZE = 16;
 
 /**
+ * T1c (16/12/2026): fechada, a grade é uma fileira de cinco — sempre cinco, cheias
+ * ou vazias, pela mesma razão das dezesseis: o bloco não cresce a cada imagem que
+ * chega. «Ver as 16» abre a grade inteira dentro do bloco.
+ */
+export const RESULT_ROW_SIZE = 5;
+
+/**
  * O que uma caixinha mostra.
  *
  * `ready` é uma imagem — da leva de agora, com o link que a resposta trouxe, ou
@@ -83,16 +92,29 @@ export function ResultGrid({
   onPromote: (assetId: string | null) => void;
   onSeeAll: () => void;
 }) {
-  const filled = items.slice(0, RESULT_GRID_SIZE);
-  const empties = RESULT_GRID_SIZE - filled.length;
+  const [expanded, setExpanded] = useState(false);
+  const size = expanded ? RESULT_GRID_SIZE : RESULT_ROW_SIZE;
+  const filled = items.slice(0, size);
+  const empties = size - filled.length;
 
   return (
-    <div className="mt-2">
-      <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-ink-faint">
-        {copy.title}
-      </p>
+    <div className="mt-2" data-result-grid={expanded ? "open" : "row"}>
+      <div className="mb-1 flex items-center">
+        <p className="flex-1 text-[10px] font-medium uppercase tracking-wide text-ink-faint">
+          {copy.title}
+        </p>
+        <button
+          type="button"
+          onClick={() => setExpanded((current) => !current)}
+          aria-expanded={expanded}
+          className="nodrag text-[10px] text-ink-faint underline underline-offset-2
+                     transition-colors hover:text-ink"
+        >
+          {expanded ? copy.showLess : copy.showSixteen}
+        </button>
+      </div>
 
-      <div className="grid grid-cols-4 gap-1">
+      <div className={`grid gap-1 ${expanded ? "grid-cols-4" : "grid-cols-5"}`}>
         {filled.map((item, index) => (
           <ResultBox
             // A posição é a chave certa aqui: a lista é uma fila ordenada, e uma
@@ -110,6 +132,7 @@ export function ResultGrid({
         ))}
       </div>
 
+      {expanded ? (
       <button
         type="button"
         onClick={onSeeAll}
@@ -119,6 +142,7 @@ export function ResultGrid({
       >
         {copy.seeAll}
       </button>
+      ) : null}
 
       {promotedAssetId ? (
         <p className="mt-1 text-center text-[10px] leading-relaxed text-ink-faint">

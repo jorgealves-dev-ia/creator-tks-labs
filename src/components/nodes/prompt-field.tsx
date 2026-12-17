@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { Portrait, VersionBadge } from "@/components/character-sheet/identity";
+import { ToolButton } from "@/components/nodes/block-parts";
 import { PROMPT_MAX_LENGTH } from "@/lib/generation/capacity";
 import {
   activeMentionQuery,
@@ -58,9 +59,24 @@ type PromptFieldProps = {
    * onde o gesto de tomar a caneta existe e fica ao lado ("Assumir o prompt").
    */
   readOnly?: boolean;
+  /**
+   * T1c (16/12/2026): a caixa compacta do bloco de uma coluna — 4 linhas, com
+   * Colar, Copiar e Ampliar no alto e o rótulo junto. Sem ela, o campo é o de
+   * sempre (6 linhas), e os outros cards que o usam não mudam.
+   */
+  toolbar?: { label: string };
 };
 
-export function PromptField({ id, value, onChange, disabled, readOnly }: PromptFieldProps) {
+export function PromptField({
+  id,
+  value,
+  onChange,
+  disabled,
+  readOnly,
+  toolbar,
+}: PromptFieldProps) {
+  const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
   const characters = useEntitiesStore((state) => state.characters);
   const order = useEntitiesStore((state) => state.order);
   const linkedIds = useEntitiesStore((state) => state.linkedIds);
@@ -145,8 +161,70 @@ export function PromptField({ id, value, onChange, disabled, readOnly }: PromptF
 
   const open = query !== null && suggestions.length > 0;
 
+  /** Colar onde está o cursor — ou no fim, se o campo não tem foco. */
+  async function pasteFromClipboard() {
+    if (readOnly || disabled) return;
+
+    let pasted = "";
+
+    try {
+      pasted = await navigator.clipboard.readText();
+    } catch {
+      // O navegador recusou ler a área de transferência: Ctrl+V continua valendo.
+      return;
+    }
+
+    if (pasted === "") return;
+
+    const element = textareaRef.current;
+    const start = element?.selectionStart ?? value.length;
+    const end = element?.selectionEnd ?? value.length;
+    const next = (value.slice(0, start) + pasted + value.slice(end)).slice(0, PROMPT_MAX_LENGTH);
+
+    onChange(next);
+    pendingCaret.current = Math.min(start + pasted.length, next.length);
+    element?.focus();
+  }
+
+  async function copyToClipboard() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Sem permissão: o texto continua selecionável à mão.
+    }
+  }
+
+  const rows = toolbar ? (expanded ? 12 : 4) : 6;
+
   return (
     <div className="relative">
+      {toolbar ? (
+        <div className="mb-1 flex items-center gap-1">
+          <label
+            htmlFor={id}
+            className="flex-1 text-[11px] font-medium text-ink-muted"
+          >
+            {toolbar.label}
+          </label>
+          <ToolButton
+            label={copy.node.promptPaste}
+            disabled={readOnly || disabled}
+            onClick={() => void pasteFromClipboard()}
+          />
+          <ToolButton
+            label={copied ? copy.node.promptCopied : copy.node.promptCopy}
+            disabled={value === ""}
+            onClick={() => void copyToClipboard()}
+          />
+          <ToolButton
+            label={expanded ? copy.node.promptShrink : copy.node.promptExpand}
+            onClick={() => setExpanded((current) => !current)}
+          />
+        </div>
+      ) : null}
+
       {/*
         The frame — border and background live here, not on the textarea.
         That is not cosmetic: an opaque textarea paints over the mirror behind it
@@ -180,7 +258,7 @@ export function PromptField({ id, value, onChange, disabled, readOnly }: PromptF
           // Six lines, not three. The prompt is the one field in the block where
           // the user does the actual writing, and a box that shows three lines of
           // a six-line scene makes them edit through a letterbox.
-          rows={6}
+          rows={rows}
           maxLength={PROMPT_MAX_LENGTH}
           spellCheck
           placeholder={copy.node.promptPlaceholder}

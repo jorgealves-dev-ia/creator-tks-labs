@@ -268,7 +268,7 @@ estrutural e prova de tela em `localhost:5599` (regra 8, fora de dinheiro). A or
 |---|---|---|---|
 | **T1a · O resultado vem para a frente** | cada imagem ou vídeo pronto vira, **sozinho**, um cartão de Resultado numa **coluna ao lado do bloco**, um abaixo do outro; a coluna se arruma sozinha (apagar um cartão sobe os de baixo; o bloco arrastado leva a coluna junto); **o cartão que a pessoa arrasta sai da coluna e fica onde ela pôs**; a tela vai até o cartão novo quando ele nasce fora da vista. «Usar no fluxo» põe o cartão na mesma coluna | harness da função pura (14 provas) e do store de verdade (13 provas); tela em `localhost` com uma imagem que já existia (nasce em `x = bloco + largura + 72`, no topo; segue o bloco; o arrastado fica). **O nascer sozinho depois de uma geração** está provado pela estrutura (o mesmo caminho do clique, marcado na fila antes de pôr), não ao vivo: provar ao vivo é gerar, e isso fica para o primeiro uso de verdade do dono | ✅ **16/12** |
 | **T1b · Gerando** | a moldura no formato do resultado, a etapa (na fila · gerando · ~~trazendo o arquivo~~ **pronto**), o tempo que falta pela mediana gravada, a borda do bloco acesa e o fio de entrada animado. **A etapa «trazendo o arquivo» saiu:** nada do nosso lado a enxerga (a imagem volta já guardada; o webhook do vídeo guarda antes de mudar o estado), e uma etapa que não se vê seria frase inventada | 39 provas fora do navegador (frases 11, moldura de imagem 12, de vídeo 8, fios 8); tela em `localhost` com um slot falso posto na fila do navegador (sem enqueue, nada ao provedor): recorte 9:16 = 0,562 e 16:9 = 1,778 dentro da moldura quadrada, bloco aceso, o fio de entrada correndo, o canvas «Salvo». **O «faltam cerca de» ao vivo** espera a primeira imagem medida: nenhuma das 55 da conta tem tempo gravado | ✅ **16/12** |
-| **T1c · Uma coluna** | o bloco numa coluna só (cerca de 400 px): a linha de configuração do motor, as etiquetas, o prompt de 4 linhas com copiar, colar, ampliar e contador; «Ajustes» abre no próprio bloco e a tela enquadra o bloco inteiro. **A invariante 12 muda no mesmo commit** | largura e altura de cada bloco antes e depois; os pedidos **idênticos** aos de hoje | — |
+| **T1c · Uma coluna** | os dois blocos numa coluna só de 400 px (eram 672), na ordem abaixo: o resultado no alto (moldura de 374 px), as recentes em fileira de 5, o prompt de 4 linhas com Colar, Copiar, Ampliar e contador, a linha amarela, o motor, as etiquetas, o botão com o preço e os Ajustes, que nascem fechados, abrem no próprio bloco e enquadram o bloco inteiro. **A invariante 12 mudou no mesmo commit** | o código que monta o pedido: **0 linhas** de antes tiradas ou mudadas, nenhuma linha nova que o toque; no desenho, 54 de 57 linhas de comportamento iguais na imagem (as 3 outras: o botão de Ajustes, a trava do botão com as mesmas condições, o texto com o preço) e 16 de 16 no vídeo. Tela em `localhost`: imagem 672 × 756 → 400 × 1068, vídeo 672 × 897 → 400 × 1167 (área −16% e −23%; mais estreitos, mais altos); os gestos todos, sem clicar em Gerar. **Fica para depois:** a barra do motor do vídeo continua a de 14/12 (312 px de altura) — compactá-la é trabalho próprio | ✅ **16/12** |
 | **T1d · Produto** | foto, nome digitável, Frente/Costas/Lado à vista, o «?» com a descrição e o ponto do aviso de público; «Ler a foto · 4 ⚡ · modelo ▾» numa linha discreta | tela; o preço igual ao do catálogo | — |
 | **T1e · Portas com nome** | as portas do mapa acima, com nome à vista vazias, cor do tipo no fio, recusa com frase, o «+» que cria o card certo e a linha amarela da consequência | os pedidos idênticos — **ou** a prova de que só a numeração das referências mudou | — |
 | **T1f · Atalhos e downloads** | a barra de atalhos do rodapé e o download do que entrou e do que saiu | tela | — |
@@ -276,6 +276,44 @@ estrutural e prova de tela em `localhost:5599` (regra 8, fora de dinheiro). A or
 **A T1a desfaz uma decisão de 13/08/2026** — *a inversão do cartão*: o cartão deixou de nascer sozinho porque «quatro
 cliques de quantidade 4 plantavam dezesseis caixas». O dono pediu o contrário em 16/12, com a coluna que se arruma
 sozinha como resposta ao amontoado que motivou a regra antiga. Vai ao diário no commit da fase.
+
+#### T1c · a nova anatomia — **aprovada pelo dono e construída** *(16/12/2026)*
+
+A invariante 12 diz que a anatomia do Gerar Imagem é **normativa**: cabeçalho → configuração → chave de inputs → prompt →
+botão → custo e saldo → resultado, em **duas colunas** (§3 de [`nodes-geracao.md`](nodes-geracao.md), reordenada em
+10/08/2026). A T1c a troca. **O dono aprovou em 16/12** («Aprovo, pode construir»), e ela foi construída no mesmo dia.
+
+**Os dois blocos, Gerar Imagem e Gerar Vídeo, ficam com a mesma ordem**, numa coluna de **~400 px** (hoje 672):
+
+| # | parte | o que fica nela | de onde vem hoje |
+|---|---|---|---|
+| 1 | **Cabeçalho** | ícone, nome, **selo de estado** no canto (Pronto · Gerando · Falta algo), Duplicar, lixeira com confirmação | igual, mais o selo |
+| 2 | **Resultado** | a moldura quadrada (fica **maior**: ~376 px, hoje 304), com a animação da T1b | era a coluna da direita |
+| 3 | **Recentes** | uma fileira de **5 caixinhas** (as que geram agora e as últimas prontas, com baixar) e «Ver todas», que abre a grade de 16 **dentro do bloco** | a grade de 16, sempre aberta |
+| 4 | **Prompt** | caixa de **4 linhas** com Colar, Copiar, Ampliar e o contador; o `@` continua | 6 linhas, sem os botões |
+| 5 | **Linha amarela** | **um lugar só** para o que vai acontecer de errado: prompt vazio com `@`, fila cheia, referência que falta, a última recusa | espalhada por quatro lugares |
+| 6 | **Barra do motor** | botões pequenos: **modelo ▾ · qualidade · formato · quantidade** (imagem) ou **modelo ▾ · qualidade · duração · formato · som** (vídeo), e **Referências** (liga/desliga, com a contagem) | os seletores em pares |
+| 7 | **Etiquetas** | o que entra no pedido, à vista: estilo, personagem, as miniaturas das referências (a faixa espelho); no vídeo, a imagem de partida e «de costas» | o alto da coluna e a faixa |
+| 8 | **Botão com o preço** | «Gerar · 300 ⚡» e, embaixo, «4 × 75 = 300 ⚡ · Saldo 2.701 ⚡ · cerca de 40 s» | o botão e a linha de custo |
+| 9 | **Ajustes ▾** | **abre dentro do bloco** e a tela enquadra o bloco inteiro: estilo e os ajustes dele, personagem, Visual, ajustes de cena (ângulo, luz, expressão), a ficha que rege o bloco; no vídeo, voz, cenário, enquadramento e Diretor | hoje tudo à vista |
+
+**O que NÃO muda — continua invariante:**
+
+- **O preço fala a verdade multiplicada antes do clique**, colado ao botão, lido do catálogo.
+- **A chave de referências nasce desligada**, e desligada os inputs ficam ligados e visíveis (mudo ≠ ausente).
+- **A faixa é espelho, nunca porta de entrada**: referência só entra por fio de um card.
+- **Quantidade 1–4 são N pedidos independentes**, com débito e falha por imagem.
+- **O pedido ao modelo é o mesmo, campo a campo.** A T1c muda onde as coisas ficam, não o que se pede — e é isso que a
+  prova confere: o mesmo bloco, antes e depois, monta o mesmo pedido.
+- **Escolha que muda o resultado não some quando os Ajustes fecham.** Fechado, o botão diz quantos estão em uso
+  («Ajustes · 3»), e as etiquetas mostram o estilo e a personagem — a regra que os ajustes de cena já seguiam (§3).
+
+**A diferença principal para a regra de 10/08:** lá, a configuração vinha no alto e o resultado à direita, para o preço
+ficar a um centímetro do botão. Aqui o **resultado vem no alto** (é o que se olha), e o preço **continua no botão** — o
+motivo de 10/08 continua cumprido; só a forma muda.
+
+**Prova:** largura e altura de cada bloco antes e depois, em número; o pedido montado pelo mesmo bloco antes e depois,
+comparado campo a campo, sem chegar ao provedor; e a tela.
 
 ### T2 · Muse de imagem
 

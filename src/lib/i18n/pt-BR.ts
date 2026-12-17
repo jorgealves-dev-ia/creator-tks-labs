@@ -2214,6 +2214,16 @@ export const t = {
           : `Costuma levar ~${costuma} · a última levou ${ultima}`,
       took: (tempo: string) => `levou ${tempo}`,
     },
+    /** T1c — as peças do bloco de uma coluna, comuns à imagem e ao vídeo. */
+    block: {
+      ready: "Pronto",
+      busy: "Gerando",
+      blocked: "Falta algo",
+      noStyle: "Sem estilo",
+      noCharacter: "Sem personagem",
+      tagHint: "Mudar em Ajustes",
+      adjustments: "Ajustes",
+    },
     /** T1b — o que a moldura diz enquanto gera. Só etapas que acontecem de verdade. */
     progress: {
       queued: "Na fila",
@@ -2237,6 +2247,12 @@ export const t = {
       promptLabel: "Prompt principal",
       promptPlaceholder: "Insira aqui sua instrução…",
       promptHint: "Digite @ para chamar uma personagem.",
+      /** T1c — a caixa compacta do prompt. */
+      promptPaste: "Colar",
+      promptCopy: "Copiar",
+      promptCopied: "Copiado",
+      promptExpand: "Ampliar",
+      promptShrink: "Reduzir",
       /**
        * The one warning that keeps 100 ⚡ from becoming a surprise: an empty
        * prompt is a legitimate, useful command — "show me her as she is" — and
@@ -2424,6 +2440,8 @@ export const t = {
       title: "Recentes",
       seeAll: "Ver todas",
       seeAllHint: "Abrir a galeria deste cliente",
+      showSixteen: "Ver as 16",
+      showLess: "Mostrar menos",
       promoteHint: "Ver esta imagem na moldura",
       /** O que a caixinha com a barra está dizendo, para quem passa o mouse. */
       runningHint: "Gerando esta imagem…",
