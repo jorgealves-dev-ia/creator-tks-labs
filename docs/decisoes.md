@@ -8838,3 +8838,26 @@ muda é que o resultado, que é o que se olha, vem primeiro, como no desenho v02
   e a moldura cresce de 291 para 374 px. **A barra do motor do vídeo** (a de 14/12, 312 px) é o que mais pesa, e ficou como
   estava: compactá-la é trabalho próprio, não parte de mudar a ordem.
 - **«Trazendo o arquivo» e o baixar nas recentes** não entraram: a primeira saiu na T1b; o baixar é da T1f.
+
+## 16/12/2026 — O card de Produto enxuto: a descrição atrás do «?» (T1d)
+
+**A decisão:** o card de Produto mostra o nome, as fotos Frente, Costas e Lado e uma linha discreta «Ler a foto · 4 ⚡ ·
+modelo ▾». A descrição e o aviso de público ficam atrás de um «?», como o dono pediu em 16/12 («a descrição atrás de um
+"?" que aparece ao passar o mouse»). O card caiu de 672 para 315 px de altura.
+
+- **Passar o mouse mostra; o clique edita.** Uma prévia que só aparece no hover não serve para escrever, e a descrição tem
+  três portas (digitar, colar, ler). Então o clique abre o campo dentro do próprio card — a regra dos Ajustes da T1c —, e a
+  prévia fica do tamanho do card, para nunca ficar embaixo do node vizinho.
+- **O aviso de público virou um ponto, não sumiu.** O ponto amarelo está no «?» sempre que há palavra de público no nome
+  ou na descrição; as fichas que tiram a palavra estão no campo aberto. O aviso continua sendo rede, não trava.
+- **O preço continua no botão, e o saldo embaixo** (R1: o número a comparar antes do clique). O que saiu da vista foi a
+  frase fixa de por que o botão está desligado, quando ela não pede nada à pessoa — «nada em branco para preencher», «sem
+  foto» — e o que a leitura vai escrever: foram para a dica do botão. Card pronto não carrega uma frase sobre isso para
+  sempre. **Sem saldo, catálogo que falhou e leitura perdida continuam escritos**, porque ali a pessoa tem o que fazer.
+- **O seletor de modelo ganhou uma forma compacta** (`ModelSelect compact`): fechado mostra o nome e um ▾; a lista que
+  abre é o mesmo `<select>` com os mesmos preços. Os outros 9 usos não mudam.
+- **Achado na prova:** ao abrir, o enquadrar (`useFrameNode`, o mesmo dos Ajustes da T1c) achava que o card cabia porque
+  cabia no painel — mas a barra de abas flutua sobre o canvas e cobria o alto dele. Agora a barra é medida
+  (`data-studio-header`) e o card abre abaixo dela; numa página sem a barra, nada muda.
+- **0 ⚡:** o portão (`readingGate`), a leitura e a cobrança (`record_product_reading`) não foram tocados. Na prova, nenhum
+  fluxo regravado, nenhum lançamento, nenhuma leitura.

@@ -70,6 +70,7 @@ export function StudioHeader({
 
   return (
     <header
+      data-studio-header
       className="absolute inset-x-3 top-3 z-20 flex h-14 items-center gap-3 rounded-xl
                  border border-line bg-surface/70 px-3 shadow-lg shadow-black/30
                  backdrop-blur-xl"

@@ -227,9 +227,10 @@
 
 **O que é.** O produto como uma unidade: as fotos entram juntas no gerador, e a descrição vira palavra no prompt.
 
-**Como usar.** Criar pela prateleira, pôr as fotos, escrever ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.
+**Como usar.** Criar pela prateleira, pôr as fotos (Frente, Costas e Lado à vista), escrever a descrição no «?» ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.
 
 - O nome do arquivo nunca preenche o Nome nem entra no prompt.
+- Desde a T1d (16/12/2026), a descrição mora atrás do «?» e o aviso de público é um ponto amarelo nele.
 
 **Falta:**
 - A blusa VESTIDA pela personagem — aberta, sem clique marcado

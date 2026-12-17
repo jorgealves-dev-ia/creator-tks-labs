@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type ClipboardEvent } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 
+import { ToolButton, useFrameNode } from "@/components/nodes/block-parts";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { useInputPicture } from "@/components/nodes/use-input-picture";
 import { useProductReadingCatalog } from "@/components/nodes/use-product-reading-catalog";
@@ -214,6 +215,17 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
     updateNodeData(id, { instrucao: event.target.value });
   }
 
+  // ── The «?»: the description, opened inside the card ─────────────────────
+  // Closed by default (T1d). A click opens the field here, and the screen frames
+  // the whole card when it no longer fits — the Ajustes rule of T1c.
+  const [editing, setEditing] = useState(false);
+  const frameNode = useFrameNode(id);
+
+  function toggleDescription() {
+    if (!editing) frameNode();
+    setEditing(!editing);
+  }
+
   // ── The photos ───────────────────────────────────────────────────────────
   /** The photo being told which side it shows — one of «Outras fotos». */
   const [marking, setMarking] = useState<string | null>(null);
@@ -285,6 +297,8 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
         ? copy.blockFull
         : null;
 
+  const audienceCount = nameTerms.length + descriptionTerms.length;
+
   return (
     <div
       className={`group/node w-64 rounded-xl border bg-surface-raised shadow-lg shadow-black/30
@@ -298,25 +312,154 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
       />
 
       <div className="p-3">
-        <label
-          htmlFor={`product-name-${id}`}
-          className="mb-1 block text-[11px] font-medium text-ink-muted"
-        >
-          {copy.nameLabel}
-        </label>
-        <input
-          id={`product-name-${id}`}
-          type="text"
-          value={nome}
-          maxLength={PRODUCT_NAME_MAX}
-          disabled={isReading}
-          placeholder={copy.namePlaceholder}
-          onChange={(event) => updateNodeData(id, { nome: event.target.value })}
-          className={FIELD_CLASS}
-        />
+        {/* ── The name, and the «?» beside it ─────────────────────────────────
+            T1d (16/12/2026): the name stays typed in place; the description
+            lives behind the «?» — hover shows it, a click opens the field here,
+            in the card. The audience warning is a dot on the «?». */}
+        <div className="relative flex items-center gap-1.5">
+          <input
+            id={`product-name-${id}`}
+            type="text"
+            value={nome}
+            maxLength={PRODUCT_NAME_MAX}
+            disabled={isReading}
+            aria-label={copy.nameLabel}
+            placeholder={copy.namePlaceholder}
+            onChange={(event) => updateNodeData(id, { nome: event.target.value })}
+            className={`${FIELD_CLASS} min-w-0 flex-1`}
+          />
 
+          <div className="group/hint">
+            <button
+              type="button"
+              onClick={toggleDescription}
+              aria-expanded={editing}
+              aria-label={editing ? copy.hint.close : copy.hint.open}
+              data-description-hint={audienceCount > 0 ? "aviso" : descricao.trim() === "" ? "vazia" : "escrita"}
+              className={`nodrag relative flex size-6 shrink-0 items-center justify-center rounded-full
+                          border text-[11px] font-semibold transition-colors ${
+                            editing
+                              ? "border-accent bg-accent-soft text-ink"
+                              : descricao.trim() === ""
+                                ? "border-dashed border-line text-ink-faint hover:border-line-strong hover:text-ink"
+                                : "border-line text-ink-muted hover:border-line-strong hover:text-ink"
+                          }`}
+            >
+              ?
+              {audienceCount > 0 ? (
+                <span
+                  data-audience-dot
+                  title={copy.audience.dot}
+                  className="absolute -right-0.5 -top-0.5 size-2 rounded-full border border-surface-raised bg-warning"
+                />
+              ) : null}
+            </button>
+
+            {/* The preview — only while the field is closed: open, the field
+                itself is the preview. Inside the card's own width, so it never
+                sits under a neighbouring node. */}
+            {editing ? null : (
+              <div
+                role="tooltip"
+                data-description-preview
+                className="pointer-events-none absolute right-0 top-full z-20 mt-1 hidden w-full
+                           rounded-lg border border-line bg-surface p-2 shadow-lg shadow-black/40
+                           group-hover/hint:block"
+              >
+                <p className="mb-1 text-[10px] font-medium text-ink-muted">{copy.descriptionLabel}</p>
+                {descricao.trim() === "" ? (
+                  <p className="text-[11px] leading-relaxed text-ink-faint">{copy.hint.empty}</p>
+                ) : (
+                  <p className="line-clamp-[8] whitespace-pre-line text-[11px] leading-relaxed text-ink">
+                    {descricao}
+                  </p>
+                )}
+                {audienceCount > 0 ? (
+                  <p className="mt-1.5 text-[10px] leading-relaxed text-warning">{copy.audience.title}</p>
+                ) : null}
+                <p className="mt-1.5 text-[10px] text-ink-faint">
+                  {descricao.trim() === "" ? copy.hint.emptyHint : copy.hint.editHint}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {editing ? (
+          <div className="mt-2" data-description-editor>
+            <div className="mb-1 flex items-baseline justify-between">
+              <label
+                htmlFor={`product-description-${id}`}
+                className="text-[11px] font-medium text-ink-muted"
+              >
+                {copy.descriptionLabel}
+              </label>
+              <ToolButton label={copy.hint.closeButton} onClick={toggleDescription} />
+            </div>
+            {/* `nowheel` beside `nodrag`: without it, scrolling a long description
+                zooms the canvas — defect (a) of 07/09, which the scene dialog had. */}
+            <textarea
+              id={`product-description-${id}`}
+              value={descricao}
+              rows={5}
+              maxLength={PRODUCT_DESCRIPTION_MAX}
+              disabled={isReading}
+              placeholder={copy.descriptionPlaceholder}
+              onPaste={handleDescriptionPaste}
+              onChange={handleDescriptionChange}
+              className={`${FIELD_CLASS} nowheel block resize-none leading-relaxed`}
+            />
+            {/* The budget, under the box — quiet until the last tenth, which is the
+                only stretch where knowing it changes what you write. */}
+            <p
+              aria-hidden
+              className={`mt-1 text-right text-[10px] tabular-nums ${
+                descricao.length > PRODUCT_DESCRIPTION_MAX * 0.9 ? "text-warning" : "text-ink-faint"
+              }`}
+            >
+              {copy.descriptionCount(descricao.length, PRODUCT_DESCRIPTION_MAX)}
+            </p>
+            {pasteCut !== null ? (
+              <p className="mt-1 text-[10px] leading-relaxed text-warning">
+                {copy.descriptionCut(pasteCut)}
+              </p>
+            ) : null}
+
+            {audienceCount > 0 ? (
+              <div
+                data-audience-warning
+                className="mt-2 rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5"
+              >
+                <p className="text-[11px] font-medium leading-tight text-warning">
+                  {copy.audience.title}
+                </p>
+                <p className="mt-0.5 text-[10px] leading-relaxed text-ink-muted">
+                  {copy.audience.hint}
+                </p>
+                <AudienceTerms
+                  label={copy.audience.inName}
+                  field="nome"
+                  terms={nameTerms}
+                  disabled={isReading}
+                  onRemove={(match) => removeTerm("nome", match)}
+                />
+                <AudienceTerms
+                  label={copy.audience.inDescription}
+                  field="descricao"
+                  terms={descriptionTerms}
+                  disabled={isReading}
+                  onRemove={(match) => removeTerm("instrucao", match)}
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* ── The photos: Frente, Costas, Lado at sight ─────────────────────── */}
         <div className="mb-1 mt-3 flex items-baseline justify-between">
-          <span className="text-[11px] font-medium text-ink-muted">{copy.photosLabel}</span>
+          <span className="text-[11px] font-medium text-ink-muted" title={copy.photosHint}>
+            {copy.photosLabel}
+          </span>
           <span className="text-[10px] text-ink-faint">
             {assetIds.length} {copy.photosOf} {MAX_PHOTOS}
           </span>
@@ -365,9 +508,11 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
           })}
         </div>
 
-        <p className="mb-1 mt-2 text-[10px] text-ink-faint">{copy.otherPhotos}</p>
-
-        <div className="flex flex-wrap gap-1.5">
+        {/* The other photos, and the «+» — one quiet row. */}
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-product-others>
+          {others.length > 0 ? (
+            <span className="text-[10px] text-ink-faint">{copy.otherPhotos}</span>
+          ) : null}
           {others.map((assetId) => (
             <div key={assetId} className="group/photo relative">
               <button
@@ -377,7 +522,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                 title={waiting ? copy.photosLocked : copy.otherPhotoHint}
                 aria-label={copy.otherPhotoHint}
                 aria-expanded={marking === assetId}
-                className={`nodrag block size-12 overflow-hidden rounded-md border bg-canvas
+                className={`nodrag block size-9 overflow-hidden rounded-md border bg-canvas
                            transition-colors hover:border-line-strong disabled:cursor-not-allowed ${
                              marking === assetId ? "border-accent" : "border-line"
                            }`}
@@ -395,7 +540,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
             onClick={openPicker}
             title={addHint ?? copy.addPhoto}
             aria-label={copy.addPhoto}
-            className="nodrag flex size-12 shrink-0 items-center justify-center rounded-md border
+            className="nodrag flex size-9 shrink-0 items-center justify-center rounded-md border
                        border-dashed border-line text-ink-faint transition-colors
                        hover:border-line-strong hover:text-ink
                        disabled:cursor-not-allowed disabled:opacity-40"
@@ -424,127 +569,72 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
           </div>
         ) : null}
 
-        {/* The refusal, in words, exactly where the click would have been. */}
-        <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">
-          {atCeiling ? copy.full : blockIsFull ? copy.blockFull : copy.photosHint}
-        </p>
-
-        <label
-          htmlFor={`product-description-${id}`}
-          className="mb-1 mt-3 block text-[11px] font-medium text-ink-muted"
-        >
-          {copy.descriptionLabel}
-        </label>
-        {/* `nowheel` beside `nodrag`: without it, scrolling a long description
-            zooms the canvas — defect (a) of 07/09, which the scene dialog had. */}
-        <textarea
-          id={`product-description-${id}`}
-          value={descricao}
-          rows={5}
-          maxLength={PRODUCT_DESCRIPTION_MAX}
-          disabled={isReading}
-          placeholder={copy.descriptionPlaceholder}
-          onPaste={handleDescriptionPaste}
-          onChange={handleDescriptionChange}
-          className={`${FIELD_CLASS} nowheel block resize-none leading-relaxed`}
-        />
-        {/* The budget, under the box — quiet until the last tenth, which is the
-            only stretch where knowing it changes what you write. */}
+        {/* The refusal, in words, exactly where the click would have been — and
+            otherwise the cost of the wire, in the unit the generating block
+            counts in, said before the wire is drawn. */}
         <p
-          aria-hidden
-          className={`mt-1 text-right text-[10px] tabular-nums ${
-            descricao.length > PRODUCT_DESCRIPTION_MAX * 0.9 ? "text-warning" : "text-ink-faint"
+          className={`mt-1 text-[10px] leading-relaxed ${
+            atCeiling || blockIsFull ? "text-warning" : "text-ink-faint"
           }`}
         >
-          {copy.descriptionCount(descricao.length, PRODUCT_DESCRIPTION_MAX)}
+          {atCeiling
+            ? copy.full
+            : blockIsFull
+              ? copy.blockFull
+              : assetIds.length === 0
+                ? copy.emptyHint
+                : `${copy.occupies} ${assetIds.length} ${
+                    assetIds.length === 1 ? copy.referenceSingular : copy.referencePlural
+                  }.`}
         </p>
-        {pasteCut !== null ? (
-          <p className="mt-1 text-[10px] leading-relaxed text-warning">
-            {copy.descriptionCut(pasteCut)}
-          </p>
-        ) : null}
 
-        {nameTerms.length + descriptionTerms.length > 0 ? (
-          <div
-            data-audience-warning
-            className="mt-2 rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5"
-          >
-            <p className="text-[11px] font-medium leading-tight text-warning">
-              {copy.audience.title}
-            </p>
-            <p className="mt-0.5 text-[10px] leading-relaxed text-ink-muted">
-              {copy.audience.hint}
-            </p>
-            <AudienceTerms
-              label={copy.audience.inName}
-              field="nome"
-              terms={nameTerms}
-              disabled={isReading}
-              onRemove={(match) => removeTerm("nome", match)}
-            />
-            <AudienceTerms
-              label={copy.audience.inDescription}
-              field="descricao"
-              terms={descriptionTerms}
-              disabled={isReading}
-              onRemove={(match) => removeTerm("instrucao", match)}
-            />
-          </div>
-        ) : null}
-
-        <label
-          htmlFor={`product-reading-model-${id}`}
-          className="mb-1 mt-3 block text-[11px] font-medium text-ink-muted"
-        >
-          {copy.reading.modelLabel}
-        </label>
-        <div className="nodrag">
-          <ModelSelect
-            id={`product-reading-model-${id}`}
-            providers={providers}
-            value={model?.id ?? null}
-            disabled={waiting}
-            onChange={(next) => updateNodeData(id, { modelId: next })}
-          />
-        </div>
-
-        {/* ── The button, and under it what it costs ───────────────────────
+        {/* ── «Ler a foto · 4 ⚡ · modelo ▾», one quiet line ────────────────
             The price is ON the button because it is the number R1 asks to be
             compared before the click: if it does not say what was expected,
-            the click does not happen. Off, it still says the price — and the
-            line under it says why it is off. */}
-        <button
-          type="button"
-          disabled={!gate.pode}
-          data-reading-gate={gate.pode ? "pode" : gate.motivo}
-          onClick={() => void readProductCard({ nodeId: id, model })}
-          className="nodrag mt-2 h-9 w-full rounded-lg bg-accent text-xs font-medium text-canvas
-                     transition-colors hover:bg-accent-hover disabled:cursor-not-allowed
-                     disabled:bg-surface-hover disabled:text-ink-faint"
+            the click does not happen. Off, it still says the price — and why
+            it is off goes in its tooltip, or in words under it when the
+            person has something to do about it. */}
+        <div
+          className="mt-2 flex items-center gap-1 border-t border-line pt-2"
+          data-reading-line
         >
-          {isReading ? copy.reading.buttonReading : copy.reading.button(gate.preco)}
-        </button>
+          <span title={gateHint(gate, assetIds.length, reading?.phase === "lost")} className="shrink-0">
+            <button
+              type="button"
+              disabled={!gate.pode}
+              data-reading-gate={gate.pode ? "pode" : gate.motivo}
+              onClick={() => void readProductCard({ nodeId: id, model })}
+              className="nodrag rounded-md px-1.5 py-0.5 text-[11px] font-medium text-accent
+                         transition-colors hover:bg-accent-soft disabled:cursor-not-allowed
+                         disabled:bg-transparent disabled:text-ink-faint"
+            >
+              {isReading ? copy.reading.buttonReading : copy.reading.button(gate.preco)}
+            </button>
+          </span>
+          <span aria-hidden className="text-[11px] text-ink-faint">
+            ·
+          </span>
+          <span className="nodrag min-w-0">
+            <ModelSelect
+              id={`product-reading-model-${id}`}
+              providers={providers}
+              value={model?.id ?? null}
+              disabled={waiting}
+              compact
+              ariaLabel={copy.reading.modelLabel}
+              onChange={(next) => updateNodeData(id, { modelId: next })}
+            />
+          </span>
+        </div>
 
         <GateLine
           gate={gate}
           balance={balance}
-          photos={assetIds.length}
           lost={reading?.phase === "lost"}
           catalogStatus={catalogStatus}
         />
 
         <Outcome nodeId={id} state={reading} balance={balance} />
-
-        {/* The cost of the wire, in the unit the generating block counts in —
-            said here, before the wire is drawn, because a ceiling discovered
-            after the click is not a ceiling. */}
-        <p className="mt-2 text-[10px] leading-relaxed text-ink-faint">
-          {assetIds.length === 0
-            ? copy.emptyHint
-            : `${copy.occupies} ${assetIds.length} ${
-                assetIds.length === 1 ? copy.referenceSingular : copy.referencePlural
-              }.`}
-        </p>
       </div>
 
       <Handle
@@ -558,8 +648,43 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
 }
 
 /**
- * What the button says about itself, BEFORE the click: the cost and the balance
- * when it can be clicked, and the reason — one sentence each — when it cannot.
+ * Why the reading button is as it is, for its tooltip: what the click will
+ * write when it can be clicked, the reason in one sentence when it cannot.
+ */
+function gateHint(gate: ReadingGate, photos: number, lost: boolean): string {
+  const reading = copy.reading;
+
+  if (gate.pode) {
+    const fill =
+      gate.plano.nome && gate.plano.descricao
+        ? reading.willFillBoth
+        : gate.plano.descricao
+          ? reading.willFillDescription
+          : reading.willFillName;
+
+    return photos > 1 ? `${fill} ${reading.firstPhoto}` : fill;
+  }
+
+  switch (gate.motivo) {
+    case "lendo":
+      return lost ? reading.offLost : reading.offReading;
+    case "sem_foto":
+      return reading.offNoPhoto;
+    case "sem_saldo":
+      return reading.offNoBalance(gate.faltam ?? 0);
+    case "sem_modelo":
+      return reading.catalogNone;
+    default:
+      return reading.offNothingBlank;
+  }
+}
+
+/**
+ * What the button says about itself, BEFORE the click, under the quiet line:
+ * the balance when it can be clicked, and — only when the person has something
+ * to do about it — the reason it cannot. The rest of the reasons live in the
+ * button's tooltip (`gateHint`), so a card whose fields are already written
+ * does not carry a sentence about it forever.
  *
  * In the present and the future tense only. What already happened to the last
  * click is `Outcome`, below it, in the past: two lines that never have to agree,
@@ -568,40 +693,28 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
 function GateLine({
   gate,
   balance,
-  photos,
   lost,
   catalogStatus,
 }: {
   gate: ReadingGate;
   balance: number | null;
-  photos: number;
   lost: boolean;
   catalogStatus: ReadingCatalogStatus;
 }) {
   const reading = copy.reading;
 
   if (gate.pode) {
-    return (
-      <>
-        <p className="mt-1.5 text-center text-[11px] text-ink-faint">
-          {reading.cost(gate.preco, balance)}
-        </p>
-        <p className="mt-0.5 text-center text-[10px] leading-relaxed text-ink-faint">
-          {gate.plano.nome && gate.plano.descricao
-            ? reading.willFillBoth
-            : gate.plano.descricao
-              ? reading.willFillDescription
-              : reading.willFillName}
-          {photos > 1 ? ` ${reading.firstPhoto}` : null}
-        </p>
-      </>
+    return balance === null ? null : (
+      <p className="mt-0.5 px-1.5 text-[10px] text-ink-faint" data-reading-balance>
+        {copy.readingBalance(balance)}
+      </p>
     );
   }
 
   if (gate.motivo === "sem_modelo") {
     if (catalogStatus === "failed") {
       return (
-        <p className="mt-1.5 text-center text-[10px] leading-relaxed text-warning">
+        <p className="mt-1 px-1.5 text-[10px] leading-relaxed text-warning">
           {reading.catalogFailed}{" "}
           <button
             type="button"
@@ -615,7 +728,7 @@ function GateLine({
     }
 
     return (
-      <p className="mt-1.5 text-center text-[10px] leading-relaxed text-ink-faint">
+      <p className="mt-1 px-1.5 text-[10px] leading-relaxed text-ink-faint">
         {catalogStatus === "loading" ? reading.catalogLoading : reading.catalogNone}
       </p>
     );
@@ -623,30 +736,18 @@ function GateLine({
 
   if (gate.motivo === "sem_saldo") {
     return (
-      <>
-        <p className="mt-1.5 text-center text-[11px] leading-relaxed text-warning">
-          {reading.offNoBalance(gate.faltam ?? 0)}
-        </p>
-        {gate.preco !== null ? (
-          <p className="mt-0.5 text-center text-[10px] text-ink-faint">
-            {reading.cost(gate.preco, balance)}
-          </p>
-        ) : null}
-      </>
+      <p className="mt-1 px-1.5 text-[10px] leading-relaxed text-warning">
+        {reading.offNoBalance(gate.faltam ?? 0)}
+        {balance !== null ? ` ${copy.readingBalance(balance)}` : null}
+      </p>
     );
   }
 
-  return (
-    <p className="mt-1.5 text-center text-[10px] leading-relaxed text-ink-faint">
-      {gate.motivo === "lendo"
-        ? lost
-          ? reading.offLost
-          : reading.offReading
-        : gate.motivo === "sem_foto"
-          ? reading.offNoPhoto
-          : reading.offNothingBlank}
-    </p>
-  );
+  if (gate.motivo === "lendo" && lost) {
+    return <p className="mt-1 px-1.5 text-[10px] leading-relaxed text-ink-faint">{reading.offLost}</p>;
+  }
+
+  return null;
 }
 
 /**

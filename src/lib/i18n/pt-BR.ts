@@ -1157,7 +1157,24 @@ export const t = {
         inName: "No Nome",
         inDescription: "Na Descrição",
         removeHint: (termo: string) => `Tirar «${termo}» do texto`,
+        /** O ponto amarelo no «?» (T1d): o aviso continua, só mudou de lugar. */
+        dot: "Palavras de público, gênero ou tamanho no texto — clique no ? para ver e tirar.",
       },
+
+      /**
+       * O «?» da descrição — T1d, 16/12/2026 (docs/plano-tiktok-shop.md). Passar
+       * o mouse mostra o texto; o clique abre o campo dentro do próprio card.
+       */
+      hint: {
+        open: "Ver e editar a descrição",
+        close: "Fechar a descrição",
+        empty: "Sem descrição ainda.",
+        emptyHint: "Clique no ? para escrever ou colar — ou use «Ler a foto».",
+        editHint: "Clique no ? para editar.",
+        closeButton: "Fechar",
+      },
+      /** O saldo, sob a linha discreta de «Ler a foto» (o preço mora no botão). */
+      readingBalance: (saldo: number) => `Saldo: ${sparks(saldo)} ⚡`,
     },
     pose: {
       title: "Input de Pose/Ângulo",

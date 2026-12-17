@@ -33,6 +33,16 @@ type ModelSelectProps = {
    * the single price they have always had.
    */
   imageSize?: string;
+  /**
+   * The quiet form (T1d, 16/12/2026): the chosen model's name and a ▾, with the
+   * platform's own select laid invisibly on top. The list it opens is the same
+   * list, priced the same way — only the closed field is smaller. Used where the
+   * price is already on the button beside it, so the closed field does not say
+   * it a second time.
+   */
+  compact?: boolean;
+  /** The field's name for a screen reader, when no label points at it. */
+  ariaLabel?: string;
 };
 
 export function ModelSelect({
@@ -42,18 +52,11 @@ export function ModelSelect({
   onChange,
   disabled,
   imageSize,
+  compact,
+  ariaLabel,
 }: ModelSelectProps) {
-  return (
-    <select
-      id={id}
-      value={value ?? ""}
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm
-                 text-ink transition-colors hover:border-line-strong
-                 focus:border-accent focus:outline-none
-                 disabled:cursor-not-allowed disabled:opacity-50"
-    >
+  const options = (
+    <>
       {value === null ? <option value="">{t.characterSheet.extraction.modelPlaceholder}</option> : null}
 
       {providers.map((provider) => (
@@ -70,6 +73,52 @@ export function ModelSelect({
           ))}
         </optgroup>
       ))}
+    </>
+  );
+
+  if (compact) {
+    const chosen = findModel(providers, value);
+
+    return (
+      <span
+        className={`relative inline-flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-[11px]
+                    text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink
+                    ${disabled ? "opacity-50" : ""}`}
+        data-model-select="compact"
+      >
+        <span className="truncate">
+          {chosen?.displayName ?? t.characterSheet.extraction.modelPlaceholder}
+        </span>
+        <svg viewBox="0 0 10 10" className="size-2.5 shrink-0" aria-hidden>
+          <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+        <select
+          id={id}
+          value={value ?? ""}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          onChange={(event) => onChange(event.target.value)}
+          className="absolute inset-0 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        >
+          {options}
+        </select>
+      </span>
+    );
+  }
+
+  return (
+    <select
+      id={id}
+      value={value ?? ""}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      onChange={(event) => onChange(event.target.value)}
+      className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm
+                 text-ink transition-colors hover:border-line-strong
+                 focus:border-accent focus:outline-none
+                 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {options}
     </select>
   );
 }

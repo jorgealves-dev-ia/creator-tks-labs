@@ -843,6 +843,12 @@ entra:** a aba fechada **entre** a subida e o registro — aí nenhum código da
 
 ### F1 · O card, o botão, o seletor e a leitura gravada
 
+> **16/12/2026 — o card mudou de forma (T1d de [`plano-tiktok-shop.md`](plano-tiktok-shop.md)).** A descrição mora atrás de
+> um «?» (passar o mouse mostra, o clique abre o campo no card); o aviso de público é um ponto amarelo no «?»; «Ler a foto»
+> é uma linha discreta com o preço no botão, o modelo num seletor compacto e o saldo embaixo. **Nada do que esta seção
+> decide mudou:** o portão (`readingGate`), o preço lido do catálogo, a escrita só no campo vazio, os desfechos que dizem o
+> que houve com o dinheiro. Os motivos de o botão estar desligado que não pedem nada à pessoa foram para a dica do botão.
+
 **⚠️ Tem dinheiro:** nasce um **portão que autoriza gasto** e um **caminho que cobra**. A etapa fica
 **aberta e não commitada** até a leitura do dono.
 

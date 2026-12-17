@@ -6,7 +6,18 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 16/12/2026 — **✅ T1c: os blocos de geração numa coluna só.** Gerar Imagem e Gerar Vídeo têm 400 px
+**Última reescrita:** 16/12/2026 — **✅ T1d: o card de Produto enxuto.** À vista ficam o nome (digitável), as fotos Frente,
+Costas e Lado, a fileira das outras fotos e uma linha discreta «Ler a foto · 4 ⚡ · Gemini 3.7 Flash ▾», com o saldo embaixo.
+A descrição foi para trás de um **«?»**: passar o mouse mostra o texto, o clique abre o campo dentro do card; o aviso de
+público virou um **ponto amarelo** no «?», e as fichas para tirar a palavra estão no campo aberto. O card caiu de 256 × 672
+para 256 × 315 (o com aviso, de 846 para 315). **O portão, o preço e a cobrança da leitura não mudaram** — só onde as
+coisas ficam. **Achado e consertado na prova:** o enquadrar ao abrir (o mesmo dos Ajustes da T1c) deixava o alto do card
+embaixo da barra de abas, que flutua sobre o canvas; agora ele mede a barra. Provado em `localhost`, 0 ⚡: os 7 preços do
+seletor iguais ao catálogo, o ponto só no card com «Feminino», nenhum fluxo regravado, 0 lançamentos e 0 leituras (evidência
+em `scratchpad/evidencias/t1d-produto/`). **Próximo gesto:** a T1e (portas com nome), 0 ⚡ — ou a prova de que só a
+numeração das referências mudou.
+
+**Antes, no mesmo dia** — **✅ T1c: os blocos de geração numa coluna só.** Gerar Imagem e Gerar Vídeo têm 400 px
 (eram 672), com o resultado no alto (moldura de 374 px), as recentes em fileira de 5 («Ver as 16» abre a grade), o prompt de
 4 linhas com Colar, Copiar e Ampliar, uma linha amarela só para os avisos, o motor, as etiquetas, o botão com o preço e os
 Ajustes, que nascem fechados e abrem dentro do bloco. **A invariante 12 mudou no mesmo commit.** Provado: o código que monta o

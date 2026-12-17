@@ -153,6 +153,11 @@ export function AdjustmentsToggle({
 /**
  * After a drawer opens, the screen frames the whole block — and only when it no
  * longer fits. It never zooms in: a person reading at one zoom keeps that zoom.
+ *
+ * The studio's header floats over the canvas, so the room under it is not room
+ * (T1d, 16/12/2026): measured on the description of a product card, the card
+ * "fitted" from y = 25 and its own header sat under the tab bar, which ends at
+ * 68. The bar is measured, not assumed, and a page without it frames as before.
  */
 export function useFrameNode(nodeId: string): () => void {
   const { fitView, getZoom } = useReactFlow();
@@ -167,11 +172,21 @@ export function useFrameNode(nodeId: string): () => void {
 
       const box = element.getBoundingClientRect();
       const view = pane.getBoundingClientRect();
+      const header = document.querySelector("[data-studio-header]")?.getBoundingClientRect();
+      const covered = header ? Math.max(0, Math.round(header.bottom - view.top)) : 0;
       const fits =
-        box.top >= view.top && box.bottom <= view.bottom && box.left >= view.left && box.right <= view.right;
+        box.top >= view.top + covered &&
+        box.bottom <= view.bottom &&
+        box.left >= view.left &&
+        box.right <= view.right;
 
       if (!fits) {
-        void fitView({ nodes: [{ id: nodeId }], duration: 400, padding: 0.08, maxZoom: getZoom() });
+        void fitView({
+          nodes: [{ id: nodeId }],
+          duration: 400,
+          padding: covered > 0 ? { top: `${covered + 12}px`, bottom: "4%", x: "8%" } : 0.08,
+          maxZoom: getZoom(),
+        });
       }
     }, 150);
   }, [fitView, getZoom, nodeId]);
