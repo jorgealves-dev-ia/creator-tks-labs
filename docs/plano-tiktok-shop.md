@@ -270,7 +270,7 @@ estrutural e prova de tela em `localhost:5599` (regra 8, fora de dinheiro). A or
 | **T1b · Gerando** | a moldura no formato do resultado, a etapa (na fila · gerando · ~~trazendo o arquivo~~ **pronto**), o tempo que falta pela mediana gravada, a borda do bloco acesa e o fio de entrada animado. **A etapa «trazendo o arquivo» saiu:** nada do nosso lado a enxerga (a imagem volta já guardada; o webhook do vídeo guarda antes de mudar o estado), e uma etapa que não se vê seria frase inventada | 39 provas fora do navegador (frases 11, moldura de imagem 12, de vídeo 8, fios 8); tela em `localhost` com um slot falso posto na fila do navegador (sem enqueue, nada ao provedor): recorte 9:16 = 0,562 e 16:9 = 1,778 dentro da moldura quadrada, bloco aceso, o fio de entrada correndo, o canvas «Salvo». **O «faltam cerca de» ao vivo** espera a primeira imagem medida: nenhuma das 55 da conta tem tempo gravado | ✅ **16/12** |
 | **T1c · Uma coluna** | os dois blocos numa coluna só de 400 px (eram 672), na ordem abaixo: o resultado no alto (moldura de 374 px), as recentes em fileira de 5, o prompt de 4 linhas com Colar, Copiar, Ampliar e contador, a linha amarela, o motor, as etiquetas, o botão com o preço e os Ajustes, que nascem fechados, abrem no próprio bloco e enquadram o bloco inteiro. **A invariante 12 mudou no mesmo commit** | o código que monta o pedido: **0 linhas** de antes tiradas ou mudadas, nenhuma linha nova que o toque; no desenho, 54 de 57 linhas de comportamento iguais na imagem (as 3 outras: o botão de Ajustes, a trava do botão com as mesmas condições, o texto com o preço) e 16 de 16 no vídeo. Tela em `localhost`: imagem 672 × 756 → 400 × 1068, vídeo 672 × 897 → 400 × 1167 (área −16% e −23%; mais estreitos, mais altos); os gestos todos, sem clicar em Gerar. **Fica para depois:** a barra do motor do vídeo continua a de 14/12 (312 px de altura) — compactá-la é trabalho próprio | ✅ **16/12** |
 | **T1d · Produto** | foto, nome digitável, Frente/Costas/Lado à vista, o «?» com a descrição e o ponto do aviso de público; «Ler a foto · 4 ⚡ · modelo ▾» numa linha discreta. **Como ficou:** o nome ao lado do «?»; passar o mouse mostra a descrição (dentro da largura do card, para nunca cair embaixo de outro node); o clique abre o campo **no card**, com o contador, o corte do colar e o aviso com as fichas de tirar; o ponto amarelo no «?» quando há palavra de público. As outras fotos e o «+» numa fileira só. A linha da leitura: o botão com o preço, o modelo num seletor compacto (a lista aberta é a mesma, com os preços) e, embaixo, o saldo. **O motivo de o botão estar desligado** vai para a dica dele quando não pede nada à pessoa (campos cheios, sem foto); fica escrito quando pede (sem saldo, catálogo que falhou, leitura perdida). O resultado da última leitura (o cobrado) continua à vista | tela em `localhost`, 0 ⚡: 256 × 672 → 256 × 315 (o card com aviso, 846 → 315; aberto, 639); os 7 preços do seletor iguais aos de `ai_models`, o padrão Gemini 3.7 Flash a 4 ⚡; o ponto só no card com «Feminino»; nenhum fluxo regravado, 0 lançamentos, 0 leituras. **Achado na prova e consertado:** o enquadrar ao abrir deixava o alto do card embaixo da barra de abas (y = 25, a barra termina em 68) — agora mede a barra (y = 81); vale também para os Ajustes da T1c | ✅ **16/12** |
-| **T1e · Portas com nome** | as portas do mapa acima, com nome à vista vazias, cor do tipo no fio, recusa com frase, o «+» que cria o card certo e a linha amarela da consequência | os pedidos idênticos — **ou** a prova de que só a numeração das referências mudou | — |
+| **T1e · Portas com nome** | as portas do mapa acima, com nome à vista vazias, cor do tipo no fio, recusa com frase, o «+» que cria o card certo e a linha amarela da consequência. **Como ficou** (o mapa conferido no código, abaixo): 7 portas no Gerar Imagem e 3 no Gerar Vídeo; a porta é desenho, e o fio guardado é o de antes; o card na porta errada não vira fio e o bloco diz onde ele entra; o «+» nasce à altura da porta, sem encostar em nenhum card; «Sem personagem: se a cena tiver uma pessoa, o modelo inventa uma.» quando não há `@` nem ficha | **os pedidos idênticos:** o mesmo canvas ligado pelo caminho de antes e pelo das portas deixa o store igual byte a byte (26 provas; um mutante que guarda o nome da porta no fio fica vermelho); o código que monta o pedido, 0 linhas tocadas. Tela em `localhost`, 0 ⚡: as 7 e as 3 portas com cor e nome, o fio laranja do Produto, a recusa («Um Input de Produto entra na porta Produto.»), o «+» da Pose; os dois fluxos usados terminaram com o mesmo `md5` de antes. **Achados e consertados:** o «+» nascia em cima de um card vizinho; os nomes encostavam num card a 66 px. **Sem prova ao vivo:** a porta acesa durante o arrasto | ✅ **16/12** |
 | **T1f · Atalhos e downloads** | a barra de atalhos do rodapé e o download do que entrou e do que saiu | tela | — |
 
 **A T1a desfaz uma decisão de 13/08/2026** — *a inversão do cartão*: o cartão deixou de nascer sozinho porque «quatro
@@ -314,6 +314,59 @@ motivo de 10/08 continua cumprido; só a forma muda.
 
 **Prova:** largura e altura de cada bloco antes e depois, em número; o pedido montado pelo mesmo bloco antes e depois,
 comparado campo a campo, sem chegar ao provedor; e a tela.
+
+#### T1e · as portas, conferidas no código *(16/12/2026)*
+
+O mapa de portas acima era uma proposta «a conferir no código». Conferido, ele muda em três lugares, e a regra que
+decide os três é a mesma do Prompt: **um fio desenhado onde não faz nada é uma promessa que o canvas quebra.**
+
+**1 · O pedido continua idêntico.** A porta é **desenho**: o fio guardado no fluxo é o mesmo de hoje (sem nome de
+porta, menos o «De costas», que já tinha), e o canvas põe cada fio na porta do tipo do card que o manda, como a T1b já
+faz com o fio que corre. Então a ordem das referências continua sendo a ordem em que os fios foram ligados, e o
+número «reference image 2» também. **A numeração pela porta fica de fora desta fase, de propósito:** ela mudaria o
+texto que vai ao modelo em todo bloco que já existe, e por isso merece fase própria, com a prova de que só a numeração
+mudou. Contado no banco em 16/12: 12 fios entram hoje nos dois blocos de geração, todos sem nome de porta.
+
+**2 · O Gerar Vídeo tem três portas, não seis.** Hoje o motor de vídeo recebe **uma imagem de partida**, **a de costas**
+e **o texto** de um Input de Prompt. O produto chega ao Diretor **pela imagem de partida** (o texto do produto que a
+gerou), o cenário não tem lugar no pedido de vídeo, e o Movimento é a E6, que não existe. Portas para eles seriam fios
+mortos. Elas entram com o motor que as entende.
+
+**3 · O card da personagem não tem porta.** A personagem entra pelo `@` no prompt (ou pela escolha em Ajustes, que
+escreve o `@`), e a folha dela entra como imagem 1 sozinha. Ligar o card da personagem num bloco, hoje, desenha um fio
+que não faz nada — e nenhum fluxo tem um (contado no banco). A porta **Personagem** recebe o **Input de Character
+Sheet**, que já vira referência; o card da personagem é recusado com uma frase que diz onde ela entra.
+
+**As portas, de cima para baixo:**
+
+| bloco | porta | recebe |
+|---|---|---|
+| **Gerar Imagem** | Personagem | Input de Character Sheet |
+| | Cena | a ficha de uma cena do Roteiro (rege o prompt, como hoje) |
+| | Produto | Input de Produto |
+| | Cenário | Input de Cenário |
+| | Pose | Input de Pose/Ângulo |
+| | Referência | Input de Imagem e Resultado |
+| | Texto | Input de Prompt |
+| **Gerar Vídeo** | Imagem de partida | Resultado e qualquer Input de imagem (o primeiro quadro — como hoje) |
+| | De costas | Resultado e qualquer Input de imagem (a segunda imagem do Kling 3.0 — como hoje) |
+| | Texto | Input de Prompt |
+
+**O que cada porta faz na tela:**
+
+- **Nome à vista** ao lado do buraquinho, dentro do bloco, e a **cor do tipo** no buraquinho e no fio.
+- **Arrastando um card**, a porta que o aceita acende e as outras apagam.
+- **Card na porta errada é recusado, com a frase:** *«Produto entra na porta Produto.»* — ou *«Este bloco não recebe a
+  personagem: ela entra pelo @ no prompt.»* No vídeo, a troca entre partida e costas que o store já faz continua igual
+  (uma imagem de costas vai para «De costas» onde for solta).
+- **O «+» de cada porta vazia** cria o card **daquele tipo**, já ligado (o «+» da faixa de referências continua criando um
+  Input de Imagem).
+- **A linha amarela da consequência**, só onde a porta vazia muda o resultado e ninguém avisa ainda: no Gerar Imagem, sem
+  personagem (nem `@`, nem ficha) — *«Sem personagem: se a cena tiver uma pessoa, o modelo inventa uma.»* As outras
+  consequências já são ditas (o estilo que pede produto, a imagem de partida que falta).
+
+**Prova, 0 ⚡:** os fios guardados antes e depois de ligar, iguais campo a campo; o pedido montado por um bloco igual nos
+dois códigos; na tela, cada porta com nome e cor, a recusa com frase, o «+» que cria o card certo.
 
 ### T2 · Muse de imagem
 

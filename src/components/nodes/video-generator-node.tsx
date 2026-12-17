@@ -1,6 +1,6 @@
 "use client";
 
-import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
+import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/components/nodes/block-parts";
 import { Collapsible } from "@/components/nodes/choice-controls";
 import { GeneratingFrame, useNow } from "@/components/nodes/generating-frame";
+import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { VideoStylePanel } from "@/components/nodes/style-picker";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
@@ -22,7 +23,6 @@ import { VideoConfig, videoChoiceSummary } from "@/components/nodes/video-config
 import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
 import { signAssets } from "@/lib/assets/sign-batch";
 import { type LastFrameFailure } from "@/lib/assets/last-frame";
-import { BACK_HANDLE } from "@/lib/canvas/back-view";
 import { openingVideos } from "@/lib/canvas/opening";
 import { joinPrompt, wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { useCanvasStore } from "@/lib/canvas/store";
@@ -500,7 +500,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
 
   return (
     <div
-      className={`group/node w-[25rem] rounded-xl border bg-surface-raised shadow-lg
+      className={`group/node relative w-[25rem] rounded-xl border bg-surface-raised shadow-lg
                   shadow-black/30 transition-colors
                   ${selected ? "border-accent" : "border-line"}
                   ${frameState.busy ? "node-busy" : ""}`}
@@ -683,6 +683,8 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
 
         {/* ── 5 · A linha amarela: o que vai dar errado, num lugar só ── */}
         <div className="space-y-1.5 empty:hidden" data-warning-line>
+          {/* T1e: the card dropped on the port that does not take it. */}
+          <PortRefusalLine nodeId={id} />
           {data.awaitsResultOf && !data.sourceAssetId ? (
             <p className="rounded-md bg-accent-soft px-2 py-1.5 text-[10px] leading-snug text-ink-muted" data-awaits-result>
               {t.styleLibrary.flowWaiting}
@@ -871,24 +873,13 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
       </div>
 
       {/* Só entrada. Nada consome vídeo ainda, e um conector que não liga a
-          lugar nenhum é uma promessa que o canvas não pode cumprir. */}
-      <Handle
-        type="target"
-        position={Position.Left}
-        title={copy.stillEmptyHint}
-        className="!size-2.5 !border-2 !border-canvas !bg-accent"
-      />
-      {/* A entrada «De costas». Depois da de sempre, de propósito: o fio sem nome
-          se prende à primeira, e é assim que todo fluxo salvo continua ligado. */}
-      <Handle
-        type="target"
-        id={BACK_HANDLE}
-        position={Position.Left}
-        title={copy.backHint}
-        style={{ top: "62%" }}
-        className={`!size-2.5 !border-2 !border-canvas
-                    ${model?.secondView ? "!bg-accent" : "!bg-line-strong"}`}
-      />
+          lugar nenhum é uma promessa que o canvas não pode cumprir.
+
+          T1e: as três portas com nome — Imagem de partida, De costas (cinza
+          quando o modelo não usa a segunda imagem) e Texto. O fio «De costas»
+          guarda o nome que já tinha; os outros continuam sem nome, e é o desenho
+          que os põe na porta. */}
+      <BlockPorts nodeId={id} blockType="video-generator" muted={{ costas: !model?.secondView }} />
     </div>
   );
 }

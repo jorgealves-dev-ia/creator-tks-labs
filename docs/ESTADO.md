@@ -6,7 +6,18 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 16/12/2026 — **✅ T1d: o card de Produto enxuto.** À vista ficam o nome (digitável), as fotos Frente,
+**Última reescrita:** 16/12/2026 — **✅ T1e: as portas com nome.** O Gerar Imagem tem 7 portas na borda esquerda
+(Personagem, Cena, Produto, Cenário, Pose, Referência, Texto) e o Gerar Vídeo, 3 (Imagem de partida, De costas, Texto),
+cada uma na cor do que recebe, com o nome à vista enquanto vazia e um «+» que cria o card certo, já ligado. O card na
+porta errada não vira fio, e o bloco diz onde ele entra. **A porta é desenho: o fio guardado e o pedido são os de
+antes** — o mesmo canvas, ligado pelos dois caminhos, deixa o store igual byte a byte (26 provas, com um mutante
+vermelho). Provado em `localhost`, 0 ⚡ (evidência em `scratchpad/evidencias/t1e-portas/`). **O mapa do plano mudou
+ao ser conferido:** o vídeo tem 3 portas, não 6 (produto, cenário e movimento não têm lugar no pedido de vídeo hoje), e o
+card da personagem não tem porta (ela entra pelo `@`). **Aberto:** a porta acesa durante o arrasto, sem prova ao vivo; a
+numeração das referências pela porta, que mudaria o pedido, ficou para fase própria. **Próximo gesto:** a T1f (atalhos e
+downloads), 0 ⚡.
+
+**Antes, no mesmo dia** — **✅ T1d: o card de Produto enxuto.** À vista ficam o nome (digitável), as fotos Frente,
 Costas e Lado, a fileira das outras fotos e uma linha discreta «Ler a foto · 4 ⚡ · Gemini 3.7 Flash ▾», com o saldo embaixo.
 A descrição foi para trás de um **«?»**: passar o mouse mostra o texto, o clique abre o campo dentro do card; o aviso de
 público virou um **ponto amarelo** no «?», e as fichas para tirar a palavra estão no campo aberto. O card caiu de 256 × 672
@@ -14,8 +25,7 @@ para 256 × 315 (o com aviso, de 846 para 315). **O portão, o preço e a cobran
 coisas ficam. **Achado e consertado na prova:** o enquadrar ao abrir (o mesmo dos Ajustes da T1c) deixava o alto do card
 embaixo da barra de abas, que flutua sobre o canvas; agora ele mede a barra. Provado em `localhost`, 0 ⚡: os 7 preços do
 seletor iguais ao catálogo, o ponto só no card com «Feminino», nenhum fluxo regravado, 0 lançamentos e 0 leituras (evidência
-em `scratchpad/evidencias/t1d-produto/`). **Próximo gesto:** a T1e (portas com nome), 0 ⚡ — ou a prova de que só a
-numeração das referências mudou.
+em `scratchpad/evidencias/t1d-produto/`). **Próximo gesto:** a T1e (portas com nome), 0 ⚡.
 
 **Antes, no mesmo dia** — **✅ T1c: os blocos de geração numa coluna só.** Gerar Imagem e Gerar Vídeo têm 400 px
 (eram 672), com o resultado no alto (moldura de 374 px), as recentes em fileira de 5 («Ver as 16» abre a grade), o prompt de

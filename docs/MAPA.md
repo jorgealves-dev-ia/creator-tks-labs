@@ -400,10 +400,11 @@
 
 - A anatomia é normativa (invariante 12).
 - Imagem cabe no request (exceção N5); vídeo nunca.
+- Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes.
 
 **Ligações:** ← **Input de Imagem** (referência pelo fio) · ← **Input de Produto** (fotos + descrição) · ← **Input de Pose/Ângulo** (pose ou ângulo) · ← **Input de Character Sheet** (a folha) · ← **Input de Cenário** (o lugar) · ← **Input de Prompt** (o texto) · ← **Personagem (@)** (@ — versão congelada) · ← **Formatos por canal** (o formato) · ← **Estilos de vídeo** (o quadro de partida) · ← **Carrossel 📌** (a sequência) · ← **Modo Rápido** (o mesmo núcleo) · → **Resultado** (a imagem) · → **Compilador de prompt** (prompt em português)
 
-**Código:** `src/components/nodes/generator-node.tsx` · `src/components/nodes/prompt-field.tsx` · `src/components/nodes/reference-strip.tsx` · `src/components/nodes/reference-picker.tsx` · `src/components/nodes/use-image-catalog.ts` · `src/lib/generation/canvas-generate.ts` · `src/lib/generation/canvas-contract.ts` · `src/lib/generation/references.ts` · `src/app/api/generations/canvas/route.ts`
+**Código:** `src/components/nodes/generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/prompt-field.tsx` · `src/components/nodes/reference-strip.tsx` · `src/components/nodes/reference-picker.tsx` · `src/components/nodes/use-image-catalog.ts` · `src/lib/generation/canvas-generate.ts` · `src/lib/generation/canvas-contract.ts` · `src/lib/generation/references.ts` · `src/app/api/generations/canvas/route.ts`
 
 **Banco:** `generations` · `record_generation` · `ai_model_image_prices`
 
@@ -437,6 +438,7 @@
 
 - Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.
 - O túnel do webhook vive no comando, nunca no arquivo.
+- Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto.
 
 **Falta:**
 - O primeiro clipe pago de um modelo novo, com som
@@ -445,7 +447,7 @@
 
 **Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Estilos de vídeo** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
 
-**Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
+**Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
 
 **Banco:** `generations` · `submit_video_generation` · `attach_video_job` · `ai_model_video_prices`
 

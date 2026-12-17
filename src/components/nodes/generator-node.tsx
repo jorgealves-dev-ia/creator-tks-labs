@@ -11,6 +11,7 @@ import {
   useFrameNode,
 } from "@/components/nodes/block-parts";
 import { Collapsible } from "@/components/nodes/choice-controls";
+import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { PromptField } from "@/components/nodes/prompt-field";
 import { ReferenceStrip, type ReferenceEntry } from "@/components/nodes/reference-strip";
@@ -184,6 +185,14 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     state.notice?.nodeId === id ? state.notice : null,
   );
   const refusedWire = canvasNotice?.reason === "product_over_limit" ? canvasNotice : null;
+  // T1e: a Character Sheet card on the Personagem port is a character too.
+  const sheetWired = useCanvasStore((state) =>
+    state.edges.some(
+      (edge) =>
+        edge.target === id &&
+        state.nodes.find((node) => node.id === edge.source)?.type === "input-sheet",
+    ),
+  );
   /**
    * Um fio de ficha esperando resposta — a emenda de 18/08/2026.
    *
@@ -801,7 +810,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
         se vê. **O conserto de verdade é dar a linha inteira ao formato, e isso é
         trabalho do Passe de UI/UX** — está registrado em `decisoes.md`.
       */
-      className={`group/node w-[25rem] rounded-xl border bg-surface-raised shadow-lg
+      className={`group/node relative w-[25rem] rounded-xl border bg-surface-raised shadow-lg
                   shadow-black/30 transition-colors
                   ${selected ? "border-accent" : "border-line"}
                   ${frameState.busy ? "node-busy" : ""}`}
@@ -972,6 +981,18 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               {copy.errors.productOverLimitPrefix} {refusedWire.needed}{" "}
               {copy.errors.productOverLimitMiddle} {refusedWire.free}.{" "}
               {copy.errors.productOverLimitSuffix}
+            </p>
+          ) : null}
+
+          {/* T1e: the card dropped on the port that does not take it. */}
+          <PortRefusalLine nodeId={id} />
+
+          {/* T1e: the consequence of the empty Personagem port — said, never a
+              lock. Quiet, because a product shot without anybody is a real
+              picture to want. */}
+          {!mentioned && !sheetWired ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-ink-faint" data-no-character>
+              {t.generation.block.ports.noCharacter}
             </p>
           ) : null}
 
@@ -1471,13 +1492,9 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
           it opens the right action rather than merely being a socket. It also
           accepts an edge from a Resultado — the same reference, arriving from
           the canvas instead of from the gallery. */}
-      <Handle
-        type="target"
-        position={Position.Left}
-        title={copy.node.inputHandle}
-        onClick={openPicker}
-        className="!size-2.5 !cursor-pointer !border-2 !border-canvas !bg-accent"
-      />
+      {/* T1e: the named ports, top to bottom — Personagem, Cena, Produto,
+          Cenário, Pose, Referência, Texto. */}
+      <BlockPorts nodeId={id} blockType="generator" />
 
       <Handle
         type="source"

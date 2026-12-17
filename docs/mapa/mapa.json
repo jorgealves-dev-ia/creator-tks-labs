@@ -303,8 +303,8 @@
       "status": "done",
       "what": "O bloco gerador de imagem: modelo, formato, qualidade e quantidade; a chave de inputs; o prompt em português com `@`; o custo multiplicado antes do clique.",
       "howToUse": "Ligar os Inputs pelo fio, escrever o prompt, conferir o custo e gerar. Cada imagem é uma requisição e um débito.",
-      "notes": ["A anatomia é normativa (invariante 12).", "Imagem cabe no request (exceção N5); vídeo nunca."],
-      "code": ["src/components/nodes/generator-node.tsx", "src/components/nodes/prompt-field.tsx", "src/components/nodes/reference-strip.tsx", "src/components/nodes/reference-picker.tsx", "src/components/nodes/use-image-catalog.ts", "src/lib/generation/canvas-generate.ts", "src/lib/generation/canvas-contract.ts", "src/lib/generation/references.ts", "src/app/api/generations/canvas/route.ts"],
+      "notes": ["A anatomia é normativa (invariante 12).", "Imagem cabe no request (exceção N5); vídeo nunca.", "Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes."],
+      "code": ["src/components/nodes/generator-node.tsx", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/prompt-field.tsx", "src/components/nodes/reference-strip.tsx", "src/components/nodes/reference-picker.tsx", "src/components/nodes/use-image-catalog.ts", "src/lib/generation/canvas-generate.ts", "src/lib/generation/canvas-contract.ts", "src/lib/generation/references.ts", "src/app/api/generations/canvas/route.ts"],
       "db": ["generations", "record_generation", "ai_model_image_prices"],
       "docs": [{ "file": "docs/nodes-geracao.md", "section": "3. O node Gerar Imagem" }]
     },
@@ -332,8 +332,8 @@
       "front": "docs/plano-catalogo-aberto.md",
       "what": "O bloco que anima uma imagem num clipe. Assíncrono: a rota enfileira, a fal devolve pelo webhook, o débito só acontece na entrega.",
       "howToUse": "Ligar um Resultado como quadro inicial, escrever o movimento, conferir o custo e gerar.",
-      "notes": ["Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.", "O túnel do webhook vive no comando, nunca no arquivo."],
-      "code": ["src/components/nodes/video-generator-node.tsx", "src/components/nodes/use-video-catalog.ts", "src/components/nodes/video-config.tsx", "src/lib/video/video-options.ts", "src/lib/generation/video-generate.ts", "src/lib/generation/video-contract.ts", "src/app/api/generations/video/route.ts"],
+      "notes": ["Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.", "O túnel do webhook vive no comando, nunca no arquivo.", "Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto."],
+      "code": ["src/components/nodes/video-generator-node.tsx", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/use-video-catalog.ts", "src/components/nodes/video-config.tsx", "src/lib/video/video-options.ts", "src/lib/generation/video-generate.ts", "src/lib/generation/video-contract.ts", "src/app/api/generations/video/route.ts"],
       "db": ["generations", "submit_video_generation", "attach_video_job", "ai_model_video_prices"],
       "docs": [{ "file": "docs/plano-catalogo-aberto.md" }, { "file": "docs/arquitetura.md", "section": "Decisão 1" }],
       "missing": ["O primeiro clipe pago de um modelo novo, com som", "A mesma configuração na Máquina (A1)", "«Voz e fala»: a voz escolhida no bloco (V3)"]

@@ -23,6 +23,7 @@ import {
   backViewPlan,
   isBackResult,
 } from "@/lib/canvas/back-view";
+import type { PortRefusal } from "@/lib/canvas/ports";
 import { isPromptSource, takesPrompt } from "@/lib/canvas/prompt-cards";
 import type { SceneDirective } from "@/lib/storyboard/scene-prompt";
 import {
@@ -222,7 +223,12 @@ export type CanvasNotice =
       reason: "board_taken";
       /** `roteiro` já regido por outra Máquina, ou `maquina` já regendo outro. */
       lado: "roteiro" | "maquina";
-    };
+    }
+  /**
+   * Um card solto na porta que não o recebe (T1e). O fio não nasce, e o bloco
+   * diz onde aquele card entra — recusa com frase, nunca silêncio.
+   */
+  | PortRefusal;
 
 /**
  * A spot near `candidate` that no node is already sitting on.
@@ -254,6 +260,44 @@ function freePosition(
     if (!taken) return position;
 
     position = { x: position.x, y: position.y + STEP };
+  }
+
+  return position;
+}
+
+/**
+ * A spot for a card of `size` that overlaps no node — T1e, 16/12/2026.
+ *
+ * `freePosition` only steps off a node sitting on the very same point, and the
+ * «+» of a port found the gap: its Pose card was born on top of the Produto card
+ * that already sat beside the block. This one compares rectangles (the measured
+ * size when React Flow has one, a card's width otherwise) and walks LEFT, so the
+ * card stays at the height of the port that asked for it.
+ */
+function clearPosition(
+  nodes: readonly Node[],
+  candidate: { x: number; y: number },
+  size: { width: number; height: number },
+): { x: number; y: number } {
+  const MARGIN = 24;
+  let position = candidate;
+
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const blocker = nodes.find((node) => {
+      const width = node.measured?.width ?? node.width ?? INPUT_NODE_WIDTH;
+      const height = node.measured?.height ?? node.height ?? 200;
+
+      return (
+        position.x < node.position.x + width + MARGIN &&
+        position.x + size.width + MARGIN > node.position.x &&
+        position.y < node.position.y + height + MARGIN &&
+        position.y + size.height + MARGIN > node.position.y
+      );
+    });
+
+    if (!blocker) return position;
+
+    position = { x: blocker.position.x - size.width - MARGIN, y: position.y };
   }
 
   return position;
@@ -437,6 +481,15 @@ const INPUT_SOURCES = new Set([
 
 /** Matches `w-56` on the input cards — used only to place one beside a block. */
 const INPUT_NODE_WIDTH = 224;
+
+/** The cards that are wider than `w-56`: the product (`w-64`) and the prompt (`w-72`). */
+const INPUT_CARD_WIDTHS: Readonly<Record<string, number>> = {
+  "input-product": 256,
+  "input-prompt": 288,
+};
+
+/** The room a port's «+» leaves between the new card and the block, for the port names. */
+const PORT_CARD_GAP = 120;
 
 /** The space between the cards one paste or drop makes. */
 const IMAGE_INPUT_GAP = 24;
@@ -1130,7 +1183,18 @@ type CanvasState = {
    * The id comes from the caller because the caller needs it: the next thing
    * that happens is the picker opening for this exact card.
    */
-  addInputNode: (input: { id: string; type: string; generatorId: string }) => void;
+  addInputNode: (input: {
+    id: string;
+    type: string;
+    generatorId: string;
+    /**
+     * A porta em que o fio entra, quando ela tem nome guardado — hoje só «De
+     * costas» (T1e). Ausente, o fio nasce sem nome, como sempre nasceu.
+     */
+    targetHandle?: string | null;
+    /** Quanto abaixo do alto do bloco o card nasce: à altura da porta que o pediu. */
+    offsetY?: number;
+  }) => void;
   /**
    * Images pasted (Ctrl+V) or dropped on the canvas — F1a.
    *
@@ -1313,6 +1377,8 @@ type CanvasState = {
   markDirty: () => void;
   /** Puts away a refusal the user has read. */
   clearNotice: () => void;
+  /** Recusa um fio solto na porta errada, com a frase no bloco (T1e). */
+  refuseWire: (refusal: PortRefusal) => void;
   setSaveStatus: (status: SaveStatus) => void;
   setSaveFailed: (failure: SaveFailure) => void;
   markSaved: (input: { version: number; revision: number }) => void;
@@ -2076,11 +2142,25 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     return { inputId, videoId: chapterId, created: card ? "video" : "both" };
   },
 
-  addInputNode: ({ id, type, generatorId }) =>
+  addInputNode: ({ id, type, generatorId, targetHandle = null, offsetY = 0 }) =>
     set((state) => {
       const generator = state.nodes.find((node) => node.id === generatorId);
 
       if (!generator) return state;
+
+      // O card nasce à esquerda do bloco, com a largura DELE: o de Produto e o de
+      // Prompt são mais largos que o de Imagem, e com a largura de um card de
+      // imagem eles nasceriam por cima do bloco. Com um nome de porta pedido, o
+      // vão é maior, para os nomes das outras portas vazias continuarem à vista.
+      const width = INPUT_CARD_WIDTHS[type] ?? INPUT_NODE_WIDTH;
+      const fromPort = offsetY > 0 || targetHandle !== null;
+      const gap = fromPort ? PORT_CARD_GAP : 72;
+      const candidate = { x: generator.position.x - width - gap, y: generator.position.y + offsetY };
+      // The strip's «+» keeps the placement it always had; a port's «+» never
+      // lands on a card that is already there.
+      const position = fromPort
+        ? clearPosition(state.nodes, candidate, { width, height: 220 })
+        : freePosition(state.nodes, candidate);
 
       return {
         nodes: [
@@ -2091,14 +2171,16 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
             // To the left, because that is the side its wire arrives on. A card
             // that fed a block from the right would be drawing a line backwards
             // across the one it feeds.
-            position: freePosition(state.nodes, {
-              x: generator.position.x - INPUT_NODE_WIDTH - 72,
-              y: generator.position.y,
-            }),
+            position,
             data: {},
           },
         ],
-        edges: [...state.edges, { id: `${id}->${generatorId}`, source: id, target: generatorId }],
+        edges: [
+          ...state.edges,
+          targetHandle
+            ? { id: `${id}->${generatorId}:${targetHandle}`, source: id, target: generatorId, targetHandle }
+            : { id: `${id}->${generatorId}`, source: id, target: generatorId },
+        ],
         revision: state.revision + 1,
         saveStatus: "dirty",
         notice: null,
@@ -2644,6 +2726,8 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     })),
 
   clearNotice: () => set({ notice: null }),
+
+  refuseWire: (refusal) => set({ notice: refusal }),
 
   // Any status other than "failed" leaves no failure behind to explain.
   setSaveStatus: (saveStatus) =>

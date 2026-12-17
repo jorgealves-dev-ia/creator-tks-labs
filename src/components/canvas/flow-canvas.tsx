@@ -37,6 +37,7 @@ import { useBusyNodes, withBusyEdges } from "@/lib/canvas/busy-nodes";
 import { NODE_TYPE_MIME } from "@/lib/canvas/drag";
 import type { CanvasGraph } from "@/lib/canvas/graph";
 import { applyHelperLines, NO_LINES, type HelperLines } from "@/lib/canvas/helper-lines";
+import { resolvePortConnection, withPortEdges } from "@/lib/canvas/ports";
 import { findGoverningBoard, useCanvasStore } from "@/lib/canvas/store";
 import { useWorkflowAutosave } from "@/lib/canvas/use-autosave";
 import { useEntitiesStore } from "@/lib/entities/store";
@@ -77,6 +78,17 @@ type FlowCanvasProps = {
   version: number;
 };
 
+/** The id and kind of every node, back from the memo key — all the ports need to know. */
+function nodeKindsOf(key: string): Node[] {
+  if (key === "") return [];
+
+  return key.split("|").map((entry) => {
+    const at = entry.lastIndexOf(":");
+
+    return { id: entry.slice(0, at), type: entry.slice(at + 1), position: { x: 0, y: 0 }, data: {} };
+  });
+}
+
 /**
  * Mounted with `key={projectId}`, so switching tabs remounts it: the store is
  * re-seeded from the server and the autosave flush fires for the tab we left.
@@ -87,7 +99,14 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
   // T1b: the wires entering a generating block run. Drawn only — the store's
   // edges, which are what gets saved, are never touched.
   const busy = useBusyNodes((state) => state.busy);
-  const drawnEdges = useMemo(() => withBusyEdges(edges, busy), [edges, busy]);
+  // T1e: each wire into a generating block on its named port, in the colour of
+  // what it carries. Drawn only, like the running wire. Keyed on the nodes'
+  // kinds and not on the nodes, so dragging a card does not redraw every wire.
+  const nodeKinds = useCanvasStore((state) => state.nodes.map((node) => `${node.id}:${node.type}`).join("|"));
+  const drawnEdges = useMemo(
+    () => withBusyEdges(withPortEdges(edges, nodeKindsOf(nodeKinds)), busy),
+    [edges, busy, nodeKinds],
+  );
   const onNodesChange = useCanvasStore((state) => state.onNodesChange);
   const onEdgesChange = useCanvasStore((state) => state.onEdgesChange);
   const markDirty = useCanvasStore((state) => state.markDirty);
@@ -170,7 +189,18 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
    * the store asks the resolver above.
    */
   const handleConnect = useCallback((connection: Connection) => {
-    useCanvasStore.getState().onConnect(connection);
+    const store = useCanvasStore.getState();
+    // T1e: a card dropped on the port that does not take it is refused here,
+    // with the sentence in the block, before any wire exists. Accepted, it
+    // reaches the store exactly as a wire did before ports existed.
+    const decision = resolvePortConnection(store.nodes, connection);
+
+    if (decision.kind === "refuse") {
+      store.refuseWire(decision.refusal);
+      return;
+    }
+
+    store.onConnect(decision.connection);
   }, []);
 
   // Guides live here, not in the store: they are view state of a drag in

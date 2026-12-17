@@ -2233,6 +2233,52 @@ export const t = {
     },
     /** T1c — as peças do bloco de uma coluna, comuns à imagem e ao vídeo. */
     block: {
+      /**
+       * As portas com nome — T1e, 16/12/2026. O nome aparece enquanto a porta
+       * está vazia; a recusa diz onde o card entra.
+       */
+      ports: {
+        names: {
+          personagem: "Personagem",
+          cena: "Cena",
+          produto: "Produto",
+          cenario: "Cenário",
+          pose: "Pose",
+          referencia: "Referência",
+          texto: "Texto",
+          partida: "Imagem de partida",
+          costas: "De costas",
+        },
+        /** O que cada porta recebe — a dica do buraquinho. */
+        hints: {
+          personagem: "Recebe um Input de Character Sheet. A personagem do @ entra sozinha, como imagem 1.",
+          cena: "Recebe a ficha de uma cena do Roteiro, que escreve o prompt.",
+          produto: "Recebe um Input de Produto: as fotos e o texto dele.",
+          cenario: "Recebe um Input de Cenário: só o lugar, nunca as pessoas da foto.",
+          pose: "Recebe um Input de Pose/Ângulo: o corpo e o ângulo.",
+          referencia: "Recebe um Input de Imagem ou um Resultado.",
+          texto: "Recebe um Input de Prompt, que soma ao prompt do bloco.",
+          partida: "A imagem que o vídeo anima: um Resultado ou um Input de imagem.",
+          costas: "A imagem de costas, para o modelo que aceita duas.",
+        },
+        add: (porta: string) => `Criar um card para ${porta}, já ligado`,
+        /** Os cards, como a frase de recusa os nomeia. */
+        cards: {
+          "input-image": "Um Input de Imagem",
+          "input-product": "Um Input de Produto",
+          "input-pose": "Um Input de Pose/Ângulo",
+          "input-scene": "Um Input de Cenário",
+          "input-sheet": "Um Input de Character Sheet",
+          "input-prompt": "Um Input de Prompt",
+          result: "Um Resultado",
+          storyboard: "Uma ficha do Roteiro",
+        } as Record<string, string>,
+        wrongPort: (card: string, porta: string) => `${card} entra na porta ${porta}.`,
+        character: "Este bloco não recebe o card da personagem: ela entra pelo @ no prompt, ou escolhida em Ajustes.",
+        notTaken: "Este bloco não recebe este card.",
+        /** A consequência da porta vazia — avisa, não trava. */
+        noCharacter: "Sem personagem: se a cena tiver uma pessoa, o modelo inventa uma.",
+      },
       ready: "Pronto",
       busy: "Gerando",
       blocked: "Falta algo",

@@ -8861,3 +8861,33 @@ modelo ▾». A descrição e o aviso de público ficam atrás de um «?», como
   (`data-studio-header`) e o card abre abaixo dela; numa página sem a barra, nada muda.
 - **0 ⚡:** o portão (`readingGate`), a leitura e a cobrança (`record_product_reading`) não foram tocados. Na prova, nenhum
   fluxo regravado, nenhum lançamento, nenhuma leitura.
+
+## 16/12/2026 — As portas com nome são desenho; o pedido fica igual (T1e)
+
+**A decisão:** os blocos de geração ganham portas com nome e cor — 7 no Gerar Imagem, 3 no Gerar Vídeo —, e a porta é
+**desenho**: o fio guardado no fluxo continua o de antes (sem nome, menos o «De costas», que já tinha), e o canvas põe
+cada fio na porta do tipo do card que o manda, como a T1b já fazia com o fio que corre. O detalhe está em
+[`plano-tiktok-shop.md`](plano-tiktok-shop.md), «T1e · as portas, conferidas no código».
+
+- **Por que desenho, e não fio com nome.** Com o nome da porta no fio, todo o código que pergunta «que fio é este?» (o
+  store tem doze lugares que leem `targetHandle`) teria de aprender um nome novo, e os 12 fios que já existem ficariam
+  sem porta. Desenhando, o store recebe exatamente a ligação de antes, e a prova é direta: o mesmo canvas, ligado pelos
+  dois caminhos, sai igual byte a byte.
+- **A numeração pela porta ficou de fora.** O plano admitia que a ordem das referências passasse a sair da porta. Isso
+  muda o texto que vai ao modelo em todo bloco que já existe; fica para uma fase própria, com a prova de que só a
+  numeração mudou.
+- **O mapa do plano mudou em três pontos ao ser conferido no código.** O vídeo ficou com 3 portas, e não 6: o produto
+  chega ao Diretor pela imagem de partida, o cenário não tem lugar no pedido de vídeo, e o Movimento é a E6. O card da
+  personagem não tem porta: ela entra pelo `@` (ou por Ajustes), e ligá-lo num bloco desenhava um fio que não fazia nada
+  — nenhum fluxo tem um. A porta Personagem recebe o Input de Character Sheet. E a ficha do Roteiro ganhou a sua, Cena.
+- **Recusa antes do fio.** O card solto na porta que não o recebe não vira fio; o bloco diz onde ele entra («Um Input de
+  Produto entra na porta Produto.»). No vídeo, a troca que o store já fazia (a imagem de costas vai para «De costas» onde
+  for solta) continua com ele.
+- **Saiu um gesto:** clicar no buraquinho do Gerar Imagem abria o seletor de imagem. Com sete buraquinhos, um clique que
+  abre sempre o mesmo seletor confundiria; quem faz isso é o «+» de cada porta (e o da faixa, que ficou).
+- **A consequência da porta vazia, sem travar:** «Sem personagem: se a cena tiver uma pessoa, o modelo inventa uma.»,
+  em tom baixo, porque uma foto de produto sem ninguém é uma imagem que se quer.
+- **Achados na prova de tela:** o «+» da Pose nasceu em cima do card de Produto (o lugar livre do store só evita o mesmo
+  ponto) — o «+» da porta agora compara retângulos e anda para a esquerda; e os nomes das portas encostavam num card a
+  66 px do bloco — ganharam fundo.
+- **0 ⚡:** nada foi gerado nem cobrado; os dois fluxos usados na prova terminaram com o mesmo `md5` de antes.
