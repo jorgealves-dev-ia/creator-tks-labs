@@ -18,8 +18,8 @@ a caixa das portas no desenho da de «Continuar», com o bloco vindo para a fren
 modelos do Gerar Imagem — **o desenho padrão para escolher modelo** (`model-picker.tsx`). Provado fora do navegador, 11 de
 11, um mutante vermelho; **na tela, em `localhost`:** a barra igual nos 4 blocos de imagem, 0 etiquetas, a faixa com 3
 miniaturas ligada e só a folha desligada, a caixa da porta por cima do card vizinho, a janela de leitura com os 7 preços
-de antes, o fluxo «Salvo» (`scratchpad/evidencias/t1j-enxuto/`). **Ficou no Gerar Vídeo** a etiqueta do estilo — o dono
-pediu só no de imagem. Detalhe no `plano-tiktok-shop.md`, T1j.
+de antes, o fluxo «Salvo» (`scratchpad/evidencias/t1j-enxuto/`). A etiqueta do estilo saiu também do Gerar Vídeo, a pedido do
+dono (só tipos e lint; não vista na tela). Detalhe no `plano-tiktok-shop.md`, T1j.
 
 **T1i, no mesmo dia, publicada por ordem do dono (0 ⚡, não vista na tela):** o Gerar Imagem sem «Dizer algo a mais» —
 a cena entra por card de Prompt; a caixa só fica para a ficha que rege ou para texto já escrito; as etiquetas de estilo e

@@ -2347,9 +2347,6 @@ export const t = {
       ready: "Pronto",
       busy: "Gerando",
       blocked: "Falta algo",
-      noStyle: "Sem estilo",
-      noCharacter: "Sem personagem",
-      tagHint: "Mudar em Ajustes",
       adjustments: "Ajustes",
       close: "Fechar",
       /** T1h (17/12/2026): a barra do motor do Gerar Imagem. */

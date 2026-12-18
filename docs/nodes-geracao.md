@@ -249,7 +249,7 @@ Um **Estilo** (POV, Sem rosto, Provador…) é uma receita pronta. A pessoa esco
 A ordem do bloco, de cima para baixo: **cabeçalho** (estado, e o tempo e o custo do último vídeo — o custo, no raio, ao
 pousar o ponteiro) → **resultado** (o player; «Baixar» no «⋮» dele e no canto da moldura) → as caixinhas, **só** do que
 está gerando e da última falha → a linha amarela → **a barra do motor** (modelo, proporção, qualidade, duração, a chave do
-som e Ajustes) → as etiquetas → **a imagem de partida** (e «De costas», quando há) → **o botão com o preço** → a
+som e Ajustes) → ~~as etiquetas~~ *(saíram na T1j)* → **a imagem de partida** (e «De costas», quando há) → **o botão com o preço** → a
 estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Continuar»**.
 
 - **O texto entra por um card**, na porta amarela. O bloco não tem campo de texto próprio — só o herdado, enquanto tiver
@@ -275,7 +275,7 @@ estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Co
 - **Sem «Dizer algo a mais» (T1i):** a cena entra por card de Prompt. A caixa do bloco só aparece quando uma ficha a
   rege ou quando já tem texto além da menção. ~~As etiquetas de estilo e personagem ficam ao lado do botão Ajustes.~~
 - **Sem etiquetas, e a chave na barra (T1j, 18/12/2026):** o Gerar Imagem não repete estilo nem personagem — o card de
-  Resultado diz o que foi usado. A chave «Input "Referências"» fica na barra do motor, antes de Ajustes; a faixa
+  Resultado diz o que foi usado. O Gerar Vídeo também perdeu a do estilo. A chave «Input "Referências"» fica na barra do motor, antes de Ajustes; a faixa
   embaixo mostra as imagens só com a chave ligada (desligada: a folha do `@` e o «+»; o nome da chave diz «mudo»).
 - **A caixa da porta** tem largura fixa (nome em cima, frase embaixo), e o bloco vem para a frente enquanto o ponteiro
   está na porta.

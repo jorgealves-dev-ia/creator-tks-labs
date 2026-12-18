@@ -64,57 +64,6 @@ export function ToolButton({
 }
 
 /**
- * What the request will carry, in words, above the button: the style and the
- * character. The choosers live in Ajustes; a click on an etiqueta opens it.
- */
-export function TagRow({
-  style,
-  character,
-  onOpen,
-}: {
-  style: string | null;
-  /** Fora quando o bloco não chama personagem (o vídeo recusa `@`). */
-  character?: string | null;
-  onOpen: () => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-1" data-tag-row>
-      <Tag on={style !== null} onClick={onOpen}>
-        {style ?? copy.noStyle}
-      </Tag>
-      {character === undefined ? null : (
-        <Tag on={character !== null} onClick={onOpen}>
-          {character ?? copy.noCharacter}
-        </Tag>
-      )}
-    </div>
-  );
-}
-
-function Tag({
-  on,
-  onClick,
-  children,
-}: {
-  on: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={copy.tagHint}
-      className={`nodrag max-w-full truncate rounded-full border px-2 py-0.5 text-xs transition-colors
-                  ${on ? "border-accent/50 bg-accent-soft text-ink" : "border-line text-ink-faint"}
-                  hover:border-accent`}
-    >
-      {children}
-    </button>
-  );
-}
-
-/**
  * «Ajustes ▾ · 3» — the drawer inside the block. Closed, it says how many choices
  * are in use, so nothing that changes the result hides behind it.
  */

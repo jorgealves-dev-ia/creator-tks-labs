@@ -9034,3 +9034,6 @@ valor em uso + janela por fornecedor com o preço. O «Ler a foto» abria o `<se
 tamanho do zoom. A janela do Gerar Imagem virou um componente (`model-picker.tsx`) e o card de Produto passou a usá-la. A
 forma compacta do `ModelSelect`, que só o card usava, saiu. Máquina e editor da personagem seguem no `<select>` até
 serem mexidos.
+
+**No mesmo dia, o Gerar Vídeo também:** a etiqueta «Provador» saiu dele, pelo mesmo motivo (o número de Ajustes já
+diz que há um estilo em uso). Sem consumidor, o componente das etiquetas (`TagRow`) e os três textos dele saíram do código.

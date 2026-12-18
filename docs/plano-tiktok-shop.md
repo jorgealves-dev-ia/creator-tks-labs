@@ -554,7 +554,9 @@ miniaturas, desligada = só a folha, sem `@` = nenhuma; «mudo» só com imagens
 Ajustes` nos 4 blocos, 0 etiquetas; ligada, 3 miniaturas e «3 de 6»; desligada, 1 (a folha) e «1 de 6»; a caixa da porta
 com 154 × 54 px por cima do card de Produto, o bloco em z-index 2000; a janela «Modelo de leitura» com 4 fornecedores, 7
 modelos e os mesmos preços do seletor antigo; o fluxo «Salvo» ao fim, nenhum clique pago
-(`scratchpad/evidencias/t1j-enxuto/numeros-tela.md`). **O Gerar Vídeo mantém a etiqueta do estilo** — fora do pedido.
+(`scratchpad/evidencias/t1j-enxuto/numeros-tela.md`). **No mesmo dia, a pedido do dono, a etiqueta do estilo saiu também do
+Gerar Vídeo** — o componente das etiquetas (`TagRow`) deixou de existir; prova: tipos e lint verdes, nenhuma referência a ele
+no código. Não vista na tela.
 
 ### T2 · Muse de imagem
 

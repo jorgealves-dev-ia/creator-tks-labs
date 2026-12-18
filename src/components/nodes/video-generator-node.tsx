@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   StatusPill,
-  TagRow,
   ToolButton,
 } from "@/components/nodes/block-parts";
 import { GeneratingFrame, useNow } from "@/components/nodes/generating-frame";
@@ -41,7 +40,7 @@ import {
 import { t } from "@/lib/i18n/pt-BR";
 import { useBalance } from "@/lib/sparks/balance-store";
 import { useStyleLibrary } from "@/lib/styles/library-store";
-import { EXTRA_TEXT_MAX, STYLE_MENU, readVideoStyle } from "@/lib/styles/menu";
+import { EXTRA_TEXT_MAX, readVideoStyle } from "@/lib/styles/menu";
 import { resolveFraming } from "@/lib/video/framing";
 import { resolveVideoChoice } from "@/lib/video/video-options";
 
@@ -779,7 +778,8 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
 
         {/* ── 7 · O que entra no pedido ── */}
         <div data-tags>
-          <TagRow style={style ? STYLE_MENU[style.key].pt : null} onOpen={openAdjustments} />
+          {/* T1j (18/12/2026): sem a etiqueta do estilo — o número ao lado de Ajustes diz
+              quantos estão em uso, e o bloco fica enxuto, como o Gerar Imagem. */}
           {/* ----------------------------------------------------------
               A imagem de partida — espelho do fio, nunca porta de entrada
              ---------------------------------------------------------- */}
