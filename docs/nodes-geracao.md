@@ -287,6 +287,8 @@ estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Co
   que abre em fileira para a esquerda ao passar o mouse; o minimapa só aparece ligado.
 - **O fio (T1j):** degradê do card ao bloco, com um pulso de luz que caminha nele, sem efeito na chegada; as bolinhas
   de entrada um pouco transparentes em repouso.
+- **Onde o card nasce (T1j):** o input clicado no Arsenal nasce à esquerda do Gerar Imagem, na ordem das portas,
+  descendo até achar espaço; nasce solto. «Reorganizar», na bússola, arruma o fluxo inteiro nessa ordem.
 
 ## 4. O seletor de referências (a Galeria)
 

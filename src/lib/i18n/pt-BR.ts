@@ -311,6 +311,8 @@ export const t = {
         zoomIn: "Aproximar",
         zoomOut: "Afastar",
         fit: "Ver tudo",
+        /** T1j: arruma o fluxo inteiro em colunas, na ordem das portas. */
+        arrange: "Reorganizar",
         map: "Mapa do canvas",
         mapShow: "Mostrar o mapa",
         mapHide: "Esconder o mapa",
@@ -1460,6 +1462,8 @@ export const t = {
     ownTextNote: "O texto agora entra por um card de Texto, na porta amarela. Este continua valendo até você apagar.",
     adjustmentsDialogNote: "O estilo e os ajustes dele. Fechou, está valendo.",
     stillTitle: "Imagem de partida",
+    /** T1j: a descrição do bloco no Arsenal — «Conecte uma imagem» era o vazio do card, não o que ele faz. */
+    sidebarHint: "Uma imagem vira vídeo, com movimento e som",
     stillEmpty: "Conecte uma imagem",
     stillEmptyHint:
       "Arraste um fio de um Input de Imagem ou de um Resultado até a borda esquerda deste bloco. O vídeo começa nessa imagem.",

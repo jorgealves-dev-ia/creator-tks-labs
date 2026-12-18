@@ -2,14 +2,16 @@
 
 import { getViewportForBounds, useReactFlow, useStore } from "@xyflow/react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { CharacterPicker } from "@/components/character-sheet/character-picker";
 import { CharacterWizard } from "@/components/character-sheet/character-wizard";
 import { UnlinkCharacter } from "@/components/character-sheet/unlink-character";
 import { Portrait, VersionBadge } from "@/components/character-sheet/identity";
 import { NodeIcon, type NodeKind } from "@/components/nodes/node-icons";
+import { placeNewNode } from "@/lib/canvas/arrange";
 import { NODE_TYPE_MIME } from "@/lib/canvas/drag";
+import { portForCard, TONE_STROKE } from "@/lib/canvas/ports";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { useEntitiesStore } from "@/lib/entities/store";
@@ -75,39 +77,30 @@ export function NodeSidebar() {
       .filter((entityId): entityId is string => typeof entityId === "string"),
   );
 
-  /** Dropped where the user is looking, nudged so blocks added in a row do not
-   *  land exactly on top of each other. */
-  function dropPosition(nudgeStep: number) {
-    const nudge = (nudgeStep % 5) * 28;
+  /**
+   * Onde o card nasce (T1j, 18/12/2026, pedido do dono): um input à esquerda do
+   * bloco de geração mais perto do centro da tela, na ordem das portas; o resto
+   * no centro da tela. Nos dois casos descendo até achar espaço livre — nunca
+   * um em cima do outro. Arrastar do Arsenal ou o botão direito continuam
+   * soltando onde a pessoa escolheu.
+   */
+  function addNode(type: string, data: Record<string, unknown>) {
+    const center = screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+    const position = placeNewNode(type, useCanvasStore.getState().nodes, center);
 
-    return screenToFlowPosition({
-      x: window.innerWidth / 2 + nudge,
-      y: window.innerHeight / 2 + nudge,
-    });
-  }
-
-  function addNode(type: string, data: Record<string, unknown>, nudgeStep: number) {
     useCanvasStore.getState().onNodesChange([
-      {
-        type: "add",
-        item: {
-          id: crypto.randomUUID(),
-          type,
-          position: dropPosition(nudgeStep),
-          data,
-        },
-      },
+      { type: "add", item: { id: crypto.randomUUID(), type, position, data } },
     ]);
   }
 
   function addToCanvas(entityId: string) {
-    addNode("character", { entityId }, onCanvas.size);
+    addNode("character", { entityId });
   }
 
   function addGenerator() {
     // The block starts empty on purpose: an empty prompt with no mention is the
     // one state the button explains rather than the one it hides.
-    addNode("generator", {}, nodes.length);
+    addNode("generator", {});
   }
 
   /**
@@ -116,7 +109,7 @@ export function NodeSidebar() {
    * vez de esconder. Pré-conectar a alguma coisa seria escolher por quem clicou.
    */
   function addVideoGenerator() {
-    addNode("video-generator", {}, nodes.length);
+    addNode("video-generator", {});
   }
 
   /**
@@ -127,7 +120,7 @@ export function NodeSidebar() {
    * default que virou dado salvo é um default que ninguém consegue mudar depois.
    */
   function addStoryboard() {
-    addNode("storyboard", {}, nodes.length);
+    addNode("storyboard", {});
   }
 
   /**
@@ -139,7 +132,7 @@ export function NodeSidebar() {
    * O template que já nasce com o par montado é a Fase 4, e é outro gesto.
    */
   function addMachine() {
-    addNode("machine", {}, nodes.length);
+    addNode("machine", {});
   }
 
   /**
@@ -251,7 +244,7 @@ export function NodeSidebar() {
                    overflow-hidden rounded-xl border border-line bg-surface/70
                    shadow-lg shadow-black/30 backdrop-blur-xl
                    transition-[width] duration-200 ease-out
-                   hover:w-64 focus-within:w-64"
+                   hover:w-72 focus-within:w-72"
       >
         <div className="flex h-14 shrink-0 items-center gap-3 px-4">
           <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-muted" aria-hidden>
@@ -424,6 +417,115 @@ export function NodeSidebar() {
             </button>
           </div>
 
+          {/* Os Blocos logo depois das personagens (T1j, 18/12/2026, pedido do
+              dono): a primeira vontade de quem abre um fluxo é gerar — o input
+              vem depois, quando a pessoa pensa no que entregar ao bloco. */}
+          <RailSection label={t.studio.sidebarBlocks} />
+
+          <div className="px-3">
+            <button
+              type="button"
+              onClick={addGenerator}
+              title={t.generation.node.sidebarHint}
+              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
+                         transition-colors hover:bg-surface-hover"
+            >
+              <span
+                aria-hidden
+                className={BLOCK_TILE}
+              >
+                {/* The same glyph the block wears on the canvas: the rail is
+                    where you learn what to look for out there. */}
+                <NodeIcon kind="generator" className="size-4" />
+              </span>
+              <span className={revealed("w-[13.5rem] shrink-0")}>
+                <span className="block truncate text-xs font-medium text-ink">
+                  {t.generation.node.title}
+                </span>
+                <span className={HINT}>
+                  {t.generation.node.sidebarHint}
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={addVideoGenerator}
+              title={t.videoNode.generatingHint}
+              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
+                         transition-colors hover:bg-surface-hover"
+            >
+              <span
+                aria-hidden
+                className={BLOCK_TILE}
+              >
+                <NodeIcon kind="video-generator" className="size-4" />
+              </span>
+              <span className={revealed("w-[13.5rem] shrink-0")}>
+                <span className="block truncate text-xs font-medium text-ink">
+                  {t.videoNode.title}
+                </span>
+                <span className={HINT}>
+                  {t.videoNode.sidebarHint}
+                </span>
+              </span>
+            </button>
+
+            {/* O terceiro bloco da casa. Fica com os outros dois e não com os
+                Inputs porque produz — e o glifo dele é a linha do trilho vista de
+                longe, para ser achado a baixo zoom antes de qualquer texto ser
+                legível, que é a razão de a prateleira e o card usarem o mesmo
+                desenho. */}
+            <button
+              type="button"
+              onClick={addStoryboard}
+              title={t.storyboardNode.sidebarHint}
+              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
+                         transition-colors hover:bg-surface-hover"
+            >
+              <span
+                aria-hidden
+                className={BLOCK_TILE}
+              >
+                <NodeIcon kind="storyboard" className="size-4" />
+              </span>
+              <span className={revealed("w-[13.5rem] shrink-0")}>
+                <span className="block truncate text-xs font-medium text-ink">
+                  {t.storyboardNode.title}
+                </span>
+                <span className={HINT}>
+                  {t.storyboardNode.sidebarHint}
+                </span>
+              </span>
+            </button>
+
+            {/* A quarta peça da prateleira. O glifo dela é deitado com soquetes —
+                a única silhueta assim no canvas —, para ser achada a baixo zoom
+                antes de qualquer texto ser legível. */}
+            <button
+              type="button"
+              onClick={addMachine}
+              title={t.machineNode.sidebarHint}
+              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
+                         transition-colors hover:bg-surface-hover"
+            >
+              <span
+                aria-hidden
+                className={BLOCK_TILE}
+              >
+                <NodeIcon kind="machine" className="size-4" />
+              </span>
+              <span className={revealed("w-[13.5rem] shrink-0")}>
+                <span className="block truncate text-xs font-medium text-ink">
+                  {t.machineNode.title}
+                </span>
+                <span className={HINT}>
+                  {t.machineNode.sidebarHint}
+                </span>
+              </span>
+            </button>
+          </div>
+
           <RailSection label={t.inputs.sidebarTitle} />
 
           {/*
@@ -444,17 +546,17 @@ export function NodeSidebar() {
                   event.dataTransfer.setData(NODE_TYPE_MIME, type.kind);
                   event.dataTransfer.effectAllowed = "move";
                 }}
-                onClick={() => addNode(type.kind, {}, nodes.length)}
+                onClick={() => addNode(type.kind, {})}
                 title={type.hint}
                 className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
                            transition-colors hover:bg-surface-hover"
               >
                 <span
                   aria-hidden
-                  className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                             border border-line bg-surface text-ink-muted"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-lg border"
+                  style={toneTile(type.kind)}
                 >
-                  <NodeIcon kind={type.kind} className="size-3.5" />
+                  <NodeIcon kind={type.kind} className="size-4" />
                 </span>
                 <span className={revealed("truncate text-xs font-medium text-ink")}>
                   {type.label}
@@ -484,8 +586,7 @@ export function NodeSidebar() {
                 >
                   <span
                     aria-hidden
-                    className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                               border border-line bg-surface text-ink-muted"
+                    className={SOFT_TILE}
                   >
                     <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
                       <rect x="1.5" y="2.5" width="13" height="11" rx="2" stroke="currentColor"
@@ -496,11 +597,11 @@ export function NodeSidebar() {
                       <circle cx="10.4" cy="6" r="1.1" fill="currentColor" />
                     </svg>
                   </span>
-                  <span className={revealed("min-w-0 flex-1")}>
+                  <span className={revealed("w-[13.5rem] shrink-0")}>
                     <span className="block truncate text-xs font-medium text-ink">
                       {t.generation.gallery.sidebar}
                     </span>
-                    <span className="block truncate text-[11px] text-ink-faint">
+                    <span className={HINT}>
                       {t.generation.gallery.sidebarHint}
                     </span>
                   </span>
@@ -510,8 +611,9 @@ export function NodeSidebar() {
           ) : null}
 
           {/*
-            Os Fluxos vêm ANTES dos Blocos, e a ordem é a mensagem: o fluxo
-            montado primeiro, as peças soltas depois.
+            Os Fluxos prontos fecham o trilho desde a T1j (18/12/2026): a ordem
+            segue o que a pessoa procura primeiro — gerar (Blocos), depois o que
+            entregar ao bloco (Inputs), e por fim o que já existe e os atalhos.
 
             Um fluxo NÃO é um tipo de node — é um gesto que cria dois dos que já
             existem, ligados. Por isso o glifo é desenhado aqui e não em
@@ -532,8 +634,7 @@ export function NodeSidebar() {
             >
               <span
                 aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                           border border-line bg-accent-soft text-ink-muted"
+                className={SOFT_TILE}
               >
                 {/* O par e o fio: em cima a moldura dividida do Roteiro, embaixo a
                     silhueta deitada da Máquina, e o traço que as liga. É
@@ -560,11 +661,11 @@ export function NodeSidebar() {
                   />
                 </svg>
               </span>
-              <span className={revealed("min-w-0 flex-1")}>
+              <span className={revealed("w-[13.5rem] shrink-0")}>
                 <span className="block truncate text-xs font-medium text-ink">
                   {t.studio.templateStoryboard.title}
                 </span>
-                <span className="block truncate text-[11px] text-ink-faint">
+                <span className={HINT}>
                   {t.studio.templateStoryboard.hint}
                 </span>
               </span>
@@ -581,8 +682,7 @@ export function NodeSidebar() {
             >
               <span
                 aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                           border border-line bg-accent-soft text-ink-muted"
+                className={SOFT_TILE}
               >
                 {/* Uma grade de quatro cartões: a biblioteca. */}
                 <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
@@ -592,122 +692,12 @@ export function NodeSidebar() {
                   <path d="M10.6 10.2v3.2l2.6-1.6z" fill="currentColor" />
                 </svg>
               </span>
-              <span className={revealed("min-w-0 flex-1")}>
+              <span className={revealed("w-[13.5rem] shrink-0")}>
                 <span className="block truncate text-xs font-medium text-ink">
                   {t.styleLibrary.sidebarTitle}
                 </span>
-                <span className="block truncate text-[11px] text-ink-faint">
+                <span className={HINT}>
                   {t.styleLibrary.sidebarHint}
-                </span>
-              </span>
-            </button>
-          </div>
-
-          <RailSection label={t.studio.sidebarBlocks} />
-
-          <div className="px-3">
-            <button
-              type="button"
-              onClick={addGenerator}
-              title={t.generation.node.sidebarHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                           border border-line bg-accent-soft text-ink-muted"
-              >
-                {/* The same glyph the block wears on the canvas: the rail is
-                    where you learn what to look for out there. */}
-                <NodeIcon kind="generator" className="size-3.5" />
-              </span>
-              <span className={revealed("min-w-0 flex-1")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.generation.node.title}
-                </span>
-                <span className="block truncate text-[11px] text-ink-faint">
-                  {t.generation.node.sidebarHint}
-                </span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={addVideoGenerator}
-              title={t.videoNode.generatingHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                           border border-line bg-accent-soft text-ink-muted"
-              >
-                <NodeIcon kind="video-generator" className="size-3.5" />
-              </span>
-              <span className={revealed("min-w-0 flex-1")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.videoNode.title}
-                </span>
-                <span className="block truncate text-[11px] text-ink-faint">
-                  {t.videoNode.stillEmpty}
-                </span>
-              </span>
-            </button>
-
-            {/* O terceiro bloco da casa. Fica com os outros dois e não com os
-                Inputs porque produz — e o glifo dele é a linha do trilho vista de
-                longe, para ser achado a baixo zoom antes de qualquer texto ser
-                legível, que é a razão de a prateleira e o card usarem o mesmo
-                desenho. */}
-            <button
-              type="button"
-              onClick={addStoryboard}
-              title={t.storyboardNode.sidebarHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                           border border-line bg-accent-soft text-ink-muted"
-              >
-                <NodeIcon kind="storyboard" className="size-3.5" />
-              </span>
-              <span className={revealed("min-w-0 flex-1")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.storyboardNode.title}
-                </span>
-                <span className="block truncate text-[11px] text-ink-faint">
-                  {t.storyboardNode.sidebarHint}
-                </span>
-              </span>
-            </button>
-
-            {/* A quarta peça da prateleira. O glifo dela é deitado com soquetes —
-                a única silhueta assim no canvas —, para ser achada a baixo zoom
-                antes de qualquer texto ser legível. */}
-            <button
-              type="button"
-              onClick={addMachine}
-              title={t.machineNode.sidebarHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                           border border-line bg-accent-soft text-ink-muted"
-              >
-                <NodeIcon kind="machine" className="size-3.5" />
-              </span>
-              <span className={revealed("min-w-0 flex-1")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.machineNode.title}
-                </span>
-                <span className="block truncate text-[11px] text-ink-faint">
-                  {t.machineNode.sidebarHint}
                 </span>
               </span>
             </button>
@@ -750,15 +740,16 @@ export function NodeSidebar() {
 }
 
 /**
- * The Inputs shelf, as data.
+ * The Inputs shelf, as data — in the order of the Gerar Imagem's ports (T1j):
+ * personagem, produto, cenário, pose, referência, texto.
  *
  * One entry per type, and adding the next three is three lines here plus a node
  * component — which is the point of the shelf being types rather than things.
  */
 export const INPUT_TYPES: readonly { kind: NodeKind; label: string; hint: string }[] = [
   {
-    kind: "input-image",
-    label: t.inputs.image.title,
+    kind: "input-sheet",
+    label: t.inputs.sheet.title,
     hint: t.inputs.sidebarHint,
   },
   {
@@ -767,13 +758,18 @@ export const INPUT_TYPES: readonly { kind: NodeKind; label: string; hint: string
     hint: t.inputs.sidebarHint,
   },
   {
+    kind: "input-scene",
+    label: t.inputs.scene.title,
+    hint: t.inputs.sidebarHint,
+  },
+  {
     kind: "input-pose",
     label: t.inputs.pose.title,
     hint: t.inputs.sidebarHint,
   },
   {
-    kind: "input-scene",
-    label: t.inputs.scene.title,
+    kind: "input-image",
+    label: t.inputs.image.title,
     hint: t.inputs.sidebarHint,
   },
   {
@@ -781,12 +777,37 @@ export const INPUT_TYPES: readonly { kind: NodeKind; label: string; hint: string
     label: t.inputs.prompt.title,
     hint: t.inputs.sidebarHint,
   },
-  {
-    kind: "input-sheet",
-    label: t.inputs.sheet.title,
-    hint: t.inputs.sidebarHint,
-  },
 ];
+
+/**
+ * Os ladrilhos do Arsenal (T1j, 18/12/2026 — o dono achou os ícones «muito
+ * apagados, sem graça»). Três pesos, e cada um diz o que a coisa é:
+ *
+ * - **bloco**: roxo claro e transparente, como os inputs, com o ícone em roxo
+ *   aceso — é o que produz (a cor cheia do primeiro desenho saiu no mesmo dia:
+ *   «neon demais», nas palavras do dono);
+ * - **input**: a cor da porta onde ele entra, a mesma da bolinha e do fio, para
+ *   o Arsenal ensinar o caminho antes do primeiro fio;
+ * - **o resto** (galeria, fluxos prontos): neutro, mas aceso.
+ */
+const BLOCK_TILE =
+  "flex size-8 shrink-0 items-center justify-center rounded-lg border border-accent/35 bg-accent/12 text-[#a78bfa]";
+const SOFT_TILE =
+  "flex size-8 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface-hover text-ink";
+
+function toneTile(kind: NodeKind): CSSProperties {
+  const tone = portForCard("generator", kind)?.tone ?? "imagem";
+  const color = TONE_STROKE[tone];
+
+  return {
+    color,
+    backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`,
+    borderColor: `color-mix(in srgb, ${color} 38%, transparent)`,
+  };
+}
+
+/** A descrição de um item: inteira, em até duas linhas, sem reticências. */
+const HINT = "mt-0.5 block whitespace-normal text-[11px] leading-snug text-ink-faint line-clamp-2";
 
 /**
  * Text that only exists once the rail is open. Kept in one place so every label

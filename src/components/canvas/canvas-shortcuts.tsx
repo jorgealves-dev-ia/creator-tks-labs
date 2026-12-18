@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { INPUT_TYPES } from "@/components/canvas/node-sidebar";
 import { NodeIcon, type NodeKind } from "@/components/nodes/node-icons";
+import { arrangeFlow } from "@/lib/canvas/arrange";
 import { COMFORT_ZOOM, VIEW_PADDING } from "@/lib/canvas/comfort-view";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { isTypingTarget } from "@/lib/canvas/history";
@@ -85,6 +86,25 @@ export function CanvasToolbox({ flash }: { flash: string | null }) {
 
   const expanded = hovered || pinned || listOpen;
 
+  /**
+   * «Reorganizar» (T1j): o fluxo inteiro em colunas na ordem das portas, num
+   * lote só — um passo no Ctrl Z —, e depois o enquadramento de tudo. O
+   * enquadrar espera dois quadros: o React Flow precisa receber as posições
+   * novas antes de calcular a caixa.
+   */
+  function arrange() {
+    const { nodes, edges, onNodesChange } = useCanvasStore.getState();
+    const moves = arrangeFlow(nodes, edges);
+
+    if (moves.size > 0) {
+      onNodesChange([...moves].map(([id, position]) => ({ type: "position" as const, id, position })));
+    }
+
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => void fitView({ maxZoom: COMFORT_ZOOM, padding: VIEW_PADDING, duration: 400 })),
+    );
+  }
+
   return (
     <>
       {flash ? (
@@ -152,6 +172,9 @@ export function CanvasToolbox({ flash }: { flash: string | null }) {
               </ToolButton>
               <ToolButton label={copy.toolbox.zoomOut} onClick={() => void zoomOut({ duration: 200 })} data="zoom-out">
                 <path d="M3.5 8h9" />
+              </ToolButton>
+              <ToolButton label={copy.toolbox.arrange} onClick={arrange} data="arrange">
+                <path d="M2.5 3h4v3h-4zM2.5 10h4v3h-4zM9.5 6.5h4v3h-4zM6.5 4.5h1.5v6.5H6.5M8 8h1.5" />
               </ToolButton>
               <ToolButton
                 label={copy.toolbox.fit}

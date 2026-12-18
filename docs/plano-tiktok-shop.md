@@ -564,6 +564,22 @@ Pedido do dono, depois de usar o bloco: *«evitar informação repetitiva… só
   em repouso (as mesmas cores, menos fortes) e voltam inteiras quando um fio arrastado procura onde entrar. O fio do bloco
   gerando continua com o tracejado que corre (T1b), sem pulso; com «reduzir movimento» ligado no sistema, nada se mexe
   (`components/canvas/flow-edge.tsx`). **Na tela:** 4 fios, 4 pulsos, 4 degradês, 0 anéis, nenhum erro no console.
+- **Onde o card nasce, e o «Reorganizar»** *(no mesmo dia, pedido do dono)*: um input clicado no Arsenal nasce **à
+  esquerda** do Gerar Imagem mais perto do centro da tela (o Gerar Vídeo só quando não há um), na **ordem das portas**
+  (personagem, produto, cenário, pose, referência, texto), e desce até achar espaço — **nunca um em cima do outro**. O
+  resto nasce no centro da tela e desce do mesmo jeito. **Nasce solto:** ligar o fio continua sendo da pessoa. Arrastar
+  do Arsenal e o botão direito seguem soltando onde ela escolheu. Na bússola, **«Reorganizar»** arruma o fluxo inteiro em
+  colunas (inputs → bloco → o que vem depois), cada uma de cima para baixo na ordem das portas, e enquadra tudo — um
+  passo só no Ctrl Z. A coluna de resultados (T1a) segue o bloco sozinha (`lib/canvas/arrange.ts`). **Prova fora do
+  navegador:** 20 de 20, e o mutante sem a procura de espaço livre ficou vermelho (16 de 20). **Na tela** (Fluxo 3, o do
+  print do dono): o Cenário clicado nasceu à esquerda do bloco, sem encavalar; o «Reorganizar» pôs produto, cenário e
+  imagem na ordem das portas, alinhados ao topo do bloco e **encostados pela direita** (achado da conferência: os cards
+  mais estreitos ficavam longe do bloco), tudo dentro da tela, nenhum erro no console. O card de teste saiu depois.
+- **O Arsenal na ordem do uso** *(no mesmo dia)*: Personagens → **Blocos** → Inputs → Galeria → Fluxos — a primeira
+  vontade é gerar. Os inputs na ordem das portas. Os ladrilhos ganharam peso: **bloco em cor cheia**, **input na cor da
+  porta** onde entra (a mesma da bolinha e do fio), galeria e fluxos neutros e acesos — o bloco nasceu em roxo cheio e
+  passou, no mesmo dia, a **roxo claro e transparente** com o ícone aceso («neon demais», disse o dono). As descrições não cortam mais com
+  reticências: até duas linhas, com o trilho aberto um pouco mais largo; o Gerar Vídeo ganhou uma descrição de verdade.
 
 **Prova, 0 ⚡:** tipos e lint verdes; a faixa e a chave renderizadas fora do navegador, 11 de 11 (ligada com `@` = 3
 miniaturas, desligada = só a folha, sem `@` = nenhuma; «mudo» só com imagens; o modelo sem `<select>`), e um mutante

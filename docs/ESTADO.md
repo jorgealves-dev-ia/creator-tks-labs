@@ -12,6 +12,10 @@ site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a q
 proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
 arquivo.
 
+**18/12/2026, por último — ✅ onde o card nasce, o «Reorganizar» e o Arsenal, 0 ⚡:** o input clicado nasce à esquerda do
+Gerar Imagem, na ordem das portas, sem encavalar; «Reorganizar» na bússola; o Arsenal com os Blocos logo depois das
+personagens, ícones na cor da porta e descrições inteiras. Prova fora do navegador 20 de 20; conferido na tela, publicado.
+
 **18/12/2026, depois — ✅ a bússola do canvas e o fio que corre, 0 ⚡:** zoom, ver tudo, o minimapa e os atalhos atrás
 de um botão só, no canto de baixo à direita, abrindo em fileira para a esquerda; o minimapa só aparece ligado; a
 assinatura do React Flow fora. O fio ligado é um degradê com um pulso que caminha do card ao bloco (o anel de chegada

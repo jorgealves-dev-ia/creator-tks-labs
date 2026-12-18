@@ -9050,3 +9050,11 @@ carrega. O primeiro desenho acendia um anel na bolinha quando o pulso chegava; *
 Fica a lição de régua: no canvas, movimento é tempero — o que se mexe o tempo todo tem de ser discreto. As bolinhas de
 entrada ficaram um pouco transparentes em repouso, e voltam inteiras quando um fio procura onde entrar. A assinatura do
 React Flow saiu da tela (a licença MIT permite).
+
+**E onde o card nasce.** O dono pôs um Gerar Imagem no canvas e depois um Input de Produto e um de Imagem: os dois
+nasceram **embaixo do bloco**. O pedido: nascer antes do bloco, do lado em que vão ligar, na ordem das portas, e nunca um
+sobre o outro — e um botão para arrumar tudo quando o fluxo virar bagunça. Duas escolhas registradas: **o card nasce
+solto** (pré-ligar o fio seria decidir pela pessoa, a mesma razão de 13/08 para os blocos nascerem vazios), e **o input
+solto prefere o Gerar Imagem** ao Gerar Vídeo, porque o vídeo aceita qualquer imagem como partida e a conta, sem essa
+preferência, mandou um Cenário para perto do vídeo na prova. E o Arsenal passou a seguir a ordem do uso: Blocos antes
+de Inputs, porque a primeira vontade de quem abre um fluxo é gerar.
