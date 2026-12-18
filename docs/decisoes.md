@@ -8999,3 +8999,16 @@ preço não pediu para reabrir ali. A posição salva só volta a valer quando �
 o bloco ficava cercado de texto pequeno; a cor já diz o tipo, e o nome aparece quando se vai usar.
 
 **O Gerar Imagem** recebeu o desenho do vídeo pelo mesmo motivo da T1g, e a invariante 12 já registra a mudança.
+
+## 17/12/2026 — O Gerar Imagem perde o «Dizer algo a mais» (T1i)
+
+**Pedido do dono:** a caixa repetia o card de Prompt. Os dois textos já viravam um só pedido (`joinPrompt`), então eram
+dois lugares para dizer a mesma coisa. **A condição dele: manter a inteligência do motor** — e ela fica: o que muda é
+onde se digita, não o que se compila.
+
+**Por que a caixa não some de todo.** Duas pessoas ainda precisam dela: o bloco regido por uma ficha do Roteiro (o texto
+tem dono, e esconder seria esconder a ficha) e o bloco que já tem texto escrito ali (sumir apagaria, na tela, o que vai
+no pedido). É a mesma regra do Gerar Vídeo na T1g.
+
+**A personagem** continua no seletor dos Ajustes, que grava a menção no campo do bloco, por trás. Escrever `@luna` no
+card de Prompt também funciona: as menções são lidas no texto inteiro.

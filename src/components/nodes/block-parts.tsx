@@ -78,7 +78,7 @@ export function TagRow({
   onOpen: () => void;
 }) {
   return (
-    <div className="mb-2 flex flex-wrap gap-1" data-tag-row>
+    <div className="flex flex-wrap items-center gap-1" data-tag-row>
       <Tag on={style !== null} onClick={onOpen}>
         {style ?? copy.noStyle}
       </Tag>
@@ -105,7 +105,7 @@ function Tag({
       type="button"
       onClick={onClick}
       title={copy.tagHint}
-      className={`nodrag max-w-full truncate rounded-full border px-2 py-0.5 text-[10px] transition-colors
+      className={`nodrag max-w-full truncate rounded-full border px-2 py-0.5 text-xs transition-colors
                   ${on ? "border-accent/50 bg-accent-soft text-ink" : "border-line text-ink-faint"}
                   hover:border-accent`}
     >

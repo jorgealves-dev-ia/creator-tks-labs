@@ -329,6 +329,13 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const cardPrompt = useCanvasStore((state) => wiredPrompt(state.nodes, state.edges, id));
   /** What is asked: everything below that reasons about the text uses this one. */
   const prompt = joinPrompt(cardPrompt, ownPrompt);
+  // T1i (17/12/2026): o texto da cena entra por um card de Prompt, como no Gerar
+  // Vídeo. A caixa do bloco só fica à vista para quem já escreveu nela (lido ao
+  // abrir, para não sumir no meio da digitação) ou quando uma ficha a rege. A
+  // menção que o seletor Personagem grava continua no mesmo campo, por trás.
+  const [keepsOwnText] = useState(
+    () => sceneWithoutMentions(ownPrompt, findMentions(ownPrompt)).trim() !== "",
+  );
   const promptTooLong = prompt.length > PROMPT_MAX_LENGTH;
   const presetId = data.presetId ?? DEFAULT_PRESET_ID;
   const imageSize = data.imageSize ?? DEFAULT_IMAGE_SIZE;
@@ -667,7 +674,12 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   // A style over a connected product is a whole picture with nothing typed — the
   // same rule the server applies, said before the click.
   const nothingToDo = emptyScene && !mentions.length && !(style && heard.length > 0);
-  const nothingToDoHint = style ? t.styles.emptyRequest : copy.node.emptyPromptAlone;
+  const showOwnField = governing !== null || keepsOwnText;
+  const nothingToDoHint = style
+    ? t.styles.emptyRequest
+    : showOwnField
+      ? copy.node.emptyPromptAlone
+      : copy.node.emptyPromptByCard;
 
   /**
    * A coluna de resultados: o que está vivo, e depois o que o banco guarda.
@@ -872,9 +884,10 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
           limit={PROMPT_MAX_LENGTH}
         />
 
+        {showOwnField ? (
         <PromptShell
-          collapsed={style !== null && governing === null}
-          inUse={sceneWithoutMentions(ownPrompt, findMentions(ownPrompt)) !== ""}
+          collapsed={false}
+          inUse={keepsOwnText}
           htmlFor={`prompt-${id}`}
         >
           <PromptField
@@ -891,9 +904,13 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               primeira vez que alguém tenta digitar.
             */
             readOnly={governing !== null}
-            toolbar={{ label: copy.node.promptLabel }}
+            toolbar={{ label: governing ? copy.node.promptLabel : copy.node.ownTextLabel }}
           />
+          {governing ? null : (
+            <p className="mt-1 text-xs leading-snug text-ink-faint">{copy.node.ownTextNote}</p>
+          )}
         </PromptShell>
+        ) : null}
 
         {/* ── A ficha que rege este bloco, e como tomar o prompt dela ──── */}
         {governing ? (
@@ -930,7 +947,9 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                 ? null
                 : emptyScene
                   ? copy.node.emptyPromptWithCharacter
-                  : copy.node.promptHint}
+                  : showOwnField
+                    ? copy.node.promptHint
+                    : null}
           </p>
         )}
 
@@ -1103,16 +1122,19 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                 ) : null}
               </button>
             }
+            tags={
+              // O que os Ajustes têm ligado, ao lado do botão (T1i): estilo e personagem.
+              <TagRow
+                style={styleEntry?.pt ?? null}
+                character={mentioned ? `@${mentioned.handle}` : null}
+                onOpen={openAdjustments}
+              />
+            }
           />
         </div>
 
         {/* ── 7 · O que entra no pedido ── */}
         <div className="mt-3" data-tags>
-          <TagRow
-            style={styleEntry?.pt ?? null}
-            character={mentioned ? `@${mentioned.handle}` : null}
-            onOpen={openAdjustments}
-          />
           {/* ── Referências ──────────────────────────────────────────────── */}
           <ReferenceStrip
             references={references}

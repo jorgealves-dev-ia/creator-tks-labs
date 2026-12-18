@@ -2398,6 +2398,11 @@ export const t = {
       emptyPromptWithCharacter:
         "Prompt vazio gera a personagem nos padrões dela (traje canônico).",
       emptyPromptAlone: "Escreva a cena ou chame uma personagem com @.",
+      /** T1i: sem a caixa do bloco, a cena entra por card. */
+      emptyPromptByCard:
+        "Ligue um card de Prompt na porta amarela para escrever a cena, ou escolha a personagem nos Ajustes.",
+      ownTextLabel: "Texto deste bloco",
+      ownTextNote: "O texto agora entra por um card de Prompt, na porta amarela. Este continua valendo até você apagar.",
 
       // ── A ponte do Roteiro (Ciclo 2 · Fase 4) ────────────────────────────
       /**

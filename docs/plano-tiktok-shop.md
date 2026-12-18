@@ -515,6 +515,19 @@ em repouso); a janela de modelos de imagem, os menus de formato e qualidade e a 
 gerações. **Não visto na tela:** o bloco nascendo num fluxo vazio (o fluxo de teste do dono não existia mais) e a chave
 «Input» redesenhada, feita depois da prova.
 
+#### T1i · O Gerar Imagem sem «Dizer algo a mais» *(17/12/2026 — publicada por ordem do dono, 0 ⚡)*
+
+O texto da cena do Gerar Imagem entra só por um **card de Prompt**, como no Gerar Vídeo. A inteligência do motor não
+muda: personagem, estilo, ajustes e referências são compilados do mesmo jeito, e a menção `@` vale venha do card ou do
+seletor **Personagem** dos Ajustes (que a grava no campo do bloco, por trás).
+
+- **A caixa do bloco só aparece** quando uma ficha do Roteiro rege o texto (travada, como antes) ou quando o bloco já
+  tem texto além da menção — rotulada «Texto deste bloco», valendo até ser apagada.
+- **As etiquetas** de estilo e personagem foram para a linha do botão Ajustes, com a letra maior.
+- Sem caixa, a dica sob o motor diz onde a cena entra: o card de Prompt, na porta amarela.
+
+**Prova:** tipos e lint verdes. **Não vista na tela** — o dono mandou publicar direto.
+
 ### T2 · Muse de imagem
 
 Uma linha no catálogo, desligada, o adaptador de imagem da fal, e só então ligar. Na mesma leva, se o dono quiser, dois de

@@ -272,6 +272,8 @@ estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Co
   16 px.
 - **O Gerar Imagem usa a barra do Gerar Vídeo** (§3.4): modelo, formato, qualidade, quantidade e Ajustes, com janela e
   menus; o preço fica no botão; a chave das referências tem o desenho da chave do som e **continua nascendo desligada**.
+- **Sem «Dizer algo a mais» (T1i):** a cena entra por card de Prompt. A caixa do bloco só aparece quando uma ficha a
+  rege ou quando já tem texto além da menção. As etiquetas de estilo e personagem ficam ao lado do botão Ajustes.
 
 ## 4. O seletor de referências (a Galeria)
 

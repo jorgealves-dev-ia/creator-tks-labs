@@ -38,6 +38,7 @@ export function ImageConfig({
   onImageSize,
   onQuantity,
   trailing,
+  tags,
 }: {
   providers: readonly CatalogProvider[];
   model: CatalogModel | null;
@@ -52,6 +53,8 @@ export function ImageConfig({
   onQuantity: (quantity: number) => void;
   /** O que fecha a barra — hoje, o botão de Ajustes. */
   trailing?: ReactNode;
+  /** As etiquetas do que está em uso, logo depois do botão de Ajustes. */
+  tags?: ReactNode;
 }) {
   const [open, setOpen] = useState<"model" | "format" | "quality" | null>(null);
   const formatRef = useRef<HTMLButtonElement>(null);
@@ -109,6 +112,7 @@ export function ImageConfig({
       </div>
 
       {trailing}
+      {tags}
 
       {open === "model" ? (
         <BlockDialog title={bar.modelTitle} note={bar.modelNote(imageSize)} width="32rem" onClose={close}>

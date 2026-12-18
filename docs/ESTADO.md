@@ -12,6 +12,10 @@ site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a q
 proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
 arquivo.
 
+**T1i, no mesmo dia, publicada por ordem do dono (0 ⚡, não vista na tela):** o Gerar Imagem sem «Dizer algo a mais» —
+a cena entra por card de Prompt; a caixa só fica para a ficha que rege ou para texto já escrito; as etiquetas de estilo e
+personagem na linha do Ajustes.
+
 **T1h, no mesmo dia, pronta a 0 ⚡:** o canvas abre e recarrega mostrando o fluxo inteiro, com teto de 60% (e piso de
 35%: fluxo grande abre onde a pessoa estava); o enquadrar tem o mesmo teto; as portas cresceram e mostram o nome só no
 ponteiro; o card de Produto foi a 320 px; o Gerar Imagem ganhou a barra de botões do vídeo, o Ajustes em janela e o preço
