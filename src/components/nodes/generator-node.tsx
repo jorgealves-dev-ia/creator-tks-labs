@@ -4,17 +4,14 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import {
-  StatusPill,
-  TagRow,
-} from "@/components/nodes/block-parts";
+import { StatusPill } from "@/components/nodes/block-parts";
 import { Collapsible } from "@/components/nodes/choice-controls";
 import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
 import { ImageConfig } from "@/components/nodes/image-config";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { BlockDialog } from "@/components/nodes/pop-menu";
 import { PromptField } from "@/components/nodes/prompt-field";
-import { ReferenceStrip, type ReferenceEntry } from "@/components/nodes/reference-strip";
+import { ReferenceStrip, ReferenceSwitch, type ReferenceEntry } from "@/components/nodes/reference-strip";
 import { useNow } from "@/components/nodes/generating-frame";
 import { ResultFrame, type FrameImage } from "@/components/nodes/result-frame";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
@@ -1122,12 +1119,14 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                 ) : null}
               </button>
             }
-            tags={
-              // O que os Ajustes têm ligado, ao lado do botão (T1i): estilo e personagem.
-              <TagRow
-                style={styleEntry?.pt ?? null}
-                character={mentioned ? `@${mentioned.handle}` : null}
-                onOpen={openAdjustments}
+            leading={
+              // T1j (18/12/2026): a chave das referências sobe para a barra, antes
+              // de Ajustes. As etiquetas de estilo e personagem saíram — o que foi
+              // usado aparece no card de Resultado, e o bloco fica enxuto.
+              <ReferenceSwitch
+                enabled={referencesEnabled}
+                count={references.length}
+                onEnabledChange={(next) => updateNodeData(id, { referencesEnabled: next })}
               />
             }
           />
@@ -1145,7 +1144,6 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             // will resolve — advisory here, authoritative there.
             anchor={anchorSheet}
             enabled={referencesEnabled}
-            onEnabledChange={(next) => updateNodeData(id, { referencesEnabled: next })}
             onAdd={openPicker}
             onChange={(next) => updateNodeData(id, { references: next })}
             onRemove={(index) => removeReference({ nodeId: id, index })}

@@ -127,7 +127,6 @@ type ReferenceStripProps = {
    * and that difference is the whole point of the switch existing.
    */
   enabled: boolean;
-  onEnabledChange: (enabled: boolean) => void;
   onChange: (next: ReferenceEntry[]) => void;
   onAdd: () => void;
   /** Removes by index, taking the wire with it when it came by wire. */
@@ -140,47 +139,12 @@ export function ReferenceStrip({
   reserved,
   anchor,
   enabled,
-  onEnabledChange,
   onChange,
   onAdd,
   onRemove,
 }: ReferenceStripProps) {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [openSlot, setOpenSlot] = useState<number | null>(null);
-
-  /**
-   * The nudge.
-   *
-   * Something was just attached to a block that is not listening to anything —
-   * which is a perfectly reasonable thing to have done, and also a thing with
-   * one obvious next step. A sweep of light across the switch and its label,
-   * three times, says "here" without saying "wrong".
-   *
-   * Fires on anything arriving, not only on a wire: choosing an image from the
-   * gallery lands the user in exactly the same place, and a hint that only
-   * appeared for one of the two ways in would be a hint you cannot rely on.
-   *
-   * The ref starts at the mounted count, so reopening a project with references
-   * already attached is silent. Nothing arrived; nothing happened.
-   */
-  const [shimmering, setShimmering] = useState(false);
-  const previousCount = useRef(references.length);
-
-  useEffect(() => {
-    const grew = references.length > previousCount.current;
-
-    previousCount.current = references.length;
-
-    if (!grew || enabled) return;
-
-    setShimmering(true);
-
-    // Slightly past three passes of 1.15s, so the class is gone once the
-    // animation has finished rather than while its last frame is drawing.
-    const timer = window.setTimeout(() => setShimmering(false), 3600);
-
-    return () => window.clearTimeout(timer);
-  }, [references.length, enabled]);
 
   // The anchor is signed with the rest: it is one more private image this strip
   // has to draw, and one more entry in the key means a mention appearing or
@@ -236,7 +200,7 @@ export function ReferenceStrip({
   const full = references.length + reserved >= limit;
 
   const slots = toSlots(references, reserved);
-  const open = openSlot !== null ? slots[openSlot] : undefined;
+  const open = enabled && openSlot !== null ? slots[openSlot] : undefined;
   // Every entry of a group carries the same sentence, so the first one speaks
   // for all of them — in the strip as in the compiler.
   const openEntry = open ? references[open.indexes[0]] : undefined;
@@ -255,51 +219,10 @@ export function ReferenceStrip({
   }
 
   return (
-    <div className="mt-3">
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1.5">
-          {/* The switch is always here, whether or not anything is attached.
-              A control that appears when the first image arrives is a control
-              nobody knows exists until they have already tripped over it. */}
-          {/* O mesmo desenho da chave «Som» do Gerar Vídeo (T1h, 17/12/2026): um
-              botão com o nome e a chave dentro. */}
-          <span
-            className="relative flex h-8 min-w-0 items-center gap-1.5 overflow-hidden rounded-lg border
-                       border-line bg-surface px-2"
-            data-inputs-switch
-          >
-            <span className="truncate text-xs text-ink-muted">
-              {copy.title}
-              {!enabled && references.length > 0 ? (
-                <span className="text-warning"> · {copy.muted}</span>
-              ) : null}
-            </span>
-
-            <InputsSwitch
-              on={enabled}
-              onToggle={() => onEnabledChange(!enabled)}
-            />
-
-            {shimmering ? (
-              <span
-                aria-hidden
-                className="animate-strip-shimmer pointer-events-none absolute inset-y-0 -left-8
-                           w-8 bg-gradient-to-r from-transparent via-ink/25 to-transparent"
-              />
-            ) : null}
-          </span>
-
-          {/* Outside the sheen's wrapper, which clips its own overflow — a
-              tooltip inside it would be cut off at the edge of the label. */}
-          <HelpTip />
-        </span>
-
-        <span className="shrink-0 text-[10px] text-ink-faint">
-          {used} {copy.ofPrefix} {limit}
-          {reserved > 0 ? ` · ${copy.sheetCounts}` : ""}
-        </span>
-      </div>
-
+    <div data-reference-strip>
+      {/* T1j (18/12/2026): a chave «Input "Referências"» subiu para a barra do
+          motor, antes de Ajustes (`ReferenceSwitch`, abaixo). Aqui ficam as
+          imagens — só com a chave ligada —, o «+» e a conta. */}
       <div className="flex flex-wrap items-start gap-1.5">
         {/*
           Image 1, when a mention brings one.
@@ -320,7 +243,7 @@ export function ReferenceStrip({
           </div>
         ) : null}
 
-        {slots.map((slot, slotIndex) => {
+        {(enabled ? slots : []).map((slot, slotIndex) => {
           const entry = references[slot.indexes[0]];
           const selected = openSlot === slotIndex;
 
@@ -429,6 +352,12 @@ export function ReferenceStrip({
             <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
         </button>
+
+        <span className="ml-auto flex h-12 items-center gap-1.5 text-[10px] text-ink-faint" data-reference-count>
+          {used} {copy.ofPrefix} {limit}
+          {reserved > 0 ? ` · ${copy.sheetCounts}` : ""}
+          <HelpTip />
+        </span>
       </div>
 
       {open && openEntry ? (
@@ -499,6 +428,83 @@ export function ReferenceStrip({
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * A chave «Input "Referências"», no desenho da chave «Som» do Gerar Vídeo — um
+ * botão com o nome e a chave dentro. Mora na barra do motor, antes de Ajustes
+ * (T1j, 18/12/2026, pedido do dono); a faixa de imagens fica embaixo.
+ *
+ * Desligada com imagens ligadas ao bloco, o nome diz «mudo» em amarelo: a faixa
+ * esconde as miniaturas, os cards e os fios continuam no canvas, e o pedido
+ * grava `referencias_mudas` — **mudo ≠ ausente** (invariante 12).
+ */
+export function ReferenceSwitch({
+  enabled,
+  count,
+  onEnabledChange,
+}: {
+  enabled: boolean;
+  /** Quantas imagens estão ligadas ao bloco, mudas ou não. */
+  count: number;
+  onEnabledChange: (enabled: boolean) => void;
+}) {
+  /**
+   * The nudge.
+   *
+   * Something was just attached to a block that is not listening to anything —
+   * which is a perfectly reasonable thing to have done, and also a thing with
+   * one obvious next step. A sweep of light across the switch and its label,
+   * three times, says "here" without saying "wrong".
+   *
+   * Fires on anything arriving, not only on a wire: choosing an image from the
+   * gallery lands the user in exactly the same place, and a hint that only
+   * appeared for one of the two ways in would be a hint you cannot rely on.
+   *
+   * The ref starts at the mounted count, so reopening a project with references
+   * already attached is silent. Nothing arrived; nothing happened.
+   */
+  const [shimmering, setShimmering] = useState(false);
+  const previousCount = useRef(count);
+
+  useEffect(() => {
+    const grew = count > previousCount.current;
+
+    previousCount.current = count;
+
+    if (!grew || enabled) return;
+
+    setShimmering(true);
+
+    // Slightly past three passes of 1.15s, so the class is gone once the
+    // animation has finished rather than while its last frame is drawing.
+    const timer = window.setTimeout(() => setShimmering(false), 3600);
+
+    return () => window.clearTimeout(timer);
+  }, [count, enabled]);
+
+  return (
+    <span
+      className="relative flex h-8 min-w-0 items-center gap-1.5 overflow-hidden rounded-lg border
+                 border-line bg-surface px-2"
+      data-inputs-switch
+    >
+      <span className="truncate text-xs text-ink-muted">
+        {copy.title}
+        {!enabled && count > 0 ? <span className="text-warning"> · {copy.muted}</span> : null}
+      </span>
+
+      <InputsSwitch on={enabled} onToggle={() => onEnabledChange(!enabled)} />
+
+      {shimmering ? (
+        <span
+          aria-hidden
+          className="animate-strip-shimmer pointer-events-none absolute inset-y-0 -left-8
+                     w-8 bg-gradient-to-r from-transparent via-ink/25 to-transparent"
+        />
+      ) : null}
+    </span>
   );
 }
 
@@ -576,7 +582,7 @@ function HelpTip() {
 
       <span
         role="tooltip"
-        className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 w-56 -translate-x-1/2
+        className="pointer-events-none absolute right-0 top-full z-30 mt-1.5 w-56
                    rounded-lg border border-line bg-surface-raised p-2 text-[10px] leading-relaxed
                    text-ink-muted opacity-0 shadow-lg shadow-black/40 transition-opacity
                    group-hover/help:opacity-100 group-focus-within/help:opacity-100"

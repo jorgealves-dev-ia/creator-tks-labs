@@ -528,6 +528,34 @@ seletor **Personagem** dos Ajustes (que a grava no campo do bloco, por trás).
 
 **Prova:** tipos e lint verdes. **Não vista na tela** — o dono mandou publicar direto.
 
+#### T1j · Menos repetição no Gerar Imagem, e o desenho padrão de escolher modelo *(18/12/2026 — 0 ⚡)*
+
+Pedido do dono, depois de usar o bloco: *«evitar informação repetitiva… só o que realmente for necessário»*.
+
+- **As etiquetas de estilo e personagem saíram do Gerar Imagem.** O que foi usado aparece no card de Resultado (o `@` e a
+  versão no cabeçalho, o estilo na linha «Estilo»). O número ao lado de Ajustes continua dizendo quantos estão em uso.
+- **A chave «Input "Referências"» subiu para a barra do motor**, antes de Ajustes, que fecha a barra — como no Gerar
+  Vídeo. Embaixo fica só a faixa: **ligada, as imagens; desligada, só o «+»** (e a folha do `@`, que viaja de qualquer
+  jeito). Desligada com imagens ligadas, o nome da chave diz «mudo», em amarelo: os cards e os fios continuam no canvas e o
+  pedido grava `referencias_mudas` — **mudo ≠ ausente** segue valendo. A conta («3 de 6») e o «?» ficam na ponta da faixa.
+- **A explicação das portas** virou uma caixa de largura fixa, no desenho da de «Continuar deste vídeo»: o nome (e o «+»)
+  em cima, a frase embaixo, quebrando em linhas. Com o ponteiro na porta, **o bloco vem para a frente** dos vizinhos
+  (`globals.css`), e a caixa é lida inteira — antes ela passava por trás de um card ou esticava por cima dele.
+- **«Ler a foto» escolhe o modelo no desenho padrão:** um botão com o nome, que abre a janela por fornecedor, com o preço de
+  cada um e o fornecedor sem chave apagado, dizendo por quê — a mesma janela do Gerar Imagem
+  (`components/nodes/model-picker.tsx`). **Vira o padrão da casa:** bloco novo que escolhe modelo, proporção, qualidade,
+  duração ou quantidade usa a barra de botões com janela e menus, nunca o `<select>` do navegador. Seguem no `<select>`
+  antigo, para trocar quando forem mexidos: a Máquina e o editor da personagem.
+
+**Prova, 0 ⚡:** tipos e lint verdes; a faixa e a chave renderizadas fora do navegador, 11 de 11 (ligada com `@` = 3
+miniaturas, desligada = só a folha, sem `@` = nenhuma; «mudo» só com imagens; o modelo sem `<select>`), e um mutante
+(mostrar as imagens com a chave desligada) acusado em vermelho, 9 de 11 (`scratchpad/harness/t1j/`). **Na tela**, em
+`localhost`, com a aba pintada (0 de 29 nodes por medir): a barra `modelo > formato > qualidade > quantidade > chave >
+Ajustes` nos 4 blocos, 0 etiquetas; ligada, 3 miniaturas e «3 de 6»; desligada, 1 (a folha) e «1 de 6»; a caixa da porta
+com 154 × 54 px por cima do card de Produto, o bloco em z-index 2000; a janela «Modelo de leitura» com 4 fornecedores, 7
+modelos e os mesmos preços do seletor antigo; o fluxo «Salvo» ao fim, nenhum clique pago
+(`scratchpad/evidencias/t1j-enxuto/numeros-tela.md`). **O Gerar Vídeo mantém a etiqueta do estilo** — fora do pedido.
+
 ### T2 · Muse de imagem
 
 Uma linha no catálogo, desligada, o adaptador de imagem da fal, e só então ligar. Na mesma leva, se o dono quiser, dois de

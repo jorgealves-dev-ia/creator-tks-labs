@@ -1104,6 +1104,7 @@ export const t = {
        */
       reading: {
         modelLabel: "Modelo de leitura",
+        modelNote: "O preço à direita é o de uma leitura: a IA lê a primeira foto e escreve o Nome e a Descrição.",
         /**
          * O preço mora NO botão: é o número que a régua R1 manda comparar antes
          * do clique — *se o botão não disser o esperado, o clique não acontece*.

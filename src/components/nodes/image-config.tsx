@@ -2,7 +2,8 @@
 
 import { useRef, useState, type ReactNode } from "react";
 
-import { BlockDialog, MenuItem, PopMenu } from "@/components/nodes/pop-menu";
+import { ModelDialog } from "@/components/nodes/model-picker";
+import { MenuItem, PopMenu } from "@/components/nodes/pop-menu";
 import { AspectIcon, Pill } from "@/components/nodes/video-config";
 import type { CatalogModel, CatalogProvider } from "@/lib/ai/catalog-types";
 import { FORMAT_PRESETS, IMAGE_SIZES } from "@/lib/generation/presets";
@@ -37,8 +38,8 @@ export function ImageConfig({
   onPreset,
   onImageSize,
   onQuantity,
+  leading,
   trailing,
-  tags,
 }: {
   providers: readonly CatalogProvider[];
   model: CatalogModel | null;
@@ -51,10 +52,10 @@ export function ImageConfig({
   onPreset: (presetId: string) => void;
   onImageSize: (size: string) => void;
   onQuantity: (quantity: number) => void;
+  /** O que vem antes do fim da barra — hoje, a chave «Input "Referências"». */
+  leading?: ReactNode;
   /** O que fecha a barra — hoje, o botão de Ajustes. */
   trailing?: ReactNode;
-  /** As etiquetas do que está em uso, logo depois do botão de Ajustes. */
-  tags?: ReactNode;
 }) {
   const [open, setOpen] = useState<"model" | "format" | "quality" | null>(null);
   const formatRef = useRef<HTMLButtonElement>(null);
@@ -111,72 +112,31 @@ export function ImageConfig({
         />
       </div>
 
+      {leading}
       {trailing}
-      {tags}
 
       {open === "model" ? (
-        <BlockDialog title={bar.modelTitle} note={bar.modelNote(imageSize)} width="32rem" onClose={close}>
-          <div className="space-y-4" data-model-dialog>
-            {providers.map((provider) => (
-              <section key={provider.slug}>
-                <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-ink-faint">
-                  {provider.displayName}
-                  {provider.status === "ready" ? null : (
-                    <span className="ml-2 normal-case tracking-normal text-warning">
-                      {provider.status === "missing_key"
-                        ? t.characterSheet.extraction.missingKeyTooltip
-                        : t.characterSheet.extraction.noAdapterTooltip}
-                    </span>
-                  )}
-                </h3>
-                <div className="space-y-1.5">
-                  {provider.models.map((entry) => {
-                    const sized = entry.sizes.find((item) => item.size === imageSize) ?? null;
-                    const active = entry.id === model?.id;
-
-                    return (
-                      <button
-                        key={entry.id}
-                        type="button"
-                        aria-pressed={active}
-                        disabled={provider.status !== "ready"}
-                        onClick={() => {
-                          onModel(entry.id);
-                          close();
-                        }}
-                        data-model={entry.id}
-                        className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left
-                                    transition-colors disabled:cursor-not-allowed disabled:opacity-40
-                                    ${
-                                      active
-                                        ? "border-accent bg-accent/10"
-                                        : "border-line bg-surface-raised hover:border-line-strong"
-                                    }`}
-                      >
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-medium text-ink">{entry.displayName}</span>
-                          <span className="mt-1 flex flex-wrap gap-1">
-                            {entry.sizes.map((item) => (
-                              <span
-                                key={item.size}
-                                className="rounded-md border border-line px-1.5 py-0.5 text-xs text-ink-muted"
-                              >
-                                {item.size} · {item.sparks} ⚡
-                              </span>
-                            ))}
-                          </span>
-                        </span>
-                        <span className="shrink-0 text-xs tabular-nums text-ink-muted">
-                          {sized ? `${sized.sparks} ⚡` : copy.modelSizeUnavailable}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-        </BlockDialog>
+        <ModelDialog
+          title={bar.modelTitle}
+          note={bar.modelNote(imageSize)}
+          providers={providers}
+          activeId={model?.id ?? null}
+          onModel={onModel}
+          onClose={close}
+          detailOf={(entry) => (
+            <span className="mt-1 flex flex-wrap gap-1">
+              {entry.sizes.map((item) => (
+                <span key={item.size} className="rounded-md border border-line px-1.5 py-0.5 text-xs text-ink-muted">
+                  {item.size} · {item.sparks} ⚡
+                </span>
+              ))}
+            </span>
+          )}
+          priceOf={(entry) => {
+            const sized = entry.sizes.find((item) => item.size === imageSize) ?? null;
+            return sized ? `${sized.sparks} ⚡` : copy.modelSizeUnavailable;
+          }}
+        />
       ) : null}
 
       {open === "format" ? (

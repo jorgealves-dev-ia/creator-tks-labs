@@ -273,7 +273,16 @@ estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Co
 - **O Gerar Imagem usa a barra do Gerar Vídeo** (§3.4): modelo, formato, qualidade, quantidade e Ajustes, com janela e
   menus; o preço fica no botão; a chave das referências tem o desenho da chave do som e **continua nascendo desligada**.
 - **Sem «Dizer algo a mais» (T1i):** a cena entra por card de Prompt. A caixa do bloco só aparece quando uma ficha a
-  rege ou quando já tem texto além da menção. As etiquetas de estilo e personagem ficam ao lado do botão Ajustes.
+  rege ou quando já tem texto além da menção. ~~As etiquetas de estilo e personagem ficam ao lado do botão Ajustes.~~
+- **Sem etiquetas, e a chave na barra (T1j, 18/12/2026):** o Gerar Imagem não repete estilo nem personagem — o card de
+  Resultado diz o que foi usado. A chave «Input "Referências"» fica na barra do motor, antes de Ajustes; a faixa
+  embaixo mostra as imagens só com a chave ligada (desligada: a folha do `@` e o «+»; o nome da chave diz «mudo»).
+- **A caixa da porta** tem largura fixa (nome em cima, frase embaixo), e o bloco vem para a frente enquanto o ponteiro
+  está na porta.
+- **Escolher modelo, padrão da casa (T1j):** um botão com o valor em uso que abre uma janela por fornecedor, com o preço
+  de cada modelo (`ModelPicker` / `ModelDialog`, em `components/nodes/model-picker.tsx`). Proporção, qualidade, duração
+  e quantidade seguem a barra da §3.4. Bloco novo nasce assim; o `<select>` do navegador fica só onde ainda não foi
+  trocado (a Máquina, o editor da personagem).
 
 ## 4. O seletor de referências (a Galeria)
 

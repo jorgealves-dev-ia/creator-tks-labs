@@ -309,6 +309,7 @@ export function Pill({
   label,
   icon,
   strong = false,
+  disabled,
   onClick,
   children,
   ...rest
@@ -318,6 +319,7 @@ export function Pill({
   label: string;
   icon?: ReactNode;
   strong?: boolean;
+  disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
   "data-config"?: string;
@@ -329,9 +331,10 @@ export function Pill({
       title={label}
       aria-label={`${label}: ${typeof children === "string" ? children : ""}`}
       aria-haspopup="dialog"
+      disabled={disabled}
       onClick={onClick}
       className={`nodrag flex h-8 max-w-full items-center gap-1.5 rounded-lg border px-2 text-xs
-                  transition-colors hover:border-accent
+                  transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-50
                   ${strong ? "border-accent/50 bg-accent/10 font-medium text-ink" : "border-line bg-surface text-ink"}`}
       {...rest}
     >

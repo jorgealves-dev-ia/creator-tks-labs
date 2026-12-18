@@ -128,7 +128,7 @@ function Port({
   return (
     // Uma caixa sem tamanho, no ponto da borda: é ela que sabe se o ponteiro está
     // na porta ou no nome, e o nome só existe para o ponteiro enquanto isso.
-    <div className="group/port absolute left-0 size-0" style={{ top }}>
+    <div className="group/port absolute left-0 size-0" style={{ top }} data-port-zone>
       <Handle
         type="target"
         id={spec.handleId}
@@ -141,8 +141,13 @@ function Port({
         }`}
       />
 
+      {/* A explicação, no desenho da de «Continuar deste vídeo» (T1j, 18/12/2026):
+          uma caixa de largura fixa, o nome em cima e a frase embaixo, quebrando
+          em linhas — era uma faixa de uma linha só, esticada por cima (ou por
+          trás) dos cards vizinhos. Enquanto o ponteiro está na porta, o bloco
+          vem para a frente (globals.css), e a caixa é lida inteira. */}
       <div
-        className={`absolute right-0 top-0 flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap pr-4
+        className={`absolute right-0 top-0 -translate-y-1/2 pr-4
                     transition-opacity ${
                       forced
                         ? "pointer-events-none opacity-100"
@@ -150,24 +155,30 @@ function Port({
                     }`}
         data-port-label={spec.id}
       >
-        <span className="flex items-center gap-1.5 rounded-md border border-line bg-canvas px-2 py-1 shadow-lg shadow-black/40">
-          {spec.spawn && !filled && state === "quieta" ? (
-            <button
-              type="button"
-              onClick={spawn}
-              title={copy.add(name)}
-              aria-label={copy.add(name)}
-              className="nodrag flex size-5 items-center justify-center rounded-full border border-dashed
-                         border-line-strong text-sm leading-none text-ink-muted transition-colors
-                         hover:border-accent hover:text-ink"
-            >
-              +
-            </button>
-          ) : null}
-          <span className="text-sm font-medium" style={{ color }}>
-            {name}
+        <span
+          role="tooltip"
+          className="block w-64 rounded-lg border border-line-strong bg-canvas px-3 py-2 leading-snug
+                     shadow-xl shadow-black/40"
+        >
+          <span className="flex items-center gap-1.5">
+            {spec.spawn && !filled && state === "quieta" ? (
+              <button
+                type="button"
+                onClick={spawn}
+                title={copy.add(name)}
+                aria-label={copy.add(name)}
+                className="nodrag flex size-5 items-center justify-center rounded-full border border-dashed
+                           border-line-strong text-sm leading-none text-ink-muted transition-colors
+                           hover:border-accent hover:text-ink"
+              >
+                +
+              </button>
+            ) : null}
+            <span className="text-sm font-medium" style={{ color }}>
+              {name}
+            </span>
           </span>
-          <span className="text-xs text-ink-faint">{copy.hints[spec.id]}</span>
+          <span className="mt-1 block text-xs text-ink-muted">{copy.hints[spec.id]}</span>
         </span>
       </div>
     </div>

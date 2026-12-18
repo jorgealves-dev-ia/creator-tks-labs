@@ -307,3 +307,12 @@ body {
   color: var(--color-ink-faint);
   font-size: 10px;
 }
+
+/* T1j (18/12/2026) — the explanation of a port (and of «Continuar deste vídeo»)
+   is drawn inside its block, and each block is its own stacking layer: next to
+   a card, the bubble went behind it. While the pointer is on a port, the block
+   that owns it comes to the front, so the bubble is always read whole. */
+.react-flow__node:has([data-port-zone]:hover),
+.react-flow__node:has([data-continue-port]:hover) {
+  z-index: 2000 !important;
+}

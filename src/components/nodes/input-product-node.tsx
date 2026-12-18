@@ -8,7 +8,7 @@ import { NodeHeader } from "@/components/nodes/node-header";
 import { useInputPicture } from "@/components/nodes/use-input-picture";
 import { DownloadButton } from "@/components/nodes/download-button";
 import { useProductReadingCatalog } from "@/components/nodes/use-product-reading-catalog";
-import { ModelSelect } from "@/components/ui/model-select";
+import { ModelPicker } from "@/components/nodes/model-picker";
 import {
   addPhotos,
   placePhoto,
@@ -593,14 +593,14 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                   }.`}
         </p>
 
-        {/* ── «Ler a foto · 4 ⚡ · modelo ▾», one quiet line ────────────────
+        {/* ── «Ler a foto · 4 ⚡» e o modelo, one quiet line ────────────────
             The price is ON the button because it is the number R1 asks to be
             compared before the click: if it does not say what was expected,
             the click does not happen. Off, it still says the price — and why
             it is off goes in its tooltip, or in words under it when the
             person has something to do about it. */}
         <div
-          className="mt-2 flex items-center gap-1 border-t border-line pt-2"
+          className="mt-2 flex items-center justify-between gap-2 border-t border-line pt-2"
           data-reading-line
         >
           <span title={gateHint(gate, assetIds.length, reading?.phase === "lost")} className="shrink-0">
@@ -616,18 +616,18 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
               {isReading ? copy.reading.buttonReading : copy.reading.button(gate.preco)}
             </button>
           </span>
-          <span aria-hidden className="text-[13px] text-ink-faint">
-            ·
-          </span>
+          {/* O modelo, no desenho padrão dos blocos (T1j, 18/12/2026): um botão
+              com o nome, que abre a janela por fornecedor com o preço de cada um. */}
           <span className="nodrag min-w-0">
-            <ModelSelect
-              id={`product-reading-model-${id}`}
+            <ModelPicker
+              label={copy.reading.modelLabel}
+              title={copy.reading.modelLabel}
+              note={copy.reading.modelNote}
               providers={providers}
-              value={model?.id ?? null}
+              model={model}
               disabled={waiting}
-              compact
-              ariaLabel={copy.reading.modelLabel}
-              onChange={(next) => updateNodeData(id, { modelId: next })}
+              priceOf={(entry) => `${entry.sparks} ⚡`}
+              onModel={(next) => updateNodeData(id, { modelId: next })}
             />
           </span>
         </div>

@@ -6,11 +6,20 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 17/12/2026 — **🟡 T1g e T2 PUBLICADAS por ordem do dono** (*«Pode subir pra produção… Quero ver em
+**Última reescrita:** 18/12/2026 (a T1j, logo abaixo); antes, 17/12/2026 — **🟡 T1g e T2 PUBLICADAS por ordem do dono** (*«Pode subir pra produção… Quero ver em
 produção»*, depois de acompanhar a prova de tela ao vivo). **Abertos, e dele, os dois primeiros cliques pagos, agora no
 site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a quantidade em 4**) e o primeiro vídeo com a
 proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
 arquivo.
+
+**18/12/2026 — ✅ T1j publicada, 0 ⚡:** o Gerar Imagem sem as etiquetas de estilo e personagem
+(o Resultado já diz); a chave «Input "Referências"» na barra do motor, antes de Ajustes, e a faixa só com a chave ligada;
+a caixa das portas no desenho da de «Continuar», com o bloco vindo para a frente; e o «Ler a foto» com a janela de
+modelos do Gerar Imagem — **o desenho padrão para escolher modelo** (`model-picker.tsx`). Provado fora do navegador, 11 de
+11, um mutante vermelho; **na tela, em `localhost`:** a barra igual nos 4 blocos de imagem, 0 etiquetas, a faixa com 3
+miniaturas ligada e só a folha desligada, a caixa da porta por cima do card vizinho, a janela de leitura com os 7 preços
+de antes, o fluxo «Salvo» (`scratchpad/evidencias/t1j-enxuto/`). **Ficou no Gerar Vídeo** a etiqueta do estilo — o dono
+pediu só no de imagem. Detalhe no `plano-tiktok-shop.md`, T1j.
 
 **T1i, no mesmo dia, publicada por ordem do dono (0 ⚡, não vista na tela):** o Gerar Imagem sem «Dizer algo a mais» —
 a cena entra por card de Prompt; a caixa só fica para a ficha que rege ou para texto já escrito; as etiquetas de estilo e

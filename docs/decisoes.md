@@ -9012,3 +9012,25 @@ no pedido). É a mesma regra do Gerar Vídeo na T1g.
 
 **A personagem** continua no seletor dos Ajustes, que grava a menção no campo do bloco, por trás. Escrever `@luna` no
 card de Prompt também funciona: as menções são lidas no texto inteiro.
+
+## 18/12/2026 — O Gerar Imagem sem etiquetas, e um desenho só para escolher modelo (T1j)
+
+**Pedido do dono:** as etiquetas «Provador» e «@luna» repetiam o que o card de Resultado já diz (o `@` e a versão no
+cabeçalho, o estilo na linha dele). *«A gente tem que evitar informação repetitiva»* — saíram do bloco.
+
+**A chave das referências na barra do motor, antes de Ajustes**, como o som no Gerar Vídeo. **Desligada, a faixa esconde as
+miniaturas** (pedido dele: *«se não tiver, só vai ficar ali o sinalzinho de mais»*). Isto não fere o invariante 12: o
+que ele manda manter visível são **os inputs** — os cards e os fios continuam no canvas —, e o pedido continua gravando
+`referencias_mudas`. O que garante que ninguém esquece a chave desligada é o «mudo» amarelo no nome dela. **A folha do
+`@` continua na faixa com a chave desligada**, porque ela viaja assim mesmo: escondê-la seria a faixa mentindo sobre o
+que vai no pedido.
+
+**A explicação das portas** passava por trás do card vizinho porque cada bloco do React Flow é uma camada própria: um
+`z-index` dentro dele não sai dele. O conserto é subir **o bloco inteiro** enquanto o ponteiro está na porta
+(`:has(...:hover)` em `globals.css`), e não a caixa.
+
+**Escolher modelo tem um desenho só** (decisão do dono: *«tornar esse estilo padrão para o nosso sistema»*): botão com o
+valor em uso + janela por fornecedor com o preço. O «Ler a foto» abria o `<select>` do navegador — a lista cinza, no
+tamanho do zoom. A janela do Gerar Imagem virou um componente (`model-picker.tsx`) e o card de Produto passou a usá-la. A
+forma compacta do `ModelSelect`, que só o card usava, saiu. Máquina e editor da personagem seguem no `<select>` até
+serem mexidos.
