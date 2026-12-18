@@ -236,9 +236,11 @@ body {
   stroke-width: 2.5;
 }
 
+/* !important since T1j: the wire's colour and gradient are inline now, and a
+   selected wire has to look selected whatever it carries. */
 .react-flow__edge.selected .react-flow__edge-path {
-  stroke: var(--color-accent);
-  stroke-width: 3.5;
+  stroke: var(--color-accent) !important;
+  stroke-width: 3.5 !important;
 }
 
 /*
@@ -302,11 +304,6 @@ body {
   animation: result-in 0.7s ease;
 }
 
-/* React Flow's attribution is kept (MIT allows removing it — your call). */
-.react-flow__attribution a {
-  color: var(--color-ink-faint);
-  font-size: 10px;
-}
 
 /* T1j (18/12/2026) — the explanation of a port (and of «Continuar deste vídeo»)
    is drawn inside its block, and each block is its own stacking layer: next to
@@ -315,4 +312,60 @@ body {
 .react-flow__node:has([data-port-zone]:hover),
 .react-flow__node:has([data-continue-port]:hover) {
   z-index: 2000 !important;
+}
+
+/*
+ * T1j (18/12/2026) — o pulso que caminha pelo fio ligado (flow-edge.tsx), do
+ * card até o bloco. Sem efeito na chegada: o dono achou o anel chamativo demais.
+ *
+ * Os caminhos têm `pathLength = 1`, então os números abaixo são frações do fio:
+ * a frente do pulso vai de 0 a 1,25 num período, e o resto é a pausa antes do
+ * próximo. O período é o mesmo `PULSE_PERIOD_MS`, 2800 ms.
+ */
+.edge-pulse path {
+  fill: none;
+  stroke: currentColor;
+  pointer-events: none;
+  animation-duration: 2800ms;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.edge-pulse-head {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.05 2;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation-name: edge-travel-head;
+}
+
+.edge-pulse-tail {
+  stroke-width: 2;
+  stroke-dasharray: 0.2 2;
+  opacity: 0.35;
+  animation-name: edge-travel-tail;
+}
+
+@keyframes edge-travel-head {
+  from {
+    stroke-dashoffset: 0.05;
+  }
+  to {
+    stroke-dashoffset: -1.2;
+  }
+}
+
+@keyframes edge-travel-tail {
+  from {
+    stroke-dashoffset: 0.2;
+  }
+  to {
+    stroke-dashoffset: -1.05;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-pulse {
+    display: none;
+  }
 }

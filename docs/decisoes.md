@@ -9037,3 +9037,16 @@ serem mexidos.
 
 **No mesmo dia, o Gerar Vídeo também:** a etiqueta «Provador» saiu dele, pelo mesmo motivo (o número de Ajustes já
 diz que há um estilo em uso). Sem consumidor, o componente das etiquetas (`TagRow`) e os três textos dele saíram do código.
+
+**E a bússola, no mesmo dia.** Pedido do dono: liberar a tela — a barra de atalhos, o zoom e o minimapa ficavam abertos o
+tempo todo. Agora moram atrás de um botão só, no canto de baixo à direita, que abre em fileira **para a esquerda** ao
+passar o mouse (ele pediu horizontal, não vertical). Ele falou em engrenagem e deixou trocar; **bússola**, porque o que mora
+ali é se mover pelo canvas, não configurar. O minimapa virou uma chave guardada no navegador: aberto, não some quando o
+mouse sai, para poder navegar por ele.
+
+**E o fio que corre.** O dono viu no site do React Flow o tracejado que caminha e pediu algo assim, mas «que chega»:
+o fio virou degradê (forte na saída, suave na chegada, também pedido dele) e por ele caminha um pulso na cor do que
+carrega. O primeiro desenho acendia um anel na bolinha quando o pulso chegava; **saiu no mesmo dia**, «muito chamativo».
+Fica a lição de régua: no canvas, movimento é tempero — o que se mexe o tempo todo tem de ser discreto. As bolinhas de
+entrada ficaram um pouco transparentes em repouso, e voltam inteiras quando um fio procura onde entrar. A assinatura do
+React Flow saiu da tela (a licença MIT permite).

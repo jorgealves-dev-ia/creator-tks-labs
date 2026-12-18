@@ -12,6 +12,11 @@ site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a q
 proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
 arquivo.
 
+**18/12/2026, depois — ✅ a bússola do canvas e o fio que corre, 0 ⚡:** zoom, ver tudo, o minimapa e os atalhos atrás
+de um botão só, no canto de baixo à direita, abrindo em fileira para a esquerda; o minimapa só aparece ligado; a
+assinatura do React Flow fora. O fio ligado é um degradê com um pulso que caminha do card ao bloco (o anel de chegada
+saiu a pedido do dono), e as bolinhas de entrada ficaram um pouco transparentes. Conferido na tela, publicado.
+
 **18/12/2026 — ✅ T1j publicada, 0 ⚡:** o Gerar Imagem sem as etiquetas de estilo e personagem
 (o Resultado já diz); a chave «Input "Referências"» na barra do motor, antes de Ajustes, e a faixa só com a chave ligada;
 a caixa das portas no desenho da de «Continuar», com o bloco vindo para a frente; e o «Ler a foto» com a janela de

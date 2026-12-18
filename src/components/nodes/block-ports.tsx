@@ -135,7 +135,13 @@ function Port({
         position={Position.Left}
         data-port={spec.id}
         data-port-state={state === "quieta" ? (filled ? "ligada" : "vazia") : state}
-        style={{ top: 0, backgroundColor: color }}
+        // Um pouco transparente em repouso (T1j, pedido do dono: «as cores muito
+        // intensas»); inteira quando um fio arrastado procura onde entrar.
+        style={{
+          top: 0,
+          backgroundColor:
+            state === "acesa" ? color : `color-mix(in srgb, ${color} 62%, transparent)`,
+        }}
         className={`!z-10 !size-4 !border-2 !border-canvas transition-[opacity,transform] hover:scale-125 ${
           state === "acesa" ? "scale-150" : state === "apagada" ? "opacity-30" : ""
         }`}

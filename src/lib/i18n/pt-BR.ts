@@ -305,6 +305,16 @@ export const t = {
      */
     shortcuts: {
       bar: "Atalhos do canvas",
+      /** T1j: a bússola do canto de baixo à direita. */
+      toolbox: {
+        label: "Ferramentas do canvas",
+        zoomIn: "Aproximar",
+        zoomOut: "Afastar",
+        fit: "Ver tudo",
+        map: "Mapa do canvas",
+        mapShow: "Mostrar o mapa",
+        mapHide: "Esconder o mapa",
+      },
       short: [
         { keys: "arrastar o fundo", does: "mover" },
         { keys: "roda", does: "zoom" },
@@ -324,7 +334,7 @@ export const t = {
         { does: "Refazer", keys: "Ctrl Shift Z · Ctrl Y" },
         { does: "Colar uma imagem", keys: "Ctrl V" },
         { does: "Adicionar um card ali", keys: "botão direito no fundo" },
-        { does: "Ver tudo", keys: "o botão de enquadrar, ao lado do zoom" },
+        { does: "Ver tudo", keys: "o botão de enquadrar, na bússola" },
         { does: "Abrir e fechar esta lista", keys: "?" },
       ],
       note: "Dentro de um campo de texto, o Ctrl Z desfaz as letras do campo.",

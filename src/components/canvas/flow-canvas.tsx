@@ -3,19 +3,19 @@
 import {
   Background,
   BackgroundVariant,
-  Controls,
-  MiniMap,
   ReactFlow,
   useReactFlow,
   type Connection,
   type Edge,
+  type EdgeTypes,
   type Node,
   type NodeTypes,
   type OnNodesChange,
 } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { AddHereMenu, ShortcutBar } from "@/components/canvas/canvas-shortcuts";
+import { AddHereMenu, CanvasToolbox } from "@/components/canvas/canvas-shortcuts";
+import { FlowEdge } from "@/components/canvas/flow-edge";
 import { HelperLinesOverlay } from "@/components/canvas/helper-lines-overlay";
 import { OpeningView } from "@/components/canvas/opening-view";
 import { UploadPreviews } from "@/components/canvas/upload-preview";
@@ -37,7 +37,7 @@ import { useImageCatalog } from "@/components/nodes/use-image-catalog";
 import { defaultModelId, findModel } from "@/components/ui/model-select";
 import { useBusyNodes, withBusyEdges } from "@/lib/canvas/busy-nodes";
 import { NODE_TYPE_MIME } from "@/lib/canvas/drag";
-import { COMFORT_ZOOM, VIEW_PADDING } from "@/lib/canvas/comfort-view";
+import { COMFORT_ZOOM } from "@/lib/canvas/comfort-view";
 import type { CanvasGraph } from "@/lib/canvas/graph";
 import { applyHelperLines, NO_LINES, type HelperLines } from "@/lib/canvas/helper-lines";
 import { createCanvasHistory, historyKeyOf, isTypingTarget } from "@/lib/canvas/history";
@@ -58,6 +58,9 @@ import { t } from "@/lib/i18n/pt-BR";
  * Defined at module scope: a fresh object on every render would make React Flow
  * remount every node.
  */
+// T1j: todo fio é desenhado pelo FlowEdge — o pulso que caminha e chega à bolinha.
+const edgeTypes: EdgeTypes = { default: FlowEdge };
+
 const nodeTypes: NodeTypes = {
   character: CharacterNode,
   product: LegacyProductNode,
@@ -316,6 +319,7 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
         nodes={nodes}
         edges={drawnEdges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         onNodesChange={handleNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={handleConnect}
@@ -329,7 +333,8 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
         defaultViewport={graph.viewport ?? { x: 0, y: 0, zoom: COMFORT_ZOOM }}
         minZoom={0.2}
         maxZoom={2}
-        proOptions={{ hideAttribution: false }}
+        // A assinatura do React Flow sai da tela (decisão do dono, 18/12/2026; a licença MIT permite).
+        proOptions={{ hideAttribution: true }}
         deleteKeyCode={["Backspace", "Delete"]}
         onPaneContextMenu={(event) => {
           event.preventDefault();
@@ -346,24 +351,8 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
         <OpeningView saved={graph.viewport ?? null} />
         <HelperLinesOverlay lines={helperLines} />
         <UploadPreviews previews={gestures.previews} />
-        <Controls
-          position="bottom-right"
-          showInteractive={false}
-          // O botão de enquadrar mostra tudo, mas não cola a tela num bloco só.
-          fitViewOptions={{ maxZoom: COMFORT_ZOOM, padding: VIEW_PADDING, duration: 300 }}
-          className="!bottom-4 !right-4"
-        />
-        <MiniMap
-          // Sits beside the zoom controls on the right: the sidebar expands
-          // over the bottom-left corner on hover and would cover it there.
-          position="bottom-right"
-          pannable
-          zoomable
-          className="!bottom-4 !right-16 !rounded-lg !border !border-line !bg-surface"
-          maskColor="rgba(10, 10, 14, 0.7)"
-          nodeColor="#3a3a48"
-        />
-        <ShortcutBar flash={historyFlash} />
+        {/* T1j: zoom, ver tudo, o mapa e os atalhos atrás de uma bússola. */}
+        <CanvasToolbox flash={historyFlash} />
       </ReactFlow>
 
       {addAt ? <AddHereMenu at={addAt} onClose={closeAddMenu} /> : null}

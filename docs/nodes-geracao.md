@@ -283,6 +283,10 @@ estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Co
   de cada modelo (`ModelPicker` / `ModelDialog`, em `components/nodes/model-picker.tsx`). Proporção, qualidade, duração
   e quantidade seguem a barra da §3.4. Bloco novo nasce assim; o `<select>` do navegador fica só onde ainda não foi
   trocado (a Máquina, o editor da personagem).
+- **A bússola (T1j):** zoom, ver tudo, o minimapa e os atalhos ficam atrás de um botão no canto de baixo à direita,
+  que abre em fileira para a esquerda ao passar o mouse; o minimapa só aparece ligado.
+- **O fio (T1j):** degradê do card ao bloco, com um pulso de luz que caminha nele, sem efeito na chegada; as bolinhas
+  de entrada um pouco transparentes em repouso.
 
 ## 4. O seletor de referências (a Galeria)
 

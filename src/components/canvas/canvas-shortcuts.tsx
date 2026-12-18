@@ -1,10 +1,11 @@
 "use client";
 
-import { Panel, useReactFlow } from "@xyflow/react";
-import { useEffect, useRef, useState } from "react";
+import { MiniMap, Panel, useReactFlow } from "@xyflow/react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { INPUT_TYPES } from "@/components/canvas/node-sidebar";
 import { NodeIcon, type NodeKind } from "@/components/nodes/node-icons";
+import { COMFORT_ZOOM, VIEW_PADDING } from "@/lib/canvas/comfort-view";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { isTypingTarget } from "@/lib/canvas/history";
 import { t } from "@/lib/i18n/pt-BR";
@@ -12,18 +13,57 @@ import { t } from "@/lib/i18n/pt-BR";
 const copy = t.studio.shortcuts;
 
 /**
- * The shortcut bar at the foot of the canvas — T1f, 16/12/2026.
+ * A caixa de ferramentas do canvas — T1j, 18/12/2026, pedido do dono.
  *
- * In the middle, because the left corner is where the sidebar opens over the
- * canvas and the right one belongs to the minimap and the zoom. One quiet line
- * with the four gestures people look for, and a «?» with the whole list. The
- * key ? opens and closes the list; Esc closes it.
+ * Tudo o que ficava aberto no rodapé (a barra de atalhos no meio, o zoom e o
+ * minimapa à direita) mora agora atrás de **uma bússola** (o dono falou em
+ * engrenagem e deixou trocar: engrenagem diz «configurações», e isto é navegar), no canto de baixo
+ * à direita. Passar o mouse — ou clicar, ou chegar pelo Tab — abre a fileira
+ * **para a esquerda**: aproximar, afastar, ver tudo, o mapa e o «?». Tirar o
+ * mouse fecha, a não ser que a lista de atalhos esteja aberta.
  *
- * **It lists only gestures that exist.** Ctrl Z and the right click were built
- * in the same phase precisely so this bar could name them.
+ * - **O mapa** é uma chave: ligado, fica aberto acima da engrenagem até ser
+ *   desligado, para poder navegar por ele com a fileira fechada. A escolha fica
+ *   guardada no navegador — é preferência de tela, não dado do fluxo.
+ * - **O «?»**: passar o mouse mostra os quatro gestos que a barra mostrava; o
+ *   clique (ou a tecla ?) abre a lista inteira. Esc fecha.
+ * - **«Desfeito» / «Refeito»** continuam aparecendo no rodapé, só enquanto valem.
+ *
+ * **Lista só gestos que existem.** O Ctrl Z e o botão direito nasceram na T1f
+ * justamente para a lista poder nomeá-los.
  */
-export function ShortcutBar({ flash }: { flash: string | null }) {
-  const [open, setOpen] = useState(false);
+const MAP_KEY = "tks.canvas.minimap";
+const mapListeners = new Set<() => void>();
+
+/** A preferência do mapa, lida do navegador — o servidor diz «desligado». */
+function useMapPreference(): [boolean, () => void] {
+  const on = useSyncExternalStore(
+    (notify) => {
+      mapListeners.add(notify);
+      window.addEventListener("storage", notify);
+      return () => {
+        mapListeners.delete(notify);
+        window.removeEventListener("storage", notify);
+      };
+    },
+    () => window.localStorage.getItem(MAP_KEY) === "1",
+    () => false,
+  );
+
+  function toggle() {
+    window.localStorage.setItem(MAP_KEY, on ? "0" : "1");
+    mapListeners.forEach((notify) => notify());
+  }
+
+  return [on, toggle];
+}
+
+export function CanvasToolbox({ flash }: { flash: string | null }) {
+  const { zoomIn, zoomOut, fitView } = useReactFlow();
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [mapOn, toggleMap] = useMapPreference();
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -32,9 +72,9 @@ export function ShortcutBar({ flash }: { flash: string | null }) {
       // "?" from any keyboard; Shift + / where a driver reports the key as /.
       if (event.key === "?" || (event.key === "/" && event.shiftKey)) {
         event.preventDefault();
-        setOpen((current) => !current);
+        setListOpen((current) => !current);
       } else if (event.key === "Escape") {
-        setOpen(false);
+        setListOpen(false);
       }
     }
 
@@ -43,43 +83,199 @@ export function ShortcutBar({ flash }: { flash: string | null }) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  return (
-    <Panel position="bottom-center" className="!mb-4">
-      {open ? <ShortcutList onClose={() => setOpen(false)} /> : null}
+  const expanded = hovered || pinned || listOpen;
 
-      <div
-        aria-label={copy.bar}
-        data-shortcut-bar
-        className="flex items-center gap-3 rounded-lg border border-line bg-surface/85 px-3 py-1.5
-                   text-[10px] text-ink-faint backdrop-blur-sm"
-      >
-        {flash ? (
-          <span className="text-ink-muted" data-history-flash role="status">
+  return (
+    <>
+      {flash ? (
+        <Panel position="bottom-center" className="!mb-4">
+          <span
+            role="status"
+            data-history-flash
+            className="rounded-lg border border-line bg-surface/85 px-3 py-1.5 text-[11px] text-ink-muted
+                       backdrop-blur-sm"
+          >
             {flash}
           </span>
-        ) : (
-          copy.short.map((item) => (
-            <span key={item.keys} className="whitespace-nowrap">
-              <kbd className="font-sans text-ink-muted">{item.keys}</kbd> · {item.does}
-            </span>
-          ))
-        )}
+        </Panel>
+      ) : null}
 
-        <button
-          type="button"
-          onClick={() => setOpen((current) => !current)}
-          aria-expanded={open}
-          title={copy.open}
-          aria-label={copy.open}
-          data-shortcut-help
-          className="flex size-5 items-center justify-center rounded border border-line text-[10px]
-                     font-semibold text-ink-muted transition-colors hover:border-line-strong
-                     hover:text-ink"
+      {mapOn ? (
+        <MiniMap
+          position="bottom-right"
+          pannable
+          zoomable
+          ariaLabel={copy.toolbox.map}
+          className="!bottom-16 !right-4 !m-0 !rounded-lg !border !border-line !bg-surface"
+          maskColor="rgba(10, 10, 14, 0.7)"
+          nodeColor="#3a3a48"
+        />
+      ) : null}
+
+      <Panel position="bottom-right" className="!bottom-4 !right-4 !m-0">
+        {listOpen ? (
+          <div className="absolute bottom-full right-0 mb-2">
+            <ShortcutList onClose={() => setListOpen(false)} />
+          </div>
+        ) : null}
+
+        <div
+          role="toolbar"
+          aria-label={copy.toolbox.label}
+          data-canvas-toolbox={expanded ? "aberta" : "fechada"}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocus={() => setHovered(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as globalThis.Node | null)) setHovered(false);
+          }}
+          className="flex flex-row-reverse items-center gap-1 rounded-xl border border-line bg-surface/90 p-1
+                     shadow-lg shadow-black/35 backdrop-blur-sm"
         >
-          ?
-        </button>
-      </div>
-    </Panel>
+          <button
+            type="button"
+            onClick={() => setPinned((current) => !current)}
+            aria-expanded={expanded}
+            aria-label={copy.toolbox.label}
+            title={copy.toolbox.label}
+            data-toolbox-compass
+            className={`flex size-8 items-center justify-center rounded-lg transition-colors
+                        hover:bg-surface-hover hover:text-ink ${expanded ? "text-ink" : "text-ink-muted"}`}
+          >
+            <CompassIcon spinning={expanded} />
+          </button>
+
+          {expanded ? (
+            <>
+              <ToolButton label={copy.toolbox.zoomIn} onClick={() => void zoomIn({ duration: 200 })} data="zoom-in">
+                <path d="M8 3.5v9M3.5 8h9" />
+              </ToolButton>
+              <ToolButton label={copy.toolbox.zoomOut} onClick={() => void zoomOut({ duration: 200 })} data="zoom-out">
+                <path d="M3.5 8h9" />
+              </ToolButton>
+              <ToolButton
+                label={copy.toolbox.fit}
+                onClick={() => void fitView({ maxZoom: COMFORT_ZOOM, padding: VIEW_PADDING, duration: 300 })}
+                data="fit"
+              >
+                <path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3" />
+              </ToolButton>
+              <ToolButton
+                label={mapOn ? copy.toolbox.mapHide : copy.toolbox.mapShow}
+                onClick={toggleMap}
+                pressed={mapOn}
+                data="map"
+              >
+                <path d="M2.5 4l3.5-1.5 4 1.5 3.5-1.5v9.5L10 13.5l-4-1.5-3.5 1.5zM6 2.5V12M10 4v9.5" />
+              </ToolButton>
+
+              <span className="group/help relative flex">
+                <ToolButton
+                  label={copy.open}
+                  onClick={() => setListOpen((current) => !current)}
+                  pressed={listOpen}
+                  data="help"
+                  tip={false}
+                >
+                  <path d="M6 6.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4" />
+                  <circle cx="8" cy="12" r="0.6" fill="currentColor" stroke="none" />
+                </ToolButton>
+                {listOpen ? null : (
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full right-0 mb-2 hidden w-max rounded-lg border
+                               border-line-strong bg-canvas px-3 py-2 text-xs text-ink-faint shadow-xl shadow-black/40
+                               group-has-[:focus-visible]/help:block group-hover/help:block"
+                  >
+                    <span className="block space-y-0.5">
+                      {copy.short.map((item) => (
+                        <span key={item.keys} className="block whitespace-nowrap">
+                          <kbd className="font-sans text-ink">{item.keys}</kbd> · {item.does}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="mt-1.5 block text-[11px] text-ink-faint">{copy.open}</span>
+                  </span>
+                )}
+              </span>
+            </>
+          ) : null}
+        </div>
+      </Panel>
+    </>
+  );
+}
+
+function ToolButton({
+  label,
+  onClick,
+  pressed,
+  data,
+  tip = true,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  pressed?: boolean;
+  data: string;
+  /** O nome acima do botão, ao pousar o ponteiro. */
+  tip?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className="group/tool relative flex">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        aria-pressed={pressed}
+        data-toolbox-button={data}
+        className={`flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-surface-hover
+                    hover:text-ink ${pressed ? "bg-accent/15 text-ink" : "text-ink-muted"}`}
+      >
+        <svg
+          viewBox="0 0 16 16"
+          className="size-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          {children}
+        </svg>
+      </button>
+      {tip ? (
+        <span
+          role="tooltip"
+          className="pointer-events-none absolute bottom-full left-1/2 mb-2 hidden -translate-x-1/2 whitespace-nowrap
+                     rounded-md border border-line-strong bg-canvas px-2 py-1 text-xs text-ink shadow-xl
+                     shadow-black/40 group-has-[:focus-visible]/tool:block group-hover/tool:block"
+        >
+          {label}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Uma bússola: o que mora aqui serve para se mover pelo canvas, não para configurar. */
+function CompassIcon({ spinning }: { spinning: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className={`size-4 transition-transform duration-300 ${spinning ? "rotate-45" : ""}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <circle cx="8" cy="8" r="6.3" />
+      <path d="M10.6 5.4L9 9 5.4 10.6 7 7z" fill="currentColor" fillOpacity="0.25" />
+    </svg>
   );
 }
 
@@ -89,7 +285,7 @@ function ShortcutList({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-label={copy.title}
       data-shortcut-list
-      className="mb-2 w-[22rem] rounded-xl border border-line bg-surface-raised p-3 shadow-lg
+      className="w-[22rem] rounded-xl border border-line bg-surface-raised p-3 shadow-lg
                  shadow-black/40"
     >
       <div className="mb-2 flex items-center">

@@ -546,6 +546,24 @@ Pedido do dono, depois de usar o bloco: *«evitar informação repetitiva… só
   (`components/nodes/model-picker.tsx`). **Vira o padrão da casa:** bloco novo que escolhe modelo, proporção, qualidade,
   duração ou quantidade usa a barra de botões com janela e menus, nunca o `<select>` do navegador. Seguem no `<select>`
   antigo, para trocar quando forem mexidos: a Máquina e o editor da personagem.
+- **A bússola do canvas** *(no mesmo dia, pedido do dono)*: a barra de atalhos do meio do rodapé, o zoom e o minimapa
+  saíram da tela e moram atrás de **um botão só**, no canto de baixo à direita. Passar o mouse (ou clicar, ou o Tab) abre a
+  fileira **para a esquerda**: aproximar, afastar, ver tudo, o mapa e o «?». O dono falou em engrenagem e deixou trocar
+  por algo que represente melhor; ficou **uma bússola**, porque engrenagem diz «configurações» e o que mora ali é navegar.
+  **O mapa é uma chave:** ligado, fica aberto acima da bússola até ser desligado, e a escolha fica no navegador (é
+  preferência de tela, não dado do fluxo). **O «?»:** o mouse mostra os quatro gestos; o clique ou a tecla ? abre a lista
+  inteira. «Desfeito» e «Refeito» seguem aparecendo no rodapé, só enquanto valem (`components/canvas/canvas-shortcuts.tsx`).
+  **A assinatura «React Flow»**, que ficava sob o zoom e abria a página deles, saiu (a licença MIT permite).
+  **Na tela:** fechada, só a bússola; aberta, a fileira para a esquerda (? · mapa · ver tudo · − · +); o mapa liga e
+  desliga e a escolha fica guardada; uma dica por vez (achado da conferência: o nome do botão clicado ficava por cima
+  da dica do «?» — agora o nome aparece só com o mouse em cima ou pelo Tab).
+- **O fio que corre** *(no mesmo dia, pedido do dono, olhando o site do React Flow)*: o fio ligado é um **degradê** — forte
+  no card de onde sai, suave onde toca o bloco — e por ele **caminha um pulso de luz** na cor do que carrega, do card até o
+  bloco. Cada fio tem o seu tempo, para o canvas não piscar inteiro. Um anel que acendia a bolinha na chegada nasceu e
+  **saiu no mesmo dia**: chamativo demais, nas palavras do dono. As **bolinhas de entrada** ficaram um pouco transparentes
+  em repouso (as mesmas cores, menos fortes) e voltam inteiras quando um fio arrastado procura onde entrar. O fio do bloco
+  gerando continua com o tracejado que corre (T1b), sem pulso; com «reduzir movimento» ligado no sistema, nada se mexe
+  (`components/canvas/flow-edge.tsx`). **Na tela:** 4 fios, 4 pulsos, 4 degradês, 0 anéis, nenhum erro no console.
 
 **Prova, 0 ⚡:** tipos e lint verdes; a faixa e a chave renderizadas fora do navegador, 11 de 11 (ligada com `@` = 3
 miniaturas, desligada = só a folha, sem `@` = nenhuma; «mudo» só com imagens; o modelo sem `<select>`), e um mutante
