@@ -899,7 +899,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
           continua sem custo — a explicação aparece ao pousar o ponteiro. */}
       {featured?.assetId ? (
         <div
-          className="group/out absolute left-full z-10 -ml-3 flex -translate-y-1/2 items-center gap-1.5"
+          className="group/out absolute left-full z-10 -ml-3.5 flex -translate-y-1/2 items-center gap-1.5"
           style={{ top: CONTINUE_PORT_TOP }}
           data-continue-port
         >
@@ -908,11 +908,11 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             onClick={continueFromVideo}
             disabled={continuing}
             aria-label={copy.continueTitle}
-            className={`nodrag flex size-6 items-center justify-center rounded-full border-2 border-canvas
+            className={`nodrag flex size-7 items-center justify-center rounded-full border-2 border-canvas
                         bg-accent text-canvas transition-transform hover:scale-110
                         disabled:cursor-wait ${continuing ? "animate-pulse" : ""}`}
           >
-            <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
+            <svg viewBox="0 0 12 12" className="size-3.5" aria-hidden>
               <path
                 d="M2.5 2.5L6 6l-3.5 3.5M6.5 2.5L10 6l-3.5 3.5"
                 fill="none"
@@ -923,25 +923,17 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
               />
             </svg>
           </button>
-          <span className="whitespace-nowrap rounded bg-canvas/90 px-1 py-px text-[11px] font-medium text-ink-faint">
-            {continuing ? copy.continueWorking : copy.continuePort}
-          </span>
-          <span
-            tabIndex={0}
-            aria-label={copy.continueHint}
-            className="nodrag flex size-4 cursor-help items-center justify-center rounded-full border
-                       border-line text-[10px] leading-none text-ink-faint"
-          >
-            ?
-          </span>
+          {/* O nome e a explicação aparecem ao pousar o ponteiro (T1h). */}
           <span
             role="tooltip"
-            className="pointer-events-none absolute left-0 top-full z-30 mt-2 hidden w-64 rounded-lg border
-                       border-line-strong bg-canvas px-3 py-2 text-xs leading-snug text-ink shadow-xl
+            className="pointer-events-none absolute left-full top-1/2 z-30 ml-2 hidden w-72 -translate-y-1/2 rounded-lg
+                       border border-line-strong bg-canvas px-3 py-2 text-sm leading-snug text-ink shadow-xl
                        shadow-black/40 group-focus-within/out:block group-hover/out:block"
           >
-            <span className="block font-medium">{copy.continueTitle}</span>
-            <span className="mt-1 block text-ink-muted">{copy.continueHint}</span>
+            <span className="block font-medium">
+              {continuing ? copy.continueWorking : copy.continueTitle}
+            </span>
+            <span className="mt-1 block text-xs text-ink-muted">{copy.continueHint}</span>
           </span>
         </div>
       ) : null}

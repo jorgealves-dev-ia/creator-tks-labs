@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
-  AdjustmentsToggle,
   StatusPill,
   TagRow,
-  useFrameNode,
 } from "@/components/nodes/block-parts";
 import { Collapsible } from "@/components/nodes/choice-controls";
 import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
+import { ImageConfig } from "@/components/nodes/image-config";
 import { NodeHeader } from "@/components/nodes/node-header";
+import { BlockDialog } from "@/components/nodes/pop-menu";
 import { PromptField } from "@/components/nodes/prompt-field";
 import { ReferenceStrip, type ReferenceEntry } from "@/components/nodes/reference-strip";
 import { useNow } from "@/components/nodes/generating-frame";
@@ -32,7 +32,7 @@ import {
   withImageStyleKey,
 } from "@/components/nodes/style-picker";
 import { useImageCatalog } from "@/components/nodes/use-image-catalog";
-import { defaultModelId, findModel, ModelSelect } from "@/components/ui/model-select";
+import { defaultModelId, findModel } from "@/components/ui/model-select";
 import {
   ANGULO_CAMERA,
   ESTILO_RENDERIZACAO,
@@ -44,6 +44,7 @@ import { openingGenerations } from "@/lib/canvas/opening";
 import { joinPrompt, wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
 import { findGoverningScene, useCanvasStore } from "@/lib/canvas/store";
+import { useStyleLibrary } from "@/lib/styles/library-store";
 import { useEntitiesStore } from "@/lib/entities/store";
 import type { CanvasGenerationResult } from "@/lib/generation/canvas-contract";
 import {
@@ -61,8 +62,6 @@ import { findMentions, sceneWithoutMentions } from "@/lib/generation/mentions";
 import {
   DEFAULT_IMAGE_SIZE,
   DEFAULT_PRESET_ID,
-  FORMAT_PRESETS,
-  IMAGE_SIZES,
   findPreset,
 } from "@/lib/generation/presets";
 import { imageFrameState } from "@/lib/generation/progress";
@@ -367,13 +366,10 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   // («Ajustes · 3») e as etiquetas mostram estilo e personagem — nada que muda o
   // resultado fica escondido, e o bloco abre do tamanho de quem só quer gerar.
   const [adjustmentsOpen, setAdjustmentsOpen] = useState(false);
-  const frameNode = useFrameNode(id);
-
-  /** Ajustes abre dentro do bloco, e a tela enquadra o bloco inteiro (T1c). */
-  function openAdjustments() {
-    setAdjustmentsOpen(true);
-    frameNode();
-  }
+  // Ajustes abre numa janela (T1h), como no Gerar Vídeo; a biblioteca de estilos,
+  // que é outra janela, passa na frente enquanto está aberta.
+  const openAdjustments = () => setAdjustmentsOpen(true);
+  const libraryOpen = useStyleLibrary((state) => state.target !== null);
 
   // Resolved rather than stored: writing a default into the node on mount would
   // mark the canvas dirty just for having been opened.
@@ -1065,114 +1061,49 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
 
         {/* ── 6 · O motor ── */}
         <div className="mt-3" data-engine-bar>
-          {/* Modelo na linha inteira; qualidade, formato e quantidade numa fileira
-              só — o motor inteiro em duas linhas, perto do botão que o usa. */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="col-span-3">
-              <label
-                htmlFor={`model-${id}`}
-                className="mb-1 block text-[11px] font-medium text-ink-muted"
+          {/* Modelo, formato, qualidade, quantidade e Ajustes — uma barra de
+              botões, cada um com o valor em uso (T1h, 17/12/2026). */}
+          <ImageConfig
+            providers={providers}
+            model={model}
+            presetId={presetId}
+            imageSize={imageSize}
+            quantity={quantity}
+            minQuantity={MIN_QUANTITY}
+            maxQuantity={MAX_QUANTITY}
+            onModel={(value) => updateNodeData(id, { modelId: value })}
+            onPreset={(value) => updateNodeData(id, { presetId: value })}
+            onImageSize={(value) => updateNodeData(id, { imageSize: value })}
+            onQuantity={(value) => updateNodeData(id, { quantity: value })}
+            trailing={
+              <button
+                type="button"
+                onClick={openAdjustments}
+                aria-haspopup="dialog"
+                data-adjustments-toggle
+                className="nodrag flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface
+                           px-2 text-xs text-ink-muted transition-colors hover:border-accent hover:text-ink"
               >
-                {copy.node.modelLabel}
-              </label>
-              <ModelSelect
-                id={`model-${id}`}
-                providers={providers}
-                value={modelId}
-                // Priced at the chosen resolution, so this field and the line
-                // under the button can never show two different numbers.
-                imageSize={imageSize}
-                onChange={(value) => updateNodeData(id, { modelId: value })}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor={`format-${id}`}
-                className="mb-1 block text-[11px] font-medium text-ink-muted"
-              >
-                {copy.node.formatLabel}
-              </label>
-              <select
-                id={`format-${id}`}
-                value={presetId}
-                onChange={(event) => updateNodeData(id, { presetId: event.target.value })}
-                className={SELECT_CLASS}
-              >
-                {FORMAT_PRESETS.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.pt} · {entry.ratio}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor={`quality-${id}`}
-                className="mb-1 block text-[11px] font-medium text-ink-muted"
-              >
-                {copy.node.qualityLabel}
-              </label>
-              <select
-                id={`quality-${id}`}
-                value={imageSize}
-                onChange={(event) => updateNodeData(id, { imageSize: event.target.value })}
-                className={SELECT_CLASS}
-              >
-                {/* Every resolution the product knows, always — the ones this
-                    model does not sell stay on the list, greyed, saying why.
-                    An option that is merely absent teaches nobody anything.
-                    The price is in the label because resolution is the one
-                    setting here whose whole point is what it costs. */}
-                {IMAGE_SIZES.map((size) => {
-                  const price = model?.sizes.find((entry) => entry.size === size) ?? null;
-
-                  return (
-                    <option key={size} value={size} disabled={price === null}>
-                      {size} ·{" "}
-                      {price ? `${price.sparks} ⚡` : copy.node.qualityUnavailable}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-
-            <div>
-              <span className="mb-1 block text-[11px] font-medium text-ink-muted">
-                {copy.node.quantityLabel}
-              </span>
-
-              {/* A stepper and not a select: the range is four, and four options
-                  behind a menu is three more clicks than "+". */}
-              <div
-                className="nodrag flex h-[30px] items-center justify-between rounded-lg border
-                           border-line bg-surface px-1"
-              >
-                <StepperButton
-                  label={copy.node.quantityFewer}
-                  glyph="−"
-                  disabled={quantity <= MIN_QUANTITY}
-                  onClick={() => updateNodeData(id, { quantity: quantity - 1 })}
-                />
-
-                <span
-                  aria-live="polite"
-                  className="text-xs font-medium tabular-nums text-ink"
-                >
-                  {quantity}
-                </span>
-
-                <StepperButton
-                  label={copy.node.quantityMore}
-                  glyph="+"
-                  disabled={quantity >= MAX_QUANTITY}
-                  onClick={() => updateNodeData(id, { quantity: quantity + 1 })}
-                />
-              </div>
-            </div>
-          </div>
-
+                <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
+                  <path
+                    d="M1.5 3.5h5M9.5 3.5h1M1.5 8.5h1M5.5 8.5h5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="8" cy="3.5" r="1.4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  <circle cx="4" cy="8.5" r="1.4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                </svg>
+                {t.generation.block.adjustments}
+                {adjustmentsInUse > 0 ? (
+                  <span className="rounded-full bg-accent/20 px-1.5 text-[11px] tabular-nums text-ink">
+                    {adjustmentsInUse}
+                  </span>
+                ) : null}
+              </button>
+            }
+          />
         </div>
 
         {/* ── 7 · O que entra no pedido ── */}
@@ -1222,55 +1153,33 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                   : undefined
           }
           onClick={handleEnqueue}
-          className="nodrag mt-3 h-9 w-full rounded-lg bg-accent text-xs font-medium text-canvas
+          className="nodrag mt-3 h-10 w-full rounded-lg bg-accent text-sm font-medium text-canvas
                      transition-colors hover:bg-accent-hover disabled:cursor-not-allowed
                      disabled:bg-surface-hover disabled:text-ink-faint"
         >
           {totalSparks === null ? copy.node.generate : `${copy.node.generate} · ${totalSparks} ⚡`}
         </button>
 
-        {/* Under the button, in the future tense, with the balance beside it.
-            Both halves are needed to answer the only question anyone asks here:
-            can I afford this one? */}
-        {model ? (
-          sizePrice ? (
-            /* The truth, multiplied. "Custará 3 × 75 = 225 ⚡" shows the sum
-               and the working, because the number that surprises somebody is
-               the total and the number that explains it is the unit. */
-            <p className="mt-1.5 text-center text-[11px] text-ink-faint">
-              {copy.node.costWillPrefix}{" "}
-              {quantity > 1 ? `${quantity} × ${sizePrice.sparks} = ` : null}
-              <strong className="font-medium text-ink-muted">
-                {quantity * sizePrice.sparks} ⚡
-              </strong>
-              {balance === null ? null : (
-                <>
-                  {" · "}
-                  {copy.node.balanceLabel}: {balance.toLocaleString("pt-BR")} ⚡
-                </>
-              )}
-            </p>
-          ) : (
-            /* No price, so no price is shown. Falling back to the model's base
-               figure would quote one number and charge another. */
-            <p className="mt-1.5 text-center text-[11px] leading-relaxed text-warning">
-              {copy.errors.unsupportedSize}
-            </p>
-          )
+        {/* O preço está no botão, multiplicado pela quantidade; o saldo, na barra
+            de cima (T1h). Aqui só fala quem não tem preço: cair no preço-base do
+            modelo cotaria um número e cobraria outro. */}
+        {model && !sizePrice ? (
+          <p className="mt-1.5 text-center text-xs leading-relaxed text-warning">
+            {copy.errors.unsupportedSize}
+          </p>
         ) : null}
 
         <TimeEstimate timeKey={modelId ? imageTimeKey(modelId, imageSize) : null} />
 
 
-        {/* ── 9 · Ajustes, dentro do bloco ── */}
-        <AdjustmentsToggle
-          open={adjustmentsOpen}
-          inUse={adjustmentsInUse}
-          onToggle={() => (adjustmentsOpen ? setAdjustmentsOpen(false) : openAdjustments())}
-        />
-
-        {adjustmentsOpen ? (
-          <div className="mt-2 space-y-3 rounded-lg border border-line bg-surface/40 p-2.5" data-adjustments>
+        {/* ── 9 · Ajustes: o botão está na barra do motor; aqui, a janela ── */}
+        {adjustmentsOpen && !libraryOpen ? (
+          <BlockDialog
+            title={t.generation.block.adjustments}
+            note={t.generation.block.imageBar.adjustmentsNote}
+            onClose={() => setAdjustmentsOpen(false)}
+          >
+          <div className="space-y-3" data-adjustments>
             {/* ── Estilo e personagem ───────────────────────────────────────
 
                 Antes da configuração, porque são as duas coisas que qualquer pessoa
@@ -1485,6 +1394,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             </div>
 
           </div>
+          </BlockDialog>
         ) : null}
       </div>
 
@@ -1630,35 +1540,6 @@ function PromptShell({
   // `htmlFor` segue no contrato porque o rótulo continua apontando para o campo.
   void htmlFor;
   return <div className="mt-3">{children}</div>;
-}
-
-/** One end of the stepper. */
-function StepperButton({
-  label,
-  glyph,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  glyph: string;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      title={label}
-      aria-label={label}
-      onClick={onClick}
-      className="flex size-5 items-center justify-center rounded text-xs leading-none
-                 text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink
-                 disabled:cursor-not-allowed disabled:opacity-30
-                 disabled:hover:bg-transparent disabled:hover:text-ink-muted"
-    >
-      {glyph}
-    </button>
-  );
 }
 
 /** The sentence for each way a generation can fail, in the user's own terms. */

@@ -482,9 +482,9 @@ const INPUT_SOURCES = new Set([
 /** Matches `w-56` on the input cards — used only to place one beside a block. */
 const INPUT_NODE_WIDTH = 224;
 
-/** The cards that are wider than `w-56`: the product (`w-64`) and the prompt (`w-72`). */
+/** The cards that are wider than `w-56`: the product (`w-80`) and the prompt (`w-72`). */
 const INPUT_CARD_WIDTHS: Readonly<Record<string, number>> = {
-  "input-product": 256,
+  "input-product": 320,
   "input-prompt": 288,
 };
 

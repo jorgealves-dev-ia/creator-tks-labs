@@ -8979,3 +8979,23 @@ proporção trocada, que é do dono.
 **Uma coisa que a prova pegou em mim:** a régua do primeiro ensaio do recorte estava errada (eu esperava vermelho médio
 acima de 100; o assunto inteiro dentro do quadro dá 73). A rodada vermelha ficou guardada, e a régua certa está escrita
 ao lado da conta.
+
+## 17/12/2026 — O canvas abre mostrando o fluxo, com teto e piso de zoom (T1h)
+
+**O que o dono viu em produção:** recarregou a página e a tela voltou colada num bloco. A causa era minha, em parte: o
+canvas reabria no último zoom salvo, e o último zoom salvo era o da minha prova de tela, em 165%. Mas o defeito era
+anterior — um fluxo novo nascia em 100%, onde um bloco de 700 px não cabe, e o enquadrar ia até 200%.
+
+**A regra.** Abrir e recarregar mostram **o fluxo inteiro**, nunca mais perto que **60%**. Fluxo vazio abre em 60%.
+
+**E os fluxos grandes** — a pergunta dele: *«vamos supor que eu tenho 50 blocos»*. Enquadrar tudo viraria miniatura.
+Então há um piso: se o todo só coubesse abaixo de **35%**, o canvas abre **onde a pessoa estava**, com o zoom trazido
+para a faixa que se lê. O todo continua a um clique, no enquadrar e no minimapa.
+
+**Por que o zoom salvo deixou de mandar.** Ele guardava o último gesto, não uma intenção: quem aproximou para ler um
+preço não pediu para reabrir ali. A posição salva só volta a valer quando é a única resposta útil — no fluxo grande.
+
+**As portas com o nome no ponteiro** desfazem parte da T1e, que deixava o nome sempre à vista. Com sete nomes na borda,
+o bloco ficava cercado de texto pequeno; a cor já diz o tipo, e o nome aparece quando se vai usar.
+
+**O Gerar Imagem** recebeu o desenho do vídeo pelo mesmo motivo da T1g, e a invariante 12 já registra a mudança.

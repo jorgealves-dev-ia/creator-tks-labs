@@ -2351,6 +2351,14 @@ export const t = {
       tagHint: "Mudar em Ajustes",
       adjustments: "Ajustes",
       close: "Fechar",
+      /** T1h (17/12/2026): a barra do motor do Gerar Imagem. */
+      imageBar: {
+        modelTitle: "Modelo de imagem",
+        modelNote: (size: string) =>
+          `O preço à direita é o de uma imagem em ${size}, a qualidade escolhida neste bloco.`,
+        quantity: (n: number) => `${n}×`,
+        adjustmentsNote: "Estilo, personagem e os ajustes da cena. Fechou, está valendo.",
+      },
     },
     /** T1b — o que a moldura diz enquanto gera. Só etapas que acontecem de verdade. */
     progress: {

@@ -261,18 +261,24 @@ export function ReferenceStrip({
           {/* The switch is always here, whether or not anything is attached.
               A control that appears when the first image arrives is a control
               nobody knows exists until they have already tripped over it. */}
-          <span className="relative flex min-w-0 items-center gap-1.5 overflow-hidden rounded">
+          {/* O mesmo desenho da chave «Som» do Gerar Vídeo (T1h, 17/12/2026): um
+              botão com o nome e a chave dentro. */}
+          <span
+            className="relative flex h-8 min-w-0 items-center gap-1.5 overflow-hidden rounded-lg border
+                       border-line bg-surface px-2"
+            data-inputs-switch
+          >
+            <span className="truncate text-xs text-ink-muted">
+              {copy.title}
+              {!enabled && references.length > 0 ? (
+                <span className="text-warning"> · {copy.muted}</span>
+              ) : null}
+            </span>
+
             <InputsSwitch
               on={enabled}
               onToggle={() => onEnabledChange(!enabled)}
             />
-
-            <span className="truncate text-[11px] font-medium text-ink-muted">
-              {copy.title}
-              {!enabled && references.length > 0 ? (
-                <span className="font-normal text-warning"> · {copy.muted}</span>
-              ) : null}
-            </span>
 
             {shimmering ? (
               <span
@@ -531,13 +537,13 @@ function InputsSwitch({
       title={copy.switchHint}
       aria-label={copy.switchLabel}
       onClick={onToggle}
-      className={`nodrag flex h-3.5 w-6 shrink-0 items-center rounded-full p-0.5
+      className={`nodrag flex h-4 w-7 shrink-0 items-center rounded-full p-0.5
                   transition-colors disabled:cursor-not-allowed disabled:opacity-50
-                  ${on ? "bg-accent" : "bg-surface-hover"}`}
+                  ${on ? "bg-accent" : "bg-line-strong"}`}
     >
       <span
-        className={`size-2.5 rounded-full bg-canvas transition-transform
-                    ${on ? "translate-x-2.5" : "translate-x-0"}`}
+        className={`size-3 rounded-full bg-canvas transition-transform
+                    ${on ? "translate-x-3" : "translate-x-0"}`}
       />
     </button>
   );

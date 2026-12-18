@@ -12,6 +12,13 @@ site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a q
 proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
 arquivo.
 
+**T1h, no mesmo dia, pronta a 0 ⚡:** o canvas abre e recarrega mostrando o fluxo inteiro, com teto de 60% (e piso de
+35%: fluxo grande abre onde a pessoa estava); o enquadrar tem o mesmo teto; as portas cresceram e mostram o nome só no
+ponteiro; o card de Produto foi a 320 px; o Gerar Imagem ganhou a barra de botões do vídeo, o Ajustes em janela e o preço
+só no botão; a chave «Input» tem o desenho da chave «Som». Regra do zoom 12 de 12; na tela, o fluxo salvo em 145%
+reabriu em 36% com os 6 blocos (`scratchpad/evidencias/t1h-zoom/`). Não vistos na tela: o bloco nascendo em fluxo vazio
+e a chave redesenhada. Detalhe no `plano-tiktok-shop.md`, T1h.
+
 **T1g: o Gerar Vídeo refinado, provado a 0 ⚡.** Pedido do dono depois de usar o bloco. O tempo e o custo do último vídeo foram para o cabeçalho (o custo, no raio); o «Baixar» ficou em dois
 lugares; «Continuar» virou a saída da borda direita; o texto entra só por card; o motor é uma barra de botões com menus
 (modelo numa janela com os 12; proporção, qualidade e duração com o preço de cada opção; som e Ajustes na mesma linha);

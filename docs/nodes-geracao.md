@@ -262,6 +262,17 @@ estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Co
 - **O preço está no botão, e só nele.** O saldo é o da barra de cima.
 - **Ajustes é uma janela**, aberta pelo botão na linha do som; o número ao lado diz quantos estão em uso.
 
+## 3.5 O canvas se apresenta; portas e Gerar Imagem *(17/12/2026, T1h)*
+
+- **Abrir e recarregar enquadram o fluxo inteiro, com teto de 60%.** Vazio, abre em 60%. Se o fluxo só coubesse abaixo
+  de 35%, abre onde a pessoa estava, entre 35% e 60%. O botão de enquadrar tem o mesmo teto. A regra é pura
+  (`lib/canvas/comfort-view.ts`); quem mede é o `<OpeningView>`, dentro do canvas, depois de os blocos serem medidos.
+  A troca é programática e **não suja o fluxo**.
+- **O nome da porta aparece no ponteiro** (e quando um fio é arrastado até ela), com a explicação e o «+». A porta mede
+  16 px.
+- **O Gerar Imagem usa a barra do Gerar Vídeo** (§3.4): modelo, formato, qualidade, quantidade e Ajustes, com janela e
+  menus; o preço fica no botão; a chave das referências tem o desenho da chave do som e **continua nascendo desligada**.
+
 ## 4. O seletor de referências (a Galeria)
 
 Modal com duas fontes:

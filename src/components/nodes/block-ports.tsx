@@ -109,7 +109,9 @@ function Port({
   const color = muted ? "var(--color-line-strong)" : TONE_STROKE[spec.tone];
   // The name shows while the port is empty, and for every port while a card is
   // being dragged — that is when somebody is asking where it goes.
-  const showName = !filled || state !== "quieta";
+  // O nome aparece ao pousar o ponteiro na porta, e enquanto um fio é arrastado
+  // até ela (T1h, 17/12/2026): em repouso, a borda do bloco mostra só as cores.
+  const forced = state === "acesa";
 
   function spawn() {
     if (!spec.spawn) return;
@@ -124,57 +126,54 @@ function Port({
   }
 
   return (
-    <>
+    // Uma caixa sem tamanho, no ponto da borda: é ela que sabe se o ponteiro está
+    // na porta ou no nome, e o nome só existe para o ponteiro enquanto isso.
+    <div className="group/port absolute left-0 size-0" style={{ top }}>
       <Handle
         type="target"
         id={spec.handleId}
         position={Position.Left}
-        title={`${name} · ${copy.hints[spec.id]}`}
         data-port={spec.id}
         data-port-state={state === "quieta" ? (filled ? "ligada" : "vazia") : state}
-        style={{ top, backgroundColor: color }}
-        className={`!size-3 !border-2 !border-canvas transition-[opacity,transform] ${
+        style={{ top: 0, backgroundColor: color }}
+        className={`!z-10 !size-4 !border-2 !border-canvas transition-[opacity,transform] hover:scale-125 ${
           state === "acesa" ? "scale-150" : state === "apagada" ? "opacity-30" : ""
         }`}
       />
 
-      {showName ? (
-        <div
-          className={`pointer-events-none absolute right-full z-10 mr-2 flex -translate-y-1/2 items-center gap-1
-                      whitespace-nowrap rounded bg-canvas/90 px-1 py-px transition-opacity ${state === "apagada" ? "opacity-30" : ""}`}
-          style={{ top }}
-          data-port-label={spec.id}
-        >
+      <div
+        className={`absolute right-0 top-0 flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap pr-4
+                    transition-opacity ${
+                      forced
+                        ? "pointer-events-none opacity-100"
+                        : "pointer-events-none opacity-0 group-hover/port:pointer-events-auto group-hover/port:opacity-100"
+                    }`}
+        data-port-label={spec.id}
+      >
+        <span className="flex items-center gap-1.5 rounded-md border border-line bg-canvas px-2 py-1 shadow-lg shadow-black/40">
           {spec.spawn && !filled && state === "quieta" ? (
             <button
               type="button"
               onClick={spawn}
               title={copy.add(name)}
               aria-label={copy.add(name)}
-              className="nodrag pointer-events-auto flex size-4 items-center justify-center rounded-full
-                         border border-dashed border-line text-[11px] leading-none text-ink-faint
-                         transition-colors hover:border-line-strong hover:text-ink"
+              className="nodrag flex size-5 items-center justify-center rounded-full border border-dashed
+                         border-line-strong text-sm leading-none text-ink-muted transition-colors
+                         hover:border-accent hover:text-ink"
             >
               +
             </button>
           ) : null}
-          <span
-            className={`text-[10px] font-medium ${state === "acesa" ? "text-ink" : "text-ink-faint"}`}
-            style={state === "acesa" ? { color } : undefined}
-          >
+          <span className="text-sm font-medium" style={{ color }}>
             {name}
           </span>
-        </div>
-      ) : null}
-    </>
+          <span className="text-xs text-ink-faint">{copy.hints[spec.id]}</span>
+        </span>
+      </div>
+    </div>
   );
 }
 
-/**
- * The refusal of a card dropped on the wrong port, in the block's yellow line:
- * where that card goes, or that this block does not take it. It leaves with the
- * next thing anybody does on the canvas, like every other refusal there.
- */
 export function PortRefusalLine({ nodeId }: { nodeId: string }) {
   const refusal = useCanvasStore((state) =>
     state.notice?.nodeId === nodeId && state.notice.reason === "wrong_port" ? state.notice : null,

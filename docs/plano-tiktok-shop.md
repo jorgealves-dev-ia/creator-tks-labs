@@ -491,6 +491,30 @@ desfeita; o fluxo terminou com o mesmo `md5`; 0 lançamentos e 0 gerações. O b
 etapa encosta no pedido pago. **Pior caso: o preço que o botão mostra, uma submissão** — o recorte não muda o preço nem
 o número de submissões. *«Multi-shot», visto na referência, fica para depois (decisão do dono).*
 
+#### T1h · O canvas se apresenta, e o Gerar Imagem no desenho do vídeo *(17/12/2026 — pronto, 0 ⚡)*
+
+Pedido do dono ao ver a T1g em produção: ao recarregar, a tela voltava colada num bloco; um fluxo novo nascia em 100% e
+o bloco de vídeo não cabia; o botão de enquadrar aproximava demais; o card de Produto e as portas estavam pequenos.
+
+- **O zoom de abertura tem teto e piso** (`lib/canvas/comfort-view.ts`, `components/canvas/opening-view.tsx`). Ao
+  abrir ou recarregar, o canvas mostra **o fluxo inteiro**, sem passar de **60%**. Fluxo vazio abre em 60%, para o
+  primeiro bloco nascer inteiro na tela. O botão de enquadrar tem o mesmo teto.
+- **Fluxo grande demais** (o que só caberia abaixo de **35%**, onde o texto não se lê): abre **onde a pessoa estava**,
+  com o zoom trazido para entre 35% e 60%. O minimapa e o enquadrar continuam mostrando o todo.
+- **As portas** cresceram (16 px) e **o nome aparece ao pousar o ponteiro** — com a explicação e o «+» que cria o card —
+  e enquanto um fio é arrastado até ela. Em repouso, a borda mostra só as cores. A saída «Continuar» segue a mesma regra.
+- **O card de Produto** passou de 256 para **320 px**, com a letra dois pontos maior.
+- **O Gerar Imagem ganhou a barra do vídeo:** modelo (janela por fornecedor, com o preço de cada qualidade), formato e
+  qualidade (menus), quantidade (− N× +) e Ajustes na mesma barra, abrindo numa **janela**. Sob o botão não há mais
+  «Custará» nem saldo: o preço, já multiplicado pela quantidade, está no botão. A chave «Input Referências» tem o desenho
+  da chave «Som».
+
+**Prova, 0 ⚡** (`scratchpad/evidencias/t1h-zoom/`): a regra do zoom, 12 de 12 fora do navegador. Na tela: o fluxo
+salvo em 145% reabriu em 36% com os 6 blocos na tela; o enquadrar parou em 36%; nome de porta só no ponteiro (0 visíveis
+em repouso); a janela de modelos de imagem, os menus de formato e qualidade e a janela de Ajustes; 0 lançamentos, 0
+gerações. **Não visto na tela:** o bloco nascendo num fluxo vazio (o fluxo de teste do dono não existia mais) e a chave
+«Input» redesenhada, feita depois da prova.
+
 ### T2 · Muse de imagem
 
 Uma linha no catálogo, desligada, o adaptador de imagem da fal, e só então ligar. Na mesma leva, se o dono quiser, dois de

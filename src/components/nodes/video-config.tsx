@@ -304,7 +304,7 @@ export function VideoConfig({
 const MAX_DURATION_ITEMS = 8;
 
 /** Um botão da barra: o valor em uso e a seta de quem abre. */
-function Pill({
+export function Pill({
   ref,
   label,
   icon,
@@ -345,7 +345,7 @@ function Pill({
 }
 
 /** O retângulo da proporção, no formato dela. Sem proporção, o contorno de uma foto. */
-function AspectIcon({ ratio }: { ratio: string | null }) {
+export function AspectIcon({ ratio }: { ratio: string | null }) {
   const [w, h] = ratio ? ratio.split(":").map(Number) : [0, 0];
   const wide = w > 0 && h > 0 ? w / h : 1;
   const width = wide >= 1 ? 12 : Math.max(5, Math.round(12 * wide));

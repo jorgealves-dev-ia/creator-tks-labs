@@ -302,7 +302,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
 
   return (
     <div
-      className={`group/node w-64 rounded-xl border bg-surface-raised shadow-lg shadow-black/30
+      className={`group/node w-80 rounded-xl border bg-surface-raised shadow-lg shadow-black/30
                   transition-colors ${selected ? "border-accent" : "border-line"}`}
     >
       <NodeHeader
@@ -338,7 +338,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
               aria-label={editing ? copy.hint.close : copy.hint.open}
               data-description-hint={audienceCount > 0 ? "aviso" : descricao.trim() === "" ? "vazia" : "escrita"}
               className={`nodrag relative flex size-6 shrink-0 items-center justify-center rounded-full
-                          border text-[11px] font-semibold transition-colors ${
+                          border text-[13px] font-semibold transition-colors ${
                             editing
                               ? "border-accent bg-accent-soft text-ink"
                               : descricao.trim() === ""
@@ -367,18 +367,18 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                            rounded-lg border border-line bg-surface p-2 shadow-lg shadow-black/40
                            group-hover/hint:block"
               >
-                <p className="mb-1 text-[10px] font-medium text-ink-muted">{copy.descriptionLabel}</p>
+                <p className="mb-1 text-xs font-medium text-ink-muted">{copy.descriptionLabel}</p>
                 {descricao.trim() === "" ? (
-                  <p className="text-[11px] leading-relaxed text-ink-faint">{copy.hint.empty}</p>
+                  <p className="text-[13px] leading-relaxed text-ink-faint">{copy.hint.empty}</p>
                 ) : (
-                  <p className="line-clamp-[8] whitespace-pre-line text-[11px] leading-relaxed text-ink">
+                  <p className="line-clamp-[8] whitespace-pre-line text-[13px] leading-relaxed text-ink">
                     {descricao}
                   </p>
                 )}
                 {audienceCount > 0 ? (
-                  <p className="mt-1.5 text-[10px] leading-relaxed text-warning">{copy.audience.title}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-warning">{copy.audience.title}</p>
                 ) : null}
-                <p className="mt-1.5 text-[10px] text-ink-faint">
+                <p className="mt-1.5 text-xs text-ink-faint">
                   {descricao.trim() === "" ? copy.hint.emptyHint : copy.hint.editHint}
                 </p>
               </div>
@@ -391,7 +391,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
             <div className="mb-1 flex items-baseline justify-between">
               <label
                 htmlFor={`product-description-${id}`}
-                className="text-[11px] font-medium text-ink-muted"
+                className="text-[13px] font-medium text-ink-muted"
               >
                 {copy.descriptionLabel}
               </label>
@@ -414,14 +414,14 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                 only stretch where knowing it changes what you write. */}
             <p
               aria-hidden
-              className={`mt-1 text-right text-[10px] tabular-nums ${
+              className={`mt-1 text-right text-xs tabular-nums ${
                 descricao.length > PRODUCT_DESCRIPTION_MAX * 0.9 ? "text-warning" : "text-ink-faint"
               }`}
             >
               {copy.descriptionCount(descricao.length, PRODUCT_DESCRIPTION_MAX)}
             </p>
             {pasteCut !== null ? (
-              <p className="mt-1 text-[10px] leading-relaxed text-warning">
+              <p className="mt-1 text-xs leading-relaxed text-warning">
                 {copy.descriptionCut(pasteCut)}
               </p>
             ) : null}
@@ -431,10 +431,10 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                 data-audience-warning
                 className="mt-2 rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5"
               >
-                <p className="text-[11px] font-medium leading-tight text-warning">
+                <p className="text-[13px] font-medium leading-tight text-warning">
                   {copy.audience.title}
                 </p>
-                <p className="mt-0.5 text-[10px] leading-relaxed text-ink-muted">
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                   {copy.audience.hint}
                 </p>
                 <AudienceTerms
@@ -458,10 +458,10 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
 
         {/* ── The photos: Frente, Costas, Lado at sight ─────────────────────── */}
         <div className="mb-1 mt-3 flex items-baseline justify-between">
-          <span className="text-[11px] font-medium text-ink-muted" title={copy.photosHint}>
+          <span className="text-[13px] font-medium text-ink-muted" title={copy.photosHint}>
             {copy.photosLabel}
           </span>
-          <span className="text-[10px] text-ink-faint">
+          <span className="text-xs text-ink-faint">
             {assetIds.length} {copy.photosOf} {MAX_PHOTOS}
           </span>
         </div>
@@ -506,7 +506,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                     </>
                   ) : null}
                 </div>
-                <span className="mt-0.5 block text-[10px] text-ink-faint">{label}</span>
+                <span className="mt-0.5 block text-xs text-ink-faint">{label}</span>
               </div>
             );
           })}
@@ -515,7 +515,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
         {/* The other photos, and the «+» — one quiet row. */}
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-product-others>
           {others.length > 0 ? (
-            <span className="text-[10px] text-ink-faint">{copy.otherPhotos}</span>
+            <span className="text-xs text-ink-faint">{copy.otherPhotos}</span>
           ) : null}
           {others.map((assetId) => (
             <div key={assetId} className="group/photo group/pic relative">
@@ -556,7 +556,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
 
         {marking !== null && others.includes(marking) && !waiting ? (
           <div className="mt-1.5 flex flex-wrap items-center gap-1" data-product-marking>
-            <span className="text-[10px] text-ink-faint">{copy.markAs}</span>
+            <span className="text-xs text-ink-faint">{copy.markAs}</span>
             {PRODUCT_SIDES.map((side) => (
               <button
                 key={side}
@@ -565,7 +565,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                   updateNodeData(id, placePhoto(currentPhotos(), side, marking));
                   setMarking(null);
                 }}
-                className="nodrag rounded-full border border-line px-2 py-0.5 text-[10px]
+                className="nodrag rounded-full border border-line px-2 py-0.5 text-xs
                            text-ink-muted transition-colors hover:border-accent hover:text-ink"
               >
                 {copy.sides[side]}
@@ -578,7 +578,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
             otherwise the cost of the wire, in the unit the generating block
             counts in, said before the wire is drawn. */}
         <p
-          className={`mt-1 text-[10px] leading-relaxed ${
+          className={`mt-1 text-xs leading-relaxed ${
             atCeiling || blockIsFull ? "text-warning" : "text-ink-faint"
           }`}
         >
@@ -609,14 +609,14 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
               disabled={!gate.pode}
               data-reading-gate={gate.pode ? "pode" : gate.motivo}
               onClick={() => void readProductCard({ nodeId: id, model })}
-              className="nodrag rounded-md px-1.5 py-0.5 text-[11px] font-medium text-accent
+              className="nodrag rounded-md px-1.5 py-0.5 text-[13px] font-medium text-accent
                          transition-colors hover:bg-accent-soft disabled:cursor-not-allowed
                          disabled:bg-transparent disabled:text-ink-faint"
             >
               {isReading ? copy.reading.buttonReading : copy.reading.button(gate.preco)}
             </button>
           </span>
-          <span aria-hidden className="text-[11px] text-ink-faint">
+          <span aria-hidden className="text-[13px] text-ink-faint">
             ·
           </span>
           <span className="nodrag min-w-0">
@@ -710,7 +710,7 @@ function GateLine({
 
   if (gate.pode) {
     return balance === null ? null : (
-      <p className="mt-0.5 px-1.5 text-[10px] text-ink-faint" data-reading-balance>
+      <p className="mt-0.5 px-1.5 text-xs text-ink-faint" data-reading-balance>
         {copy.readingBalance(balance)}
       </p>
     );
@@ -719,7 +719,7 @@ function GateLine({
   if (gate.motivo === "sem_modelo") {
     if (catalogStatus === "failed") {
       return (
-        <p className="mt-1 px-1.5 text-[10px] leading-relaxed text-warning">
+        <p className="mt-1 px-1.5 text-xs leading-relaxed text-warning">
           {reading.catalogFailed}{" "}
           <button
             type="button"
@@ -733,7 +733,7 @@ function GateLine({
     }
 
     return (
-      <p className="mt-1 px-1.5 text-[10px] leading-relaxed text-ink-faint">
+      <p className="mt-1 px-1.5 text-xs leading-relaxed text-ink-faint">
         {catalogStatus === "loading" ? reading.catalogLoading : reading.catalogNone}
       </p>
     );
@@ -741,7 +741,7 @@ function GateLine({
 
   if (gate.motivo === "sem_saldo") {
     return (
-      <p className="mt-1 px-1.5 text-[10px] leading-relaxed text-warning">
+      <p className="mt-1 px-1.5 text-xs leading-relaxed text-warning">
         {reading.offNoBalance(gate.faltam ?? 0)}
         {balance !== null ? ` ${copy.readingBalance(balance)}` : null}
       </p>
@@ -749,7 +749,7 @@ function GateLine({
   }
 
   if (gate.motivo === "lendo" && lost) {
-    return <p className="mt-1 px-1.5 text-[10px] leading-relaxed text-ink-faint">{reading.offLost}</p>;
+    return <p className="mt-1 px-1.5 text-xs leading-relaxed text-ink-faint">{reading.offLost}</p>;
   }
 
   return null;
@@ -783,14 +783,14 @@ function Outcome({
         data-reading-outcome="done"
         className="mt-2 rounded-lg border border-line bg-surface px-2 py-1.5 text-center"
       >
-        <p className="text-[11px] leading-relaxed text-ink-muted">
+        <p className="text-[13px] leading-relaxed text-ink-muted">
           {reading.done(state.charged, balance)}
         </p>
-        <p className="text-[10px] leading-relaxed text-ink-faint">
+        <p className="text-xs leading-relaxed text-ink-faint">
           {reading.tally(state.plan.preenchidos, state.plan.preservados)}
         </p>
         {state.plan.preenchidos === 0 ? (
-          <p className="mt-0.5 text-[10px] leading-relaxed text-warning">
+          <p className="mt-0.5 text-xs leading-relaxed text-warning">
             {reading.nothingWritten}
           </p>
         ) : null}
@@ -804,14 +804,14 @@ function Outcome({
         data-reading-outcome="lost"
         className="mt-2 rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5"
       >
-        <p className="text-[11px] leading-relaxed text-ink-muted">
+        <p className="text-[13px] leading-relaxed text-ink-muted">
           {state.checked === 0 ? reading.lostFirst : reading.lostAgain}
         </p>
         <button
           type="button"
           disabled={state.checking}
           onClick={() => void checkLostReading(nodeId)}
-          className="nodrag mt-1.5 h-7 w-full rounded-md border border-line bg-surface text-[11px]
+          className="nodrag mt-1.5 h-7 w-full rounded-md border border-line bg-surface text-[13px]
                      font-medium text-ink transition-colors hover:border-line-strong
                      disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -825,7 +825,7 @@ function Outcome({
     return (
       <p
         data-reading-outcome="never_made"
-        className="mt-2 text-center text-[10px] leading-relaxed text-ink-muted"
+        className="mt-2 text-center text-xs leading-relaxed text-ink-muted"
       >
         {reading.neverMade}
       </p>
@@ -842,7 +842,7 @@ function Outcome({
   return (
     <p
       data-reading-outcome={state.reason}
-      className="mt-2 text-center text-[10px] leading-relaxed text-warning"
+      className="mt-2 text-center text-xs leading-relaxed text-warning"
     >
       {sentence} {reading.notCharged}
     </p>
@@ -873,7 +873,7 @@ function AudienceTerms({
 
   return (
     <div className="mt-1.5">
-      <p className="text-[10px] text-ink-faint">{label}</p>
+      <p className="text-xs text-ink-faint">{label}</p>
       <div className="mt-0.5 flex flex-wrap gap-1">
         {terms.map((match) => (
           <button
@@ -885,12 +885,12 @@ function AudienceTerms({
             title={copy.audience.removeHint(match.text)}
             aria-label={copy.audience.removeHint(match.text)}
             className="nodrag inline-flex max-w-full items-center gap-1 rounded-full border
-                       border-warning/50 bg-surface px-1.5 py-0.5 text-[10px] text-ink
+                       border-warning/50 bg-surface px-1.5 py-0.5 text-xs text-ink
                        transition-colors hover:border-negative hover:text-negative
                        disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span className="truncate">{match.text}</span>
-            <span aria-hidden className="text-[9px] leading-none">
+            <span aria-hidden className="text-[11px] leading-none">
               ✕
             </span>
           </button>
@@ -917,7 +917,7 @@ function RemovePhotoButton({ locked, onRemove }: { locked: boolean; onRemove: ()
       title={locked ? copy.photosLocked : copy.removePhotoHint}
       aria-label={copy.removePhoto}
       className="nodrag absolute -right-1 -top-1 flex size-4 items-center justify-center
-                 rounded-full border border-line bg-surface text-[9px] leading-none
+                 rounded-full border border-line bg-surface text-[11px] leading-none
                  text-ink-muted opacity-0 transition-opacity
                  hover:border-negative hover:text-negative
                  focus:opacity-100 group-hover/photo:opacity-100
@@ -957,6 +957,6 @@ function ProductPicture({ assetId }: { assetId: string }) {
 }
 
 const FIELD_CLASS =
-  "nodrag w-full rounded-md border border-line bg-surface px-2 py-1 text-[11px] text-ink " +
+  "nodrag w-full rounded-md border border-line bg-surface px-2 py-1 text-[13px] text-ink " +
   "placeholder:text-ink-faint transition-colors hover:border-line-strong " +
   "focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";

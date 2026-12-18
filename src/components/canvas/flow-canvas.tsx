@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AddHereMenu, ShortcutBar } from "@/components/canvas/canvas-shortcuts";
 import { HelperLinesOverlay } from "@/components/canvas/helper-lines-overlay";
+import { OpeningView } from "@/components/canvas/opening-view";
 import { UploadPreviews } from "@/components/canvas/upload-preview";
 import { useImageGestures, type GestureStatus } from "@/components/canvas/use-image-gestures";
 import { CharacterNode } from "@/components/nodes/character-node";
@@ -36,6 +37,7 @@ import { useImageCatalog } from "@/components/nodes/use-image-catalog";
 import { defaultModelId, findModel } from "@/components/ui/model-select";
 import { useBusyNodes, withBusyEdges } from "@/lib/canvas/busy-nodes";
 import { NODE_TYPE_MIME } from "@/lib/canvas/drag";
+import { COMFORT_ZOOM, VIEW_PADDING } from "@/lib/canvas/comfort-view";
 import type { CanvasGraph } from "@/lib/canvas/graph";
 import { applyHelperLines, NO_LINES, type HelperLines } from "@/lib/canvas/helper-lines";
 import { createCanvasHistory, historyKeyOf, isTypingTarget } from "@/lib/canvas/history";
@@ -322,8 +324,9 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
           // such as fitView on load. Only a real pan or zoom is an edit.
           if (event) markDirty();
         }}
-        defaultViewport={graph.viewport}
-        fitView={!graph.viewport}
+        // Abre onde foi salvo, e o <OpeningView> apresenta o fluxo assim que os
+        // blocos são medidos (T1h): inteiro quando cabe, nunca perto demais.
+        defaultViewport={graph.viewport ?? { x: 0, y: 0, zoom: COMFORT_ZOOM }}
         minZoom={0.2}
         maxZoom={2}
         proOptions={{ hideAttribution: false }}
@@ -340,11 +343,14 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
           size={1.5}
           color="#26262f"
         />
+        <OpeningView saved={graph.viewport ?? null} />
         <HelperLinesOverlay lines={helperLines} />
         <UploadPreviews previews={gestures.previews} />
         <Controls
           position="bottom-right"
           showInteractive={false}
+          // O botão de enquadrar mostra tudo, mas não cola a tela num bloco só.
+          fitViewOptions={{ maxZoom: COMFORT_ZOOM, padding: VIEW_PADDING, duration: 300 }}
           className="!bottom-4 !right-4"
         />
         <MiniMap

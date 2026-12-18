@@ -178,6 +178,7 @@
 
 - O cliente nunca fica sem fluxo: o banco recusa apagar o último.
 - Desde a T1f (16/12/2026): Ctrl Z / Ctrl Shift Z desfazem o canvas (nunca o banco, nunca gasta); o botão direito no fundo adiciona um card ali; a barra do rodapé e o «?» listam os atalhos.
+- Desde a T1h (17/12/2026): abrir e recarregar enquadram o fluxo inteiro com teto de 60%; fluxo grande demais abre onde a pessoa estava, entre 35% e 60% (src/lib/canvas/comfort-view.ts, src/components/canvas/opening-view.tsx).
 
 **Ligações:** ← **Clientes** (abre o cliente) · → **Prateleira de tipos** (no canvas)
 
