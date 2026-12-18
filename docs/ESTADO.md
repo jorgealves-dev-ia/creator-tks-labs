@@ -12,6 +12,14 @@ site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a q
 proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
 arquivo.
 
+**18/12/2026, fim do dia — a folha vai uma vez, 0 ⚡:** com `@luna` e um card de Character Sheet da mesma folha, a
+imagem ia duas vezes no pedido (achado no banco, numa recusa do Nano Banana Pro). O compilador manda uma e registra a
+cópia. Prova fora do navegador 17 de 17, mutante vermelho; sem repetição, o pedido é o mesmo de antes byte a byte.
+**A recusa do baby doll, medida:** sem a Luna o Nano Banana passa (50 e 100 ⚡); com a `@luna` recusa, mesmo sem o
+Provador e em 1K — o peso está na personagem (a folha de biquíni e o corpo descrito). O Muse recusa a peça sozinha e
+aceita a Luna com o macaquinho. O dono vai gerar uma folha nova da Luna com roupa neutra. **Troca de modelo na recusa:
+nunca automática** (decisão do dono).
+
 **18/12/2026, por último — ✅ onde o card nasce, o «Reorganizar» e o Arsenal, 0 ⚡:** o input clicado nasce à esquerda do
 Gerar Imagem, na ordem das portas, sem encavalar; «Reorganizar» na bússola; o Arsenal com os Blocos logo depois das
 personagens, ícones na cor da porta e descrições inteiras. Prova fora do navegador 20 de 20; conferido na tela, publicado.

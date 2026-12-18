@@ -182,6 +182,14 @@ export const structureSchema = z.object({
     })
     .nullable()
     .default(null),
+  /** T1j: the sheet a card repeated, sent once. Absent before 18/12/2026, which reads as null. */
+  referencias_repetidas: z
+    .object({
+      quantidade: z.number(),
+      asset_ids: z.array(z.string()).default([]),
+    })
+    .nullable()
+    .default(null),
   restricoes: z.array(z.string()).default([]),
   regra_diretor: z.enum(["prompt_dirige", "estilo_dirige", "padroes_da_personagem"]),
   /**

@@ -2953,6 +2953,9 @@ export const t = {
         nome: "o Nome — a Descrição estava vazia",
       },
       mutedReferences: "Referências mudas",
+      /** T1j: a folha que um card repetia, enviada uma vez só. */
+      repeatedReferences: "Imagem repetida",
+      repeatedNote: "A folha da personagem chegou também por um card e foi enviada uma vez só.",
       mutedSingular: "imagem estava conectada e não entrou nesta geração.",
       mutedPlural: "imagens estavam conectadas e não entraram nesta geração.",
       restrictions: "Restrições",

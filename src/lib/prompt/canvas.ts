@@ -298,6 +298,11 @@ export type CanvasPromptStructure = {
    * what every generation before the switch existed reads as.
    */
   referencias_mudas: { quantidade: number; asset_ids: string[] } | null;
+  /**
+   * What arrived twice and went once (T1j, 18/12/2026): a card carrying the very
+   * sheet the mention already leads with. Null when nothing repeated.
+   */
+  referencias_repetidas: { quantidade: number; asset_ids: string[] } | null;
   restricoes: string[];
   /**
    * Which half of the director rule ran. Recorded, never inferred later.
@@ -406,10 +411,25 @@ export function buildCanvasPrompt({
   anguloKey,
   iluminacaoKey,
   expressaoKey,
-  referencias,
+  referencias: referenciasRecebidas,
   referenciasSilenciadas,
   estiloDeConteudo = null,
 }: BuildCanvasPromptOptions): CanvasPrompt {
+  /**
+   * The sheet goes once (T1j, 18/12/2026). With «@luna» in the prompt and a
+   * Character Sheet card wired to the block, the same picture arrived twice —
+   * as image 1, the anchor, and again as image 4 with its own «match the face»
+   * line. Two copies of one image teach the model nothing and cost a slot; the
+   * mention's copy leads, the card's copy is dropped and recorded, never hidden.
+   */
+  const anchorId = personagem?.folhaAssetId ?? null;
+  const repetidas: string[] = [];
+  const referencias = referenciasRecebidas.filter((reference) => {
+    if (anchorId === null || reference.assetId !== anchorId) return true;
+
+    repetidas.push(reference.assetId);
+    return false;
+  });
   const hasSceneText = cenaPt.trim() !== "";
   const directed = hasSceneText || estiloDeConteudo !== null;
   const poseInput = referencias.some((reference) => reference.papel === "pose");
@@ -674,6 +694,8 @@ export function buildCanvasPrompt({
             asset_ids: [...referenciasSilenciadas],
           }
         : null,
+    referencias_repetidas:
+      repetidas.length > 0 ? { quantidade: repetidas.length, asset_ids: repetidas } : null,
     restricoes: compiled?.structure.restricoes ?? [],
     regra_diretor: hasSceneText
       ? "prompt_dirige"

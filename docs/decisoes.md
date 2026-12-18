@@ -9058,3 +9058,22 @@ solto** (pré-ligar o fio seria decidir pela pessoa, a mesma razão de 13/08 par
 solto prefere o Gerar Imagem** ao Gerar Vídeo, porque o vídeo aceita qualquer imagem como partida e a conta, sem essa
 preferência, mandou um Cenário para perto do vídeo na prova. E o Arsenal passou a seguir a ordem do uso: Blocos antes
 de Inputs, porque a primeira vontade de quem abre um fluxo é gerar.
+
+## 18/12/2026 — A recusa do baby doll, e a folha que ia duas vezes
+
+O dono testou a Luna com um baby doll vermelho: o Muse e o Nano Banana recusaram, 0 ⚡ cada. Os testes dele separaram a
+causa, e o banco confirma: **sem a Luna**, só as fotos e «uma mulher vestindo esta peça, foto de catálogo», o Nano Banana
+2 e o Pro **passaram** (50 e 100 ⚡); **com a `@luna`**, sem o estilo Provador e em 1K, o Nano Banana 2 **recusou**. O
+peso está no que a personagem leva ao pedido — a folha de biquíni e o corpo descrito —, somado à peça. O Muse é outro
+caso: recusa as fotos dessa peça até sem pessoa, e aceita a Luna com o macaquinho (10 ⚡). O dono vai gerar uma folha
+nova da Luna com roupa neutra; o traje «compressão esportiva opaca» já existe na ficha.
+
+**Duas decisões.** (1) **Não disfarçar o pedido para passar no filtro do fornecedor** — além da regra deles, é a conta
+inteira em risco. (2) **Troca de modelo na recusa: nunca automática, nem oferecida pelo sistema** (proposta minha,
+recusada pelo dono): «senão a gente perde o controle […] vai cobrar, depois vai gerar um resultado, e aí eu vou ficar
+confuso de qual que foi». Quem troca o modelo é a pessoa, no seletor do bloco.
+
+**E um defeito achado no caminho:** com a `@luna` no prompt e um card de Character Sheet da mesma folha ligado ao bloco,
+a folha ia **duas vezes** — como imagem 1 e de novo como imagem 4, com uma segunda frase de identidade. O compilador
+agora manda a da menção e registra a cópia em `structure.referencias_repetidas` (o «Ver prompt» diz «Imagem
+repetida»). Sem repetição, o pedido é o mesmo de antes, byte a byte (prova: 17 de 17; o mutante sem o filtro, 12 de 17).

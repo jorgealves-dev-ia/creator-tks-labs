@@ -412,6 +412,12 @@ function InspectorDialog({ generationId }: { generationId: string }) {
                     </Section>
                   ) : null}
 
+                  {structure.referencias_repetidas ? (
+                    <Section title={copy.repeatedReferences}>
+                      <p className="text-sm leading-relaxed text-ink-muted">{copy.repeatedNote}</p>
+                    </Section>
+                  ) : null}
+
                   {structure.restricoes.length > 0 ? (
                     <Section title={copy.restrictions}>
                       <ul className="list-inside list-disc space-y-1 text-sm text-ink-muted">
