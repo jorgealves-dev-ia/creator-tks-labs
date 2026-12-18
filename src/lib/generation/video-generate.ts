@@ -26,6 +26,8 @@ import {
 } from "@/lib/styles/compose-video";
 import { runDirector, type DirectorOutcome } from "@/lib/styles/director";
 import { videoStyleSchema } from "@/lib/styles/menu";
+import { resolveFraming } from "@/lib/video/framing";
+import { reframeToRatio } from "@/lib/video/reframe";
 import { defaultResolution, findVideoOption, type VideoOption } from "@/lib/video/video-options";
 
 /**
@@ -205,12 +207,15 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   if (!price) return fail("unsupported_duration");
 
-  // 2c. A proporção escolhida tem de estar na lista do modelo. Nula = a da imagem.
+  // 2c. A proporção é escolha de quem gera, em todo modelo (T1g, 17/12/2026).
+  //     Nula = a da imagem. Na lista do modelo, viaja no pedido. Fora dela, mas
+  //     das que a casa sabe recortar, quem muda é a imagem de partida (passo 4).
   const aspectRatio = request.aspectRatio ?? null;
+  const framing = resolveFraming(model.aspect_ratios ?? [], aspectRatio);
 
-  if (aspectRatio !== null && !(model.aspect_ratios ?? []).includes(aspectRatio)) {
-    return fail("invalid");
-  }
+  if (!framing) return fail("invalid");
+
+  const nativeAspectRatio = framing.kind === "native" ? framing.ratio : null;
 
   // 2d. A imagem de costas só vai a quem sabe recebê-la — e quem sabe é a forma do
   //     pedido de cada rota, perguntada ao adaptador. Mandada a outro modelo, é
@@ -265,8 +270,21 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   if (!payloads || payloads.length === 0) return fail("missing_reference");
 
-  const sourceImage = payloads[0];
   const backImage = payloads[1] ?? null;
+  let sourceImage = payloads[0];
+  let reframed: { de: string; para: string } | null = null;
+
+  // 4b. O modelo que segue a imagem recebe a imagem JÁ na proporção pedida. Um
+  //     recorte que falha é recusa, aqui, antes da tradução e do saldo: mandar a
+  //     imagem inteira entregaria outra proporção pelo mesmo preço.
+  if (framing.kind === "crop") {
+    const result = await reframeToRatio(sourceImage, framing.ratio);
+
+    if (!result) return fail("error");
+
+    sourceImage = result.image;
+    if (result.cropped) reframed = { de: result.from, para: result.to };
+  }
 
   // 5. Português entra, inglês sai — antes de um Spark estar em risco.
   const scenePt = request.prompt.trim();
@@ -381,6 +399,11 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       resolucao: price.resolution,
       som_nativo: price.withAudio,
       proporcao: aspectRatio ?? "da imagem",
+      // Como a proporção foi cumprida, quando não foi pelo campo do modelo: a
+      // imagem de partida saiu recortada, e de quanto para quanto.
+      ...(framing.kind === "crop"
+        ? { enquadramento: reframed ? { modo: "recorte" as const, ...reframed } : { modo: "ja_estava" as const } }
+        : {}),
       endpoint: model.slug,
       // A auditoria bilíngue da invariante 13 ganha a procedência da ficha
       // quando o pedido vem da Máquina: qual cena, e o que a ficha dizia ao
@@ -457,7 +480,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
         durationSeconds: request.durationSeconds,
         resolution: price.resolution,
         withAudio: price.withAudio,
-        aspectRatio,
+        aspectRatio: nativeAspectRatio,
         ...(secondViewImages
           ? { secondView: { front: secondViewImages[0], back: secondViewImages[1] } }
           : {}),

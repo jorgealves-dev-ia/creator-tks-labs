@@ -6,6 +6,7 @@ import {
 } from "@/lib/providers/anthropic";
 import type { ProviderStatus } from "@/lib/ai/catalog-types";
 import { falVideoProvider } from "@/lib/providers/fal";
+import { falImageProvider } from "@/lib/providers/fal-image";
 import {
   googleImageProvider,
   googleProductReadingProvider,
@@ -95,6 +96,9 @@ export function productReadingProviderStatus(slug: string, envVarName: string): 
  */
 const IMAGE_PROVIDERS: Record<string, ImageGenerationProvider> = {
   [googleImageProvider.slug]: googleImageProvider,
+  // T2, 17/12/2026: the Muse. Same provider slug as the video adapter, in its own
+  // map — a provider answers per capability, never as one object for all.
+  [falImageProvider.slug]: falImageProvider,
 };
 
 export function findTranslationProvider(slug: string): TranslationProvider | null {

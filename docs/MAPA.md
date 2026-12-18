@@ -27,7 +27,7 @@
 | [Personagem (@)](#personagem) | ✅ feito | A voz da personagem (identidade de voz na ficha) — frente de Voz |
 | [Gerar Vídeo](#gerar-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
 | [Máquina](#maquina) | 🟡 parcial | Escolher o modelo de vídeo na Máquina (A1) · A pergunta 0.3 — a aba escondida |
-| [Modelos de imagem](#modelos-imagem) | 🟡 parcial | Os geradores de imagem da fal (A4) · GPT Image 2 direto, depois · Grok por último (chave da xAI) |
+| [Modelos de imagem](#modelos-imagem) | 🟡 parcial | A primeira imagem do Muse, do dono (T2) · Os outros geradores de imagem da fal (A4) · GPT Image 2 direto, depois · Grok por último (chave da xAI) |
 | [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan e outros (A3) |
 | [Famílias de modelo](#familias) | 🟡 parcial | A escolha do caminho na tela (A5) |
 | [Formatos por canal](#presets) | 🟡 parcial | O pixel do canal (nada sai em 1080 × 1350) · TikTok Shop, Pinterest, capas, banners, anúncios |
@@ -440,6 +440,7 @@
 - Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.
 - O túnel do webhook vive no comando, nunca no arquivo.
 - Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto.
+- Desde a T1g (17/12/2026): o motor é uma barra de botões com menus; a proporção é livre (a do modelo viaja no pedido, as outras recortam a imagem de partida no servidor); o tempo e o custo do último vídeo ficam no cabeçalho; «Continuar» é a saída da borda direita; Ajustes abre numa janela.
 
 **Falta:**
 - O primeiro clipe pago de um modelo novo, com som
@@ -448,7 +449,7 @@
 
 **Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Estilos de vídeo** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
 
-**Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
+**Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/components/nodes/pop-menu.tsx` · `src/lib/video/framing.ts` · `src/lib/video/reframe.ts` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
 
 **Banco:** `generations` · `submit_video_generation` · `attach_video_job` · `ai_model_video_prices`
 
@@ -764,9 +765,9 @@
 <a id="fal"></a>
 ### fal — ✅ feito
 
-*Vídeo hoje; imagem e voz no catálogo* · camadas: Por dentro, Dinheiro, Catálogo
+*Vídeo e o Muse de imagem; voz no catálogo* · camadas: Por dentro, Dinheiro, Catálogo
 
-**O que é.** O fornecedor de vídeo. Fila, assinatura, status e download em `fal-queue.ts`; o mapeamento por modelo em `fal.ts`. Saldo pré-pago: é o teto de estrago.
+**O que é.** O fornecedor de vídeo e, desde 17/12/2026 (T2), de imagem. Fila, assinatura, status, download e a chamada direta em `fal-queue.ts`; o vídeo por modelo em `fal.ts`; a imagem (o Muse) em `fal-image.ts`, pela porta direta, sem fila. Saldo pré-pago: é o teto de estrago.
 
 **Como usar.** Recarga automática: NUNCA. O dono confere o saldo antes de testes pagos.
 
@@ -774,7 +775,7 @@
 
 **Ligações:** ← **Camada de adapters** (vídeo) · ← **submit_video_generation** (o job) · ← **R1–R4** (R3: saldo pré-pago) · → **Webhook da fal** (a entrega, assinada) · → **Modelos de vídeo** (oferece)
 
-**Código:** `src/lib/providers/fal.ts` · `src/lib/providers/fal-queue.ts`
+**Código:** `src/lib/providers/fal.ts` · `src/lib/providers/fal-queue.ts` · `src/lib/providers/fal-image.ts`
 
 **Banco:** `ai_providers`
 
@@ -953,20 +954,21 @@
 <a id="modelos-imagem"></a>
 ### Modelos de imagem — 🟡 parcial
 
-*Gemini, com preço por resolução* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+*Gemini e o Muse, com preço por resolução* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
 
-**O que é.** Os modelos com `image_gen` e o preço de cada resolução em `ai_model_image_prices`. O seletor do gerador lê só os ligados.
+**O que é.** Os modelos com `image_gen` e o preço de cada resolução em `ai_model_image_prices`. O seletor do gerador lê só os ligados. Desde 17/12/2026 (T2), o Muse Image (Meta, pela fal): um tamanho só, 2K a 10 ⚡.
 
 **Como usar.** Modelo novo: migration com o preço por resolução + adapter.
 
 **Falta:**
-- Os geradores de imagem da fal (A4)
+- A primeira imagem do Muse, do dono (T2)
+- Os outros geradores de imagem da fal (A4)
 - GPT Image 2 direto, depois
 - Grok por último (chave da xAI)
 
 **Ligações:** ← **Google (Gemini)** (oferece) · → **record_generation** (o preço)
 
-**Código:** `src/lib/ai/catalog.ts` · `src/lib/ai/catalog-types.ts` · `src/lib/ai/pricing.ts` · `src/components/ui/model-select.tsx`
+**Código:** `src/lib/ai/catalog.ts` · `src/lib/ai/catalog-types.ts` · `src/lib/ai/pricing.ts` · `src/components/ui/model-select.tsx` · `supabase/migrations/20261217124033_muse_imagem.sql`
 
 **Banco:** `ai_models` · `ai_model_image_prices` · `enforce_image_price_capability`
 

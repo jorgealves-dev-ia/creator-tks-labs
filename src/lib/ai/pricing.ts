@@ -97,6 +97,12 @@ const IMAGE_PRICES_USD: Record<string, ImagePrice> = {
     perImage: { "512": 0.045, "1K": 0.067, "2K": 0.101, "4K": 0.151 },
     input: 0.5,
   },
+  // Meta's Muse Image through fal, read on 17/12/2026: "$0.01 per image", one
+  // fixed size, nothing charged per token — so `input` is zero.
+  "meta/muse-image": {
+    perImage: { "2K": 0.01 },
+    input: 0,
+  },
 };
 
 /**

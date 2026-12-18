@@ -4,23 +4,21 @@ import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useCallback, useEffect, useState } from "react";
 
 import {
-  AdjustmentsToggle,
   StatusPill,
   TagRow,
   ToolButton,
-  useFrameNode,
 } from "@/components/nodes/block-parts";
-import { Collapsible } from "@/components/nodes/choice-controls";
 import { GeneratingFrame, useNow } from "@/components/nodes/generating-frame";
 import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
 import { DownloadButton } from "@/components/nodes/download-button";
 import { NodeHeader } from "@/components/nodes/node-header";
+import { BlockDialog, HoverTip } from "@/components/nodes/pop-menu";
 import { VideoStylePanel } from "@/components/nodes/style-picker";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
 import { useResultColumn } from "@/components/nodes/use-result-column";
 import { WiredPromptNote } from "@/components/nodes/wired-prompt-note";
 import { useVideoCatalog } from "@/components/nodes/use-video-catalog";
-import { VideoConfig, videoChoiceSummary } from "@/components/nodes/video-config";
+import { VideoConfig } from "@/components/nodes/video-config";
 import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
 import { signAssets } from "@/lib/assets/sign-batch";
 import { type LastFrameFailure } from "@/lib/assets/last-frame";
@@ -42,7 +40,9 @@ import {
 } from "@/lib/generation/video-contract";
 import { t } from "@/lib/i18n/pt-BR";
 import { useBalance } from "@/lib/sparks/balance-store";
+import { useStyleLibrary } from "@/lib/styles/library-store";
 import { EXTRA_TEXT_MAX, STYLE_MENU, readVideoStyle } from "@/lib/styles/menu";
+import { resolveFraming } from "@/lib/video/framing";
 import { resolveVideoChoice } from "@/lib/video/video-options";
 
 const copy = t.videoNode;
@@ -81,9 +81,11 @@ const VIDEO_NODE_WIDTH = 400;
  * A anatomia é a normativa da §3, com quatro ausências deliberadas
  * ---------------------------------------------------------------------------
  *
- * cabeçalho → configuração → imagem de partida → prompt → botão → custo e saldo
- * → resultado. **Sem quantidade e sem ajustes de cena** — e nenhuma das duas é
- * economia de trabalho:
+ * cabeçalho (com o tempo e o custo do último vídeo) → resultado → o que vai dar
+ * errado → a barra do motor → a imagem de partida → o botão com o preço →
+ * Ajustes, numa janela (T1g, 17/12/2026). O texto entra por um card, na porta
+ * amarela; «Continuar deste vídeo» é a saída da borda direita. **Sem quantidade
+ * e sem ajustes de cena** — e nenhuma das duas é economia de trabalho:
  *
  *   quantidade   um clique, um vídeo. Um clipe custa centenas de Sparks, e uma
  *                grade de dezesseis seria milhares de intenção numa tela
@@ -156,6 +158,12 @@ export type VideoGeneratorNodeType = Node<VideoGeneratorNodeData, "video-generat
 const MAX_LIVE_VIDEOS = 4;
 
 /**
+ * Onde fica a saída «Continuar», medida do alto do bloco: o meio da moldura do
+ * vídeo (cabeçalho de 37 px, 12 de respiro e metade dos 376 da moldura).
+ */
+const CONTINUE_PORT_TOP = 237;
+
+/**
  * A partir de quando o botão de reconciliar aparece.
  *
  * Noventa segundos porque um clipe de 5s leva de 60 a 180: antes disso o botão
@@ -207,15 +215,20 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   const adjustmentsInUse = style
     ? 1 + [style.movement, style.camera, style.finish].filter((key) => key !== null).length
     : 0;
-  // Nasce fechado (T1c): a etiqueta mostra o estilo e o botão, quantos estão em uso.
+  // Ajustes abre numa janela (T1g): o botão diz quantos estão em uso.
   const [adjustmentsOpen, setAdjustmentsOpen] = useState(false);
-  const frameNode = useFrameNode(id);
+  const openAdjustments = () => setAdjustmentsOpen(true);
+  // A biblioteca de estilos é outra janela: enquanto ela está aberta, esta sai da
+  // frente — e volta quando ela fecha, com o estilo que a pessoa trouxe de lá.
+  const libraryOpen = useStyleLibrary((state) => state.target !== null);
 
-  /** Ajustes abre dentro do bloco, e a tela enquadra o bloco inteiro (T1c). */
-  function openAdjustments() {
-    setAdjustmentsOpen(true);
-    frameNode();
-  }
+  /**
+   * O texto deixou de ser um campo do bloco (T1g): entra por um card de Texto, na
+   * porta amarela. O campo só continua à vista no bloco que **já tinha** texto
+   * escrito — apagar em silêncio o que alguém escreveu mudaria o próximo vídeo
+   * dele sem ninguém pedir.
+   */
+  const [keepsOwnText] = useState(() => (data.prompt ?? "").trim() !== "");
   const promptLimit = style ? EXTRA_TEXT_MAX : PROMPT_MAX_LENGTH;
 
   // -------------------------------------------------------------------------
@@ -234,8 +247,10 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
         withAudio: data.withAudio ?? false,
       })
     : null;
+  // A proporção é da pessoa em todo modelo (T1g): as do modelo viajam no pedido,
+  // e as outras a casa cumpre recortando a imagem de partida, no servidor.
   const aspectRatio =
-    model && data.aspectRatio && model.aspectRatios.includes(data.aspectRatio)
+    model && data.aspectRatio && resolveFraming(model.aspectRatios, data.aspectRatio) !== null
       ? data.aspectRatio
       : null;
   const price = option?.sparks ?? 0;
@@ -498,6 +513,12 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
 
   // A moldura mostra o vídeo pronto mais recente; os vivos falam pelas caixinhas.
   const featured = jobs.find((job) => job.status === "succeeded" && job.url);
+  // As caixinhas: o que está vivo, e a falha só enquanto for a notícia mais nova.
+  const newest = jobs[0];
+  const shownJobs = [
+    ...live,
+    ...(newest && (newest.status === "failed" || newest.status === "canceled") ? [newest] : []),
+  ];
 
   return (
     <div
@@ -512,7 +533,30 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
         title={copy.title}
         removeHint={copy.remove}
         meta={
-          <StatusPill state={frameState.busy ? "busy" : blocked !== null ? "blocked" : "ready"} />
+          <span className="flex items-center gap-1.5">
+            <StatusPill state={frameState.busy ? "busy" : blocked !== null ? "blocked" : "ready"} />
+            {/* O último vídeo pronto: quanto levou, e — no raio — quanto custou.
+                Saiu da caixinha sob a moldura (T1g); a duração já está no player. */}
+            {featured && !frameState.busy ? (
+              <>
+                {featured.tookMs !== null ? (
+                  <span className="text-[11px] text-ink-faint" title={copy.tookTip} data-took>
+                    · {t.generation.timing.took(durationLabel(featured.tookMs))}
+                  </span>
+                ) : null}
+                <HoverTip tip={copy.costTip(featured.sparksCharged)}>
+                  <span
+                    tabIndex={0}
+                    aria-label={copy.costTip(featured.sparksCharged)}
+                    className="nodrag cursor-default text-[11px] leading-none"
+                    data-cost={featured.sparksCharged}
+                  >
+                    ⚡
+                  </span>
+                </HoverTip>
+              </>
+            ) : null}
+          </span>
         }
       />
 
@@ -569,129 +613,70 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
           </div>
           )}
 
-          {/*
-            O ELO — só existe quando existe vídeo pronto na moldura.
-            ------------------------------------------------------------------
-            Fica **sob a moldura e sobre as caixinhas**, largura inteira, e não
-            sobreposto na imagem como o "Usar no fluxo" do gerador. Dois motivos:
-            o `<video controls>` já ocupa o canto de baixo com a barra do
-            navegador, e um gesto que é a razão de ser deste ciclo não pode
-            depender de hover para ser descoberto — o próprio diário já registrou
-            que "duplo clique ninguém descobre sozinho".
-          */}
-          {featured?.assetId ? (
-            <div className="space-y-1">
-              <button
-                type="button"
-                onClick={continueFromVideo}
-                disabled={continuing}
-                title={copy.continueHint}
-                className="nodrag h-8 w-full rounded-lg border border-line bg-surface text-[11px]
-                           font-medium text-ink transition-colors hover:border-accent
-                           disabled:cursor-not-allowed disabled:text-ink-faint"
-              >
-                {continuing ? copy.continueWorking : copy.continueTitle}
-              </button>
+          {/* As caixinhas: só o que está acontecendo, e a última falha. O vídeo
+              pronto fala pela moldura e pelo cabeçalho (T1g). */}
+          {shownJobs.length > 0 ? (
+            <ul className="space-y-1" data-jobs>
+              {shownJobs.map((job) => (
+                <li
+                  key={job.generationId}
+                  className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1.5"
+                >
+                  <StatusDot status={job.status} />
 
-              {/* O "sem custo" não é enfeite: este botão fica a três centímetros
-                  de um que diz "Custará 210 ⚡". */}
-              <p className="text-center text-[10px] leading-relaxed text-ink-faint">
-                {copy.continueSubtitle}
-              </p>
-
-              {continueNote ? (
-                <p className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px] text-ink">
-                  {continueNote}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-
-          {/* As caixinhas: o visual do que está acontecendo, uma por trabalho. */}
-          <ul className="space-y-1">
-            {jobs.slice(0, MAX_LIVE_VIDEOS + 4).map((job) => (
-              <li
-                key={job.generationId}
-                className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1"
-              >
-                <StatusDot status={job.status} />
-
-                <span className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">
-                  {job.status === "succeeded"
-                    ? `${job.durationSeconds ?? 5}s · ${job.sparksCharged} ⚡${
-                        job.tookMs === null
-                          ? ""
-                          : ` · ${t.generation.timing.took(durationLabel(job.tookMs))}`
-                      }`
-                    : job.status === "failed" || job.status === "canceled"
+                  <span className="min-w-0 flex-1 text-xs leading-snug text-ink-muted">
+                    {job.status === "failed" || job.status === "canceled"
                       ? (job.errorMessage ?? copy.statusFailed)
                       : job.status === "queued"
                         ? copy.statusQueued
                         : copy.statusRunning}
-                </span>
+                  </span>
 
-                {job.status === "succeeded" && job.assetId ? (
-                  <DownloadButton assetId={job.assetId} variant="inline" />
-                ) : null}
-
-                {/* O botão que impede um node de ficar Gerando para sempre. Só
-                    aparece quando a espera já saiu do normal — antes disso ele
-                    ofereceria conserto para o que está funcionando. */}
-                {isLive(job) && job.ageSeconds > RECONCILE_AFTER_SECONDS ? (
-                  <button
-                    type="button"
-                    onClick={() => check(job.generationId)}
-                    disabled={checking === job.generationId}
-                    title={copy.checkNowHint}
-                    className="nodrag shrink-0 rounded border border-line px-1.5 py-0.5
-                               text-[10px] text-ink-muted hover:border-accent hover:text-ink
-                               disabled:opacity-50"
-                  >
-                    {checking === job.generationId ? copy.checking : copy.checkNow}
-                  </button>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+                  {/* O botão que impede um node de ficar Gerando para sempre. Só
+                      aparece quando a espera já saiu do normal — antes disso ele
+                      ofereceria conserto para o que está funcionando. */}
+                  {isLive(job) && job.ageSeconds > RECONCILE_AFTER_SECONDS ? (
+                    <button
+                      type="button"
+                      onClick={() => check(job.generationId)}
+                      disabled={checking === job.generationId}
+                      title={copy.checkNowHint}
+                      className="nodrag shrink-0 rounded border border-line px-1.5 py-0.5
+                                 text-[11px] text-ink-muted hover:border-accent hover:text-ink
+                                 disabled:opacity-50"
+                    >
+                      {checking === job.generationId ? copy.checking : copy.checkNow}
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
           {live.length > 0 ? (
-            <p className="text-[10px] text-ink-faint">{copy.generatingHint}</p>
+            <p className="text-[11px] leading-snug text-ink-faint">{copy.generatingHint}</p>
           ) : null}
         </div>
 
-        {/* ── 4 · O prompt ── */}
-        {/* ----------------------------------------------------------
-            O texto. Sem estilo, é a direção do clipe e fica à vista. Com
-            estilo, quem dirige é o estilo: o campo vira «Dizer algo a mais»,
-            recolhido, e vazio é o caso normal.
-           ---------------------------------------------------------- */}
+        {/* ── 4 · O texto ── */}
+        {/* Entra por um card de Texto, na porta amarela (T1g): o espelho dele
+            aparece aqui. O campo do próprio bloco só fica para quem já tinha
+            escrito nele. */}
         <WiredPromptNote text={cardPrompt} total={prompt.trim().length} limit={promptLimit} />
 
-        {style ? (
-          <Collapsible
-            title={t.styles.extra}
-            note={ownPrompt.trim() === "" ? t.styles.extraNote : t.styles.extraInUse}
-            startOpen={ownPrompt.trim() !== ""}
-          >
+        {keepsOwnText ? (
+          <div data-own-text>
             <MotionText
               value={ownPrompt}
-              label={t.styles.extra}
-              placeholder={t.styles.extraVideoPlaceholder}
-              maxLength={EXTRA_TEXT_MAX}
+              label={copy.ownTextLabel}
+              showLabel
+              placeholder={style ? t.styles.extraVideoPlaceholder : copy.promptPlaceholder}
+              maxLength={promptLimit}
               onChange={(value) => updateNodeData(id, { prompt: value })}
             />
-          </Collapsible>
-        ) : (
-          <MotionText
-            value={ownPrompt}
-            label={copy.promptLabel}
-            showLabel
-            placeholder={copy.promptPlaceholder}
-            maxLength={PROMPT_MAX_LENGTH}
-            onChange={(value) => updateNodeData(id, { prompt: value })}
-          />
-        )}
-
+            <p className="text-[11px] leading-snug text-ink-faint">{copy.ownTextNote}</p>
+          </div>
+        ) : null}
 
         {/* ── 5 · A linha amarela: o que vai dar errado, num lugar só ── */}
         <div className="space-y-1.5 empty:hidden" data-warning-line>
@@ -725,8 +710,13 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
           ) : null}
 
           {message ? (
-            <p className="rounded-lg border border-line bg-surface px-2 py-1.5 text-[11px] text-ink">
+            <p className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink">
               {message}
+            </p>
+          ) : null}
+          {continueNote ? (
+            <p className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink" data-continue-note>
+              {continueNote}
             </p>
           ) : null}
         </div>
@@ -743,6 +733,36 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
               model={model}
               option={option}
               aspectRatio={aspectRatio}
+              trailing={
+                // Ajustes mora na linha do som (pedido do dono, 17/12/2026): abre
+                // a janela, e o número diz quantos estão em uso.
+                <button
+                  type="button"
+                  onClick={openAdjustments}
+                  aria-haspopup="dialog"
+                  data-adjustments-toggle
+                  className="nodrag flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface
+                             px-2 text-xs text-ink-muted transition-colors hover:border-accent hover:text-ink"
+                >
+                  <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
+                    <path
+                      d="M1.5 3.5h5M9.5 3.5h1M1.5 8.5h1M5.5 8.5h5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="8" cy="3.5" r="1.4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                    <circle cx="4" cy="8.5" r="1.4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  </svg>
+                  {t.generation.block.adjustments}
+                  {adjustmentsInUse > 0 ? (
+                    <span className="rounded-full bg-accent/20 px-1.5 text-[11px] tabular-nums text-ink">
+                      {adjustmentsInUse}
+                    </span>
+                  ) : null}
+                </button>
+              }
               onModel={(modelId) => updateNodeData(id, { modelId })}
               onChoice={(patch) =>
                 updateNodeData(id, {
@@ -793,6 +813,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             {/* A segunda imagem, opcional (E5c). O lugar existe em todo modelo,
                 porque o fio fica quando se troca de modelo; a frase diz se este a
                 usa — antes do clique, nunca depois. */}
+            {backAssetId !== null || model?.secondView ? (
             <div className="flex items-center gap-2" data-back-slot={backInUse ? "em_uso" : backAssetId ? "fora" : "vazio"}>
               {backAssetId ? (
                 <span
@@ -821,6 +842,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
                       : copy.backEmpty}
               </p>
             </div>
+            ) : null}
           </section>
 
         </div>
@@ -831,7 +853,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             type="button"
             onClick={generate}
             disabled={blocked !== null || submitting}
-            className="nodrag h-9 w-full rounded-lg bg-accent text-xs font-medium text-canvas
+            className="nodrag h-10 w-full rounded-lg bg-accent text-sm font-medium text-canvas
                        transition-opacity hover:opacity-90 disabled:cursor-not-allowed
                        disabled:bg-surface disabled:text-ink-faint"
           >
@@ -839,50 +861,90 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             {option ? ` · ${price} ⚡` : ""}
           </button>
 
-          {/* A escolha inteira numa linha, colada ao botão: o que este clique
-              compra, sem precisar reler a configuração lá em cima. */}
-          {model && option ? (
-            <p className="text-center text-[10px] leading-snug text-ink-faint">
-              {videoChoiceSummary(model, option, aspectRatio)}
-            </p>
-          ) : null}
-
-          {/* Custo e saldo sob o botão, no futuro do indicativo — a anatomia da
-              §3: um número no canto é rótulo, embaixo do botão é preço. */}
-          <p className="text-center text-[11px] text-ink-muted">
-            {copy.costWillPrefix} {price} ⚡ · {copy.balanceLabel}: {balance} ⚡
-          </p>
-
           <TimeEstimate
             timeKey={model && option ? videoTimeKey(model.id, option.seconds, option.resolution) : null}
           />
 
         </div>
 
-        {/* ── 9 · Ajustes, dentro do bloco ── */}
+        {/* ── 9 · Ajustes: o botão está na barra do motor; aqui, a janela ── */}
         <div>
-          <AdjustmentsToggle
-            open={adjustmentsOpen}
-            inUse={adjustmentsInUse}
-            onToggle={() => (adjustmentsOpen ? setAdjustmentsOpen(false) : openAdjustments())}
-          />
-
-          {adjustmentsOpen ? (
-            <div className="mt-2 space-y-3 rounded-lg border border-line bg-surface/40 p-2.5" data-adjustments>
-              {/* O estilo vem antes da configuração: é o que a pessoa sabe dizer. O
-                  resto do bloco já nasce com uma resposta. */}
-              <VideoStylePanel
-                nodeId={id}
-                style={style}
-                fromImage={data.styleFrom === "image"}
-                backInUse={backInUse}
-                onChange={(next) => updateNodeData(id, { style: next, styleFrom: "user" })}
-              />
-
-            </div>
+          {adjustmentsOpen && !libraryOpen ? (
+            <BlockDialog
+              title={t.generation.block.adjustments}
+              note={copy.adjustmentsDialogNote}
+              onClose={() => setAdjustmentsOpen(false)}
+            >
+              {/* O estilo é o que a pessoa sabe dizer; o resto do bloco já nasce
+                  com uma resposta. As mesmas escolhas de antes, numa janela. */}
+              <div data-adjustments>
+                <VideoStylePanel
+                  nodeId={id}
+                  style={style}
+                  fromImage={data.styleFrom === "image"}
+                  backInUse={backInUse}
+                  onChange={(next) => updateNodeData(id, { style: next, styleFrom: "user" })}
+                />
+              </div>
+            </BlockDialog>
           ) : null}
         </div>
       </div>
+
+      {/* A SAÍDA — «Continuar deste vídeo», na borda direita (T1g).
+          ------------------------------------------------------------------
+          Era um botão de largura inteira sob a moldura. Virou a saída do bloco,
+          do lado oposto das entradas: o último quadro sai daqui e nasce no
+          canvas como a partida do capítulo seguinte. O gesto é o mesmo, e
+          continua sem custo — a explicação aparece ao pousar o ponteiro. */}
+      {featured?.assetId ? (
+        <div
+          className="group/out absolute left-full z-10 -ml-3 flex -translate-y-1/2 items-center gap-1.5"
+          style={{ top: CONTINUE_PORT_TOP }}
+          data-continue-port
+        >
+          <button
+            type="button"
+            onClick={continueFromVideo}
+            disabled={continuing}
+            aria-label={copy.continueTitle}
+            className={`nodrag flex size-6 items-center justify-center rounded-full border-2 border-canvas
+                        bg-accent text-canvas transition-transform hover:scale-110
+                        disabled:cursor-wait ${continuing ? "animate-pulse" : ""}`}
+          >
+            <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
+              <path
+                d="M2.5 2.5L6 6l-3.5 3.5M6.5 2.5L10 6l-3.5 3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          <span className="whitespace-nowrap rounded bg-canvas/90 px-1 py-px text-[11px] font-medium text-ink-faint">
+            {continuing ? copy.continueWorking : copy.continuePort}
+          </span>
+          <span
+            tabIndex={0}
+            aria-label={copy.continueHint}
+            className="nodrag flex size-4 cursor-help items-center justify-center rounded-full border
+                       border-line text-[10px] leading-none text-ink-faint"
+          >
+            ?
+          </span>
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute left-0 top-full z-30 mt-2 hidden w-64 rounded-lg border
+                       border-line-strong bg-canvas px-3 py-2 text-xs leading-snug text-ink shadow-xl
+                       shadow-black/40 group-focus-within/out:block group-hover/out:block"
+          >
+            <span className="block font-medium">{copy.continueTitle}</span>
+            <span className="mt-1 block text-ink-muted">{copy.continueHint}</span>
+          </span>
+        </div>
+      ) : null}
 
       {/* Só entrada. Nada consome vídeo ainda, e um conector que não liga a
           lugar nenhum é uma promessa que o canvas não pode cumprir.

@@ -244,6 +244,24 @@ Um **Estilo** (POV, Sem rosto, Provador…) é uma receita pronta. A pessoa esco
 - **O vídeo não vira de costas** se nenhuma imagem ligada as mostra: nem a de partida, no espelho, nem a «De costas». O que a pessoa escrever vale mais.
 - **Sem estilo, o bloco e o pedido são os de antes.**
 
+## 3.4 O Gerar Vídeo, depois do refinamento *(17/12/2026, T1g)*
+
+A ordem do bloco, de cima para baixo: **cabeçalho** (estado, e o tempo e o custo do último vídeo — o custo, no raio, ao
+pousar o ponteiro) → **resultado** (o player; «Baixar» no «⋮» dele e no canto da moldura) → as caixinhas, **só** do que
+está gerando e da última falha → a linha amarela → **a barra do motor** (modelo, proporção, qualidade, duração, a chave do
+som e Ajustes) → as etiquetas → **a imagem de partida** (e «De costas», quando há) → **o botão com o preço** → a
+estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Continuar»**.
+
+- **O texto entra por um card**, na porta amarela. O bloco não tem campo de texto próprio — só o herdado, enquanto tiver
+  algo escrito.
+- **Cada botão da barra mostra o valor em uso** e abre as opções no clique, com o preço de cada uma. Janela e menu são
+  desenhados no tamanho da tela, não no zoom do canvas.
+- **A proporção é da pessoa.** Do modelo, viaja no pedido; fora dele, a imagem de partida é recortada no servidor
+  (`lib/video/framing.ts` decide, `lib/video/reframe.ts` recorta) e o recorte fica gravado em
+  `structure.enquadramento`. Falha de recorte é recusa, antes do saldo.
+- **O preço está no botão, e só nele.** O saldo é o da barra de cima.
+- **Ajustes é uma janela**, aberta pelo botão na linha do som; o número ao lado diz quantos estão em uso.
+
 ## 4. O seletor de referências (a Galeria)
 
 Modal com duas fontes:

@@ -1,14 +1,18 @@
 "use client";
 
-import { Chip, Field } from "@/components/nodes/choice-controls";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
+
+import { BlockDialog, HoverTip, MenuItem, PopMenu } from "@/components/nodes/pop-menu";
 import type { CatalogModel } from "@/lib/ai/catalog-types";
 import { t } from "@/lib/i18n/pt-BR";
+import { aspectChoices, resolveFraming } from "@/lib/video/framing";
 import {
   durationsOf,
   findVideoOption,
   groupByLine,
   resolutionLabel,
   resolutionsOf,
+  resolveVideoChoice,
   soundAvailable,
   splitModelName,
   type VideoChoice,
@@ -22,20 +26,23 @@ const copy = t.videoNode.config;
  * 14/12/2026: «tudo precisa ser possível configurar […] antes de enviar para
  * geração: a qualidade, a proporção, a duração».
  *
- * Cinco escolhas, nesta ordem, e cada uma só mostra o que o catálogo vende para
- * o modelo escolhido:
+ * **Uma barra de botões, cada um com o valor em uso** (T1g, 17/12/2026). Até
+ * ali as cinco escolhas ficavam abertas, uma fileira de botões por escolha, e o
+ * bloco pagava a altura de todas o tempo todo. Agora cada uma mostra o que está
+ * valendo e abre as opções no clique:
  *
- *   modelo      a linha (Kling, Seedance, Veo) e, dentro dela, a versão
- *   qualidade   as resoluções que aquele modelo tem
- *   duração     botões quando são poucas, régua quando são muitas
- *   proporção   «Da imagem» sempre; as outras, só onde o modelo deixa
- *   som         o som nativo do modelo, com o que ele acrescenta ao preço
+ *   modelo      uma janela, com as linhas (Kling, Seedance, Veo), as versões e o
+ *               que cada uma vende
+ *   proporção   um menu: «Da imagem», as do modelo e as que a casa recorta
+ *   qualidade   um menu, com o preço de cada resolução
+ *   duração     um menu quando são poucas, uma régua quando são muitas
+ *   som         uma chave, na mesma linha
  *
  * **Este componente não sabe o nome de modelo nenhum.** Não há `if (kling)`
  * aqui: um modelo com uma resolução só mostra uma, um que não gera som mostra a
  * chave apagada com o motivo. Modelo novo no catálogo aparece sem tocar na tela.
  *
- * E ele não guarda estado: recebe a escolha já resolvida e devolve o que a
+ * E ele não guarda a escolha: recebe a escolha já resolvida e devolve o que a
  * pessoa mudou. Quem decide o que é uma escolha válida é `video-options`, a
  * mesma função que o servidor usa para achar o preço.
  */
@@ -47,6 +54,7 @@ export function VideoConfig({
   onModel,
   onChoice,
   onAspectRatio,
+  trailing,
 }: {
   models: readonly CatalogModel[];
   model: CatalogModel | null;
@@ -56,14 +64,19 @@ export function VideoConfig({
   onModel: (modelId: string) => void;
   onChoice: (patch: Partial<VideoChoice>) => void;
   onAspectRatio: (value: string | null) => void;
+  /** O que fecha a barra, na linha do som — hoje, o botão de Ajustes. */
+  trailing?: ReactNode;
 }) {
+  const [open, setOpen] = useState<"model" | "aspect" | "quality" | "duration" | null>(null);
+  const aspectRef = useRef<HTMLButtonElement>(null);
+  const qualityRef = useRef<HTMLButtonElement>(null);
+  const durationRef = useRef<HTMLButtonElement>(null);
+  const close = () => setOpen(null);
+
   if (!model || !option) {
-    return <p className="text-[11px] text-ink-faint">{copy.loading}</p>;
+    return <p className="text-xs text-ink-faint">{copy.loading}</p>;
   }
 
-  const lines = groupByLine(models);
-  const currentLine = lines.find((group) => group.models.some((entry) => entry.id === model.id));
-  const versions = currentLine?.models ?? [model];
   const options = model.videoOptions;
   const resolutions = resolutionsOf(options);
   const durations = durationsOf(options, option.resolution);
@@ -71,179 +84,374 @@ export function VideoConfig({
   const silent = findVideoOption(options, { ...option, withAudio: false });
   const withSound = findVideoOption(options, { ...option, withAudio: true });
   const soundExtra = silent && withSound ? withSound.sparks - silent.sparks : 0;
+  /** O preço que a escolha teria com uma coisa trocada — o que o menu mostra ao lado. */
+  const priceWith = (patch: Partial<VideoChoice>) =>
+    resolveVideoChoice(options, { ...option, ...patch })?.sparks ?? null;
 
   return (
-    <div className="space-y-2.5">
-      {/* ------------------------------------------------------------------
-          Modelo — a linha, depois a versão
-         ------------------------------------------------------------------ */}
-      <Field label={copy.modelLabel}>
-        <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={copy.modelLabel}>
-          {lines.map((group) => {
-            const first = group.models[0];
-            const active = group === currentLine;
+    <div className="flex flex-wrap items-center gap-1.5" data-video-config>
+      {/* ── Modelo ── */}
+      <Pill label={copy.modelLabel} onClick={() => setOpen("model")} data-config="model" strong>
+        {model.displayName}
+      </Pill>
 
-            return (
-              <Chip
-                key={group.line}
-                active={active}
-                // Trocar de linha cai na PRIMEIRA versão dela — a mais nova, pela
-                // ordem do catálogo. A escolha de duração e de qualidade é
-                // reencaixada por quem recebe, não zerada.
-                onClick={() => (active ? undefined : onModel(first.id))}
-              >
-                {splitModelName(first.displayName, first.line).lineLabel}
-              </Chip>
-            );
-          })}
-        </div>
+      {/* ── Proporção ── */}
+      <Pill
+        ref={aspectRef}
+        label={copy.aspectLabel}
+        onClick={() => setOpen("aspect")}
+        data-config="aspect"
+        icon={<AspectIcon ratio={aspectRatio} />}
+      >
+        {aspectRatio ?? copy.aspectFromImage}
+      </Pill>
 
-        {versions.length > 1 ? (
-          <div
-            className="mt-1 flex flex-wrap gap-1"
-            role="radiogroup"
-            aria-label={copy.versionLabel}
-          >
-            {versions.map((entry) => (
-              <Chip
-                key={entry.id}
-                quiet
-                active={entry.id === model.id}
-                title={`${entry.displayName} · ${copy.fromPrice} ${entry.sparks} ⚡`}
-                onClick={() => onModel(entry.id)}
-              >
-                {splitModelName(entry.displayName, entry.line).versionLabel}
-              </Chip>
-            ))}
-          </div>
-        ) : null}
-      </Field>
+      {/* ── Qualidade ── */}
+      <Pill
+        ref={qualityRef}
+        label={copy.resolutionLabel}
+        onClick={() => setOpen("quality")}
+        data-config="quality"
+      >
+        {resolutionLabel(option.resolution)}
+      </Pill>
 
-      {/* ------------------------------------------------------------------
-          Qualidade
-         ------------------------------------------------------------------ */}
-      <Field label={copy.resolutionLabel}>
-        <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={copy.resolutionLabel}>
-          {resolutions.map((resolution) => (
-            <Chip
-              key={resolution}
-              active={resolution === option.resolution}
-              onClick={() => onChoice({ resolution })}
-            >
-              {resolutionLabel(resolution)}
-            </Chip>
-          ))}
-        </div>
-      </Field>
+      {/* ── Duração ── */}
+      <Pill
+        ref={durationRef}
+        label={copy.durationLabel}
+        onClick={() => setOpen("duration")}
+        data-config="duration"
+      >
+        {option.seconds}s
+      </Pill>
 
-      {/* ------------------------------------------------------------------
-          Duração — botões até seis opções, régua acima disso
-         ------------------------------------------------------------------ */}
-      <Field label={copy.durationLabel} value={`${option.seconds}s`}>
-        {durations.length <= MAX_DURATION_CHIPS ? (
-          <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={copy.durationLabel}>
-            {durations.map((seconds) => (
-              <Chip
-                key={seconds}
-                active={seconds === option.seconds}
-                onClick={() => onChoice({ seconds })}
-              >
-                {seconds}s
-              </Chip>
-            ))}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <span className="w-6 text-right text-[10px] tabular-nums text-ink-faint">
-              {durations[0]}s
-            </span>
-            {/* A régua anda pelo ÍNDICE da lista, não pelos segundos: um modelo
-                que vende 4, 6 e 8 não tem 5 nem 7, e um `step` fixo deixaria a
-                pessoa parar onde não existe preço. */}
-            <input
-              type="range"
-              min={0}
-              max={durations.length - 1}
-              step={1}
-              value={Math.max(0, durations.indexOf(option.seconds))}
-              onChange={(event) => onChoice({ seconds: durations[Number(event.target.value)] })}
-              aria-label={copy.durationLabel}
-              aria-valuetext={`${option.seconds} ${copy.secondsWord}`}
-              className="nodrag nopan h-1 min-w-0 flex-1 cursor-pointer accent-accent"
-            />
-            <span className="w-6 text-[10px] tabular-nums text-ink-faint">
-              {durations[durations.length - 1]}s
-            </span>
-          </div>
-        )}
-      </Field>
-
-      {/* ------------------------------------------------------------------
-          Proporção — «Da imagem» sempre; as outras, só onde o modelo deixa
-         ------------------------------------------------------------------ */}
-      <Field label={copy.aspectLabel}>
-        <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={copy.aspectLabel}>
-          <Chip active={aspectRatio === null} onClick={() => onAspectRatio(null)}>
-            {copy.aspectFromImage}
-          </Chip>
-          {model.aspectRatios.map((ratio) => (
-            <Chip key={ratio} active={ratio === aspectRatio} onClick={() => onAspectRatio(ratio)}>
-              {ratio}
-            </Chip>
-          ))}
-        </div>
-        {model.aspectRatios.length === 0 ? (
-          <p className="mt-1 text-[10px] leading-snug text-ink-faint">{copy.aspectFixedHint}</p>
-        ) : null}
-      </Field>
-
-      {/* ------------------------------------------------------------------
-          Som do modelo
-         ------------------------------------------------------------------ */}
-      <Field label={copy.soundLabel}>
+      {/* ── Som do modelo: uma chave, na mesma linha ── */}
+      <HoverTip
+        tip={
+          !hasSound
+            ? copy.soundUnavailable
+            : `${option.withAudio ? copy.soundTipOn : copy.soundTipOff} ${
+                soundExtra > 0 ? copy.soundTipExtra(soundExtra) : copy.soundTipSame
+              } ${copy.soundTipVoice}`
+        }
+      >
         <button
           type="button"
           role="switch"
           aria-checked={option.withAudio}
+          aria-label={copy.soundLabel}
           disabled={!hasSound}
           onClick={() => onChoice({ withAudio: !option.withAudio })}
-          className={`nodrag flex w-full items-center justify-between gap-2 rounded-lg border px-2
-                      py-1.5 text-left text-[11px] transition-colors disabled:cursor-not-allowed
-                      ${
-                        option.withAudio
-                          ? "border-accent bg-accent/10 text-ink"
-                          : "border-line bg-surface text-ink-muted"
-                      }`}
+          data-config="sound"
+          className="nodrag flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2
+                     text-xs text-ink-muted transition-colors hover:border-line-strong
+                     disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <span>
-            {!hasSound ? copy.soundUnavailable : option.withAudio ? copy.soundOn : copy.soundOff}
+          {copy.soundShort}
+          <span
+            aria-hidden
+            className={`relative h-4 w-7 rounded-full transition-colors ${
+              option.withAudio ? "bg-accent" : "bg-line-strong"
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 size-3 rounded-full bg-canvas transition-[left] ${
+                option.withAudio ? "left-3.5" : "left-0.5"
+              }`}
+            />
           </span>
-          {hasSound ? (
-            <span className="shrink-0 tabular-nums text-ink-faint">
-              {soundExtra > 0 ? `+${soundExtra} ⚡` : copy.soundSamePrice}
-            </span>
-          ) : null}
         </button>
-        <p className="mt-1 text-[10px] leading-snug text-ink-faint">{copy.soundHint}</p>
-      </Field>
+      </HoverTip>
+
+      {trailing}
+
+      {/* ------------------------------------------------------------------
+          As janelas e os menus. Desenhados na camada de cima do navegador:
+          do tamanho da tela, não do zoom do canvas.
+         ------------------------------------------------------------------ */}
+      {open === "model" ? (
+        <ModelDialog
+          models={models}
+          current={model}
+          onPick={(modelId) => {
+            onModel(modelId);
+            close();
+          }}
+          onClose={close}
+        />
+      ) : null}
+
+      {open === "aspect" ? (
+        <PopMenu anchor={aspectRef} label={copy.aspectLabel} width={248} onClose={close}>
+          <MenuItem
+            active={aspectRatio === null}
+            onClick={() => {
+              onAspectRatio(null);
+              close();
+            }}
+          >
+            {copy.aspectFromImage}
+          </MenuItem>
+          {aspectChoices(model.aspectRatios).map((ratio) => {
+            const crops = resolveFraming(model.aspectRatios, ratio)?.kind === "crop";
+
+            return (
+              <MenuItem
+                key={ratio}
+                active={ratio === aspectRatio}
+                note={crops ? copy.aspectCrop : undefined}
+                onClick={() => {
+                  onAspectRatio(ratio);
+                  close();
+                }}
+              >
+                <span className="flex items-center gap-2">
+                  <AspectIcon ratio={ratio} />
+                  {ratio}
+                </span>
+              </MenuItem>
+            );
+          })}
+          {aspectChoices(model.aspectRatios).some(
+            (ratio) => resolveFraming(model.aspectRatios, ratio)?.kind === "crop",
+          ) ? (
+            <p className="mt-1 border-t border-line px-2.5 pb-1 pt-2 text-xs leading-snug text-ink-faint">
+              {copy.aspectCropHint}
+            </p>
+          ) : null}
+        </PopMenu>
+      ) : null}
+
+      {open === "quality" ? (
+        <PopMenu anchor={qualityRef} label={copy.resolutionLabel} onClose={close}>
+          {resolutions.map((resolution) => {
+            const sparks = priceWith({ resolution });
+
+            return (
+              <MenuItem
+                key={resolution}
+                active={resolution === option.resolution}
+                note={sparks === null ? undefined : `${sparks} ⚡`}
+                onClick={() => {
+                  onChoice({ resolution });
+                  close();
+                }}
+              >
+                {resolutionLabel(resolution)}
+              </MenuItem>
+            );
+          })}
+        </PopMenu>
+      ) : null}
+
+      {open === "duration" ? (
+        <PopMenu anchor={durationRef} label={copy.durationLabel} width={248} onClose={close}>
+          {durations.length <= MAX_DURATION_ITEMS ? (
+            durations.map((seconds) => {
+              const sparks = priceWith({ seconds });
+
+              return (
+                <MenuItem
+                  key={seconds}
+                  active={seconds === option.seconds}
+                  note={sparks === null ? undefined : `${sparks} ⚡`}
+                  onClick={() => {
+                    onChoice({ seconds });
+                    close();
+                  }}
+                >
+                  {seconds}s
+                </MenuItem>
+              );
+            })
+          ) : (
+            <div className="px-2.5 py-2">
+              <p className="flex items-baseline justify-between text-sm text-ink">
+                <span className="tabular-nums">{option.seconds}s</span>
+                <span className="text-xs tabular-nums text-ink-faint">{option.sparks} ⚡</span>
+              </p>
+              <div className="mt-2 flex items-center gap-2">
+                <span className="text-xs tabular-nums text-ink-faint">{durations[0]}s</span>
+                {/* A régua anda pelo ÍNDICE da lista, não pelos segundos: um modelo
+                    que vende 4, 6 e 8 não tem 5 nem 7, e um `step` fixo deixaria a
+                    pessoa parar onde não existe preço. */}
+                <input
+                  type="range"
+                  min={0}
+                  max={durations.length - 1}
+                  step={1}
+                  value={Math.max(0, durations.indexOf(option.seconds))}
+                  onChange={(event) => onChoice({ seconds: durations[Number(event.target.value)] })}
+                  aria-label={copy.durationLabel}
+                  aria-valuetext={`${option.seconds} ${copy.secondsWord}`}
+                  autoFocus
+                  className="h-1 min-w-0 flex-1 cursor-pointer accent-accent"
+                />
+                <span className="text-xs tabular-nums text-ink-faint">
+                  {durations[durations.length - 1]}s
+                </span>
+              </div>
+            </div>
+          )}
+        </PopMenu>
+      ) : null}
     </div>
   );
 }
 
-/** Até quantas durações cabem em botões. Acima disso, a régua. */
-const MAX_DURATION_CHIPS = 6;
+/** Até quantas durações cabem numa lista. Acima disso, a régua. */
+const MAX_DURATION_ITEMS = 8;
 
-/** A escolha numa linha só — o que o botão vai comprar, dito antes do clique. */
-export function videoChoiceSummary(
-  model: CatalogModel,
-  option: VideoOption,
-  aspectRatio: string | null,
-): string {
-  return [
-    model.displayName,
-    resolutionLabel(option.resolution),
-    `${option.seconds}s`,
-    aspectRatio ?? copy.aspectFromImage.toLowerCase(),
-    option.withAudio ? copy.summarySound : copy.summarySilent,
-  ].join(" · ");
+/** Um botão da barra: o valor em uso e a seta de quem abre. */
+function Pill({
+  ref,
+  label,
+  icon,
+  strong = false,
+  onClick,
+  children,
+  ...rest
+}: {
+  ref?: RefObject<HTMLButtonElement | null>;
+  /** O que este botão escolhe — dito ao leitor de tela e na dica. */
+  label: string;
+  icon?: ReactNode;
+  strong?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  "data-config"?: string;
+}) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      title={label}
+      aria-label={`${label}: ${typeof children === "string" ? children : ""}`}
+      aria-haspopup="dialog"
+      onClick={onClick}
+      className={`nodrag flex h-8 max-w-full items-center gap-1.5 rounded-lg border px-2 text-xs
+                  transition-colors hover:border-accent
+                  ${strong ? "border-accent/50 bg-accent/10 font-medium text-ink" : "border-line bg-surface text-ink"}`}
+      {...rest}
+    >
+      {icon}
+      <span className="truncate">{children}</span>
+      <svg viewBox="0 0 10 10" className="size-2.5 shrink-0 text-ink-faint" aria-hidden>
+        <path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
+}
+
+/** O retângulo da proporção, no formato dela. Sem proporção, o contorno de uma foto. */
+function AspectIcon({ ratio }: { ratio: string | null }) {
+  const [w, h] = ratio ? ratio.split(":").map(Number) : [0, 0];
+  const wide = w > 0 && h > 0 ? w / h : 1;
+  const width = wide >= 1 ? 12 : Math.max(5, Math.round(12 * wide));
+  const height = wide >= 1 ? Math.max(5, Math.round(12 / wide)) : 12;
+
+  return (
+    <span className="flex size-3.5 shrink-0 items-center justify-center" aria-hidden>
+      <span
+        className={`rounded-[2px] border border-current ${ratio ? "" : "border-dashed"}`}
+        style={{ width, height }}
+      />
+    </span>
+  );
+}
+
+/**
+ * A janela dos modelos: as linhas, as versões de cada uma e o que cada versão
+ * vende — lido do catálogo, sem nome de modelo no código.
+ */
+function ModelDialog({
+  models,
+  current,
+  onPick,
+  onClose,
+}: {
+  models: readonly CatalogModel[];
+  current: CatalogModel;
+  onPick: (modelId: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <BlockDialog
+      title={copy.modelDialogTitle}
+      note={copy.modelDialogNote}
+      width="34rem"
+      onClose={onClose}
+    >
+      <div className="space-y-4" data-model-dialog>
+        {groupByLine(models).map((group) => (
+          <section key={group.line}>
+            <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-ink-faint">
+              {splitModelName(group.models[0].displayName, group.models[0].line).lineLabel}
+            </h3>
+            <div className="space-y-1.5">
+              {group.models.map((entry) => {
+                const resolutions = resolutionsOf(entry.videoOptions);
+                const seconds = [...new Set(entry.videoOptions.map((item) => item.seconds))].sort(
+                  (a, b) => a - b,
+                );
+                const active = entry.id === current.id;
+                const tags = [
+                  resolutions.length > 0
+                    ? copy.tagRange(
+                        resolutionLabel(resolutions[0]),
+                        resolutionLabel(resolutions[resolutions.length - 1]),
+                      )
+                    : null,
+                  seconds.length > 0
+                    ? copy.tagRange(`${seconds[0]}s`, `${seconds[seconds.length - 1]}s`)
+                    : null,
+                  entry.videoOptions.some((item) => item.withAudio) ? copy.tagSound : null,
+                  entry.secondView ? copy.tagSecondView : null,
+                ].filter((tag): tag is string => tag !== null);
+
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onPick(entry.id)}
+                    data-model={entry.id}
+                    className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left
+                                transition-colors
+                                ${
+                                  active
+                                    ? "border-accent bg-accent/10"
+                                    : "border-line bg-surface-raised hover:border-line-strong"
+                                }`}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium text-ink">{entry.displayName}</span>
+                      <span className="mt-1 flex flex-wrap gap-1">
+                        {tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-md border border-line px-1.5 py-0.5 text-xs text-ink-muted"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-ink-muted">
+                      {copy.modelFrom(
+                        entry.videoOptions.length > 0
+                          ? Math.min(...entry.videoOptions.map((item) => item.sparks))
+                          : entry.sparks,
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </BlockDialog>
+  );
 }

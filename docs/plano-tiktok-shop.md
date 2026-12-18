@@ -84,7 +84,7 @@ enquanto ele corre, entra o que não depende de ninguém.
 |---|---|---|---|
 | **T0 · Os cadastros** | os dois portais do TikTok abertos e a resposta sobre o Brasil | do dono | 0 ⚡ |
 | **T1 · Blocos enxutos** | o canvas com blocos de uma coluna | ninguém | 0 ⚡ |
-| **T2 · Muse de imagem** | o Muse no seletor do Gerar Imagem | ninguém | a primeira imagem é do dono: **10 ⚡** no pior caso |
+| **T2 · Muse de imagem** | o Muse no seletor do Gerar Imagem | ninguém | 🟡 **aberta (17/12):** adaptador e catálogo prontos e provados por dentro; falta a primeira imagem do dono — **10 ⚡** no pior caso (40 ⚡ com quantidade 4) |
 | **T3 · Estúdio** | a tela amigável, pensada primeiro para o celular, com o aviso de «vídeo pronto» | T1 ajuda, não trava | ⚠️ um vídeo para valer, do dono, com o pior caso escrito antes |
 | **T4 · Contas e publicação** | ligar contas, publicar e agendar, com legenda, hashtags e música | T0 (a construção e o teste em post privado não esperam a auditoria) | 0 ⚡ — mas é **público e sem volta** |
 | **T5 · Produtos em alta** | a aba de produtos, com «Criar vídeo» já preenchido | T0 | 0 ⚡ pela fonte oficial |
@@ -127,8 +127,33 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
   o `/robots.txt` caía no login — hoje existe, com sitemap, e a razão social está no topo da inicial, em `/sobre` e
   nos dados schema.org; (3) o objeto social (CNAE 7319-0/02, promoção de vendas) contra uma descrição que falava em
   desenvolver sites para clientes — a descrição foi reescrita em torno da promoção de vendas pela internet, com o TKS
-  como ferramenta própria. **Questionário de segurança e privacidade enviado e «em análise»**, com o PDF da política
-  pública `/seguranca` anexado (a primeira pergunta exige o arquivo). A avaliação do app vem depois de publicar, com a integração pronta — e **o nome «Creator TKS Labs» pode
+  como ferramenta própria. **Questionário de segurança e privacidade APROVADO** (e-mail do TikTok Shop, 17/12/2026 às 16:44: *You have passed
+  the Data Security and Privacy review*), com o PDF da política pública `/seguranca` anexado (a primeira pergunta exige o
+  arquivo). **As permissões lidas no painel** (17/12/2026, pelo Claude, só leitura — nada ligado: 0 ativas, 0 em análise): o
+  app *Creator TKS Labs* (rascunho, vendedor local do Brasil) oferece **36 escopos**, todos inativos. Os que o TKS usa:
+  `creator.video.write` (*Content Posting* — 16 APIs, entre elas **Post Shoppable Video**, **Post Shoppable Photos**,
+  **Search Music**, a pré-checagem do vídeo e o status da postagem); `creator.affiliate_collaboration.read` (11 APIs,
+  entre elas **Search Creator Affiliate Orders** e **Search Open Collaboration Products**);
+  `creator.affiliate.info` (perfil do criador e produtos adicionados/vendidos); `creator.showcase.read` / `.write`
+  (a vitrine); `seller.shoppable.carousel` (carrossel com produto). **«Mais vendidos» não aparece neste app — e existe:** o dono
+  perguntou ao assistente do Partner Center, e a página oficial confirma (*Bestsellers Analytics Open API Launch*,
+  14/04/2026): **quatro APIs** — `GET /analytics/202511/products/bestselling` e as de criadores, vídeos e LIVEs —,
+  **os 100 primeiros por GMV** em 1, 7 ou 30 dias, em moeda local, com o GMV em faixas (nunca o número exato), acesso
+  público para quem pedir o pacote **Bestsellers**. **Duas condições:** (1) **a categoria do app** — o pacote vale para
+  *Análise e relatórios*, ERP, *Connector*, *Colaborações do criador* e apps de vendedor; o nosso é *Conteúdo com
+  produtos à venda*, por isso o pacote não aparece nele (a conta do dono já tem as categorias *Colaborações do criador*
+  e *Análise e relatórios*); (2) **o token é de VENDEDOR** (`x-tts-access-token` de uma loja), e os dados são **do
+  mercado da loja** — então os mais vendidos do Brasil pedem uma **loja do Brasil** autorizando o app. **O assistente do Partner Center, perguntado pelo Claude no mesmo dia** (resposta
+  de IA do próprio portal — pista forte, não documento): (a) **a categoria de um app não muda nem se soma**, nem em
+  rascunho — categoria errada é app novo; (b) **para app personalizado do Brasil, as categorias que recebem o pacote são
+  ERP, *Seller inhouse developer* (TikTok Shop Seller) e *TikTok Shop Agency*** — não *Análise e relatórios* nem
+  *Colaborações do criador*, ao contrário da página global; (c) o escopo é `data.bestselling.public.read`, só com
+  **token de loja** (`shop_cipher`), nunca de criador; (d) **o Brasil está coberto**, para vendedor local. **O caminho,
+  então:** uma loja de vendedor no Brasil (o cadastro aceita MEI) + um segundo app, de categoria elegível, que essa
+  loja autoriza. **Prova de verdade:** o pacote aparecer no «Gerenciar API» do app novo. **Decisão do dono (17/12/2026):
+  a loja e o segundo app ficam para a T5** — não correm agora. Sem o pacote, a fonte da T5 é
+  o **Search Open Collaboration Products** (produtos abertos a afiliado). **Ressalva:** a lista é a do app configurado para o Brasil, mas o painel não
+  diz por escopo que ele *funciona* no Brasil — isso se prova no primeiro pedido, com uma conta autorizada. A avaliação do app vem depois de publicar, com a integração pronta — e **o nome «Creator TKS Labs» pode
   bater no mesmo filtro ali**.
 - 📌 **Compromissos assumidos no questionário** (dono, 16/12/2026), que a T4 tem de cumprir: avisar o TikTok Shop e os
   vendedores **em até 72 h** de um vazamento suspeito ou confirmado; ao desligar uma loja, **revogar os tokens na hora e
@@ -419,12 +444,89 @@ contabilidade preservada) e o nome do arquivo (acentos, tamanho, extensão por t
 barra e a lista, o Ctrl Z trazendo de volta um card apagado **com os fios**, o menu do botão direito criando o card no
 ponto, e o link de cada «Baixar» com o nome e a extensão certos — lido no endereço, sem baixar nada.
 
+#### T1g · O Gerar Vídeo refinado *(17/12/2026 — 🟡 pronto e provado a 0 ⚡; aberto só o primeiro vídeo com a proporção trocada)*
+
+Pedido do dono depois de usar o bloco: *«tá muito pequenininho… estou tendo que dar muito zoom»*, o «Baixar» em três
+lugares, e botões ocupando a altura do bloco. O que mudou, item a item:
+
+- **Baixar em dois lugares, não três:** ficam o «⋮» do player e o «Baixar» que aparece no canto da moldura. Sai o da
+  caixinha «5s · 315 ⚡ · levou…» — e a caixinha sai junto.
+- **O tempo e o custo do último vídeo vão para o cabeçalho**, na mesma linha de «Pronto», sem mexer na altura dele:
+  *«● Pronto · levou 2 min 24 s ⚡»*, e o raio diz *«Custou 315 Sparks»* ao pousar o ponteiro. A duração não se repete:
+  está no player. As caixinhas ficam só para o que está **gerando** e para a **última falha**.
+- **«Continuar deste vídeo» vira a saída do bloco**, na borda direita, do lado oposto das entradas: um botão redondo
+  «»», o nome «Continuar» e um «?» que explica o que acontece. O gesto é o mesmo de antes (lê o último quadro, cria o
+  card de imagem e o bloco seguinte já ligados, 0 ⚡). É clique, não fio: o que sai dali nasce pronto.
+- **O texto entra por um card**, na porta amarela. O campo «Dizer algo a mais» sai do bloco — e continua à vista só no
+  bloco que **já tinha** texto escrito nele (apagar em silêncio mudaria o próximo vídeo de alguém).
+- **A configuração é uma barra de botões**, cada um com o valor em uso: **modelo** (abre uma janela com as três linhas,
+  as 12 versões e o que cada uma vende — qualidades, durações, som, «a partir de N ⚡»), **proporção**, **qualidade** e
+  **duração** (menus, com o preço de cada opção; a duração vira régua quando são muitas), a chave do **som** e, na mesma
+  linha dela, o botão de **Ajustes**.
+- **A proporção é livre em todo modelo.** As que o modelo tem viajam no pedido, como antes. As outras (9:16, 16:9, 1:1,
+  3:4, 4:3) a casa cumpre **recortando a imagem de partida** no servidor, sem esticar e procurando manter o assunto — o
+  modelo que segue a imagem entrega a proporção dela. O menu diz qual opção «recorta a imagem». O recorte fica gravado na
+  geração (`structure.enquadramento`), e um recorte que falha é **recusa antes da tradução e do saldo**.
+- **Ajustes abre numa janela**, com o mesmo conteúdo (estilo, movimentos, câmera). A biblioteca de estilos, que é outra
+  janela, passa na frente enquanto está aberta.
+- **Sob o botão de gerar não há mais resumo, «Custará» nem saldo:** o preço está no botão e o saldo, na barra de cima.
+  Fica a estimativa de tempo.
+- **«De costas»** só aparece quando há uma imagem ligada ali ou quando o modelo a usa. A imagem de **partida** vai para
+  todo modelo; a de costas é uma **segunda** imagem, e só as duas rotas do Kling 3.0 têm onde recebê-la.
+- **Letra maior:** as janelas e os menus são desenhados no tamanho da tela, não no zoom do canvas; no bloco, os textos
+  subiram para 12 px.
+
+**Peças novas:** `pop-menu.tsx` (o menu ancorado, a janela do bloco e a dica de ponteiro), `lib/video/framing.ts` (a
+regra, pura) e `lib/video/reframe.ts` (o recorte, no servidor). **Sem migration, sem modelo novo, sem preço novo.**
+
+**Prova, 0 ⚡** (`scratchpad/evidencias/t1g-video/`): fora do navegador, **21 de 21** — «Da imagem» sai igual a antes
+nos 12 modelos (uma submissão, a imagem byte a byte); a proporção do próprio modelo muda **só** o campo dela (12 de 12);
+a que o modelo não tem sai com a imagem recortada no tamanho certo, sem campo de proporção e pelo mesmo preço (41 de 41);
+quando a imagem já está na proporção, vai inteira (8 de 8); proporção inexistente e imagem ilegível são recusadas sem ir
+à fal. Quatro estragos de propósito ficaram vermelhos. Na tela (`localhost:5599`): o cabeçalho com o tempo e o custo, a
+saída «Continuar» com a explicação, a janela dos 12 modelos, os três menus e a janela de Ajustes; uma proporção trocada e
+desfeita; o fluxo terminou com o mesmo `md5`; 0 lançamentos e 0 gerações. O bloco mediu **707 px** de altura.
+
+**Aberto (metade do dono, regra 8):** o primeiro vídeo de verdade com a proporção trocada — é o único ponto em que esta
+etapa encosta no pedido pago. **Pior caso: o preço que o botão mostra, uma submissão** — o recorte não muda o preço nem
+o número de submissões. *«Multi-shot», visto na referência, fica para depois (decisão do dono).*
+
 ### T2 · Muse de imagem
 
 Uma linha no catálogo, desligada, o adaptador de imagem da fal, e só então ligar. Na mesma leva, se o dono quiser, dois de
 vídeo que já podem ser chamados: **Grok Imagine** (pela fal, sem chave nova; ≈ 525 ⚡ por 10 s com som) e **Gemini Omni 1.2
 Flash** (pela chave do Google que já temos; até 15 s com som, ≈ 520 ⚡ por 10 s). O Veo 3.1 Lite segue o mais barato com som:
 300 ⚡ por 8 s. **O Muse de vídeo entra no dia em que a Meta abrir a porta oficial.**
+
+**Em 17/12/2026 o dono pôs o Muse em dúvida, e decidiu testar.** A dúvida dele: os créditos de graça (e os convites que
+rendem mais) valem no aplicativo da Meta, não na API; pago, ele prefere Nano Banana e GPT, mais validados. A resposta:
+pela fal o Muse custa **US$ 0,01 por imagem** — o argumento dele é o preço, e é isso que o teste mede. *«Vamos implementar
+o muse então pra testar.»* Os dois de vídeo da mesma leva **não** entram agora.
+
+#### T2 · conferida na página da fal e no código (17/12/2026)
+
+| ponto | o que a fal diz | o que fazemos |
+|---|---|---|
+| **dois endereços** | `meta/muse-image/text-to-image` (só texto) e `meta/muse-image/edit` (1 a 10 imagens, aceita imagem embutida no pedido) | **uma linha no catálogo**, `meta/muse-image`; o adaptador escolhe o endereço pela presença de referência |
+| **a chamada** | fila e chamada direta; `sync_mode` devolve a imagem na resposta, **sem guardar no histórico da fal** | chamada direta, com `sync_mode` — imagem cabe no pedido (invariante 1, exceção da imagem); **nenhuma nova tentativa** |
+| **tamanho** | «resolução fixa, perto de 2,5 megapixels»; a proporção é livre, de 1:16 a 16:1 | o catálogo vende **um tamanho só, o 2K**, a **10 ⚡**; 1K e 4K ficam apagados, «indisponível» — sem mentir 4K |
+| **formato** | webp por padrão; jpeg e png | pedimos **png**, o que a casa já grava |
+| **quantidade** | até 10 por chamada | **uma por chamada**: quantidade 1–4 continua sendo N pedidos independentes |
+| **referências** | até 10 | **até 6**, o mesmo teto do Nano Banana — a tela já sabe contar 6 |
+| **preço** | US$ 0,01 por imagem | régua da casa: teto(0,01 × 550) = 6 centavos → teto(6 × 1,35 ÷ 5) × 5 = **10 ⚡**; o custo real grava 6 centavos |
+| **cobrança** | — | **nenhuma função nova**: `record_generation` lê o preço do 2K no catálogo, como lê o do Nano Banana |
+
+**A ordem, e o porquê dela.** Onde há dinheiro, a regra 8 manda a etapa ficar **aberta e sem commit** até a prova do
+dono; e a memória de 14/12 manda ligar o modelo **só depois** do código publicado. As duas cabem juntas assim:
+
+1. o adaptador e a prova por dentro, **0 ⚡** (rede falsa: o pedido certo para cada endereço, a resposta lida, a recusa e
+   o erro de conta traduzidos, nenhuma segunda chamada);
+2. a migration que **insere** a linha (nada existente é reescrito), pelo ritual do `db:push`. **Nesse intervalo o site
+   publicado mostra o Muse apagado**, no grupo da fal — o mesmo estado em que mostra hoje o GPT Image 2, que tem linha e
+   não tem adaptador;
+3. **a primeira imagem é do dono**, em `localhost:5599` — **pior caso escrito: 1 imagem = 10 ⚡ (US$ 0,01); com a
+   quantidade em 4, 40 ⚡ (US$ 0,04)**, e o portão mostra N × 10 antes do clique;
+4. só então o commit e o push, e o Muse sai do apagado no site.
 
 ### T3 · Estúdio
 

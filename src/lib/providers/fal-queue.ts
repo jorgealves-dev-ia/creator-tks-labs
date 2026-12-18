@@ -42,6 +42,15 @@ const API_KEY_ENV_VAR = "FAL_KEY";
 /** Onde se enfileira. O endpoint completo vai no path. */
 const QUEUE_BASE = "https://queue.fal.run";
 
+/**
+ * The direct (synchronous) door — the same model, answered in the same request.
+ *
+ * For images only (invariant 1, the measured exception): a picture fits inside
+ * the request, so there is no job to find again, no webhook and no receipt.
+ * Video never comes through here.
+ */
+const DIRECT_BASE = "https://fal.run";
+
 /** As chaves públicas que assinam os webhooks. */
 const JWKS_URL = "https://rest.fal.ai/.well-known/jwks.json";
 
@@ -234,6 +243,63 @@ async function getJson(url: string): Promise<{ httpStatus: number; body: string 
       error instanceof Error ? error.message : String(error),
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Direct call — the image path
+// ---------------------------------------------------------------------------
+
+/**
+ * One POST to the direct door, its JSON answer back.
+ *
+ * **No retry, by construction.** A repeated image request is a second image the
+ * provider bills, and the provider cannot know the first one may have been made
+ * on its side. Whatever fails here goes back to the caller once.
+ *
+ * The errors are the queue's: the same key, the same account markers, the same
+ * refusal markers — one translation for both doors, so a locked balance reads
+ * the same whether it was a video or an image that hit it.
+ */
+export async function runDirect(request: {
+  endpoint: string;
+  input: Record<string, unknown>;
+  timeoutMs: number;
+}): Promise<unknown> {
+  const apiKey = requireKey();
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${DIRECT_BASE}/${request.endpoint}`, {
+      method: "POST",
+      headers: {
+        authorization: `Key ${apiKey}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(request.input),
+      signal: AbortSignal.timeout(request.timeoutMs),
+    });
+  } catch (error) {
+    throw new ProviderError(
+      "provider",
+      "the provider could not be reached",
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+
+  const body = await response.text();
+
+  if (!response.ok) {
+    throw classifyHttpError(response.status, body);
+  }
+
+  const parsed = safeJson(body);
+
+  if (parsed === null) {
+    throw new ProviderError("invalid_answer", "the provider answered with something that is not JSON", truncate(body));
+  }
+
+  return parsed;
 }
 
 // ---------------------------------------------------------------------------

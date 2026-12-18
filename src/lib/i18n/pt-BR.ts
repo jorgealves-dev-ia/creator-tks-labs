@@ -1422,7 +1422,32 @@ export const t = {
       soundHint: "É o som ambiente que o próprio modelo cria. A voz da personagem é outra etapa.",
       summarySound: "com som",
       summarySilent: "sem som",
+      /** T1g (17/12/2026): a barra de configuração, com menus. */
+      modelDialogTitle: "Modelo de vídeo",
+      modelDialogNote: "Cada modelo tem as suas qualidades, durações e preços. A escolha vale para este bloco.",
+      modelFrom: (sparks: number) => `a partir de ${sparks} ⚡`,
+      tagSound: "som do modelo",
+      tagSecondView: "aceita a imagem de costas",
+      tagRange: (primeiro: string, ultimo: string) =>
+        primeiro === ultimo ? primeiro : `${primeiro} a ${ultimo}`,
+      aspectCrop: "recorta a imagem",
+      aspectCropHint:
+        "Este modelo segue a proporção da imagem de partida. Para entregar outra, a imagem é recortada antes de ir, sem esticar e procurando manter o assunto.",
+      soundShort: "Som",
+      soundTipOn: "Ligado: o modelo cria o som ambiente da cena.",
+      soundTipOff: "Desligado: o clipe sai sem som.",
+      soundTipExtra: (sparks: number) => `Ligar soma ${sparks} ⚡.`,
+      soundTipSame: "Ligar não muda o preço.",
+      soundTipVoice: "A voz da personagem é outra etapa.",
     },
+    /** T1g: o que sai do cabeçalho e da borda direita do bloco. */
+    tookTip: "Quanto tempo este vídeo levou para ficar pronto",
+    costTip: (sparks: number) => `Custou ${sparks} Sparks`,
+    continuePort: "Continuar",
+    continueFree: "Não gasta Sparks.",
+    ownTextLabel: "Texto deste bloco",
+    ownTextNote: "O texto agora entra por um card de Texto, na porta amarela. Este continua valendo até você apagar.",
+    adjustmentsDialogNote: "O estilo e os ajustes dele. Fechou, está valendo.",
     stillTitle: "Imagem de partida",
     stillEmpty: "Conecte uma imagem",
     stillEmptyHint:
@@ -2325,6 +2350,7 @@ export const t = {
       noCharacter: "Sem personagem",
       tagHint: "Mudar em Ajustes",
       adjustments: "Ajustes",
+      close: "Fechar",
     },
     /** T1b — o que a moldura diz enquanto gera. Só etapas que acontecem de verdade. */
     progress: {

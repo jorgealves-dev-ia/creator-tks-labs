@@ -8914,3 +8914,68 @@ de a barra nomeá-los. O detalhe está em [`plano-tiktok-shop.md`](plano-tiktok-
   confirmado não se anuncia.
 - **A porta acesa durante o arrasto (T1e)**, que tinha ficado sem prova ao vivo, foi conferida pelo dono na tela.
 - **0 ⚡:** nada gerado nem cobrado; o fluxo usado na prova terminou com o mesmo `md5` de antes.
+
+## 17/12/2026 — O Muse entra para ser testado, com um tamanho só e pela porta direta da fal (T2)
+
+**A dúvida do dono, e a resposta.** Ele ouviu que há muita gente usando o Muse de graça, com convites que rendem mais
+crédito, e disse que pago prefere Nano Banana e GPT, «modelos melhores e já mais validados». O crédito de graça é do
+aplicativo da Meta, dentro da conta de cada pessoa; pela API (a fal) o Muse é pago — **US$ 0,01 por imagem**, um quinto
+do Nano Banana 2 em 1K. Recomendei trocar a T2 pelo GPT Image 2; **o dono decidiu testar o Muse**: *«Vamos implementar o
+muse então pra testar.»* O que o teste mede é se a imagem barata serve para criativo de venda.
+
+**O que foi decidido ao ler a fal e o código:**
+- **Uma linha no catálogo** (`meta/muse-image`), não duas: a fal tem um endereço só de texto e outro de edição (1 a 10
+  imagens); o adaptador escolhe pela presença de referência. Para quem usa é um modelo só.
+- **Porta direta, não a fila.** Imagem cabe no pedido (a exceção medida da invariante 1). `sync_mode` faz a imagem voltar
+  dentro da resposta e **não ficar no histórico da fal** — uma cópia a menos da imagem do usuário fora de casa.
+- **Um tamanho só: o 2K, a 10 ⚡.** O Muse desenha numa resolução fixa (~2,5 MP). Vender 1K ou 4K seria nomear um tamanho
+  que não sai; os dois ficam apagados no bloco. O adaptador também recusa outro tamanho **antes** de ir à rede.
+- **Uma imagem por chamada**, mesmo a fal aceitando 10: quantidade 1–4 continua sendo N pedidos, cada um cobrado e
+  falhando sozinho (invariante 12). **Até 6 referências**, o teto que a tela já conta.
+- **Nenhuma função nova de cobrança.** `record_generation` lê o preço do 2K no catálogo; a lista fechada do invariante 5
+  não muda.
+- **A ordem do dinheiro.** A etapa encosta em provedor pago, então fica **aberta e sem commit** até a primeira imagem do
+  dono (regra 8). Para ele poder testar em `localhost`, a linha entrou no banco ligada **antes** do push — e o site
+  publicado mostra o Muse **apagado** no grupo da fal nesse intervalo (sem adaptador lá, como o GPT Image 2 hoje), sem
+  poder gerar.
+
+**Provado por dentro, 0 ⚡:** 31 provas do adaptador com a rede falsa (o endereço e o corpo certos, a imagem lida embutida
+e por endereço, conta travada / recusa / erro traduzidos, **nunca uma segunda chamada**, recusa antes da rede para 1K, 4K,
+modelo desconhecido e sem chave), 4 mutantes vermelhos; a migration, 20 de 20 no banco de ensaio (só insere; cobra 10 ⚡
+no 2K; recusa 1K e 4K com `GN005` sem lançar; falha de graça; trava dos escritores 12 de 12). Aplicada pelo `db:push`;
+conferida depois: 26 modelos, 7 preços, ledger e gerações iguais aos de antes, as linhas antigas com o mesmo hash.
+
+## 17/12/2026 — O Gerar Vídeo fica enxuto, e a proporção deixa de ser a da imagem (T1g)
+
+**O pedido do dono**, depois de usar o bloco: letra pequena demais, o «Baixar» em três lugares, e três coisas ocupando
+altura sem precisar — a caixinha do vídeo pronto, o botão «Continuar deste vídeo» e o campo «Dizer algo a mais». E uma
+de fundo: *«não faz sentido eu ser obrigado a utilizar o [formato] da imagem»*.
+
+**O que foi decidido.** (1) O tempo e o custo do último vídeo sobem para o cabeçalho; o custo aparece ao pousar o
+ponteiro no raio. (2) «Continuar» vira a **saída** do bloco, na borda direita — clique, não fio, porque o que sai dali
+já nasce montado. (3) O texto entra **só por card**; o campo antigo continua à vista apenas onde já havia texto, porque
+apagá-lo em silêncio mudaria o próximo vídeo de alguém. (4) O motor vira uma barra de botões com menus; modelo e Ajustes
+abrem **janelas**. (5) Sob o botão de gerar não há mais resumo, custo nem saldo: o preço está no botão. (6) Ajustes fica
+na linha do som.
+
+**Por que janela e menu na camada de cima do navegador.** A queixa era de zoom. Um menu desenhado dentro do bloco
+encolhe junto com o canvas; um `<dialog>` na camada de cima é sempre do tamanho da tela. É o mesmo padrão das outras
+janelas da casa.
+
+**Por que a proporção livre é um recorte, e por que no servidor.** Seis dos doze modelos (os Kling, e os dois Seedance
+2.5 no catálogo) não têm campo de proporção: entregam a da imagem de partida. Para dar a liberdade pedida sem esperar o
+fornecedor, quem muda é a imagem — recortada, nunca esticada, com o recorte indo atrás do assunto. É no servidor porque
+é lá que a imagem é lida para o pedido, e porque o que foi feito precisa ficar gravado na geração. **A proporção que o
+modelo tem continua viajando no pedido, intocada.** Recorte que falha é recusa antes do saldo: mandar a imagem inteira
+entregaria outra proporção pelo mesmo preço.
+
+**A invariante 12 muda de texto, com esta entrada como registro:** no Gerar Vídeo, «botão com o preço, custo e saldo»
+passa a ser «botão com o preço». O custo continua dito **antes** do clique — no botão, e no menu de cada opção.
+
+**O que NÃO mudou:** o preço, o número de submissões por clique, a cobrança na entrega, e o pedido de quem deixa «Da
+imagem» — provado byte a byte nos 12 modelos. **Fica aberto**, pela regra 8, o primeiro vídeo de verdade com a
+proporção trocada, que é do dono.
+
+**Uma coisa que a prova pegou em mim:** a régua do primeiro ensaio do recorte estava errada (eu esperava vermelho médio
+acima de 100; o assunto inteiro dentro do quadro dá 73). A rodada vermelha ficou guardada, e a régua certa está escrita
+ao lado da conta.

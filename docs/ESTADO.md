@@ -6,7 +6,42 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 16/12/2026 — **✅ T1f: atalhos e downloads. A T1 inteira está fechada (T1a a T1f).** No rodapé
+**Última reescrita:** 17/12/2026 — **🟡 T1g e T2 PUBLICADAS por ordem do dono** (*«Pode subir pra produção… Quero ver em
+produção»*, depois de acompanhar a prova de tela ao vivo). **Abertos, e dele, os dois primeiros cliques pagos, agora no
+site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a quantidade em 4**) e o primeiro vídeo com a
+proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
+arquivo.
+
+**T1g: o Gerar Vídeo refinado, provado a 0 ⚡.** Pedido do dono depois de usar o bloco. O tempo e o custo do último vídeo foram para o cabeçalho (o custo, no raio); o «Baixar» ficou em dois
+lugares; «Continuar» virou a saída da borda direita; o texto entra só por card; o motor é uma barra de botões com menus
+(modelo numa janela com os 12; proporção, qualidade e duração com o preço de cada opção; som e Ajustes na mesma linha);
+Ajustes abre numa janela; sob o botão, só a estimativa de tempo. **A proporção ficou livre em todo modelo:** a do modelo
+viaja no pedido, as outras recortam a imagem de partida no servidor (`lib/video/framing.ts`, `reframe.ts`).
+**Provado:** 21 de 21 fora do navegador («Da imagem» igual a antes nos 12 modelos, byte a byte; 41 de 41 recortes no
+tamanho certo, mesmo preço, uma submissão), 4 mutantes vermelhos; na tela, tudo aberto e fechado, o fluxo com o mesmo
+`md5`, 0 lançamentos (`scratchpad/evidencias/t1g-video/`). **Aberto, do dono (regra 8):** o primeiro vídeo de verdade
+com a proporção trocada — **pior caso: o preço do botão, uma submissão**. Sem migration. Detalhe no
+`plano-tiktok-shop.md`, T1g, e em `nodes-geracao.md` §3.4.
+
+**Também em 17/12/2026 — 🟡 T2: o Muse de imagem, ABERTA (encosta em dinheiro).** O dono pôs o Muse em
+dúvida (o crédito de graça é do aplicativo da Meta, não da API) e decidiu testar. Pronto e provado por dentro, 0 ⚡: o
+adaptador de imagem da fal (`src/lib/providers/fal-image.ts`, a chamada direta com `sync_mode`, só texto → `text-to-image`,
+com referência → `edit`), 31 provas com a rede falsa e 4 mutantes vermelhos; a migration `20261217124033_muse_imagem`
+(**só insere**: uma linha, ligada, e um preço — 2K = 10 ⚡), 20 de 20 no banco de ensaio (evidência em
+`scratchpad/evidencias/t2-muse/`). **Números de antes, lidos da produção pelo MCP:** 25 modelos (23 ligados), 6 preços de
+imagem, 119 lançamentos, 722 gerações, 45 migrations (a última, `20261215162523`); hash dos modelos `54dff58d…`, dos
+preços `ee7588df…`. **Publicado em 17/12 junto com a T1g, por ordem do dono; próximo gesto:** a primeira imagem dele, no site — **pior
+caso 10 ⚡ (US$ 0,01) por imagem; 40 ⚡ com a quantidade em 4**.
+
+**No mesmo dia, na T0:** o TikTok Shop **aprovou o questionário de segurança e privacidade** (e-mail de 17/12, 16:44).
+Os compromissos dele (aviso em 72 h, tokens revogados na hora, dados apagados em 30 dias, nada de dado de loja para IA)
+passam a valer para a T4. **As permissões, lidas no painel no mesmo dia:** 36 escopos, todos inativos (nada foi ligado); publicar vídeo e foto
+com produto (`creator.video.write`) e pedidos de afiliado (`creator.affiliate_collaboration.read`) aparecem; **«mais
+vendidos» não neste app, mas existe** (pacote *Bestsellers*, 100 primeiros por GMV): a categoria do nosso app não muda; pede
+um **segundo app** (no Brasil: ERP, *TikTok Shop Seller* ou *Agency*, segundo o assistente do portal) e uma **loja do
+Brasil** autorizando. Brasil coberto, segundo o mesmo assistente. **A loja e o segundo app ficam para a T5** (decisão do dono, 17/12). Detalhe no `plano-tiktok-shop.md`, T0.
+
+**Antes, em 16/12/2026** — **✅ T1f: atalhos e downloads. A T1 inteira está fechada (T1a a T1f).** No rodapé
 do canvas, uma barra com os gestos que existem — e, para ela poder dizê-los, nasceram dois: **Ctrl Z / Ctrl Shift Z**
 (desfazer e refazer o canvas: cards, posições, fios, textos dos cards; um gesto é um passo; trocar de fluxo zera; nunca
 gasta) e o **botão direito no fundo** («Adicionar aqui», com os 6 Inputs e os 4 blocos, no ponto do clique). O **«?»**

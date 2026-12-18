@@ -106,6 +106,10 @@ const GOOGLE_ASPECT_RATIOS = [
 const MODEL_LIMITS: Record<string, ImageModelLimits> = {
   "gemini-3-pro-image": { aspectRatios: GOOGLE_ASPECT_RATIOS, maxReferences: 6 },
   "gemini-3.1-flash-image": { aspectRatios: GOOGLE_ASPECT_RATIOS, maxReferences: 6 },
+  // Meta's Muse Image (fal), read on 17/12/2026: any "width:height" between 1:16
+  // and 16:1, so every ratio of the list above is accepted as it is; up to 10
+  // references, held at the six the screen already counts.
+  "meta/muse-image": { aspectRatios: GOOGLE_ASPECT_RATIOS, maxReferences: 6 },
 };
 
 /**
