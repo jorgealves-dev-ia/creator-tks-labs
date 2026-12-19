@@ -1322,6 +1322,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      delete_character: { Args: { p_entity_id: string }; Returns: boolean }
       flow_status_now: { Args: { p_project: string }; Returns: Json }
       project_status_now: {
         Args: { p_project: string }

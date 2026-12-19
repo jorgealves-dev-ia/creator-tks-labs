@@ -2,28 +2,23 @@
 
 import { useState } from "react";
 
-import { archiveCharacter } from "@/lib/entities/actions";
+import { deleteCharacter } from "@/lib/entities/actions";
 import { useEntitiesStore } from "@/lib/entities/store";
 import { t } from "@/lib/i18n/pt-BR";
 
 /**
  * "Excluir personagem" — the strong confirmation, and why it is strong.
  *
- * Two panels rather than one button, because the word "excluir" makes anybody
- * assume the images go too, and they do not. A confirmation that only says
- * "tem certeza?" tests nerve; one that says **what you lose and what you keep**
- * tests understanding, which is the only thing worth testing before an action
- * the interface cannot undo.
+ * Two panels rather than one button: **what goes and what stays**. Since
+ * 19/12/2026 this deletes for real — the character, her sheet and her saved
+ * versions go, and the @ is free at once — so the panel that says what goes is
+ * the one that matters. A confirmation that only says "tem certeza?" tests
+ * nerve; one that names what goes tests understanding, which is the only thing
+ * worth testing before an action nobody can undo.
  *
- * The half people underestimate is the mention: `@luna` stops resolving in new
- * generations the moment this runs. That is the sentence somebody needs *before*
- * clicking, not the discovery that a prompt they have been reusing for a month
- * has quietly stopped naming anybody.
- *
- * And the half people overestimate is the loss. Nothing already made goes
- * anywhere — the archive exists precisely so that history keeps pointing at
- * something that still exists. See `archiveCharacter` for the foreign keys that
- * make a real delete unthinkable.
+ * And the other panel is still true: the images she made, the extract and the
+ * photos in the gallery stay. See `deleteCharacter` for how the database keeps
+ * them.
  */
 
 const copy = t.characterSheet.archive;
@@ -41,11 +36,11 @@ export function ArchiveCharacter({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  async function archive() {
+  async function remove() {
     setBusy(true);
     setFailed(false);
 
-    const result = await archiveCharacter(entityId);
+    const result = await deleteCharacter(entityId);
 
     if (!result.ok) {
       setBusy(false);
@@ -117,7 +112,7 @@ export function ArchiveCharacter({
         <button
           type="button"
           disabled={busy}
-          onClick={() => void archive()}
+          onClick={() => void remove()}
           className="rounded-lg bg-negative px-2.5 py-1 text-[11px] font-medium text-white
                      transition-opacity hover:opacity-90 disabled:opacity-50"
         >

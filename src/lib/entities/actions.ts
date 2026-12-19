@@ -559,30 +559,26 @@ export async function setCharacterAvatar(input: unknown): Promise<SetAvatarResul
 // Putting a character away
 // ---------------------------------------------------------------------------
 
-export type ArchiveCharacterResult = { ok: true } | { ok: false; reason: "invalid" | "error" };
+export type DeleteCharacterResult = { ok: true } | { ok: false; reason: "invalid" | "error" };
 
 /**
- * Archives a character: it leaves the Arsenal and every list, and everything it
- * ever touched is preserved.
+ * Deletes a character for real (owner's decision, 19/12/2026: «se eu apertar
+ * que é para excluir, é excluir literalmente»). Until then this archived, and
+ * the archived row kept the @ taken — `entities_handle_unique_per_user` counts
+ * archived rows too.
  *
- * **Archived and not deleted**, and the reason here is measured rather than
- * assumed. `generations.entity_id` references `entities` with ON DELETE CASCADE,
- * so a real delete would take **every image she was ever in** with her — the
- * rows, not the files. `entity_versions` cascades the same way, so the frozen
- * snapshots would go too. And `ledger_transactions.generation_id` is ON DELETE
- * SET NULL, so the money would stay in the ledger pointing at nothing: orphan
- * debits in an append-only book, which is the one thing a financial record may
- * never contain.
+ * The work is the database's, in `delete_character` (migration
+ * 20261219030459): it checks the owner, and deletes the character, her sheet,
+ * her saved versions and the links to her images and clients. What she already
+ * made stays: `generations` and `extractions` point at her with ON DELETE SET
+ * NULL now, so the rows stay, unlinked, and the ledger — which points at them —
+ * does not change a line. The files stay in the gallery: a photo may sit on a
+ * card in another flow.
  *
- * What the user loses is real and is said out loud on the screen that calls
- * this: she leaves the Arsenal, and `@luna` stops resolving in new generations —
- * `resolveCharacter` filters on `archived_at is null`, so the mention simply
- * finds nothing from here on. What they keep is everything already made.
- *
- * RLS scopes the update, and `kind` is pinned so this can only ever archive a
- * character — the same shape every other write in this file has.
+ * `false` from the function means "not a character of yours", and reads as an
+ * error here: the screen only offers the button for her own characters.
  */
-export async function archiveCharacter(input: unknown): Promise<ArchiveCharacterResult> {
+export async function deleteCharacter(input: unknown): Promise<DeleteCharacterResult> {
   const parsed = z.uuid().safeParse(input);
 
   if (!parsed.success) {
@@ -591,13 +587,9 @@ export async function archiveCharacter(input: unknown): Promise<ArchiveCharacter
 
   const { supabase } = await requireSession();
 
-  const { data, error } = await supabase
-    .from("entities")
-    .update({ archived_at: new Date().toISOString() })
-    .eq("id", parsed.data)
-    .eq("kind", "character")
-    .select("id")
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("delete_character", {
+    p_entity_id: parsed.data,
+  });
 
-  return error || !data ? { ok: false, reason: "error" } : { ok: true };
+  return error || data !== true ? { ok: false, reason: "error" } : { ok: true };
 }

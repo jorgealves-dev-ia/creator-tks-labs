@@ -520,7 +520,7 @@ export const t = {
 
     /**
      * O diálogo de desvincular. Testa entendimento, não coragem — como o de
-     * arquivar —, mas num tom mais leve, porque a ação é mais leve: aqui o
+     * excluir —, mas num tom mais leve, porque a ação é mais leve: aqui o
      * texto conta o que muda e diz, em voz alta, que se desfaz com um clique.
      */
     unlink: {
@@ -1052,10 +1052,10 @@ export const t = {
       action: "Excluir personagem",
       title: "Excluir esta personagem?",
       lostTitle: "O que você perde",
-      lost: "Ela sai do Arsenal, e @{handle} para de funcionar em gerações novas.",
+      lost: "A personagem, a ficha e as versões salvas são apagadas de vez. O @{handle} fica livre para outra personagem.",
       keptTitle: "O que continua existindo",
-      kept: "As imagens na galeria, as gerações já feitas, o extrato e as versões salvas.",
-      irreversible: "Não dá para desfazer pela interface.",
+      kept: "As imagens que ela já gerou, o extrato e as fotos na galeria.",
+      irreversible: "Não dá para desfazer.",
       confirm: "Excluir",
       working: "Excluindo…",
       cancel: "Cancelar",

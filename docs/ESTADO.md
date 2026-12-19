@@ -12,6 +12,16 @@ site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a q
 proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
 arquivo.
 
+**19/12/2026, madrugada — ✅ «Excluir personagem» apaga de verdade, 0 ⚡.** O dono excluiu a @soraiajully para
+recomeçar e o @ continuava «em uso»: excluir só arquivava, e o arquivamento prende o nome. **Decisão dele:** excluir é
+excluir, mesmo personagem já usada. A migration `20261219030459_excluir_personagem` (e a `…030924`, que fecha o
+gatilho novo) criou `delete_character`: apaga a personagem, a ficha, as versões e os vínculos, e o @ fica livre; as
+gerações e as leituras pagas ficam, soltas, e **o extrato não muda uma linha**; os arquivos ficam na galeria. Ensaio 17
+de 17, três mutantes reprovados; **em produção, as cinco travas verdes (71 de 71)** e os números de antes iguais aos de
+depois (126 lançamentos, carteira 2.261 = soma do extrato). **As 3 personagens arquivadas antes foram apagadas, com o ok
+do dono** — Natany, Teste Vinculo D2 e Soraia Jully, nenhuma com versão ou geração —, e **o @soraiajully está livre**
+para a criação nova. A confirmação na tela conferida (na ficha da Luna, aberta e cancelada).
+
 **18/12/2026, à noite — o provador virtual: o diagnóstico, duas correções e o trabalho do Codex, 0 ⚡.** A Soraia
 não vestia o baby doll no TKS, e o ChatGPT vestia. **O banco separou a causa:** das 10 tentativas no Nano Banana no
 dia, as **6 que pediam «match the face» foram recusadas e as 4 que não pediam passaram** — de 612 a 2.683 caracteres,

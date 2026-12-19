@@ -79,9 +79,9 @@ type EntitiesState = {
   openEditor: (id: string) => void;
   closeEditor: () => void;
   /**
-   * Takes an archived character out of the lists. The row itself is preserved,
-   * along with every generation, version and image that ever pointed at it —
-   * see archiveCharacter for the measurement behind that.
+   * Takes a deleted character out of the lists. In the database she is gone,
+   * with her versions; the generations and images she made stay, unlinked —
+   * see deleteCharacter.
    */
   forget: (id: string) => void;
 
@@ -266,12 +266,10 @@ export const useEntitiesStore = create<EntitiesState>((set, get) => ({
       const characters = { ...state.characters };
       delete characters[id];
 
-      // O vínculo sai junto. Arquivar é global — ela deixa **todos** os
-      // projetos —, e a linha em project_entities continua no banco apontando
-      // para uma personagem arquivada, o que é inofensivo e verdadeiro: se um
-      // dia houver desarquivar, ela volta para as abas onde trabalhava. Aqui na
-      // tela, porém, um vínculo para alguém que a lista não contém mais seria
-      // um contador contando fantasma.
+      // O vínculo sai junto. Excluir é global — ela deixa **todos** os
+      // clientes, e no banco a linha de project_entities cai por cascata. Aqui
+      // na tela, um vínculo para alguém que a lista não contém mais seria um
+      // contador contando fantasma.
       const linkedIds = new Set(state.linkedIds);
       linkedIds.delete(id);
 

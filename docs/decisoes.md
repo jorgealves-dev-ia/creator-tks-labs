@@ -9175,3 +9175,35 @@ ficha **vazia**, e uma foto ruim apagaria a personagem da tela.
 chama não protege nada, e passaria verde. E a função de produção foi comparada com a do repositório pelo md5 antes —
 iguais —, para não sobrescrever um ajuste feito à mão sem saber.
 
+## 19/12/2026, madrugada — «Excluir personagem» apaga de verdade
+
+**O que aconteceu:** o dono excluiu a @soraiajully para recomeçar a criação, e o @ continuava «já está em uso». Excluir
+só arquivava (`archived_at`), e `entities_handle_unique_per_user` conta as arquivadas. **A decisão dele:** *«se eu
+apertar que é para excluir, é excluir literalmente, mesmo se for um personagem que já tenha sido utilizado»*.
+
+**O que sai e o que fica.** A função `delete_character` (migration `20261219030459_excluir_personagem`) confere a
+dona e apaga a personagem, a ficha, as versões salvas e os vínculos de imagem e de cliente; o @ fica livre na hora.
+Ficam as gerações e as leituras pagas, soltas (`entity_id` nulo), e **o extrato não muda uma linha**. Ficam também os
+arquivos, na galeria: uma foto pode estar num card de outro fluxo.
+
+**Por que as gerações não podiam ir junto.** `generations.entity_id` e `extractions.entity_id` eram `ON DELETE
+CASCADE`. Apagar a personagem apagaria a geração, e o `generation_id` do ledger (`ON DELETE SET NULL`) viraria um
+UPDATE no ledger — que a trava append-only recusa. Viraram `SET NULL`. A forma `extractions_subject_shape` exigia
+personagem em toda leitura de personagem; a exigência foi do CHECK (que valeria também para o `SET NULL`) para um
+gatilho de INSERT: leitura **nova** sem personagem continua recusada, com o mesmo código (23514).
+
+**Por que a trava das versões abre com duas condições.** A exclusão marca a transação (`tks.excluindo_personagem`),
+e as travas de `entity_versions` e `entity_images` só abrem com a marca **e** com a linha da personagem já apagada. A
+marca sozinha, posta à mão, não apaga versão de quem ainda existe — é o caso 5 da trava.
+
+**A prova.** `supabase/travas/excluir-personagem.sql`, 17 casos: a porta (sem sessão, outra dona, um produto), a
+trava de pé fora da porta, o que sai, o que fica, o extrato, a carteira, o @ livre, a vizinha intacta. No banco de
+ensaio, verde, e **vermelha com três mutantes** (a trava das versões de antes, a geração cascateando, a função sem
+conferir a dona). Em produção, as cinco travas verdes (71 de 71), e os números de antes iguais aos de depois.
+**Uma segunda migration, `…030924`,** fecha o `EXECUTE` do gatilho novo, como a casa faz desde 07/08: o Supabase
+publicaria função nova como `/rest/v1/rpc`.
+
+**As arquivadas de antes:** com o ok do dono, as 3 personagens arquivadas antes desta mudança — Natany, Teste
+Vinculo D2 e Soraia Jully, nenhuma com versão ou geração — foram apagadas pela mesma `delete_character`, e o
+@soraiajully ficou livre. O «Pijama», arquivado em 10/08, é um produto do tempo em que produto era entidade: a função
+não o toca, e ele não prende nome de personagem.

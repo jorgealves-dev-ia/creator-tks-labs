@@ -24,7 +24,7 @@ Separamos duas coisas que não podem morar juntas:
 
 **D2 — O rascunho pode gerar imagem, com honestidade.** Gerações a partir do rascunho são permitidas (essencial para testar a personagem antes da v1), mas ficam marcadas no histórico como `origem: rascunho — não reproduzível`. Menções `@` em outros nodes resolvem **sempre** para versão congelada, nunca para o rascunho. Entidade sem nenhuma versão salva não pode ser mencionada — a interface orienta: "salve a v1 primeiro".
 
-**D3 — Versões têm cadeado no banco.** Nenhuma versão pode ser editada ou apagada, jamais — trava por trigger no Postgres, no mesmo espírito do ledger financeiro ("trava no banco, não no código"). O máximo permitido é arquivar a entidade inteira.
+**D3 — Versões têm cadeado no banco.** Nenhuma versão pode ser editada ou apagada, jamais — trava por trigger no Postgres, no mesmo espírito do ledger financeiro ("trava no banco, não no código"). O máximo permitido é excluir a personagem inteira. *(Revisto em 19/12/2026, decisão do dono: até então era arquivar. Desde a migration `20261219030459`, a exclusão pela função `delete_character` apaga a personagem com as versões dela — e só ela abre a trava. Versão avulsa continua impossível de apagar.)*
 
 ---
 
@@ -94,6 +94,8 @@ Vale aqui a mesma exceção de 4.1: se a linha em `auth.users` já não existe, 
 **5.4 — Indicador de rascunho sujo:** quando `entities.sheet` difere do sheet da versão ativa, a interface mostra "rascunho com alterações não salvas". Comparação direta dos dois jsonb.
 
 **5.5 — Arquivamento:** arquivar a entidade (preencher `archived_at`) a esconde das listas e bloqueia novas gerações e menções, mas preserva tudo — versões, imagens, histórico. Desarquivar é limpar o campo. Delete físico de entidade com versões: proibido.
+
+**5.5a — Exclusão de personagem (19/12/2026, decisão do dono).** «Excluir personagem» deixou de arquivar: o arquivamento prendia o @, porque `entities_handle_unique_per_user` conta as arquivadas, e o dono não conseguiu recriar a @soraiajully. A porta é uma só, `delete_character(p_entity_id)`, `security definer`: confere a dona e apaga a personagem — ficha, versões, vínculos de imagem e de cliente —, e o @ fica livre na hora. **O que fica:** `generations` e `extractions` apontam para ela com `ON DELETE SET NULL` (eram `CASCADE`, que apagaria a geração e faria o ledger mudar), então ficam, soltas, e o extrato não muda uma linha; os arquivos ficam na galeria. As travas de `entity_versions` e de `entity_images` só abrem quando a transação tem a marca da exclusão (`tks.excluindo_personagem`) **e** a linha da personagem já saiu — a marca sozinha não apaga versão de quem existe. As personagens arquivadas antes disso continuam arquivadas. A prova é `supabase/travas/excluir-personagem.sql` (17 casos).
 
 ---
 

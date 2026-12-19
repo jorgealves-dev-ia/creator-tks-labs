@@ -16,7 +16,7 @@ import { t } from "@/lib/i18n/pt-BR";
  * ---------------------------------------------------------------------------
  *
  * O irmão deste componente é `ArchiveCharacter`, e a diferença entre os dois é
- * a tese da etapa. Arquivar é global e não se desfaz pela tela: mora no editor,
+ * a tese da etapa. Excluir é global e não se desfaz: mora no editor,
  * em vermelho, com dois painéis. Desvincular é local e se desfaz com um clique:
  * mora na linha do trilho, sem vermelho, e o texto diz que é reversível.
  *

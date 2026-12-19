@@ -342,7 +342,7 @@ export function NodeSidebar() {
                   )}
 
                   {/* Desvincular mora aqui, e não no editor, porque o editor é a
-                      casa do arquivar. Duas ações com dois pesos não podem ter a
+                      casa do excluir. Duas ações com dois pesos não podem ter a
                       mesma vizinhança: quem procura "tirar daqui" olha para a
                       lista do projeto, não para a ficha da personagem. */}
                   <button
@@ -832,7 +832,7 @@ function revealed(className: string): string {
  * wide those invisible lines added up to a column of blank space between the
  * portraits and the input icons. A gap with no icon in it does not read as
  * "text you cannot see yet" — it reads as an item that is missing, which is
- * exactly what somebody who has just archived a character will conclude.
+ * exactly what somebody who has just deleted a character will conclude.
  *
  * `hidden` rather than a height animation on purpose: these two are a hint and
  * an empty state, and neither is worth making the icons below them slide.

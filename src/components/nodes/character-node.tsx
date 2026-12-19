@@ -95,7 +95,7 @@ export function CharacterNode({ id, data, selected }: NodeProps<CharacterNodeTyp
    * Ela existe, é sua, e não trabalha aqui — item 2.3.
    *
    * Um estado **diferente** do de cima, e a diferença é o conserto. "Não
-   * encontrada" é o que uma personagem arquivada produz, e não tem volta pela
+   * encontrada" é o que uma personagem excluída produz, e não tem volta pela
    * tela: a única saída é tirar o cartão. "Não vinculada" tem volta, e é um
    * botão — porque desvincular é reversível por definição, e uma tela que
    * apresentasse as duas coisas com a mesma cara transformaria a ação leve na
