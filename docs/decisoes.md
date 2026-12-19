@@ -9140,3 +9140,24 @@ peça, mas pode servir para outras imagens (palavra do dono) — nenhuma regra n
 **Por que o teste foi esse e não o repetido.** O das 16:52 já provava que o modelo veste a Soraia com um texto longo;
 o que faltava provar era o objetivo do dono — *poucas palavras, como usar o modelo direto* — e a resposta é que o
 modo faz, sozinho, o trabalho que o texto fazia. A pergunta do dono (*«o que isso muda?»*) é que trocou o clique.
+
+## 18/12/2026, noite — A imagem certa para cada plano, e os visuais já
+
+A Soraia tem 12 folhas e 22 fotos; o passo da foto aceita uma, e a geração usa só a folha completa. O plano da P5
+(`plano-provador-virtual.md`, §8) faz a personagem guardar **rosto, corpo de frente e costas** — nas vagas que a
+ficha já tinha — e o sistema mandar **uma** imagem por plano: o rosto quando aparece, o corpo quando não, as costas de
+costas.
+
+**O ajuste do dono:** *«Os visuais lá, cereja, cobre, rosado, cabelo preso ou solto, eles têm que entrar já.»* O
+plano os deixava para depois, como versões. Entraram como um **bloco `visuais` na ficha de cada versão** — nome,
+Rosto e Corpo opcional —, escolhido no bloco em «Visual da personagem».
+
+**Por quê, cada escolha:**
+- **Uma imagem por plano, não todas:** o guia das folhas pede uma foto individual, e o §2 mostrou que pedir o rosto
+  quando ele não aparece é o que se recusa. Juntar rosto e corpo fica para depois, medido (resposta 1 do dono).
+- **O visual dentro da versão, não fora:** a menção resolve a versão congelada (invariante 9); um visual fora dela
+  mudaria uma geração «reproduzível» sem mudar a versão.
+- **Uma migration, mesmo sem coluna nova:** a trava que protege imagem citada por versão salva só lia
+  `imagens_canonicas`; uma foto de visual ficaria apagável. A P5a a estende, com trava em `supabase/travas/`.
+- **«Visual da personagem», não «Visual»:** o nome «Visual» já é o do tipo de imagem em Ajustes.
+- **Fecha com um clique do dono:** a P5b muda a imagem que vai ao fornecedor pago (regra 8, como a P3).

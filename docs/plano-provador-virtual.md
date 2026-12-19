@@ -13,7 +13,7 @@
 | **P2** | criar personagem **por foto** (nome, @, gênero e uma imagem) como o caminho padrão do assistente; a ficha completa a um clique | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12** (o passo 1 de 2, com «Usar foto · 0 ⚡» marcado); o passo da foto não foi aberto, porque «Continuar» já cria a personagem na conta. **✅ Em produção com a P3** |
 | **P3** | o **Modo de criação** no Ajustes do Gerar Imagem — «Provador virtual comercial» e «Catálogo sem modelo» —, a prévia do pedido para a conta dona e o motivo técnico da recusa | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12**, no fluxo da Soraia: Produto 1 · Personagem 2, a prévia a 0 ⚡ sem nenhum «face» pedido, e a volta ao Padrão restaurando o estilo. **Mexe na rota que manda a imagem ao provedor pago** (`canvas-generate.ts`): pela regra 8, só fecha com a tela **e o clique pago do dono** (§5). **✅ Fechada em 18/12: o clique gerou, sem texto, a 75 ⚡ conferidos no banco** |
 | **P4** | as fases da personagem — cabelo, gravidez, idade — como versões | ⬜ desenho (§6), sem código |
-| **P5** | a imagem certa para cada plano (a de corpo no sem rosto, a de rosto no close) | ⬜ desenho (§6), sem código |
+| **P5** | a imagem certa para cada plano: a personagem guarda rosto, corpo e costas, e o sistema escolhe qual mandar | ✅ **plano aprovado em 18/12 (§8), com os visuais dentro** — P5a (os visuais na ficha e a trava) · P5b (a escolha) · P5c (as telas) · P5d (o clique do dono) |
 | **P6** | elenco: mais de uma personagem na mesma imagem | ⬜ desenho (§6), sem código |
 
 ## 1. O pedido, nas palavras do dono
@@ -157,3 +157,126 @@ texto é curto e diz o **papel** de cada imagem; o modelo faz o resto.
 3. ~~O clique da P3 (§5).~~ Gerou, em 18/12, sem nenhuma palavra (§5).
 4. Mais adiante: **um provador só?** Hoje há o estilo Provador (foto de terceiro) e o modo Provador virtual
    comercial (a selfie). Unificar ou manter os dois é decisão dele, depois de usar os dois.
+
+## 8. P5 — a imagem certa para cada plano, com os visuais *(✅ aprovado em 18/12/2026)*
+
+**O pedido do dono:** a Soraia tem 12 folhas e 22 fotos individuais (rosto em três ângulos, corpo de frente, de
+lado e de costas, visuais de maquiagem e cabelo — `ID Visual\Character Sheets\03-folhas-de-referencia\lote-base_v01`),
+e o caminho por foto só aceita uma. *«Não sei se seria viável a gente fazer o upload dessas fichas todas, para a
+gente poder ter mais opções de trabalhar ali a questão da consistência dela.»*
+
+**A aprovação, nas palavras dele:** *«Aprovo o plano, só que com um ajuste no item 3. Os visuais lá, cereja, cobre,
+rosado, cabelo preso ou solto, eles têm que entrar já.»* As outras três recomendações foram aprovadas como estavam
+(§8.7).
+
+**A ideia em uma frase:** guardar mais imagens, sim; mandar todas em toda geração, não. O guia que veio com as folhas
+diz *comece por uma foto individual*, para o modelo não copiar a grade nem pôr várias pessoas na cena, e o §2 mostrou
+que a recusa veio de **pedir o rosto quando ele não aparece**. A personagem guarda poucas imagens com papel — e os
+visuais dela —, e o sistema manda **uma** por plano.
+
+### 8.1 O que o código faz hoje (lido em 18/12)
+
+- **A ficha já tem as vagas da base.** `imagens_canonicas` guarda 8: folha completa (vertical e horizontal),
+  **Frente**, 3/4, Perfil, **Costas**, Expressões e Paleta (`src/lib/character-sheet/dictionary.ts`). Pela receita da
+  geração canônica, **Frente** e **Costas** já são *«a single full-body view of one person»*, com os pés à vista
+  (`src/lib/prompt/canonical.ts`). Para a base, nenhuma vaga nova.
+- **Para os visuais, não há lugar.** São um bloco novo na ficha (§8.2).
+- **Só a folha completa chega à geração.** Um ponto no servidor — `folhaAssetId: sheet.imagens_canonicas.folha_completa`
+  em `resolveCharacter` (`src/lib/generation/canvas-generate.ts`) — e o espelho dele na tela (`anchorFolha` em
+  `generator-node.tsx`, `use-commercial-anchor.ts`). As outras vagas nunca saem da ficha.
+- **A trava das imagens congeladas só olha `imagens_canonicas`.** `reject_canonical_entity_image_delete`
+  (`supabase/migrations/20260807170000_entity_versions.sql`) impede apagar imagem citada por versão salva, lendo
+  esse objeto como `papel → id`. Uma imagem de visual, num bloco à parte, **ficaria sem proteção** — por isso a P5a
+  tem migration.
+- **O que já sabe dizer se o rosto aparece:** o Modo de criação (provador e catálogo), o estilo com `showsFace`
+  falso, e a foto de costas (`seenFromBehind`) — a mesma conta do `hidesFace` da P1.
+- **No banco hoje:** das 10 versões de personagem, só a `@marina` v2 tem uma vaga de vista preenchida (Frente, sem
+  folha). A Soraia ainda não é personagem do TKS.
+- **Nome que já existe:** em Ajustes, «Visual» é o tipo de imagem (Fotorrealista…). O novo se chama **«Visual da
+  personagem»**, para não confundir.
+
+### 8.2 Os visuais na ficha
+
+- **Um bloco novo, `visuais`**, na ficha de cada versão: uma lista curta, cada item com **nome** (o dono escreve:
+  «Cereja», «Cobre com pérolas», «Rosado», «Cabelo preso»…), uma **chave** derivada do nome e congelada, a imagem de
+  **Rosto** (obrigatória) e a de **Corpo** (opcional). No JSON da versão, sem coluna nova; o schema da ficha ganha o
+  bloco com padrão vazio, e toda ficha antiga lê como «sem visuais».
+- **Congelado com a versão** (invariante 9): o visual mora na versão; um visual novo é uma versão nova. A `@` resolve
+  sempre a versão congelada, e o visual dela junto.
+- **Protegido como as vagas:** a migration da P5a estende `reject_canonical_entity_image_delete` para ler também
+  `sheet -> 'visuais'`, com uma trava em `supabase/travas/` (apagar imagem de visual de uma versão salva → recusado;
+  do rascunho → permitido).
+- **Nunca entra texto do visual no pedido:** o visual é imagem. O nome é para a tela; o modelo recebe a foto.
+
+**Para a Soraia** (os arquivos de `vistas-individuais`):
+
+| visual | Rosto | Corpo |
+|---|---|---|
+| Cereja | `solto-cereja_v01.png` | `solto-corpo_v01.png` |
+| Cobre com pérolas | `cobre-em-fala_v01.png` | — |
+| Rosado | `solto-diurno_v01.png` | — |
+| Cabelo preso | `preso-cereja_v01.png` | — |
+
+### 8.3 A regra — uma imagem por plano, nunca uma pilha
+
+Uma função pura, `identityImageFor(ficha, plano, visual)`, usada **pelo servidor e pela tela**, para a faixa do
+bloco e o pedido nunca discordarem:
+
+| o plano | sem visual (a base) | com um visual escolhido |
+|---|---|---|
+| **o rosto aparece** | a **folha completa** *(é o de hoje: nada muda)* | o **Rosto do visual** |
+| **sem rosto** (provador, catálogo, estilo sem rosto) | **Frente**; vazia, a folha com a frase sem rosto da P1 | o **Corpo do visual**; sem ele, a **Frente da base** — e a tela avisa: *«Este visual não tem foto de corpo: vai o corpo da base.»* |
+| **de costas** | **Costas**; depois Frente; depois a folha | as **Costas da base** (o visual não tem costas) |
+
+- **Uma só, de propósito** (§8.7-1).
+- **O papel vai dito no pedido, curto:** a de corpo e a de costas levam a frase da P1 — *cabelo, proporções e pele, para
+  as partes em quadro* —, nunca «o rosto, com precisão».
+- **De costas com a vaga Costas preenchida**, a trava que hoje recusa «de costas sem foto das costas» encontra a foto
+  na ficha. O «Preparar a imagem de costas» continua para quem não tem.
+- **O card de Character Sheet não muda** (§8.7-4): ele manda a imagem escolhida nele.
+- **O navegador manda a chave do visual, nunca a imagem** (como o Estilo): o servidor lê o visual na versão congelada,
+  e chave desconhecida é recusada **antes do saldo**, sem gravar nada.
+- **Auditoria:** a geração grava `structure.identidade_imagem` (`folha_completa` · `turnaround_frente` ·
+  `turnaround_costas` · `visual.rosto` · `visual.corpo`) e `structure.visual` (a chave), ao lado da versão.
+
+### 8.4 Onde a pessoa põe e escolhe
+
+- **No passo da foto (P5c):** **Rosto** (obrigatório → folha completa) · **Corpo de frente** (opcional → Frente) ·
+  **Costas** (opcional → Costas), e abaixo **«+ Visual»** — nome, Rosto, Corpo (opcional) —, quantos quiser. Os mesmos
+  0 ⚡ e o mesmo «Salvar como v1». Uma frase só: *«O rosto vai quando ele aparece; o corpo, quando não.»*
+- **Na ficha completa (P5c):** a coluna de imagens canônicas ganha a seção **Visuais** — ver, juntar, trocar; salvar
+  é uma versão nova, como tudo.
+- **No Gerar Imagem (P5c):** com uma `@` que tem visuais, Ajustes mostra **«Visual da personagem»**: *Base* ·
+  *Cereja* · *Cobre com pérolas* · … — vale também no Provador virtual comercial. A faixa do bloco mostra a imagem que
+  vai, com o nome do visual.
+
+### 8.5 As fases
+
+| fase | entrega | dinheiro | prova |
+|---|---|---|---|
+| **P5a** | o bloco `visuais` no schema da ficha; a **migration** que estende a trava das imagens congeladas | não | banco de ensaio verde → ritual do `db:push` → a trava nova em `supabase/travas/` (recusa e exceção do rascunho) |
+| **P5b** | `identityImageFor`; o servidor e a tela usando ela; a chave do visual no pedido; a auditoria | não cobra diferente — o preço é o do catálogo —, **mas muda a imagem que vai ao fornecedor pago** | a régua de pedidos da P1 (`digest-provador.ts`) com personagens de 1 a 3 vagas e de 0 a 2 visuais: **sem visual e rosto em quadro = idêntico ao HEAD**; o resto muda só a imagem e a frase; mutantes vermelhos |
+| **P5c** | o passo da foto, a seção Visuais na ficha e o «Visual da personagem» no Gerar Imagem | não | teste do Codex (`check-photo-identity`) estendido; tela em `localhost:5599` |
+| **P5d** | **o clique do dono** — fecha a P5b, que mexe na rota do provedor (regra 8, como a P3) | sim | abaixo |
+
+**O clique (R1):** a Soraia criada pelo passo da foto com a base e os quatro visuais; um Gerar Imagem no **Provador
+virtual comercial** com o Produto do baby doll, **`@soraiajully`** e o visual **Cereja** — sem Input de Imagem, sem
+texto —, Nano Banana 2, 2K, quantidade 1. **Pior caso: 75 ⚡**, uma submissão, sem retentativa automática; recusa a
+0 ⚡. Depois: `structure.identidade_imagem = 'visual.corpo'`, `structure.visual = 'cereja'`, um lançamento de −75, a
+imagem no Storage. **Se o botão mostrar outro número, o clique não acontece.**
+
+### 8.6 O que fica de fora, de propósito
+
+- **O vídeo** — o Gerar Vídeo recebe imagem pronta; a P5 é do Gerar Imagem.
+- **O Roteiro e a Máquina escolhendo o visual por cena** — depois, quando o visual estiver provado no bloco.
+- **Mais de uma personagem** — é a P6.
+- **Close de rosto** — não há hoje um enquadramento «close» no Gerar Imagem para ler; o rosto em quadro leva a folha (ou
+  o Rosto do visual), como sempre.
+
+### 8.7 As respostas do dono (18/12/2026)
+
+1. **Com o rosto em quadro, uma imagem.** A folha (ou o Rosto do visual), como hoje. Juntar rosto e corpo entra só
+   depois, medido. *(recomendação aprovada)*
+2. **Os nomes na tela:** Rosto · Corpo de frente · Costas, nas vagas que já existem. *(aprovada)*
+3. **Os visuais entram já** — *ajuste do dono*; o desenho está nos §8.2 a §8.4.
+4. **O card de Character Sheet continua mandando o que se escolheu nele.** *(aprovada)*
