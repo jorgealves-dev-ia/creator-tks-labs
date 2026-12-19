@@ -113,7 +113,14 @@ Seis slots nomeados (frente · ¾ · perfil · costas · expressões · paleta),
 
 ## 7. Wizard de criação (U2 — primeira vez)
 
-Passos, com progresso visível e possibilidade de voltar:
+**Por foto, o caminho padrão** *(18/12/2026, pedido do dono; escrito pelo Codex)*. O primeiro botão do passo 1 é
+**«Usar foto · 0 ⚡»**, já marcado: depois da Identidade, um passo só — **uma imagem** (foto ou folha pronta de uma só
+personagem virtual) vira a folha completa, a **idade aparente é opcional**, o traje padrão desta ficha vira a
+**compressão esportiva opaca** (nunca o biquíni) e **«Salvar v1»** fecha. Sem extração e sem DNA inferido. «Abrir ficha
+completa» leva aos passos de sempre, com a imagem já no lugar. **«Ficha completa»**, o segundo botão, é o caminho
+abaixo. → [`plano-provador-virtual.md`](plano-provador-virtual.md), P2.
+
+Passos da ficha completa, com progresso visível e possibilidade de voltar:
 
 1. **Identidade** — nome de exibição, `@handle` (minúsculas, sem espaço, único — validado na hora), gênero de apresentação.
 2. **Foto de referência** *(opcional)* — enviar 1 foto → extração preenche o DNA com selos verdes/amarelos. Botão alternativo: **"Preencher manualmente"** pula direto ao passo 3.

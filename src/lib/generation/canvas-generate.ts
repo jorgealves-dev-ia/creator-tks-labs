@@ -20,6 +20,7 @@ import {
   sceneWithoutMentions,
   sceneWithSubject,
 } from "@/lib/generation/mentions";
+import { imageFailureReason } from "@/lib/generation/image-failure-reason";
 import { rewritePossessives } from "@/lib/generation/possessive";
 import {
   DEFAULT_IMAGE_SIZE,
@@ -47,6 +48,9 @@ import { findImageProvider } from "@/lib/providers/registry";
 import { buildSceneDirective } from "@/lib/storyboard/scene-prompt";
 import { ProviderError, providerErrorDetail } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
+import { t } from "@/lib/i18n/pt-BR";
+import { isPlatformOwner } from "@/lib/system-map/owner";
+import { commercialPlan, COMMERCIAL_MODES, type CommercialMode } from "@/lib/styles/commercial-mode";
 import { imageStyleSchema, STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
 import { outfitOf, seenFromBehind } from "@/lib/styles/outfit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -93,6 +97,7 @@ type GenerationParams = {
    * the Resultado card reads to carry the style down the wire to a video.
    */
   estilo?: ImageStyleChoice;
+  commercial?: CommercialMode;
 };
 
 /** Error codes raised by public.record_generation — see the migrations. */
@@ -207,6 +212,7 @@ const generateSchema = z.object({
    * is read and long before a provider is called.
    */
   style: imageStyleSchema.nullish(),
+  commercial: z.enum(COMMERCIAL_MODES).nullish(),
   /**
    * A ficha de cena, quando quem chama é a Máquina — Ciclo 3 · Fase 2.
    *
@@ -301,33 +307,10 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
   // 2. The `@`. One character per generation in v1 — keeping two identities
   //    consistent in one image is its own problem, and half-solving it here would
   //    look like a feature until the day it did not.
-  const mentions = findMentions(request.prompt);
-  const handles = distinctHandles(mentions);
-
-  if (handles.length > 1) {
-    return { ok: false, reason: "multiple_characters" };
-  }
-
-  const mention = mentions[0] ?? null;
-  let character: ResolvedCharacter | null = null;
-
-  if (mention) {
-    const resolved = await resolveCharacter(supabase, userId, mention.handle, {
-      versionNumber: mention.versionNumber,
-      projectId: request.projectId,
-    });
-
-    if (!resolved.ok) {
-      return {
-        ok: false,
-        reason: resolved.reason,
-        handle: mention.handle,
-        versionNumber: mention.versionNumber ?? undefined,
-      };
-    }
-
-    character = resolved.character;
-  }
+  const cast = await requestCharacter(supabase, userId, request);
+  if (!cast.ok) return cast;
+  const { character, mentions } = cast;
+  if (!validDirection(request, character)) return { ok: false, reason: "invalid" };
 
   // The scene is the prompt minus the mentions: `@luna` alone means "show me
   // her", not a stage direction to translate.
@@ -384,65 +367,11 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
   //    A content style over a connected product is a whole picture, though: with
   //    nothing typed, «Provador» plus a blouse says everything there is to say.
   const styledReferences =
-    Boolean(request.style) && request.referencesEnabled && request.references.length > 0;
+    Boolean(request.style || request.commercial) && request.referencesEnabled && request.references.length > 0;
 
   if (scene === "" && !character && !styledReferences) {
     return { ok: false, reason: "empty_request" };
   }
-
-  /**
-   * 3b. The mention, turned into a subject the sentence can use — item 3d.
-   *
-   * Emptiness is judged above, on the scene with the mention *removed*, because
-   * that is what decides which half of the director rule runs. What gets
-   * translated is built here instead, with the mention *replaced*: deleting it
-   * left "está no seu quarto gamer", and a translator handed a sentence with no
-   * subject invents one — "their" on one run and "his" on the next, for a
-   * character whose sheet says feminino.
-   *
-   * The gender comes from the frozen snapshot, like everything else the mention
-   * resolves to, and an undecided one reads as the neutral noun rather than a
-   * guess. Nothing here is empty that was not already empty, so the director
-   * rule cannot flip: a prompt of nothing but `@luna` still means "show me her".
-   */
-  const generoKey = character?.sheet.dna_visual.genero_apresentacao.valor ?? null;
-  const subject =
-    typeof generoKey === "string" && generoKey in SUBJECT_BY_GENERO
-      ? SUBJECT_BY_GENERO[generoKey as GeneroApresentacao]
-      : SUBJECT_BY_GENERO.androgino;
-
-  const withSubject = scene === "" ? "" : sceneWithSubject(request.prompt, mentions, subject);
-
-  /**
-   * 3c. And the possessive — item 3b, the half the subject substitution does
-   * not reach.
-   *
-   * Measured on this very database: with the subject already fixed, the same
-   * sentence came back "in her gamer room" on one run and "in his gamer
-   * bedroom" on the next. "Seu" is ambiguous in Portuguese by construction, and
-   * a translator facing ambiguity does not return ambiguity — it picks.
-   *
-   * `unicaPessoa` is the caller's half of the contract: only a resolved mention,
-   * and v1 allows exactly one. Everything else the rule refuses on its own, and
-   * refusing is most of what it does — see possessive.ts for the asymmetry that
-   * makes that the right default.
-   */
-  const possessives = rewritePossessives(withSubject, subject, {
-    unicaPessoa: character !== null,
-  });
-
-  const sceneForModel = possessives.text;
-
-  // What the `@` became, recorded rather than left to be inferred from a
-  // sentence that no longer contains it.
-  const mencaoSujeito =
-    character && scene !== ""
-      ? {
-          handle: character.handle,
-          sujeito: subject.sujeito,
-          possessivos: possessives.reescritos,
-        }
-      : null;
 
   // 4. The reference ceiling of the chosen model, counting the character's own
   //    sheet — it is an image in the same call and occupies the same room.
@@ -495,97 +424,9 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     return { ok: false, reason: "insufficient_balance", neededSparks: priceSparks, balanceSparks };
   }
 
-  // 5b. The products on the wires, named here rather than taken on trust. One
-  //     query for all of them, and a product the user does not own simply comes
-  //     back nameless — RLS answers that question, not this code.
-  const productNames = await loadProductNames(supabase, heard);
-
-  // 5c. Frente 1 · F2 — what each product card says, and whose English it uses.
-  //     Only what was HEARD: with the switch off, no card says anything and
-  //     nothing is translated (decisão 4). The readings are read here, by id and
-  //     under RLS; which photo speaks for each group, what goes to the
-  //     translator and which English a card uses are decided in product-text.ts,
-  //     which mirrors buildCanvasPrompt — the compiler stays the authority on
-  //     who speaks.
-  const readings = await loadProductReadings(supabase, heard);
-  const texts = planReferenceTexts(heard, readings);
-
-  // 6. Portuguese in, English out — before a single Spark is at risk.
-  const items = [
-    // The sentence with a subject, never the one with a hole in it.
-    ...(sceneForModel === "" ? [] : [{ id: "cena", text: sceneForModel }]),
-    ...texts.items,
-  ];
-
-  const translation = await translateItems(supabase, items);
-
-  if (!translation.ok) {
-    return { ok: false, reason: "translation_failed" };
-  }
-
-  // A sentence that went out and did not come back is not something to paper
-  // over: the user would pay full price for an image missing what they asked for.
-  const missing = items.some((item) => (translation.translations[item.id] ?? "").trim() === "");
-
-  if (missing) {
-    return { ok: false, reason: "translation_failed" };
-  }
-
-  // 7. The prompt. Pure function, and the source of the reference ordering.
-  const references: CanvasReferenceInput[] = heard.map((reference, index) => ({
-    assetId: reference.assetId,
-    kind: (reference.kind as CanvasReferenceInput["kind"]) ?? null,
-    // A product card's field is its Descrição, and it speaks in a sentence of
-    // its own (F2) — never as the tail of "Use the product …,".
-    instrucaoPt: isProductCard(reference) ? "" : reference.instrucao.trim(),
-    instrucaoEn: isProductCard(reference)
-      ? ""
-      : (translation.translations[`ref.${index}`] ?? "").trim(),
-    descricao: productDescriptionAt(texts, index, translation.translations),
-    origem: reference.origem,
-    papel: reference.papel,
-    lado: reference.lado,
-    grupoId: reference.groupId,
-    // The row wins when there is a row. A product in the old Arsenal has a name
-    // this side can verify, and a verified name beats a supplied one every time;
-    // a card on the canvas has none, so the supplied one is the only name there
-    // is. Naming, never widening.
-    grupoRotulo: reference.groupId
-      ? (productNames.get(reference.groupId) ?? reference.groupLabel.trim())
-      : null,
-  }));
-
-  const prompt = buildCanvasPrompt({
-    personagem: character
-      ? {
-          handle: character.handle,
-          versionNumber: character.versionNumber,
-          entityVersionId: character.versionId,
-          sheet: character.sheet,
-          folhaAssetId: character.folhaAssetId,
-        }
-      : null,
-    // The Portuguese recorded is the Portuguese that was translated — the
-    // sentence with the subject in it. What the user actually typed, mention
-    // and all, is in `prompt_user_pt`, which is the other half of the audit.
-    cenaPt: sceneForModel,
-    cenaEn: (translation.translations.cena ?? "").trim(),
-    mencaoSujeito,
-    estiloKey: request.estiloKey,
-    anguloKey: request.anguloKey,
-    iluminacaoKey: request.iluminacaoKey,
-    expressaoKey: request.expressaoKey,
-    referencias: references,
-    referenciasSilenciadas: silenced,
-    estiloDeConteudo: request.style ?? null,
-  });
-
-  // 8. A mention that contributes nothing is a mention that will disappoint. With
-  //    neither a compiled identity nor a sheet image, `@luna` is decoration on a
-  //    bill — better said before the click than discovered in the result.
-  if (character && !character.folhaAssetId && prompt.structure.identidade.length === 0) {
-    return { ok: false, reason: "empty_character", handle: character.handle };
-  }
+  const result = await prepareCanvasPrompt(supabase, request, character, mentions, scene, "generate");
+  if (!result.ok) return result;
+  const { prompt } = result;
 
   // 9. The images, in the order the directives were numbered in.
   const payloads = await loadImagePayloads(supabase, prompt.referenceAssetIds);
@@ -603,6 +444,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     image_size: request.imageSize,
     reference_asset_ids: prompt.referenceAssetIds,
     ...(request.style ? { estilo: request.style } : {}),
+    ...(request.commercial ? { commercial: request.commercial } : {}),
   };
 
   const summary = {
@@ -619,6 +461,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     formato_aproximado: format.approximated,
     sem_folha: character !== null && character.folhaAssetId === null,
     ...(request.style ? { estilo_de_conteudo: request.style.key } : {}),
+    ...(request.commercial ? { estilo_de_conteudo: request.commercial } : {}),
   };
 
   // A procedência é anexada AQUI e não no compilador: ela não muda um caractere
@@ -654,7 +497,10 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
     usage = result.usage;
     modelMs = Date.now() - modelStartedAt;
   } catch (error) {
-    const kind = error instanceof ProviderError ? error.kind : "provider";
+    const reason = error instanceof ProviderError ? imageFailureReason(error) : "error";
+    if (process.env.NODE_ENV !== "production") {
+      console.error(`[generation] canvas node ${request.nodeId} failed — ${reason}`);
+    }
 
     await recordFailure(supabase, {
       request,
@@ -665,10 +511,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
       detail: providerErrorDetail(error),
     });
 
-    return {
-      ok: false,
-      reason: kind === "not_configured" ? "not_configured" : kind === "refused" ? "refused" : "error",
-    };
+    return { ok: false, reason };
   }
 
   // 11. Storage, then the asset row, then the charge — the order that errs in the
@@ -711,7 +554,9 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
       // The gallery caption is the user's own sentence, not a description we
       // invented for it — which also makes the search find an image by what
       // was asked for rather than by what we decided to call it.
-      label: galleryLabel(request.prompt, character?.handle ?? null, request.style ?? null),
+      label: request.commercial && !scene
+        ? t.styles.commercial.modes[request.commercial]
+        : galleryLabel(request.prompt, character?.handle ?? null, request.style ?? null),
     })
     .select("id")
     .single();
@@ -920,6 +765,249 @@ async function loadProductReadings(
 // Resolving the mention
 // ---------------------------------------------------------------------------
 
+type CanvasInput = z.infer<typeof generateSchema>;
+type CharacterResult =
+  | { ok: true; character: ResolvedCharacter | null; mentions: ReturnType<typeof findMentions> }
+  | Extract<CanvasGenerationResult, { ok: false }>;
+
+async function requestCharacter(
+  supabase: Supabase, userId: string, request: CanvasInput,
+): Promise<CharacterResult> {
+  const mentions = findMentions(request.prompt);
+  const handles = distinctHandles(mentions);
+
+  if (handles.length > 1) {
+    return { ok: false, reason: "multiple_characters" };
+  }
+
+  const mention = mentions[0] ?? null;
+  if (request.commercial && mentions.some((entry) =>
+    entry.versionNumber === 0 || entry.versionNumber !== mention?.versionNumber
+  )) return { ok: false, reason: "invalid" };
+  let character: ResolvedCharacter | null = null;
+
+  if (mention) {
+    const resolved = await resolveCharacter(supabase, userId, mention.handle, {
+      versionNumber: mention.versionNumber,
+      projectId: request.projectId,
+    });
+
+    if (!resolved.ok) {
+      return {
+        ok: false,
+        reason: resolved.reason,
+        handle: mention.handle,
+        versionNumber: mention.versionNumber ?? undefined,
+      };
+    }
+
+    character = resolved.character;
+  }
+  return { ok: true, character, mentions };
+}
+
+/** Both paths use the same muted wires and assignment checks, before translation. */
+function validDirection(request: CanvasInput, character: ResolvedCharacter | null): boolean {
+  if (!request.commercial) return true;
+  if (request.style || request.scene || !request.referencesEnabled) return false;
+  if (request.anguloKey || request.iluminacaoKey || request.expressaoKey || request.estiloKey) return false;
+  if (request.references.some((ref) =>
+    ref.inputType === "input-product" && ref.kind !== "produto" && ref.kind !== "roupa"
+  )) return false;
+  const plan = commercialPlan({
+    mode: request.commercial,
+    references: request.references,
+    hasMention: !!character,
+    anchorId: character?.folhaAssetId ?? null,
+  });
+  return plan.issue === null;
+}
+
+type PreparedPrompt =
+  | { ok: true; prompt: ReturnType<typeof buildCanvasPrompt>; pending: boolean }
+  | Extract<CanvasGenerationResult, { ok: false }>;
+
+/** Preview has no provider access. Only the paid path may translate free text. */
+async function prepareCanvasPrompt(
+  supabase: Supabase,
+  request: CanvasInput,
+  character: ResolvedCharacter | null,
+  mentions: ReturnType<typeof findMentions>,
+  scene: string,
+  purpose: "preview" | "generate",
+): Promise<PreparedPrompt> {
+  const heard = request.referencesEnabled ? request.references : [];
+  const silenced = request.referencesEnabled ? [] : request.references.map((ref) => ref.assetId);
+  /**
+   * 3b. The mention, turned into a subject the sentence can use — item 3d.
+   *
+   * Emptiness is judged above, on the scene with the mention *removed*, because
+   * that is what decides which half of the director rule runs. What gets
+   * translated is built here instead, with the mention *replaced*: deleting it
+   * left "está no seu quarto gamer", and a translator handed a sentence with no
+   * subject invents one — "their" on one run and "his" on the next, for a
+   * character whose sheet says feminino.
+   *
+   * The gender comes from the frozen snapshot, like everything else the mention
+   * resolves to, and an undecided one reads as the neutral noun rather than a
+   * guess. Nothing here is empty that was not already empty, so the director
+   * rule cannot flip: a prompt of nothing but `@luna` still means "show me her".
+   */
+  const generoKey = character?.sheet.dna_visual.genero_apresentacao.valor ?? null;
+  const subject =
+    typeof generoKey === "string" && generoKey in SUBJECT_BY_GENERO
+      ? SUBJECT_BY_GENERO[generoKey as GeneroApresentacao]
+      : SUBJECT_BY_GENERO.androgino;
+
+  const withSubject = scene === "" ? "" : sceneWithSubject(request.prompt, mentions, subject);
+
+  /**
+   * 3c. And the possessive — item 3b, the half the subject substitution does
+   * not reach.
+   *
+   * Measured on this very database: with the subject already fixed, the same
+   * sentence came back "in her gamer room" on one run and "in his gamer
+   * bedroom" on the next. "Seu" is ambiguous in Portuguese by construction, and
+   * a translator facing ambiguity does not return ambiguity — it picks.
+   *
+   * `unicaPessoa` is the caller's half of the contract: only a resolved mention,
+   * and v1 allows exactly one. Everything else the rule refuses on its own, and
+   * refusing is most of what it does — see possessive.ts for the asymmetry that
+   * makes that the right default.
+   */
+  const possessives = rewritePossessives(withSubject, subject, {
+    unicaPessoa: character !== null,
+  });
+
+  const sceneForModel = possessives.text;
+
+  // What the `@` became, recorded rather than left to be inferred from a
+  // sentence that no longer contains it.
+  const mencaoSujeito =
+    character && scene !== ""
+      ? {
+          handle: character.handle,
+          sujeito: subject.sujeito,
+          possessivos: possessives.reescritos,
+        }
+      : null;
+
+  // 5b. The products on the wires, named here rather than taken on trust. One
+  //     query for all of them, and a product the user does not own simply comes
+  //     back nameless — RLS answers that question, not this code.
+  const productNames = await loadProductNames(supabase, heard);
+
+  // 5c. Frente 1 · F2 — what each product card says, and whose English it uses.
+  //     Only what was HEARD: with the switch off, no card says anything and
+  //     nothing is translated (decisão 4). The readings are read here, by id and
+  //     under RLS; which photo speaks for each group, what goes to the
+  //     translator and which English a card uses are decided in product-text.ts,
+  //     which mirrors buildCanvasPrompt — the compiler stays the authority on
+  //     who speaks.
+  const readings = await loadProductReadings(supabase, heard);
+  const texts = planReferenceTexts(heard, readings);
+
+  // 6. Portuguese in, English out — before a single Spark is at risk.
+  const items = [
+    // The sentence with a subject, never the one with a hole in it.
+    ...(sceneForModel === "" ? [] : [{ id: "cena", text: sceneForModel }]),
+    ...texts.items,
+  ];
+
+  const translation = purpose === "preview"
+    ? { ok: true as const, translations: Object.fromEntries(items.map(({ id, text }) => [id, `[PT · ${text}]`])) }
+    : await translateItems(supabase, items);
+
+  if (!translation.ok) {
+    return { ok: false, reason: "translation_failed" };
+  }
+
+  // A sentence that went out and did not come back is not something to paper
+  // over: the user would pay full price for an image missing what they asked for.
+  const missing = items.some((item) => (translation.translations[item.id] ?? "").trim() === "");
+
+  if (missing) {
+    return { ok: false, reason: "translation_failed" };
+  }
+
+  // 7. The prompt. Pure function, and the source of the reference ordering.
+  const references: CanvasReferenceInput[] = heard.map((reference, index) => ({
+    assetId: reference.assetId,
+    kind: (reference.kind as CanvasReferenceInput["kind"]) ?? null,
+    // A product card's field is its Descrição, and it speaks in a sentence of
+    // its own (F2) — never as the tail of "Use the product …,".
+    instrucaoPt: isProductCard(reference) ? "" : reference.instrucao.trim(),
+    instrucaoEn: isProductCard(reference)
+      ? ""
+      : (translation.translations[`ref.${index}`] ?? "").trim(),
+    descricao: productDescriptionAt(texts, index, translation.translations),
+    origem: reference.origem,
+    papel: reference.papel,
+    lado: reference.lado,
+    grupoId: reference.groupId,
+    // The row wins when there is a row. A product in the old Arsenal has a name
+    // this side can verify, and a verified name beats a supplied one every time;
+    // a card on the canvas has none, so the supplied one is the only name there
+    // is. Naming, never widening.
+    grupoRotulo: reference.groupId
+      ? (productNames.get(reference.groupId) ?? reference.groupLabel.trim())
+      : null,
+  }));
+
+  const prompt = buildCanvasPrompt({
+    personagem: character
+      ? {
+          handle: character.handle,
+          versionNumber: character.versionNumber,
+          entityVersionId: character.versionId,
+          sheet: character.sheet,
+          folhaAssetId: character.folhaAssetId,
+        }
+      : null,
+    // The Portuguese recorded is the Portuguese that was translated — the
+    // sentence with the subject in it. What the user actually typed, mention
+    // and all, is in `prompt_user_pt`, which is the other half of the audit.
+    cenaPt: sceneForModel,
+    cenaEn: (translation.translations.cena ?? "").trim(),
+    mencaoSujeito,
+    estiloKey: request.estiloKey,
+    anguloKey: request.anguloKey,
+    iluminacaoKey: request.iluminacaoKey,
+    expressaoKey: request.expressaoKey,
+    referencias: references,
+    referenciasSilenciadas: silenced,
+    estiloDeConteudo: request.style ?? null,
+    commercial: request.commercial ?? null,
+  });
+
+  // 8. A mention that contributes nothing is a mention that will disappoint. With
+  //    neither a compiled identity nor a sheet image, `@luna` is decoration on a
+  //    bill — better said before the click than discovered in the result.
+  if (character && !character.folhaAssetId && prompt.structure.identidade.length === 0) {
+    return { ok: false, reason: "empty_character", handle: character.handle };
+  }
+
+  return { ok: true, prompt, pending: purpose === "preview" && items.length > 0 };
+}
+
+/** No browser flag may grant access to the provider prompt. Read-only, like Ver prompt. */
+export async function readCommercialPreview(input: unknown): Promise<
+  { ok: true; text: string; pending: boolean } | { ok: false }
+> {
+  const parsed = generateSchema.safeParse(input);
+  if (!parsed.success || !parsed.data.commercial) return { ok: false };
+  const request = parsed.data;
+  const supabase = await createSupabaseServerClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (!userId || !(await isPlatformOwner(supabase, userId))) return { ok: false };
+  const cast = await requestCharacter(supabase, userId, request);
+  if (!cast.ok || !validDirection(request, cast.character)) return { ok: false };
+  const scene = sceneWithoutMentions(request.prompt, cast.mentions);
+  const result = await prepareCanvasPrompt(supabase, request, cast.character, cast.mentions, scene, "preview");
+  return result.ok ? { ok: true, text: result.prompt.text, pending: result.pending } : { ok: false };
+}
+
 type Supabase = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
 type ResolvedCharacter = {
@@ -1045,10 +1133,6 @@ async function recordFailure(
     detail: string;
   },
 ): Promise<void> {
-  if (process.env.NODE_ENV !== "production") {
-    console.error(`[generation] canvas node ${input.request.nodeId} failed — ${input.detail}`);
-  }
-
   await supabase.rpc("record_generation", {
     p_model_id: input.modelId,
     p_status: "failed",
@@ -1068,4 +1152,3 @@ async function recordFailure(
     p_scene_id: input.request.scene?.id ?? undefined,
   });
 }
-

@@ -1,5 +1,6 @@
 import type { Edge, Node } from "@xyflow/react";
 
+import { readCommercialMode } from "@/lib/styles/commercial-mode";
 import { imageChoiceOf, readCarriedStyle, readImageStyle, STYLE_MENU } from "@/lib/styles/menu";
 
 /**
@@ -58,6 +59,7 @@ export function backViewPlan(nodes: readonly Node[], result: Node | undefined): 
   const existing = nodes.find(
     (node) =>
       node.type === "generator" &&
+      !readCommercialMode(node.data.commercial) &&
       readImageStyle(node.data.style)?.angle === "de_costas" &&
       referencesOf(node).some(
         (reference) => reference.assetId === assetId && reference.origem === "resultado",
@@ -121,6 +123,9 @@ export function backViewBlock(input: {
 
   const data = structuredClone(source.data);
 
+  // A previously generated front view still owns its original back-view
+  // action, even if the source block now directs commercial shots.
+  delete data.commercial;
   delete data.lastAssetIds;
   delete data.lastGenerationIds;
   delete data.lastAssetId;

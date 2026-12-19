@@ -9,9 +9,9 @@
 
 | parte | o quê | estado |
 |---|---|---|
-| **P1** | as duas correções do pedido de sempre: a frase de adulta não some mais com a personagem ligada; o card de Character Sheet não pede o rosto quando o estilo o esconde | ✅ provada a 0 ⚡ (§4). Só texto do pedido: vai para produção com o ok do dono |
-| **P2** | criar personagem **por foto** (nome, @, gênero e uma imagem) como o caminho padrão do assistente; a ficha completa a um clique | 🟡 escrita (Codex) e provada fora do navegador; falta a validação de tela |
-| **P3** | o **Modo de criação** no Ajustes do Gerar Imagem — «Provador virtual comercial» e «Catálogo sem modelo» —, a prévia do pedido para a conta dona e o motivo técnico da recusa | 🟡 escrita (Codex) e provada fora do navegador. **Mexe na rota que manda a imagem ao provedor pago** (`canvas-generate.ts`): pela regra 8, só fecha com a tela **e o clique pago do dono** (§5) |
+| **P1** | as duas correções do pedido de sempre: a frase de adulta não some mais com a personagem ligada; o card de Character Sheet não pede o rosto quando o estilo o esconde | ✅ provada a 0 ⚡ (§4). Só texto do pedido: **em produção desde `ed4719e`** |
+| **P2** | criar personagem **por foto** (nome, @, gênero e uma imagem) como o caminho padrão do assistente; a ficha completa a um clique | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12** (o passo 1 de 2, com «Usar foto · 0 ⚡» marcado); o passo da foto não foi aberto, porque «Continuar» já cria a personagem na conta. **✅ Em produção com a P3** |
+| **P3** | o **Modo de criação** no Ajustes do Gerar Imagem — «Provador virtual comercial» e «Catálogo sem modelo» —, a prévia do pedido para a conta dona e o motivo técnico da recusa | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12**, no fluxo da Soraia: Produto 1 · Personagem 2, a prévia a 0 ⚡ sem nenhum «face» pedido, e a volta ao Padrão restaurando o estilo. **Mexe na rota que manda a imagem ao provedor pago** (`canvas-generate.ts`): pela regra 8, só fecha com a tela **e o clique pago do dono** (§5). **✅ Fechada em 18/12: o clique gerou, sem texto, a 75 ⚡ conferidos no banco** |
 | **P4** | as fases da personagem — cabelo, gravidez, idade — como versões | ⬜ desenho (§6), sem código |
 | **P5** | a imagem certa para cada plano (a de corpo no sem rosto, a de rosto no close) | ⬜ desenho (§6), sem código |
 | **P6** | elenco: mais de uma personagem na mesma imagem | ⬜ desenho (§6), sem código |
@@ -125,6 +125,13 @@ nada sai sozinho). **Falta, das duas: a tela.**
   'commercial-1'`), o débito de 75 ⚡ e a imagem no Storage. Gerou: a P3 fecha e vai para produção. Recusou: o motivo
   aparece na tela, e voltamos ao §2 com uma linha a mais.
 
+**O clique, 18/12/2026, 22:28 — ✅ gerou, sem nenhuma palavra.** O dono desligou o fio do Input de Prompt: só o
+Produto e a foto da Soraia, Nano Banana 2, 2K. Veredito dele: *«saiu com resultado satisfatório… até melhor que o
+primeiro… mostrou mais ali o corpo inteiro dela, inclusive até os pés»*. No banco: `params.commercial =
+'provador_virtual'`, `receita.versao = 'commercial-1'`, pedido de **765 caracteres**, **um** lançamento de **−75**
+ligado à geração (custo real 57 centavos), imagem de 1856 × 2304 no Storage. Logo depois, o mesmo pedido no **Muse**:
+recusado pelo fornecedor, **0 ⚡, nenhum lançamento** — o Muse fica no catálogo para outras imagens (palavra do dono).
+
 ## 6. O longo prazo — a máquina simples (desenho, sem código)
 
 **O princípio, dito pelo dono e confirmado pelos números:** a identidade é a **imagem**; a versão é a **fase**; o
@@ -145,8 +152,8 @@ texto é curto e diz o **papel** de cada imagem; o modelo faz o resto.
 
 ## 7. Perguntas ao dono
 
-1. A P1 vai para produção agora? *(ela é só texto; o resto espera a tela e o clique)*
-2. O navegador para a tela da P2 e da P3 — perfil «Jorge Alves - DevIA», porta 5599 (regra do bastão).
-3. O clique da P3 (§5), quando quiser — é peça para valer, não teste.
+1. ~~A P1 vai para produção agora?~~ Foi, em 18/12 (`ed4719e`).
+2. ~~O navegador para a tela da P2 e da P3.~~ Feito em 18/12 — `scratchpad\evidencias\provador-virtual\tela-p2-p3-localhost.md`.
+3. ~~O clique da P3 (§5).~~ Gerou, em 18/12, sem nenhuma palavra (§5).
 4. Mais adiante: **um provador só?** Hoje há o estilo Provador (foto de terceiro) e o modo Provador virtual
    comercial (a selfie). Unificar ou manter os dois é decisão dele, depois de usar os dois.

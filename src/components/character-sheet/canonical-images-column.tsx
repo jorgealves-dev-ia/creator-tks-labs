@@ -4,9 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { SheetUpdater } from "@/components/character-sheet/field-row";
 import { defaultModelId, findModel, ModelSelect } from "@/components/ui/model-select";
-import { IMMUTABLE_CACHE_CONTROL } from "@/lib/assets/thumbnail-path";
 import type { CatalogProvider } from "@/lib/ai/catalog-types";
-import { storeThumbnailInBrowser } from "@/lib/assets/thumbnail-client";
 import {
   FOLHA_SLOTS,
   IMAGENS_CANONICAS_SLOTS,
@@ -15,7 +13,6 @@ import {
 import type { CharacterSheet } from "@/lib/character-sheet/schema";
 import { pendingTranslations } from "@/lib/character-sheet/translation";
 import {
-  attachCanonicalImage,
   loadCanonicalImageUrls,
   removeCanonicalImage,
 } from "@/lib/entities/image-actions";
@@ -24,11 +21,8 @@ import {
   listImageProviders,
   type GenerateCanonicalResult,
 } from "@/lib/generation/actions";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { MAX_CANONICAL_BYTES, uploadCharacterImage } from "@/lib/entities/upload-character-image";
 import { t } from "@/lib/i18n/pt-BR";
-
-/** The bucket allows 50 MB; a reference photo has no business being near that. */
-const MAX_BYTES = 10 * 1024 * 1024;
 
 const copy = t.characterSheet.editor.images;
 
@@ -126,7 +120,7 @@ export function CanonicalImagesColumn({
       return;
     }
 
-    if (file.size > MAX_BYTES) {
+    if (file.size > MAX_CANONICAL_BYTES) {
       setMessage(copy.tooLarge);
       return;
     }
@@ -134,50 +128,11 @@ export function CanonicalImagesColumn({
     setBusySlot(slot);
     setBusyKind("upload");
 
-    const supabase = createSupabaseBrowserClient();
-    const { data: userData } = await supabase.auth.getUser();
-    const userId = userData.user?.id;
-
-    if (!userId) {
-      setBusySlot(null);
-      setMessage(copy.uploadFailed);
-      return;
-    }
-
-    // The first folder segment is the owner — the convention the bucket
-    // policies of 20260807140500 rely on.
-    const extension = file.name.split(".").pop()?.toLowerCase() ?? "png";
-    const storagePath = `${userId}/entities/${entityId}/${slot}-${crypto.randomUUID()}.${extension}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from("assets")
-      .upload(storagePath, file, { contentType: file.type, cacheControl: IMMUTABLE_CACHE_CONTROL });
-
-    if (uploadError) {
-      setBusySlot(null);
-      setMessage(copy.uploadFailed);
-      return;
-    }
-
-    // A miniatura já devolve as dimensões corrigidas pelo EXIF, então no caminho
-    // feliz ela substitui o `readDimensions` em vez de somar uma segunda
-    // decodificação. Quando falha, o `readDimensions` continua respondendo — o
-    // derivado é que é opcional, a dimensão não.
-    const size = (await storeThumbnailInBrowser(storagePath, file)) ?? (await readDimensions(file));
-
-    const result = await attachCanonicalImage({
-      entityId,
-      slot,
-      storagePath,
-      mimeType: file.type,
-      byteSize: file.size,
-      width: size?.width ?? null,
-      height: size?.height ?? null,
-    });
+    const result = await uploadCharacterImage(entityId, slot, file).catch(() => null);
 
     setBusySlot(null);
 
-    if (!result.ok) {
+    if (!result?.ok) {
       setMessage(copy.uploadFailed);
       return;
     }
@@ -566,20 +521,4 @@ function ImageSlot({
 function busyLabel(kind: "upload" | "remove" | "generate"): string {
   if (kind === "generate") return copy.generating;
   return kind === "remove" ? copy.removing : copy.uploading;
-}
-
-/**
- * The stored dimensions come from the file itself. Best effort: a format the
- * browser cannot decode simply leaves the columns null rather than failing an
- * upload over metadata.
- */
-async function readDimensions(file: File): Promise<{ width: number; height: number } | null> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const size = { width: bitmap.width, height: bitmap.height };
-    bitmap.close();
-    return size;
-  } catch {
-    return null;
-  }
 }

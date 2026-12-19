@@ -27,6 +27,8 @@ import {
   type ImageRecipeAudit,
 } from "@/lib/styles/compose-image";
 import type { ProductSide } from "@/lib/canvas/product-sides";
+import { commercialPlan, type CommercialMode } from "@/lib/styles/commercial-mode";
+import { commercialRecipe } from "@/lib/styles/compose-commercial";
 import { STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
 import { isFrontView, outfitOf, seenFromBehind } from "@/lib/styles/outfit";
 
@@ -167,6 +169,7 @@ export type BuildCanvasPromptOptions = {
    * null is the request of always, byte for byte.
    */
   estiloDeConteudo?: ImageStyleChoice | null;
+  commercial?: CommercialMode | null;
 };
 
 // ---------------------------------------------------------------------------
@@ -414,6 +417,7 @@ export function buildCanvasPrompt({
   referencias: referenciasRecebidas,
   referenciasSilenciadas,
   estiloDeConteudo = null,
+  commercial = null,
 }: BuildCanvasPromptOptions): CanvasPrompt {
   /**
    * The sheet goes once (T1j, 18/12/2026). With «@luna» in the prompt and a
@@ -431,12 +435,22 @@ export function buildCanvasPrompt({
     return false;
   });
   const hasSceneText = cenaPt.trim() !== "";
-  const directed = hasSceneText || estiloDeConteudo !== null;
+  const directed = hasSceneText || estiloDeConteudo !== null || commercial !== null;
+  const plan = commercial ? commercialPlan({
+    mode: commercial,
+    references: referenciasRecebidas,
+    hasMention: personagem !== null,
+    anchorId,
+  }) : null;
+  // The server and the node check this before translation. Never silently
+  // mix two different directions or build a request with unassigned photos.
+  if (plan && (plan.issue || estiloDeConteudo)) throw new Error("Invalid commercial references");
   const poseInput = referencias.some((reference) => reference.papel === "pose");
   const fromBehind = seenFromBehind(estiloDeConteudo, poseInput);
   /** The face is out of the frame — by the style, or seen from behind: nothing may ask for one. */
   const hidesFace =
-    estiloDeConteudo !== null && (!STYLE_MENU[estiloDeConteudo.key].showsFace || fromBehind);
+    commercial !== null ||
+    (estiloDeConteudo !== null && (!STYLE_MENU[estiloDeConteudo.key].showsFace || fromBehind));
 
   // Rule 11's hierarchy, resolved once and recorded: the node decides which
   // style, the character supplies the default, and the dictionary guarantees
@@ -621,7 +635,22 @@ export function buildCanvasPrompt({
     );
   });
 
-  const receita = estiloDeConteudo
+  // Commercial roles are expressed once, in the recipe. Keep the original
+  // card instructions, side labels, grouping and descriptions for the audit.
+  if (plan) {
+    for (const ref of directives) {
+      ref.diretiva_en = ref.instrucao_en ? `Image ${ref.ordem}: ${ref.instrucao_en}` : "";
+      ref.papel_en = null;
+      ref.fidelidade_en = null;
+      if (ref.unidade_en && ref.grupo) {
+        ref.unidade_en = `Images ${ref.grupo.ordens.join(", ")} show the same item`;
+      }
+    }
+  }
+
+  const receita = commercial && plan
+    ? commercialRecipe(commercial, plan)
+    : estiloDeConteudo
     ? composeImageRecipe({
         choice: estiloDeConteudo,
         hasSceneText,
@@ -665,7 +694,7 @@ export function buildCanvasPrompt({
 
   const structure: CanvasPromptStructure = {
     estilo,
-    foto_unica: personagem
+    foto_unica: personagem && !commercial
       ? SINGLE_PHOTO_INSTRUCTION.replaceAll("{pronoun}", pronoun)
       : null,
     personagem: personagem
@@ -677,7 +706,7 @@ export function buildCanvasPrompt({
         }
       : null,
     identidade: compiled?.structure.identidade ?? [],
-    ancora: !hasAnchorImage ? [] : hidesFace ? [hiddenFaceAnchor()] : [...ANCHOR_INSTRUCTIONS],
+    ancora: !hasAnchorImage || commercial ? [] : hidesFace ? [hiddenFaceAnchor()] : [...ANCHOR_INSTRUCTIONS],
     // The director rule, in the only two lines that enforce it.
     traje_canonico: directed ? null : (compiled?.structure.traje_canonico ?? null),
     cena_padrao: directed ? [] : (compiled?.structure.cena_padrao ?? []),
@@ -699,7 +728,7 @@ export function buildCanvasPrompt({
     restricoes: compiled?.structure.restricoes ?? [],
     regra_diretor: hasSceneText
       ? "prompt_dirige"
-      : estiloDeConteudo
+      : estiloDeConteudo || commercial
         ? "estilo_dirige"
         : "padroes_da_personagem",
     angulo_em_pausa:

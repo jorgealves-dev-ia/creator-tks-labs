@@ -293,6 +293,29 @@ estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Co
   duas vezes (como 1, a âncora, e de novo no fim, com outra frase de identidade). O compilador manda a da menção e
   registra a cópia em `structure.referencias_repetidas`; o «Ver prompt» diz «Imagem repetida».
 
+## 3.6 O Modo de criação: o provador comercial e o catálogo *(18/12/2026, escrito pelo Codex)*
+
+Em Ajustes do Gerar Imagem, **«Modo de criação»**: Padrão do canvas (o de sempre) · **Provador virtual comercial** ·
+**Catálogo sem modelo**. O plano, o diagnóstico e as provas estão em [`plano-provador-virtual.md`](./plano-provador-virtual.md)
+(P3); aqui ficam as regras do bloco. *✅ Em produção em 18/12/2026: o clique do dono gerou só com o Produto e a foto, sem texto, a 75 ⚡.*
+
+- **O modo dirige pelas fotos.** Com um modo ligado, o Estilo e os ajustes ficam em pausa; o texto é opcional e entra
+  depois da receita. Conta como cena dirigida, como o Estilo: o traje canônico e os padrões da ficha não entram.
+- **Os papéis saem das fotos ligadas:** no provador, o card de Produto é o produto e a imagem da pessoa (Input de
+  Imagem, card de Character Sheet ou a folha do `@`) é a identidade — só corpo, proporções, pele e cabelo. No catálogo,
+  só o produto, sem pessoa, mão ou manequim.
+- **O provador é a selfie no espelho:** uma modelo virtual adulta, de frente, um celular cobrindo o rosto inteiro, a
+  peça inteira, apresentação neutra e profissional; copia só o produto, nunca a modelo nem o layout do vendedor. Receita
+  `commercial-1`, curta por desenho (765 caracteres com um produto e uma foto).
+- **O que não fecha para antes da tradução e do saldo:** sem produto; provador sem identidade; pessoa no catálogo;
+  identidades em conflito; Estilo marcado junto. O botão diz o que falta.
+- **A prévia:** a conta dona vê o pedido inteiro antes de gerar, sem gasto; o texto ainda não traduzido aparece
+  marcado `[PT · …]`.
+- **O motivo da falha** fica na tela: recusa do fornecedor, bloqueio, nenhuma imagem, tempo esgotado ou falha dele.
+- **Preço e cobrança, os de sempre:** o do catálogo, no botão; uma requisição por imagem; nenhuma retentativa e nenhuma
+  troca de modelo automática.
+- **A selfie não vira «de costas»:** o espelho dela não é foto das costas, e o «Preparar a imagem de costas» não a usa.
+
 ## 4. O seletor de referências (a Galeria)
 
 Modal com duas fontes:

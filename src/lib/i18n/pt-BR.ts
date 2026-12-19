@@ -576,6 +576,19 @@ export const t = {
 
     /** U2 — the first time is a guided flow; after that, the free editor. */
     wizard: {
+      visual: {
+        title: "Identidade por foto",
+        start: "Usar foto · 0 ⚡",
+        full: "Ficha completa",
+        hint: "Envie uma foto ou folha pronta de uma só personagem virtual. Prefira roupa neutra e boa iluminação.",
+        formats: "JPG, PNG ou WebP de até 10 MB",
+        choose: "Escolher imagem",
+        ready: "Esta imagem acompanha o @ nas gerações. Para mudar o visual depois, edite o rascunho e salve outra versão.",
+        age: "Idade aparente (opcional)",
+        neutral: "O traje padrão desta ficha será de compressão esportiva opaca.",
+        invalid: "Escolha uma imagem válida em JPG, PNG ou WebP.",
+        complete: "Abrir ficha completa",
+      },
       stepLabel: "Passo",
       of: "de",
       back: "Voltar",
@@ -669,7 +682,7 @@ export const t = {
         anchorTitle: "A âncora",
         viewsTitle: "Vistas",
         anchorHint:
-          "A folha completa é a referência de todas as outras imagens. Gere ela primeiro.",
+          "Envie a foto ou folha principal da personagem. Ela guia as demais vistas.",
         flow:
           "Fluxo recomendado: gerar a folha → conferir → salvar como v1. A folha congela junto com a versão.",
         generate: "Gerar",
@@ -679,7 +692,7 @@ export const t = {
         modelLabel: "Modelo",
         costPrefix: "Cada imagem custa",
         balancePrefix: "saldo:",
-        needsSheet: "Gere a folha primeiro — ela é a âncora.",
+        needsSheet: "Envie ou gere a imagem principal antes de criar as vistas.",
         /** Compilation rule 10: a fallback is never a silent surprise. */
         fallbackUsed:
           "O modelo recusou o traje canônico. Refeito uma vez com compressão esportiva opaca — registrado no histórico.",
@@ -688,7 +701,7 @@ export const t = {
           notConfigured: "Este fornecedor está sem chave de API no servidor.",
           insufficientPrefix: "Você precisa de",
           insufficientMiddle: "para esta imagem e tem",
-          needsSheet: "Gere a folha completa antes das vistas — elas usam a folha como referência.",
+          needsSheet: "Envie ou gere a imagem principal antes de criar as vistas.",
           translating:
             "Os campos livres ainda estão sendo traduzidos. Aguarde um instante e tente de novo.",
           emptySheet:
@@ -836,6 +849,11 @@ export const t = {
     },
 
     versions: {
+      pinnedMention: "Menção desta versão",
+      copyMention: "Copiar @",
+      mentionHint: "Cole no prompt para usar esta versão mesmo depois de ativar outra.",
+      mentionCopied: "Copiado",
+      copyManually: "Copie a menção selecionada pelo teclado ou pelo menu do aparelho.",
       selectorLabel: "Versão",
       draft: "Rascunho",
       activeMark: "●",
@@ -1343,6 +1361,39 @@ export const t = {
     },
   },
   styles: {
+    commercial: {
+      label: "Modo de criação",
+      mixedVersions: "Escolha uma única versão salva da personagem, a partir de @v1.",
+      versionLoading: "Conferindo a versão escolhida…",
+      versionFailed: "Não foi possível carregar essa versão. Confira o número depois do @v.",
+      muted: "As fotos estão conectadas, mas as referências estão desligadas.",
+      standard: "Padrão do canvas",
+      modes: { provador_virtual: "Provador virtual comercial", catalogo_produto: "Catálogo sem modelo" },
+      hints: {
+        provador_virtual: "Para avatares virtuais adultos. Ligue o Produto e uma Imagem da personagem, uma folha ou um @. O texto é opcional.",
+        catalogo_produto: "Ligue as fotos do produto. Mesmo que apareça alguém na foto, a direção pede a peça sozinha.",
+      },
+      directions: {
+        provador_virtual: "Selfie no espelho com o celular cobrindo o rosto. Preservar a silhueta da personagem e o corte, a cor e os detalhes da peça.",
+        catalogo_produto: "Foto do produto sem modelo, com luz uniforme e fundo limpo. Preservar as cores, os materiais e o acabamento.",
+      },
+      issues: {
+        product: "Conecte uma foto no card Produto. Pode usar Outras fotos.",
+        identity: "Indique a personagem com uma Imagem, uma folha ou um @.",
+        catalog: "No catálogo, mantenha só as fotos do produto e o cenário. Retire o @, a pose e imagens avulsas da personagem.",
+        conflict: "Use uma única fonte para a personagem. Confira se a mesma foto entrou em papéis diferentes.",
+      },
+      summary: "Prévia da direção",
+      products: "Produto",
+      identities: "Personagem",
+      scenes: "Cenário",
+      poses: "Pose",
+      preview: "Conferir prompt sem gastar Sparks",
+      loading: "Preparando prévia…",
+      failed: "Não foi possível montar a prévia. Confira os dados do bloco e tente novamente.",
+      pending: "Os trechos em português serão traduzidos ao gerar.",
+      paused: "Seus ajustes anteriores voltam ao selecionar Padrão do canvas.",
+    },
     label: "Estilo",
     none: "Sem estilo",
     noneHint: "Escolha um estilo e o motor dirige a cena por você.",
@@ -3001,15 +3052,12 @@ export const t = {
         "Não consegui traduzir seu texto agora — nada foi gerado nem cobrado. Tente de novo.",
       insufficientPrefix: "Saldo insuficiente: precisa de",
       insufficientMiddle: "e você tem",
-      /**
-       * A refusal is an expected error (architecture decision 7), not a defect —
-       * and the sentence has to carry the one thing that fixes it. The filter is
-       * probabilistic and rephrasing genuinely works: the same configuration
-       * refused by Nano Banana 2 passed on the second attempt with different
-       * wording, and passed first time on the Pro.
-       */
-      refused:
-        "O provedor recusou esta geração por política de conteúdo. Ajuste a descrição da cena e tente de novo — nada foi cobrado.",
+      /** Only a positive moderation signal warrants a policy message. */
+      refused: "O provedor bloqueou a geração por política de conteúdo. Confira a cena e as fotos. Nenhum crédito foi cobrado.",
+      blocked: "O provedor bloqueou a geração sem informar o motivo. Nenhum crédito foi cobrado.",
+      noImage: "O provedor respondeu sem entregar uma imagem. Nenhum crédito foi cobrado.",
+      providerTimeout: "A resposta do provedor demorou demais. Confira o histórico antes de tentar novamente.",
+      providerFailure: "O provedor não conseguiu concluir a geração. Nenhum crédito foi cobrado.",
       failed: "Não foi possível gerar a imagem.",
     },
   },

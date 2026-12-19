@@ -261,7 +261,7 @@
       "what": "A influencer de IA: ficha em três camadas (DNA visual, padrões, narrativa), versões congeladas e a menção `@` que a põe numa cena.",
       "howToUse": "Criar pelo assistente, preencher (à mão ou por extração), salvar uma versão e mencionar com `@` no prompt.",
       "notes": ["`@` só resolve versão congelada; rascunho não se menciona.", "Personagens 100% sintéticos: nada de rosto de pessoa real."],
-      "code": ["src/components/nodes/character-node.tsx", "src/components/character-sheet/sheet-editor.tsx", "src/components/character-sheet/character-wizard.tsx", "src/components/character-sheet/version-controls.tsx", "src/lib/character-sheet/schema.ts", "src/lib/character-sheet/dictionary.ts", "src/lib/entities/actions.ts", "src/lib/entities/queries.ts"],
+      "code": ["src/components/nodes/character-node.tsx", "src/components/character-sheet/sheet-editor.tsx", "src/components/character-sheet/character-wizard.tsx", "src/components/character-sheet/photo-identity-step.tsx", "src/lib/entities/upload-character-image.ts", "src/components/character-sheet/version-controls.tsx", "src/lib/character-sheet/schema.ts", "src/lib/character-sheet/dictionary.ts", "src/lib/entities/actions.ts", "src/lib/entities/queries.ts"],
       "db": ["entities", "entity_versions", "entity_images", "project_entities", "save_entity_version", "assign_entity_version_number", "reject_entity_version_update", "reject_entity_version_delete", "reject_canonical_entity_image_delete"],
       "docs": [{ "file": "docs/character-sheet.md" }, { "file": "docs/versionamento-entidades.md" }, { "file": "docs/tela-character-sheet.md" }],
       "missing": ["A voz da personagem (identidade de voz na ficha) — frente de Voz"]
@@ -302,9 +302,9 @@
       "short": "Prompt + referências → 1 a 4 imagens · cobra",
       "status": "done",
       "what": "O bloco gerador de imagem: modelo, formato, qualidade e quantidade; a chave de inputs; o prompt em português com `@`; o custo multiplicado antes do clique.",
-      "howToUse": "Ligar os Inputs pelo fio, escrever o prompt, conferir o custo e gerar. Cada imagem é uma requisição e um débito.",
+      "howToUse": "Ligar os Inputs e conferir o custo. Em Ajustes, selecionar o provador comercial ou o catálogo para dirigir pelas fotos, com texto opcional. Cada imagem é uma requisição e um débito.",
       "notes": ["A anatomia é normativa (invariante 12).", "Imagem cabe no request (exceção N5); vídeo nunca.", "Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes."],
-      "code": ["src/components/nodes/generator-node.tsx", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/prompt-field.tsx", "src/components/nodes/reference-strip.tsx", "src/components/nodes/reference-picker.tsx", "src/components/nodes/use-image-catalog.ts", "src/lib/generation/canvas-generate.ts", "src/lib/generation/canvas-contract.ts", "src/lib/generation/references.ts", "src/app/api/generations/canvas/route.ts"],
+      "code": ["src/components/nodes/generator-node.tsx", "src/components/nodes/commercial-image-preview.tsx", "src/lib/styles/commercial-mode.ts", "src/lib/styles/compose-commercial.ts", "src/app/studio/preview-commercial-prompt.ts", "src/lib/generation/image-failure-reason.ts", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/prompt-field.tsx", "src/components/nodes/reference-strip.tsx", "src/components/nodes/reference-picker.tsx", "src/components/nodes/use-image-catalog.ts", "src/lib/generation/canvas-generate.ts", "src/lib/generation/canvas-contract.ts", "src/lib/generation/references.ts", "src/app/api/generations/canvas/route.ts"],
       "db": ["generations", "record_generation", "ai_model_image_prices"],
       "docs": [{ "file": "docs/nodes-geracao.md", "section": "3. O node Gerar Imagem" }, { "file": "docs/plano-provador-virtual.md" }]
     },

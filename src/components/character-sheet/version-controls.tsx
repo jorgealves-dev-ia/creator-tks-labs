@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { VersionSummary } from "@/lib/entities/types";
+import { findMentions } from "@/lib/generation/mentions";
 import { t } from "@/lib/i18n/pt-BR";
 
 /**
@@ -64,6 +65,7 @@ function describeVersion(version: VersionSummary, isActive: boolean): string {
 }
 
 type VersionBannerProps = {
+  handle: string;
   versionNumber: number;
   isActive: boolean;
   busy: boolean;
@@ -99,6 +101,7 @@ type VersionBannerProps = {
  * week is gone.
  */
 export function VersionBanner({
+  handle,
   versionNumber,
   isActive,
   busy,
@@ -111,9 +114,12 @@ export function VersionBanner({
   // Confirmation happens inline, in the same shape the project tabs already use
   // for deletion — never in a browser dialog that freezes the whole page.
   const [confirmingLoad, setConfirmingLoad] = useState(false);
+  const mention = `@${handle}@v${versionNumber}`;
+  // Never offer a partial pin if the version ever exceeds the parser's limits.
+  const parsed = findMentions(mention)[0];
 
   return (
-    <div className="border-b border-warning/30 bg-warning/10 px-6 py-3">
+    <div className="max-h-[40vh] shrink-0 overflow-y-auto border-b border-warning/30 bg-warning/10 px-6 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className="text-xs text-ink">
           {t.characterSheet.versions.readOnlyBannerPrefix}
@@ -123,6 +129,10 @@ export function VersionBanner({
           </strong>
           {t.characterSheet.versions.readOnlyBannerSuffix}
         </p>
+
+        {parsed?.raw === mention && parsed.versionNumber === versionNumber ? (
+          <PinnedMention value={mention} busy={busy} />
+        ) : null}
 
         {/* The draft nobody froze, announced instead of discovered. The shortcut
             is the same action as "Editar"; what earns it a badge of its own is
@@ -142,7 +152,7 @@ export function VersionBanner({
           </button>
         ) : null}
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex max-w-full flex-wrap items-center gap-2">
           {/* The primary way out, and the one a click on any field takes. */}
           <button
             type="button"
@@ -213,6 +223,64 @@ export function VersionBanner({
       ) : null}
 
       {error ? <p className="mt-2 text-xs text-negative">{error}</p> : null}
+    </div>
+  );
+}
+
+/** Copying a pin is deliberately local. It never activates or opens a version. */
+function PinnedMention({ value, busy }: { value: string; busy: boolean }) {
+  const copy = t.characterSheet.versions;
+  const input = useRef<HTMLInputElement>(null);
+  const [result, setResult] = useState<"copied" | "manual" | null>(null);
+
+  useEffect(() => {
+    if (result !== "copied") return;
+    const timer = setTimeout(() => setResult(null), 2200);
+    return () => clearTimeout(timer);
+  }, [result]);
+
+  async function copyPin() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setResult("copied");
+    } catch {
+      input.current?.focus();
+      input.current?.select();
+      setResult("manual");
+    }
+  }
+
+  return (
+    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+      <div
+        className="flex min-w-0 max-w-full items-center rounded-lg border border-line
+                   bg-surface-raised px-2 py-1 text-xs text-ink focus-within:border-accent"
+        title={copy.mentionHint}
+      >
+        <input
+          ref={input}
+          aria-label={copy.pinnedMention}
+          readOnly
+          value={value}
+          size={value.length + 1}
+          onClick={(event) => event.currentTarget.select()}
+          onFocus={(event) => event.currentTarget.select()}
+          className="min-w-0 max-w-[26ch] select-all bg-transparent font-mono focus:outline-none"
+        />
+        <button
+          type="button"
+          disabled={busy}
+          aria-label={`${copy.copyMention} ${value}`}
+          onClick={copyPin}
+          className="shrink-0 rounded px-1 font-medium text-accent hover:text-accent-hover
+                     focus-visible:outline focus-visible:outline-accent disabled:opacity-50"
+        >
+          {result === "copied" ? copy.mentionCopied : copy.copyMention}
+        </button>
+      </div>
+      <span role="status" className={result === "manual" ? "text-xs text-ink-muted" : "sr-only"}>
+        {result === "manual" ? copy.copyManually : result === "copied" ? copy.mentionCopied : null}
+      </span>
     </div>
   );
 }

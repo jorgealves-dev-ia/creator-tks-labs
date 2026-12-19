@@ -1,5 +1,6 @@
 import type { ProductSide } from "@/lib/canvas/product-sides";
 import type { ReferenceKind, ReferenceOrigin } from "@/lib/generation/references";
+import type { CommercialMode } from "@/lib/styles/commercial-mode";
 import type { ImageStyleChoice } from "@/lib/styles/menu";
 
 /**
@@ -106,6 +107,8 @@ export type CanvasGenerationRequest = {
    * writes the request from the recipe of the house. Absent = the request of always.
    */
   style?: ImageStyleChoice | null;
+  /** Opt-in image direction. Omitted by existing canvases and the storyboard. */
+  commercial?: CommercialMode | null;
   /**
    * De qual ficha de cena esta imagem é — só a Máquina manda isto.
    *
@@ -147,6 +150,10 @@ export type CanvasGenerationFailure =
   | "missing_reference"
   | "translation_failed"
   | "refused"
+  | "blocked"
+  | "no_image"
+  | "provider_timeout"
+  | "provider_failure"
   | "error";
 
 export type CanvasGenerationResult =

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The machine's scratch folder (gitignored): screenshots, PDFs, throwaway scripts.
+    ".tmp/**",
   ]),
 ]);
 

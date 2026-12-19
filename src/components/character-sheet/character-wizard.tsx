@@ -7,6 +7,7 @@ import { ExtractionPanel } from "@/components/character-sheet/extraction-panel";
 import { Portrait } from "@/components/character-sheet/identity";
 import { NarrativaTab } from "@/components/character-sheet/narrativa-tab";
 import { PadroesTab } from "@/components/character-sheet/padroes-tab";
+import { PhotoIdentityStep } from "@/components/character-sheet/photo-identity-step";
 import { Button } from "@/components/ui/button";
 import { GENERO_APRESENTACAO } from "@/lib/character-sheet/dictionary";
 import { DNA_FIELDS } from "@/lib/character-sheet/fields";
@@ -30,9 +31,8 @@ import { t } from "@/lib/i18n/pt-BR";
  * closing the wizard halfway never loses what was typed: the character is simply
  * a draft, which is a legitimate state (§7, "Deixar como rascunho").
  *
- * Step 2, the reference photo, is marked "em breve" and leads to the manual
- * path. The extraction engine is the next session; its place in the flow is
- * already here so it lands without any rework of this screen.
+ * The optional two-step path stores one supplied photo as the canonical
+ * anchor. Both paths freeze the same kind of draft through the same action.
  */
 
 type WizardStep = "identidade" | "foto" | "dna" | "padroes" | "narrativa" | "resumo";
@@ -44,6 +44,11 @@ const STEPS: readonly { id: WizardStep; label: string }[] = [
   { id: "padroes", label: t.characterSheet.wizard.steps.padroes },
   { id: "narrativa", label: t.characterSheet.wizard.steps.narrativa },
   { id: "resumo", label: t.characterSheet.wizard.steps.resumo },
+];
+
+const PHOTO_STEPS: typeof STEPS = [
+  STEPS[0],
+  { id: "foto", label: t.characterSheet.wizard.visual.title },
 ];
 
 type CharacterWizardProps = {
@@ -59,6 +64,11 @@ type CharacterWizardProps = {
 
 export function CharacterWizard({ onClose, projectId, onCreated }: CharacterWizardProps) {
   const [stepIndex, setStepIndex] = useState(0);
+  // The photo path is the default (owner, 18/12/2026): name, @, gender and an
+  // image. The full sheet stays one click away, never in front.
+  const [visual, setVisual] = useState(true);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const steps = visual ? PHOTO_STEPS : STEPS;
   const [entityId, setEntityId] = useState<string | null>(null);
 
   const character = useEntitiesStore((state) =>
@@ -78,15 +88,44 @@ export function CharacterWizard({ onClose, projectId, onCreated }: CharacterWiza
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
-  const step = STEPS[stepIndex];
+  const step = steps[stepIndex];
   const update = (mutate: (sheet: CharacterSheet) => void) => {
     if (entityId) updateSheet(entityId, mutate);
   };
+
+  async function saveFirstVersion(): Promise<string | null> {
+    if (!entityId) return t.characterSheet.wizard.resumo.saveFailed;
+
+    // The snapshot is taken from the stored draft, so what the user
+    // typed has to land before it can be photographed.
+    const flushed = await saveDraft(entityId);
+    if (!flushed) return t.characterSheet.errors.saveFailed;
+
+    const result = await saveCharacterVersion({ entityId, label: "" });
+    if (!result.ok) return t.characterSheet.wizard.resumo.saveFailed;
+
+    addVersion(
+      entityId,
+      {
+        id: result.version.id,
+        number: result.version.number,
+        label: result.version.label,
+        createdAt: result.version.createdAt,
+      },
+      result.version.sheet,
+    );
+
+    dialogRef.current?.close();
+    return null;
+  }
 
   return (
     <dialog
       ref={dialogRef}
       onClose={onClose}
+      onCancel={(event) => {
+        if (photoBusy) event.preventDefault();
+      }}
       className="fixed inset-0 m-auto h-[88vh] w-[min(900px,92vw)] overflow-hidden rounded-2xl
                  border border-line bg-surface p-0 text-ink shadow-2xl shadow-black/50
                  backdrop:bg-black/70 backdrop:backdrop-blur-sm"
@@ -99,11 +138,12 @@ export function CharacterWizard({ onClose, projectId, onCreated }: CharacterWiza
             </h2>
             <span className="text-xs text-ink-faint">
               {t.characterSheet.wizard.stepLabel} {stepIndex + 1} {t.characterSheet.wizard.of}{" "}
-              {STEPS.length} · {step.label}
+              {steps.length} · {step.label}
             </span>
 
             <button
               type="button"
+              disabled={photoBusy}
               onClick={() => dialogRef.current?.close()}
               aria-label={t.characterSheet.wizard.close}
               className="ml-auto flex size-7 items-center justify-center rounded-lg text-ink-muted
@@ -117,7 +157,7 @@ export function CharacterWizard({ onClose, projectId, onCreated }: CharacterWiza
           </div>
 
           <div className="mt-2.5 flex gap-1">
-            {STEPS.map((entry, index) => (
+            {steps.map((entry, index) => (
               <span
                 key={entry.id}
                 className={`h-1 flex-1 rounded-full ${
@@ -132,6 +172,8 @@ export function CharacterWizard({ onClose, projectId, onCreated }: CharacterWiza
           {step.id === "identidade" ? (
             <IdentityStep
               projectId={projectId}
+              visual={visual}
+              onVisual={setVisual}
               onCreated={(created) => {
                 setEntityId(created.id);
                 onCreated(created);
@@ -140,7 +182,23 @@ export function CharacterWizard({ onClose, projectId, onCreated }: CharacterWiza
             />
           ) : null}
 
-          {step.id === "foto" && entityId ? (
+          {step.id === "foto" && visual && character ? (
+            <PhotoIdentityStep
+              entityId={character.id}
+              handle={character.handle}
+              sheet={character.sheet}
+              update={update}
+              onBusy={setPhotoBusy}
+              onSaveV1={saveFirstVersion}
+              onComplete={() => {
+                setVisual(false);
+                // An uploaded photo is already the draft's anchor. No extraction needed.
+                setStepIndex(character.sheet.imagens_canonicas.folha_completa ? 2 : 1);
+              }}
+            />
+          ) : null}
+
+          {step.id === "foto" && !visual && entityId ? (
             <PhotoStep
               entityId={entityId}
               flushDraft={() => saveDraft(entityId)}
@@ -186,37 +244,13 @@ export function CharacterWizard({ onClose, projectId, onCreated }: CharacterWiza
               displayName={character.displayName}
               handle={character.handle}
               sheet={character.sheet}
-              onSaveV1={async (): Promise<string | null> => {
-                if (!entityId) return t.characterSheet.wizard.resumo.saveFailed;
-
-                // The snapshot is taken from the stored draft, so what the user
-                // typed has to land before it can be photographed.
-                const flushed = await saveDraft(entityId);
-                if (!flushed) return t.characterSheet.errors.saveFailed;
-
-                const result = await saveCharacterVersion({ entityId, label: "" });
-                if (!result.ok) return t.characterSheet.wizard.resumo.saveFailed;
-
-                addVersion(
-                  entityId,
-                  {
-                    id: result.version.id,
-                    number: result.version.number,
-                    label: result.version.label,
-                    createdAt: result.version.createdAt,
-                  },
-                  result.version.sheet,
-                );
-
-                dialogRef.current?.close();
-                return null;
-              }}
+              onSaveV1={saveFirstVersion}
               onKeepDraft={() => dialogRef.current?.close()}
             />
           ) : null}
         </div>
 
-        {step.id === "identidade" || step.id === "resumo" ? null : (
+        {visual || step.id === "identidade" || step.id === "resumo" ? null : (
           <footer className="flex shrink-0 items-center justify-between border-t border-line px-5 py-3">
             <Button
               type="button"
@@ -269,9 +303,13 @@ const HANDLE_CHECK_DELAY_MS = 400;
 
 function IdentityStep({
   projectId,
+  visual,
+  onVisual,
   onCreated,
 }: {
   projectId: string | null;
+  visual: boolean;
+  onVisual: (visual: boolean) => void;
   onCreated: (character: CharacterEntity) => void;
 }) {
   const addCharacter = useEntitiesStore((state) => state.addCharacter);
@@ -365,6 +403,22 @@ function IdentityStep({
       <p className="text-xs text-ink-faint">{t.characterSheet.newCharacter.subtitle}</p>
 
       <div className="mt-5 space-y-4">
+        <div className="flex gap-1 rounded-xl border border-line bg-canvas p-1">
+          {[true, false].map((quick) => (
+            <button
+              type="button"
+              key={String(quick)}
+              disabled={submitting}
+              aria-pressed={visual === quick}
+              onClick={() => onVisual(quick)}
+              className={`flex-1 rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
+                visual === quick ? "bg-accent text-white" : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              {quick ? t.characterSheet.wizard.visual.start : t.characterSheet.wizard.visual.full}
+            </button>
+          ))}
+        </div>
         <div>
           <label htmlFor="wizard-name" className="mb-1.5 block text-xs font-medium text-ink-muted">
             {t.characterSheet.newCharacter.nameLabel}

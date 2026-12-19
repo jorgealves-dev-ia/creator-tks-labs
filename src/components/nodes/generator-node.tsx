@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { StatusPill } from "@/components/nodes/block-parts";
-import { Collapsible } from "@/components/nodes/choice-controls";
+import { ChoiceRow, Collapsible } from "@/components/nodes/choice-controls";
+import { CommercialPreview } from "@/components/nodes/commercial-image-preview";
 import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
 import { ImageConfig } from "@/components/nodes/image-config";
 import { NodeHeader } from "@/components/nodes/node-header";
@@ -29,6 +30,7 @@ import {
   withImageStyleKey,
 } from "@/components/nodes/style-picker";
 import { useImageCatalog } from "@/components/nodes/use-image-catalog";
+import { useCommercialAnchor } from "@/components/nodes/use-commercial-anchor";
 import { defaultModelId, findModel } from "@/components/ui/model-select";
 import {
   ANGULO_CAMERA,
@@ -43,7 +45,13 @@ import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
 import { findGoverningScene, useCanvasStore } from "@/lib/canvas/store";
 import { useStyleLibrary } from "@/lib/styles/library-store";
 import { useEntitiesStore } from "@/lib/entities/store";
-import type { CanvasGenerationResult } from "@/lib/generation/canvas-contract";
+import type { CanvasGenerationRequest, CanvasGenerationResult } from "@/lib/generation/canvas-contract";
+import {
+  COMMERCIAL_MODES,
+  commercialPlan,
+  readCommercialMode,
+  type CommercialMode,
+} from "@/lib/styles/commercial-mode";
 import {
   generatorCapacity,
   mentionedCharacter,
@@ -123,6 +131,8 @@ export type GeneratorNodeData = {
    * never phrases. Always read through `readImageStyle`.
    */
   style?: unknown;
+  /** Optional direction. Standard adjustments stay in the graph while paused. */
+  commercial?: CommercialMode | null;
   /** How many images one click asks for, 1 to 4. Absent means one. */
   quantity?: number;
   /** The images attached to this block, in the order they will be numbered. */
@@ -341,7 +351,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const anguloKey = data.anguloKey ?? null;
   const iluminacaoKey = data.iluminacaoKey ?? null;
   const expressaoKey = data.expressaoKey ?? null;
-  const style = readImageStyle(data.style);
+  const commercial = readCommercialMode(data.commercial);
+  const style = commercial ? null : readImageStyle(data.style);
   const styleEntry = style ? STYLE_MENU[style.key] : null;
   /** A face kept out of the frame has no expression to ask about. */
   const fromBehind = seenFromBehind(
@@ -398,6 +409,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const mentions = findMentions(prompt);
   const scene = sceneWithoutMentions(prompt, mentions);
   const mentioned = mentionedCharacter(prompt, characters);
+  const commercialAnchor = useCommercialAnchor(commercial, mentions, mentioned);
 
   // What "inherit" resolves to right now, shown in the selector itself — a
   // default the user cannot see is a default the user cannot trust.
@@ -461,7 +473,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const capacity = generatorCapacity({
     modelSlug: model?.slug ?? null,
     referenceCount: references.length,
-    reserved: sheetAnchorSlots(mentioned),
+    reserved: commercial ? Number(commercialAnchor.assetId !== null) : sheetAnchorSlots(mentioned),
   });
 
   /**
@@ -470,9 +482,30 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
    * The same frozen folha `sheetAnchorSlots` counts — so the thumbnail and the
    * reserved slot can never disagree about whether there is one.
    */
-  const anchorFolha = mentioned?.activeVersion?.sheet.imagens_canonicas.folha_completa ?? null;
-  const anchorSheet =
-    mentioned && anchorFolha ? { assetId: anchorFolha, handle: mentioned.handle } : null;
+  const anchorFolha = commercial
+    ? commercialAnchor.assetId
+    : mentioned?.activeVersion?.sheet.imagens_canonicas.folha_completa ?? null;
+  const anchorSheet = mentioned && anchorFolha
+    ? {
+        assetId: anchorFolha,
+        handle: commercial && mentions[0]?.versionNumber
+          ? `${mentioned.handle}@v${mentions[0].versionNumber}`
+          : mentioned.handle,
+      }
+    : null;
+
+  const plan = commercial
+    ? commercialPlan({
+        mode: commercial,
+        references: heard,
+        hasMention: mentions.length > 0,
+        anchorId: anchorFolha,
+      })
+    : null;
+  const muted = !referencesEnabled && references.length > 0;
+  const commercialWarning = plan && muted
+    ? t.styles.commercial.muted
+    : commercialAnchor.warning ?? (plan?.issue ? t.styles.commercial.issues[plan.issue] : null);
 
   /**
    * A coluna de resultados, carregada na montagem e ao fim de cada leva.
@@ -578,6 +611,29 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     });
   }
 
+  // Preview and generation must agree. Pausing the regular adjustments only at
+  // the request boundary lets the user go back without reconstructing them.
+  function generationRequest(): CanvasGenerationRequest | null {
+    if (!projectId || !modelId || commercialWarning) return null;
+
+    return {
+      projectId,
+      workflowId: useCanvasStore.getState().workflowId,
+      nodeId: id,
+      prompt,
+      modelId,
+      presetId,
+      imageSize,
+      estiloKey: commercial ? null : estiloKey,
+      anguloKey: commercial ? null : anguloKey,
+      iluminacaoKey: commercial ? null : iluminacaoKey,
+      expressaoKey: commercial ? null : expressaoKey,
+      references,
+      referencesEnabled,
+      ...(commercial ? { commercial, style: null } : style ? { style } : {}),
+    };
+  }
+
   /**
    * O clique — que agora **enfileira e volta**.
    *
@@ -600,33 +656,14 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     setMessage(null);
     setNotice(null);
 
-    if (!projectId) return;
-
-    if (!modelId) {
-      setMessage(copy.errors.noModel);
+    const request = generationRequest();
+    if (!request) {
+      if (!modelId) setMessage(copy.errors.noModel);
       return;
     }
 
     // Uma leva nova é o resultado da vez: a olhada no passado acaba aqui.
     setPromotedAssetId(null);
-
-    const request = {
-      projectId,
-      workflowId: useCanvasStore.getState().workflowId,
-      nodeId: id,
-      prompt,
-      modelId,
-      presetId,
-      imageSize,
-      estiloKey,
-      anguloKey,
-      iluminacaoKey,
-      expressaoKey,
-      references,
-      referencesEnabled,
-      // Null does not travel: without a style, the request is the one of always.
-      ...(style ? { style } : {}),
-    };
 
     // Tudo ou nada: a fila recusa o clique inteiro quando ele não cabe, e o
     // botão já disse isso antes — este `false` é o cinto, não o aviso.
@@ -670,7 +707,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const emptyScene = scene === "";
   // A style over a connected product is a whole picture with nothing typed — the
   // same rule the server applies, said before the click.
-  const nothingToDo = emptyScene && !mentions.length && !(style && heard.length > 0);
+  const nothingToDo = !commercial && emptyScene && !mentions.length && !(style && heard.length > 0);
   const showOwnField = governing !== null || keepsOwnText;
   const nothingToDoHint = style
     ? t.styles.emptyRequest
@@ -782,6 +819,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   /** O mesmo «não dá» do botão, lido também pelo selo do cabeçalho. */
   const generateBlocked =
     queueBlocked ||
+    commercialWarning !== null ||
     nothingToDo ||
     backPhotoMissing ||
     promptTooLong ||
@@ -790,7 +828,16 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     !sizeOffered;
   const totalSparks = sizePrice ? quantity * sizePrice.sparks : null;
   /** Fechados, os Ajustes dizem quantos estão em uso — o Visual escolhido conta. */
-  const adjustmentsInUse = activeAdjustments + (estiloKey ? 1 : 0);
+  const adjustmentsInUse = commercial ? 1 : activeAdjustments + (estiloKey ? 1 : 0);
+  const characterControl = (
+    <CharacterSelect
+      id={`character-${id}`}
+      prompt={ownPrompt}
+      cardPrompt={cardPrompt}
+      disabled={governing !== null}
+      onChange={(next) => updateNodeData(id, { prompt: next })}
+    />
+  );
 
   return (
     <div
@@ -940,7 +987,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
           <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">
             {nothingToDo
               ? nothingToDoHint
-              : style
+              : style || commercial
                 ? null
                 : emptyScene
                   ? copy.node.emptyPromptWithCharacter
@@ -1002,7 +1049,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
           {/* T1e: the consequence of the empty Personagem port — said, never a
               lock. Quiet, because a product shot without anybody is a real
               picture to want. */}
-          {!mentioned && !sheetWired ? (
+          {!commercial && !mentioned && !sheetWired ? (
             <p className="mt-1.5 text-[10px] leading-relaxed text-ink-faint" data-no-character>
               {t.generation.block.ports.noCharacter}
             </p>
@@ -1012,9 +1059,9 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               conserta, e antes do clique. A chave continua nascendo desligada
               (invariante 12); com um produto ligado a um estilo, ligá-la é UM toque
               aqui, em vez de uma imagem paga sem o produto. */}
-          {style && productMuted ? (
+          {(commercial && muted) || (style && productMuted) ? (
             <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
-              {t.styles.productMuted}{" "}
+              {commercial ? t.styles.commercial.muted : t.styles.productMuted}{" "}
               <button
                 type="button"
                 onClick={() => updateNodeData(id, { referencesEnabled: true })}
@@ -1022,6 +1069,10 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               >
                 {t.styles.productUnmute}
               </button>
+            </p>
+          ) : commercialWarning ? (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-warning" data-commercial-warning>
+              {commercialWarning}
             </p>
           ) : style && productMissing ? (
             <p className="mt-1.5 text-[10px] leading-relaxed text-warning">
@@ -1170,7 +1221,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                 ? nothingToDoHint
                 : backPhotoMissing
                   ? t.styles.backPhotoMissing(styleContext.outfit.missingBack[0] ?? "")
-                  : undefined
+                  : commercialWarning ?? undefined
           }
           onClick={handleEnqueue}
           className="nodrag mt-3 h-10 w-full rounded-lg bg-accent text-sm font-medium text-canvas
@@ -1200,6 +1251,41 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
             onClose={() => setAdjustmentsOpen(false)}
           >
           <div className="space-y-3" data-adjustments>
+            <ChoiceRow<CommercialMode>
+              label={t.styles.commercial.label}
+              auto={t.styles.commercial.standard}
+              options={COMMERCIAL_MODES}
+              labels={t.styles.commercial.modes}
+              value={commercial}
+              onChange={(next) => {
+                if (next !== commercial) updateNodeData(id, { commercial: next });
+              }}
+            />
+
+            {commercial && plan ? (
+              <>
+                <p className="text-xs leading-relaxed text-ink-muted">
+                  {t.styles.commercial.hints[commercial]}
+                </p>
+                {/* A catalog request with a mention needs a way to remove it. */}
+                {commercial === "provador_virtual" || mentions.length > 0 ? characterControl : null}
+                <CommercialPreview
+                  mode={commercial}
+                  plan={plan}
+                  prompt={prompt}
+                  warning={commercialWarning}
+                  onUnmute={muted ? () => updateNodeData(id, { referencesEnabled: true }) : null}
+                  request={promptTooLong ? null : generationRequest()}
+                  versionId={commercialAnchor.versionId}
+                />
+                {readImageStyle(data.style) || estiloKey || activeAdjustments > 0 ? (
+                  <p className="text-[11px] leading-snug text-ink-faint">
+                    {t.styles.commercial.paused}
+                  </p>
+                ) : null}
+              </>
+            ) : (
+            <>
             {/* ── Estilo e personagem ───────────────────────────────────────
 
                 Antes da configuração, porque são as duas coisas que qualquer pessoa
@@ -1212,14 +1298,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                 libraryFor={id}
                 onChange={(key) => updateNodeData(id, { style: withImageStyleKey(style, key) })}
               />
-              <CharacterSelect
-                id={`character-${id}`}
-                prompt={ownPrompt}
-                cardPrompt={cardPrompt}
-                // Um prompt regido por uma ficha tem dono, e não é esta lista.
-                disabled={governing !== null}
-                onChange={(next) => updateNodeData(id, { prompt: next })}
-              />
+              {characterControl}
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -1413,6 +1492,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               ) : null}
             </div>
 
+            </>
+            )}
           </div>
           </BlockDialog>
         ) : null}
@@ -1599,6 +1680,14 @@ function failureMessage(result: Extract<CanvasGenerationResult, { ok: false }>):
       return errors.translationFailed;
     case "refused":
       return errors.refused;
+    case "blocked":
+      return errors.blocked;
+    case "no_image":
+      return errors.noImage;
+    case "provider_timeout":
+      return errors.providerTimeout;
+    case "provider_failure":
+      return errors.providerFailure;
     case "invalid":
       return errors.invalid;
     default:

@@ -358,6 +358,8 @@ function SheetEditorDialog({ entityId }: { entityId: string }) {
 
           {isViewingVersion && viewedVersion ? (
             <VersionBanner
+              key={viewedVersion.id}
+              handle={character.handle}
               versionNumber={viewedVersion.number}
               isActive={viewedVersion.id === character.activeVersion?.id}
               busy={versionBusy}

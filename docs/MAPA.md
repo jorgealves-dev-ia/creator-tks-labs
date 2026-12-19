@@ -345,7 +345,7 @@
 
 **Ligações:** ← **Extração** (preenche os vazios) · ← **Imagens canônicas** (a folha completa) · → **Gerar Imagem** (@ — versão congelada) · → **Roteiro** (a protagonista) · → **Voz** (a identidade de voz)
 
-**Código:** `src/components/nodes/character-node.tsx` · `src/components/character-sheet/sheet-editor.tsx` · `src/components/character-sheet/character-wizard.tsx` · `src/components/character-sheet/version-controls.tsx` · `src/lib/character-sheet/schema.ts` · `src/lib/character-sheet/dictionary.ts` · `src/lib/entities/actions.ts` · `src/lib/entities/queries.ts`
+**Código:** `src/components/nodes/character-node.tsx` · `src/components/character-sheet/sheet-editor.tsx` · `src/components/character-sheet/character-wizard.tsx` · `src/components/character-sheet/photo-identity-step.tsx` · `src/lib/entities/upload-character-image.ts` · `src/components/character-sheet/version-controls.tsx` · `src/lib/character-sheet/schema.ts` · `src/lib/character-sheet/dictionary.ts` · `src/lib/entities/actions.ts` · `src/lib/entities/queries.ts`
 
 **Banco:** `entities` · `entity_versions` · `entity_images` · `project_entities` · `save_entity_version` · `assign_entity_version_number` · `reject_entity_version_update` · `reject_entity_version_delete` · `reject_canonical_entity_image_delete`
 
@@ -398,7 +398,7 @@
 
 **O que é.** O bloco gerador de imagem: modelo, formato, qualidade e quantidade; a chave de inputs; o prompt em português com `@`; o custo multiplicado antes do clique.
 
-**Como usar.** Ligar os Inputs pelo fio, escrever o prompt, conferir o custo e gerar. Cada imagem é uma requisição e um débito.
+**Como usar.** Ligar os Inputs e conferir o custo. Em Ajustes, selecionar o provador comercial ou o catálogo para dirigir pelas fotos, com texto opcional. Cada imagem é uma requisição e um débito.
 
 - A anatomia é normativa (invariante 12).
 - Imagem cabe no request (exceção N5); vídeo nunca.
@@ -406,7 +406,7 @@
 
 **Ligações:** ← **Input de Imagem** (referência pelo fio) · ← **Input de Produto** (fotos + descrição) · ← **Input de Pose/Ângulo** (pose ou ângulo) · ← **Input de Character Sheet** (a folha) · ← **Input de Cenário** (o lugar) · ← **Input de Prompt** (o texto) · ← **Personagem (@)** (@ — versão congelada) · ← **Formatos por canal** (o formato) · ← **Estilos de vídeo** (o quadro de partida) · ← **Carrossel 📌** (a sequência) · ← **Modo Rápido** (o mesmo núcleo) · → **Resultado** (a imagem) · → **Compilador de prompt** (prompt em português)
 
-**Código:** `src/components/nodes/generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/prompt-field.tsx` · `src/components/nodes/reference-strip.tsx` · `src/components/nodes/reference-picker.tsx` · `src/components/nodes/use-image-catalog.ts` · `src/lib/generation/canvas-generate.ts` · `src/lib/generation/canvas-contract.ts` · `src/lib/generation/references.ts` · `src/app/api/generations/canvas/route.ts`
+**Código:** `src/components/nodes/generator-node.tsx` · `src/components/nodes/commercial-image-preview.tsx` · `src/lib/styles/commercial-mode.ts` · `src/lib/styles/compose-commercial.ts` · `src/app/studio/preview-commercial-prompt.ts` · `src/lib/generation/image-failure-reason.ts` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/prompt-field.tsx` · `src/components/nodes/reference-strip.tsx` · `src/components/nodes/reference-picker.tsx` · `src/components/nodes/use-image-catalog.ts` · `src/lib/generation/canvas-generate.ts` · `src/lib/generation/canvas-contract.ts` · `src/lib/generation/references.ts` · `src/app/api/generations/canvas/route.ts`
 
 **Banco:** `generations` · `record_generation` · `ai_model_image_prices`
 

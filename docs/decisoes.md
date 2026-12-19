@@ -9125,3 +9125,18 @@ Codex, levados para o `scratchpad`, passam de lá. Detalhe e caminhos em
 **A lição:** um número que não separa os casos não é causa, por mais visível que seja. A tabela das gerações do dia
 custou uma consulta e trocou a direção do conserto — de «encurtar o pedido» para «não pedir o rosto que a foto não
 mostra».
+
+## 18/12/2026, 22:28 — O provador virtual gera sem nenhuma palavra
+
+O clique pago do dono que fechava a P3 (a rota do provedor tinha mudado — regra 8). Ele não repetiu o teste das 16:52:
+desligou o fio do Input de Prompt e deixou só o Produto e a foto da Soraia, no **Provador virtual comercial**, Nano
+Banana 2, 2K. **Gerou**, e o veredito é dele: *«até melhor que o primeiro… mostrou mais ali o corpo inteiro dela,
+inclusive até os pés»*. No banco: receita `commercial-1`, 765 caracteres, **um** lançamento de −75 ligado à geração,
+a imagem no Storage. O mesmo pedido no Muse foi recusado a 0 ⚡, sem lançamento.
+
+**Decisões.** (1) A P2 e a P3 vão para produção juntas, no mesmo commit. (2) O Muse **fica no catálogo**: recusa esta
+peça, mas pode servir para outras imagens (palavra do dono) — nenhuma regra nova, nenhuma troca automática. 
+
+**Por que o teste foi esse e não o repetido.** O das 16:52 já provava que o modelo veste a Soraia com um texto longo;
+o que faltava provar era o objetivo do dono — *poucas palavras, como usar o modelo direto* — e a resposta é que o
+modo faz, sozinho, o trabalho que o texto fazia. A pergunta do dono (*«o que isso muda?»*) é que trocou o clique.

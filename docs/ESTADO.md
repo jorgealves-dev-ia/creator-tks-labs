@@ -6,7 +6,7 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 18/12/2026, à noite (o provador virtual, logo abaixo); antes, a T1j; antes, 17/12/2026 — **🟡 T1g e T2 PUBLICADAS por ordem do dono** (*«Pode subir pra produção… Quero ver em
+**Última reescrita:** 18/12/2026, à noite — **✅ o provador virtual fechado e em produção** (logo abaixo); antes, a T1j; antes, 17/12/2026 — **🟡 T1g e T2 PUBLICADAS por ordem do dono** (*«Pode subir pra produção… Quero ver em
 produção»*, depois de acompanhar a prova de tela ao vivo). **Abertos, e dele, os dois primeiros cliques pagos, agora no
 site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a quantidade em 4**) e o primeiro vídeo com a
 proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
@@ -15,13 +15,15 @@ arquivo.
 **18/12/2026, à noite — o provador virtual: o diagnóstico, duas correções e o trabalho do Codex, 0 ⚡.** A Soraia
 não vestia o baby doll no TKS, e o ChatGPT vestia. **O banco separou a causa:** das 10 tentativas no Nano Banana no
 dia, as **6 que pediam «match the face» foram recusadas e as 4 que não pediam passaram** — de 612 a 2.683 caracteres,
-então **o tamanho do pedido não é a causa**; o Muse recusa a peça até sem pessoa. **P1, pronta para produção (só
+então **o tamanho do pedido não é a causa**; o Muse recusa a peça até sem pessoa. **P1, em produção (`ed4719e`, só
 texto):** a frase de adulta não some mais com a personagem ligada, e o card de Character Sheet não pede o rosto quando o
 estilo o esconde — 3.960 pedidos contra o HEAD, 0 diferenças sem explicação, 4 mutantes vermelhos. **P2 e P3, do
 Codex, no disco e sem commit:** a personagem por foto (agora o padrão do assistente) e o **Modo de criação** no Ajustes
 (Provador virtual comercial, a selfie com o celular cobrindo o rosto; Catálogo sem modelo), com a prévia do pedido para
-a dona e o motivo da recusa — provados fora do navegador; **falta a tela, e a P3 mexe na rota do provedor: fecha com o
-clique pago do dono (pior caso 75 ⚡, Nano Banana 2, 2K)**. Tudo em [`plano-provador-virtual.md`](plano-provador-virtual.md).
+a dona e o motivo da recusa — provados fora do navegador **e na tela** (no fluxo da Soraia: Produto 1 · Personagem 2, a prévia a 0 ⚡). **✅ O clique do
+dono, 22:28: gerou SEM NENHUMA PALAVRA** — só o Produto e a foto da Soraia, Nano Banana 2, 2K; *«até melhor que o
+primeiro… o corpo inteiro dela, inclusive até os pés»*; um lançamento de −75, conferido no banco. O Muse recusou a 0 ⚡ e
+fica no catálogo para outras imagens. **P2 e P3 em produção.** Tudo em [`plano-provador-virtual.md`](plano-provador-virtual.md).
 
 **18/12/2026, fim do dia — a folha vai uma vez, 0 ⚡:** com `@luna` e um card de Character Sheet da mesma folha, a
 imagem ia duas vezes no pedido (achado no banco, numa recusa do Nano Banana Pro). O compilador manda uma e registra a
@@ -553,7 +555,6 @@ evidência que não se sobrescreve.
 | 15 | **Os estilos, sem nenhuma geração de verdade** (15/12): as receitas foram lidas, não vistas — **e os gestos do Diretor também**: bons no texto, ainda não num vídeo. **A observar na E5:** a frase fixa *«shot on a professional camera»* (regra 11) ao lado do acabamento UGC, que pede celular; e a duração dos gestos no Kling | a E5, do dono |
 | 17 | **O Diretor espera o modelo, e às vezes o modelo não chega** (15/12): 10 a 21 s por ida, e com o teto de 30 s **2 de 12** idas reais passaram do tempo (a linha da casa foi, como devia). **O corte do SDK do Google não dispara com 20 s ou mais** (com 5 e 15 s, sim; causa não achada) — a garantia é a corrida contra o relógio no Diretor; vale para qualquer chamada longa do adaptador de texto. A pensar, sem pressa: um aviso na tela durante a espera; ler o Diretor em paralelo com a tradução. **0 ⚡.** | plano |
 | 18 | **A biblioteca de estilos (15/12), dois restos:** a varredura de órfãos **não varre o balde `style-library`** (as colunas estão declaradas; uma remoção que falhe ao apagar um estilo deixa o arquivo lá); e **o Resultado ligando-se sozinho ao vídeo do fluxo pronto** foi provado no store, não visto na tela — depende de uma imagem gerada, e a primeira vez é na E5. **0 ⚡.** | plano / E5 |
-| 19 | **O provador virtual (18/12):** a **P2** (personagem por foto) e a **P3** (Modo de criação, prévia, motivo da recusa) estão no disco, sem commit, provadas fora do navegador. Falta a **tela** das duas (bastão: perfil «Jorge Alves - DevIA», porta 5599) e, da P3, **o clique pago** — um Provador virtual comercial com a Soraia e o baby doll, **pior caso 75 ⚡** (§5 do [`plano-provador-virtual.md`](plano-provador-virtual.md)). | dono + tela |
 | 11 | **Backlog nomeado:** cards **Pose, Character Sheet e Produto com a foto inteira** — ✅ confirmado ao vivo em 21/11; **«transporte do envio com progresso real»** — *gatilho: quando envios acima de 5 MB virarem rotina (vídeo, Take Mode)*; **detecção de formato** (1:1, 4:5, 9:16) — na frente de formatos IG; **a resposta perdida de uma leitura não sobrevive a recarregar a página** (a leitura fica gravada e cobrada; o card não a recebe); **o custo real do Roteiro pode estar subcontado** — o adaptador de texto grava só os tokens de resposta, e o Google reporta o pensamento à parte; é só o registro do custo, não o Spark; **investigar se a trava de navegador consegue ler o perfil realmente conectado**; o envio que **nunca responde no registro** deixa 2 objetos — de propósito; saem pela varredura depois de 24 h; arquivar/ocultar na galeria; filtros e busca; o glifo ⇥ com contraste fraco; três arestas órfãs; o «Reanimar» é tudo-ou-nada; **montar duas vezes o mesmo roteiro faz DOIS filmes idênticos**; **uma leitura de carteira que falha vira «você tem 0 ⚡»** — **mente sobre dinheiro** *(a leitura de produto já não faz isso; os outros caminhos, sim)*; **os outros `<dialog>`** com o buraco do `nowheel`; re-semear o canvas quando o HMR cria um store vazio; `edited_at` × `updated_at` em relógios diferentes; **`nanoid` < 3.3.18** (1 alta do `npm audit`, transitiva do Next 16.3.0); **a sonda de chaves na TELA**; o cadastro com confirmação por e-mail no dev local precisaria da 5599 nos redirecionamentos do Supabase; o card antigo do «Projeto teste Foto da Blusa» guarda como Nome o rótulo do arquivo, gravado antes da F1. | plano |
 
 ---
