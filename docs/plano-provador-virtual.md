@@ -13,7 +13,7 @@
 | **P2** | criar personagem **por foto** (nome, @, gênero e uma imagem) como o caminho padrão do assistente; a ficha completa a um clique | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12** (o passo 1 de 2, com «Usar foto · 0 ⚡» marcado); o passo da foto não foi aberto, porque «Continuar» já cria a personagem na conta. **✅ Em produção com a P3** |
 | **P3** | o **Modo de criação** no Ajustes do Gerar Imagem — «Provador virtual comercial» e «Catálogo sem modelo» —, a prévia do pedido para a conta dona e o motivo técnico da recusa | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12**, no fluxo da Soraia: Produto 1 · Personagem 2, a prévia a 0 ⚡ sem nenhum «face» pedido, e a volta ao Padrão restaurando o estilo. **Mexe na rota que manda a imagem ao provedor pago** (`canvas-generate.ts`): pela regra 8, só fecha com a tela **e o clique pago do dono** (§5). **✅ Fechada em 18/12: o clique gerou, sem texto, a 75 ⚡ conferidos no banco** |
 | **P4** | as fases da personagem — cabelo, gravidez, idade — como versões | ⬜ desenho (§6), sem código |
-| **P5** | a imagem certa para cada plano: a personagem guarda rosto, corpo e costas, e o sistema escolhe qual mandar | ✅ **plano aprovado em 18/12 (§8), com os visuais dentro** — P5a (os visuais na ficha e a trava) · P5b (a escolha) · P5c (as telas) · P5d (o clique do dono) |
+| **P5** | a imagem certa para cada plano: a personagem guarda rosto, corpo e costas, e o sistema escolhe qual mandar | ✅ **plano aprovado em 18/12 (§8), com os visuais dentro** — **P5a ✅ em 19/12** (os visuais na ficha e a trava) · P5b (a escolha) · P5c (as telas) · P5d (o clique do dono) |
 | **P6** | elenco: mais de uma personagem na mesma imagem | ⬜ desenho (§6), sem código |
 
 ## 1. O pedido, nas palavras do dono
@@ -254,7 +254,7 @@ bloco e o pedido nunca discordarem:
 
 | fase | entrega | dinheiro | prova |
 |---|---|---|---|
-| **P5a** | o bloco `visuais` no schema da ficha; a **migration** que estende a trava das imagens congeladas | não | banco de ensaio verde → ritual do `db:push` → a trava nova em `supabase/travas/` (recusa e exceção do rascunho) |
+| **P5a ✅ 19/12** | o bloco `visuais` no schema da ficha; a **migration** que estende a trava das imagens congeladas | não | banco de ensaio verde → ritual do `db:push` → a trava nova em `supabase/travas/` (recusa e exceção do rascunho) |
 | **P5b** | `identityImageFor`; o servidor e a tela usando ela; a chave do visual no pedido; a auditoria | não cobra diferente — o preço é o do catálogo —, **mas muda a imagem que vai ao fornecedor pago** | a régua de pedidos da P1 (`digest-provador.ts`) com personagens de 1 a 3 vagas e de 0 a 2 visuais: **sem visual e rosto em quadro = idêntico ao HEAD**; o resto muda só a imagem e a frase; mutantes vermelhos |
 | **P5c** | o passo da foto, a seção Visuais na ficha e o «Visual da personagem» no Gerar Imagem | não | teste do Codex (`check-photo-identity`) estendido; tela em `localhost:5599` |
 | **P5d** | **o clique do dono** — fecha a P5b, que mexe na rota do provedor (regra 8, como a P3) | sim | abaixo |
@@ -280,3 +280,20 @@ imagem no Storage. **Se o botão mostrar outro número, o clique não acontece.*
 2. **Os nomes na tela:** Rosto · Corpo de frente · Costas, nas vagas que já existem. *(aprovada)*
 3. **Os visuais entram já** — *ajuste do dono*; o desenho está nos §8.2 a §8.4.
 4. **O card de Character Sheet continua mandando o que se escolheu nele.** *(aprovada)*
+
+### 8.8 P5a — fechada em 19/12/2026, 0 ⚡
+
+- **O schema:** `visuais` em `src/lib/character-sheet/schema.ts` — `{ chave, nome, rosto, corpo }`, até 12, chave
+  única. **A leitura perdoa** como o resto da ficha: item ilegível, chave repetida ou além do teto fica de fora, em vez
+  de a ficha inteira falhar (o `parseSheet` devolveria uma ficha **vazia**). 8 de 8 casos
+  (`scratchpad\harness\provador-virtual\p5a-schema.ts`).
+- **A migration** `20261219015150_visuais_congelados` troca só o corpo de `reject_canonical_entity_image_delete`,
+  depois de conferir que o gatilho está lá. **Banco de ensaio:** 47 migrations, 0 falhas; a trava 5 de 5; sem a
+  migration, o arquivo se recusa a testar; o mutante (a função de antes) reprova 3 de 5
+  (`scratchpad\evidencias\provador-virtual\ensaio-p5a.md`).
+- **Produção, pelo ritual:** antes — 10 versões, 6 vínculos, a função com o md5 da do repositório
+  (`37597491…`, ninguém a mexeu à mão); o ensaio do `db:push` listou só esta; aplicada; depois — os mesmos 10 e
+  6, a função lê visuais, 47 migrations. **A trava em produção: 5 de 5**
+  (`scratchpad\evidencias\provador-virtual\trava-p5a-producao.log`), e nenhuma linha de teste ficou.
+- **Próximo: a P5b** — `identityImageFor` e o servidor e a tela usando ela.
+

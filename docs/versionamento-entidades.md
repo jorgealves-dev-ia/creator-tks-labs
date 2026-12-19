@@ -75,7 +75,7 @@ Consequência desejada: apagar fisicamente uma entidade que tenha versões tamb�
 
 **4.2 — Numeração sequencial à prova de corrida.** O `version_number` é atribuído pelo banco no momento do INSERT (próximo número da entidade, calculado com bloqueio da linha da entidade na mesma transação). A `UNIQUE (entity_id, version_number)` é a rede de segurança: dois salvamentos simultâneos jamais produzem dois "v3".
 
-**4.3 — Imagem referenciada por versão é imortal.** Trigger `BEFORE DELETE` em `entity_images`: se o `asset_id` da imagem aparece no bloco `imagens_canonicas` de **qualquer** linha de `entity_versions`, o delete é bloqueado com mensagem explicativa. Imagem referenciada só pelo rascunho continua deletável.
+**4.3 — Imagem referenciada por versão é imortal.** Trigger `BEFORE DELETE` em `entity_images`: se o `asset_id` da imagem aparece no bloco `imagens_canonicas` de **qualquer** linha de `entity_versions`, o delete é bloqueado com mensagem explicativa. Imagem referenciada só pelo rascunho continua deletável. **Desde 18/12/2026** (migration `20261219015150_visuais_congelados`, P5a do [`plano-provador-virtual.md`](plano-provador-virtual.md)), o trigger lê também o bloco `visuais` — o `rosto` e o `corpo` de cada visual —, e `supabase/travas/p5a-visuais-congelados.sql` prova as duas leituras (5 de 5 em produção).
 
 Vale aqui a mesma exceção de 4.1: se a linha em `auth.users` já não existe, o delete passa, porque é cascata de exclusão de conta. Mesmo precedente do ledger.
 

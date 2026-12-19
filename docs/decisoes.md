@@ -9161,3 +9161,17 @@ Rosto e Corpo opcional —, escolhido no bloco em «Visual da personagem».
   `imagens_canonicas`; uma foto de visual ficaria apagável. A P5a a estende, com trava em `supabase/travas/`.
 - **«Visual da personagem», não «Visual»:** o nome «Visual» já é o do tipo de imagem em Ajustes.
 - **Fecha com um clique do dono:** a P5b muda a imagem que vai ao fornecedor pago (regra 8, como a P3).
+
+## 19/12/2026, madrugada — P5a: os visuais na ficha, e a trava que os protege
+
+O bloco `visuais` entrou no schema da ficha, e a migration `20261219015150_visuais_congelados` fez a trava das
+imagens congeladas ler também esse bloco. Aplicada pelo ritual do `db:push`; 5 de 5 em produção.
+
+**Por que a leitura perdoa:** a regra da ficha é *validar forma, nunca gosto*, e uma versão congelada tem de ler anos
+depois. Um visual ilegível fica de fora sozinho — porque, se a ficha inteira falhasse, o `parseSheet` devolveria uma
+ficha **vazia**, e uma foto ruim apagaria a personagem da tela.
+
+**Por que a migration confere o gatilho antes de trocar a função:** trocar o corpo de uma função que nenhum gatilho
+chama não protege nada, e passaria verde. E a função de produção foi comparada com a do repositório pelo md5 antes —
+iguais —, para não sobrescrever um ajuste feito à mão sem saber.
+

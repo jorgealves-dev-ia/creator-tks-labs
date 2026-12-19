@@ -208,7 +208,17 @@ Os comentários `//` abaixo são só explicativos — o arquivo real não os ter
     "turnaround_costas":       null,
     "folha_expressoes":        null,
     "paleta_cores":            null
-  }
+  },
+
+  // ─────────────────────────────────────────────
+  // VISUAIS (18/12/2026, P5 do plano-provador-virtual.md) — a mesma pessoa
+  // em outra maquiagem ou outro cabelo. Só imagens: o nome é da tela, e
+  // nenhum texto do visual entra em prompt. Congelados com a versão, e
+  // protegidos no banco como as vagas acima. Até 12; chave única.
+  // ─────────────────────────────────────────────
+  "visuais": [
+    // { "chave": "cereja", "nome": "Cereja", "rosto": "<asset_id>", "corpo": "<asset_id>" | null }
+  ]
 }
 ```
 

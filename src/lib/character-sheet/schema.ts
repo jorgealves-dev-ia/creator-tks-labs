@@ -366,6 +366,59 @@ const imagensCanonicasSchema = z.object({
 });
 
 // ---------------------------------------------------------------------------
+// Looks ("visuais") — the same person in another make-up or hair-do
+// ---------------------------------------------------------------------------
+
+/** How many looks one version can hold. A short list on purpose. */
+export const MAX_VISUAIS = 12;
+
+/**
+ * One look of the character, frozen with the version that holds it (P5 of
+ * docs/plano-provador-virtual.md, owner's call of 18/12/2026: "eles têm que
+ * entrar já").
+ *
+ * A look is images, never words: `nome` is what the screen shows and `chave`
+ * is what the browser sends — no text of the look ever reaches a prompt. `rosto`
+ * is required (a look is first of all a face, make-up and hair); `corpo` is the
+ * same look, full body, when there is one.
+ *
+ * Both ids are asset ids, like the canonical slots, and the database protects
+ * them the same way: `reject_canonical_entity_image_delete` reads this block too
+ * (migration of P5a).
+ */
+export const visualSchema = z.object({
+  chave: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(30),
+  nome: z.string().trim().min(1).max(40),
+  rosto: z.string().min(1),
+  corpo: z.string().min(1).nullable().default(null),
+});
+
+export type Visual = z.infer<typeof visualSchema>;
+
+/**
+ * Reading stays forgiving, like the rest of the sheet: a frozen version must
+ * parse years later. An item that no longer reads, a repeated key or anything
+ * past the cap is left out, instead of the whole sheet failing to parse —
+ * `parseSheet` turns a failed parse into an EMPTY sheet, which would lose far
+ * more than one bad look.
+ */
+function keepReadableVisuais(value: unknown): unknown[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const kept: unknown[] = [];
+  for (const item of value) {
+    const parsed = visualSchema.safeParse(item);
+    if (!parsed.success || seen.has(parsed.data.chave)) continue;
+    seen.add(parsed.data.chave);
+    kept.push(item);
+    if (kept.length === MAX_VISUAIS) break;
+  }
+  return kept;
+}
+
+const visuaisSchema = z.preprocess(keepReadableVisuais, z.array(visualSchema));
+
+// ---------------------------------------------------------------------------
 // The whole sheet
 // ---------------------------------------------------------------------------
 
@@ -375,6 +428,7 @@ export const characterSheetSchema = z.object({
   padroes_variaveis: padroesVariaveisSchema.prefault({}),
   narrativa: narrativaSchema.prefault({}),
   imagens_canonicas: imagensCanonicasSchema.prefault({}),
+  visuais: visuaisSchema,
 });
 
 export type CharacterSheet = z.infer<typeof characterSheetSchema>;
@@ -382,6 +436,7 @@ export type DnaVisual = CharacterSheet["dna_visual"];
 export type PadroesVariaveis = CharacterSheet["padroes_variaveis"];
 export type Narrativa = CharacterSheet["narrativa"];
 export type ImagensCanonicas = CharacterSheet["imagens_canonicas"];
+export type Visuais = CharacterSheet["visuais"];
 
 /**
  * A brand new sheet. Layer 2 arrives with sensible defaults already ticked —
