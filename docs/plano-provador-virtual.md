@@ -13,7 +13,7 @@
 | **P2** | criar personagem **por foto** (nome, @, gênero e uma imagem) como o caminho padrão do assistente; a ficha completa a um clique | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12** (o passo 1 de 2, com «Usar foto · 0 ⚡» marcado); o passo da foto não foi aberto, porque «Continuar» já cria a personagem na conta. **✅ Em produção com a P3** |
 | **P3** | o **Modo de criação** no Ajustes do Gerar Imagem — «Provador virtual comercial» e «Catálogo sem modelo» —, a prévia do pedido para a conta dona e o motivo técnico da recusa | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12**, no fluxo da Soraia: Produto 1 · Personagem 2, a prévia a 0 ⚡ sem nenhum «face» pedido, e a volta ao Padrão restaurando o estilo. **Mexe na rota que manda a imagem ao provedor pago** (`canvas-generate.ts`): pela regra 8, só fecha com a tela **e o clique pago do dono** (§5). **✅ Fechada em 18/12: o clique gerou, sem texto, a 75 ⚡ conferidos no banco** |
 | **P4** | as fases da personagem — cabelo, gravidez, idade — como versões | ⬜ desenho (§6), sem código |
-| **P5** | a imagem certa para cada plano: a personagem guarda rosto, corpo e costas, e o sistema escolhe qual mandar | ✅ **plano aprovado em 18/12 (§8), com os visuais dentro** — **P5a ✅ em 19/12** (os visuais na ficha e a trava) · P5b (a escolha) · P5c (as telas) · P5d (o clique do dono) |
+| **P5** | a imagem certa para cada plano: a personagem guarda rosto, corpo e costas, e o sistema escolhe qual mandar | ✅ **plano aprovado em 18/12 (§8), com os visuais dentro** — **✅ P5 FECHADA em 19/12** — P5a (os visuais na ficha e a trava) · P5b (a escolha) · P5c (as telas) · P5d (o clique do dono, no GPT Image 2: a foto de corpo da Cereja foi, a imagem saiu, −165 ⚡) |
 | **P6** | elenco: mais de uma personagem na mesma imagem | ⬜ desenho (§6), sem código |
 
 ## 1. O pedido, nas palavras do dono
@@ -231,8 +231,10 @@ bloco e o pedido nunca discordarem:
 - **Uma só, de propósito** (§8.7-1).
 - **O papel vai dito no pedido, curto:** a de corpo e a de costas levam a frase da P1 — *cabelo, proporções e pele, para
   as partes em quadro* —, nunca «o rosto, com precisão».
-- **De costas com a vaga Costas preenchida**, a trava que hoje recusa «de costas sem foto das costas» encontra a foto
-  na ficha. O «Preparar a imagem de costas» continua para quem não tem.
+- ~~**De costas com a vaga Costas preenchida**, a trava que hoje recusa «de costas sem foto das costas» encontra a foto
+  na ficha.~~ **Corrigido na P5b (19/12):** essa trava pede as costas **do produto** (`outfitOf(...).backs`), e a
+  foto de costas da personagem, de roupa neutra, não diz como a peça é atrás. A trava fica como está; a vaga Costas
+  serve à imagem 1, não a ela.
 - **O card de Character Sheet não muda** (§8.7-4): ele manda a imagem escolhida nele.
 - **O navegador manda a chave do visual, nunca a imagem** (como o Estilo): o servidor lê o visual na versão congelada,
   e chave desconhecida é recusada **antes do saldo**, sem gravar nada.
@@ -255,9 +257,9 @@ bloco e o pedido nunca discordarem:
 | fase | entrega | dinheiro | prova |
 |---|---|---|---|
 | **P5a ✅ 19/12** | o bloco `visuais` no schema da ficha; a **migration** que estende a trava das imagens congeladas | não | banco de ensaio verde → ritual do `db:push` → a trava nova em `supabase/travas/` (recusa e exceção do rascunho) |
-| **P5b** | `identityImageFor`; o servidor e a tela usando ela; a chave do visual no pedido; a auditoria | não cobra diferente — o preço é o do catálogo —, **mas muda a imagem que vai ao fornecedor pago** | a régua de pedidos da P1 (`digest-provador.ts`) com personagens de 1 a 3 vagas e de 0 a 2 visuais: **sem visual e rosto em quadro = idêntico ao HEAD**; o resto muda só a imagem e a frase; mutantes vermelhos |
-| **P5c** | o passo da foto, a seção Visuais na ficha e o «Visual da personagem» no Gerar Imagem | não | teste do Codex (`check-photo-identity`) estendido; tela em `localhost:5599` |
-| **P5d** | **o clique do dono** — fecha a P5b, que mexe na rota do provedor (regra 8, como a P3) | sim | abaixo |
+| **P5b ✅ 19/12** | `identityImageFor`; o servidor e a tela usando ela; a chave do visual no pedido; a auditoria | não cobra diferente — o preço é o do catálogo —, **mas muda a imagem que vai ao fornecedor pago** | a régua de pedidos da P1 (`digest-provador.ts`) com personagens de 1 a 3 vagas e de 0 a 2 visuais: **sem visual e rosto em quadro = idêntico ao HEAD**; o resto muda só a imagem e a frase; mutantes vermelhos |
+| **P5c ✅ 19/12** | o passo da foto, a seção Visuais na ficha e o «Visual da personagem» no Gerar Imagem | não | teste do Codex (`check-photo-identity`) estendido; tela em `localhost:5599` |
+| **P5d ✅ 19/12** | **o clique do dono** — fecha a P5b, que mexe na rota do provedor (regra 8, como a P3) | sim | §8.10 |
 
 **O clique (R1):** a Soraia criada pelo passo da foto com a base e os quatro visuais; um Gerar Imagem no **Provador
 virtual comercial** com o Produto do baby doll, **`@soraiajully`** e o visual **Cereja** — sem Input de Imagem, sem
@@ -296,4 +298,40 @@ imagem no Storage. **Se o botão mostrar outro número, o clique não acontece.*
   6, a função lê visuais, 47 migrations. **A trava em produção: 5 de 5**
   (`scratchpad\evidencias\provador-virtual\trava-p5a-producao.log`), e nenhuma linha de teste ficou.
 - **Próximo: a P5b** — `identityImageFor` e o servidor e a tela usando ela.
+
+### 8.9 P5b e P5c — prontas no disco em 19/12/2026, esperando o clique do dono (P5d)
+
+- **P5b, a escolha:** `identityImageFor` e `identityShot` em `src/lib/generation/identity-image.ts`; o servidor
+  escolhe uma vez, em `requestCharacter`, para a geração e a prévia; a tela usa a mesma função na faixa, na vaga
+  reservada (`sheetAnchorSlots`) e no fio (`flow-canvas`); `visual` no pedido, recusado antes do saldo se a versão
+  não o tem. **O compilador não mudou** (`git diff src/lib/prompt src/lib/styles` vazio).
+- **A régua** (`scratchpad\harness\provador-virtual\prova-p5b.ts`): 24 fichas (0 a 3 vagas × 0 a 2 visuais) × todos os
+  estilos × 4 conjuntos de fotos × o provador = **5.928 casos, 0 falhas**: sem visual e rosto em quadro, o pedido é o
+  de antes byte a byte; a imagem 1 é a da tabela, por um oráculo escrito à parte; nunca mais de uma imagem dela; sem
+  rosto, nenhuma frase pede o rosto; com imagem antes e depois, muda a imagem e nenhuma palavra; a tela concorda. **5
+  de 5 mutantes reprovados** (`evidencias\provador-virtual\prova-p5b.md`; as duas rodadas vermelhas guardadas ao lado).
+- **P5c, as telas:** o passo da foto com Rosto, Corpo de frente, Costas e os visuais; a seção Visuais na ficha
+  completa; «Visual da personagem» em Ajustes. Os testes do Codex estendidos: o passo da foto **32 de 32**; o bloco,
+  com os visuais (corpo da base, corpo e rosto do visual, chave velha que nunca chega ao servidor, a folha de sempre).
+- **Tela conferida em 19/12, a 0 ⚡** (`evidencias\provador-virtual\tela-p5c-localhost.md`): Ajustes abre, sem
+  «Visual da personagem» quando não há visual; a seção Visuais na ficha completa, com o formulário e o Cancelar; banco
+  sem nenhuma linha nova. **A @soraiajully já existe como rascunho** (18/12, 22:36), sem imagem: o clique da P5d
+  usa ela, pela ficha completa, em vez de criar outra.
+- ~~Falta: o clique do dono~~ — **feito, §8.10.**
+
+### 8.10 P5d — o clique do dono, 19/12/2026 · ✅ a P5 fecha
+
+**No Nano Banana, 00:43–00:58:** com a P5 no lugar, o pedido saiu como o plano manda — **uma** imagem da Soraia, a foto
+de corpo do visual Cereja (`identidade_imagem = visual.corpo`), nenhuma frase pedindo o rosto — e os dois Nano Banana
+recusaram **12 de 12**, a 0 ⚡. A escolha funcionou; o Google é que não desenha esta peça com uma pessoa.
+
+**No GPT Image 2 pela fal, alta, 1K, 9:16, 01:24–01:39** (`docs/plano-catalogo-aberto.md` §11): **9 cliques, 5
+gerados e 4 recusados**. Dois dos gerados são da P5 pura — `@soraiajully` com o visual Cereja, a foto de corpo como
+imagem 1, versão congelada (`sheet_source = version`) — às 01:35:55 e 01:39:56. **5 lançamentos de −165, um por
+geração, 5 arquivos; carteira 1.436 = soma do extrato.** As 4 recusas não cobraram.
+
+**O que o dono achou, testando:** com o mesmo pedido, *«o produto pelas costas»* foi recusado duas vezes e *«o vestido
+de costas»* passou. O moderador da OpenAI lê as palavras do texto: chamar a peça pelo nome dela ajuda. **Ainda não
+virou regra** — dois casos não provam nada, e é a próxima coisa a medir. No resultado, o reflexo no espelho saiu com os
+dois braços para baixo, sem o celular: defeito do desenho, não do pedido.
 

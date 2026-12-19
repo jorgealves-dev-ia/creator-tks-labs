@@ -29,12 +29,27 @@ const RESTRICT_VIOLATION = "23001";
 const SLOT_KEYS: readonly ImagemCanonicaSlot[] = TODOS_SLOTS_CANONICOS.map((slot) => slot.key);
 
 /**
- * Zod proves the field is a string; this proves it is one of the six slots and
- * narrows the type at the same time, without restating the list where it could
- * drift from the dictionary.
+ * The two images of a look (P5c, docs/plano-provador-virtual.md §8.2). They are
+ * the character's images like any slot's; the id goes into `sheet.visuais`,
+ * never into `imagens_canonicas`, and the frozen-image trigger reads both.
  */
-function toSlot(value: string): ImagemCanonicaSlot | undefined {
-  return SLOT_KEYS.find((key) => key === value);
+const VISUAL_ROLES = ["visual_rosto", "visual_corpo"] as const;
+export type VisualImageRole = (typeof VISUAL_ROLES)[number];
+type ImageRole = ImagemCanonicaSlot | VisualImageRole;
+
+/**
+ * Zod proves the field is a string; this proves it is one of the slots — or a
+ * look's image — and narrows the type at the same time, without restating the
+ * list where it could drift from the dictionary.
+ */
+function toSlot(value: string): ImageRole | undefined {
+  return SLOT_KEYS.find((key) => key === value) ?? VISUAL_ROLES.find((key) => key === value);
+}
+
+/** Slots first, in dictionary order; a look's images after them. */
+function sortOrderOf(role: ImageRole): number {
+  const slot = SLOT_KEYS.indexOf(role as ImagemCanonicaSlot);
+  return slot >= 0 ? slot : SLOT_KEYS.length + VISUAL_ROLES.indexOf(role as VisualImageRole);
 }
 
 export type CanonicalImage = { assetId: string; url: string };
@@ -118,7 +133,7 @@ export async function attachCanonicalImage(input: unknown): Promise<AttachImageR
     asset_id: asset.id,
     user_id: userId,
     role: slot,
-    sort_order: SLOT_KEYS.indexOf(slot),
+    sort_order: sortOrderOf(slot),
   });
 
   if (linkError) {

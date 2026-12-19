@@ -120,6 +120,13 @@ personagem virtual) vira a folha completa, a **idade aparente é opcional**, o t
 completa» leva aos passos de sempre, com a imagem já no lugar. **«Ficha completa»**, o segundo botão, é o caminho
 abaixo. → [`plano-provador-virtual.md`](plano-provador-virtual.md), P2.
 
+**Desde a P5c (19/12/2026), o passo da foto pede três imagens e os visuais.** **Rosto** (obrigatório → a folha
+completa), **Corpo de frente** e **Costas** (opcionais → as vagas Frente e Costas) — folha ou foto avulsa, as duas
+servem —, e abaixo **«+ Visual»**: nome, Rosto e Corpo (opcional), quantos quiser, até 12. A frase do passo: *«O rosto
+vai quando ele aparece; o corpo, quando não.»* Na ficha completa, a coluna de imagens canônicas ganhou a seção
+**Visuais** — o mesmo formulário; salvar é uma versão nova, como tudo. Tirar um visual tira da ficha, não apaga as
+fotos. → [`plano-provador-virtual.md`](plano-provador-virtual.md) §8.4.
+
 Passos da ficha completa, com progresso visível e possibilidade de voltar:
 
 1. **Identidade** — nome de exibição, `@handle` (minúsculas, sem espaço, único — validado na hora), gênero de apresentação.

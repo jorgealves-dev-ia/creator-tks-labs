@@ -110,6 +110,11 @@ const MODEL_LIMITS: Record<string, ImageModelLimits> = {
   // and 16:1, so every ratio of the list above is accepted as it is; up to 10
   // references, held at the six the screen already counts.
   "meta/muse-image": { aspectRatios: GOOGLE_ASPECT_RATIOS, maxReferences: 6 },
+  // OpenAI's GPT Image 2 (fal), read on 19/12/2026: any ratio up to 3:1 — the
+  // widest of the list above is 21:9, about 2.3:1 — and up to 16 references,
+  // held at the six the screen already counts. One entry per quality line.
+  "openai/gpt-image-2": { aspectRatios: GOOGLE_ASPECT_RATIOS, maxReferences: 6 },
+  "openai/gpt-image-2-medium": { aspectRatios: GOOGLE_ASPECT_RATIOS, maxReferences: 6 },
 };
 
 /**

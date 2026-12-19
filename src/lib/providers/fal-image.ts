@@ -2,6 +2,11 @@ import "server-only";
 
 import { downloadFile, runDirect } from "@/lib/providers/fal-queue";
 import {
+  gptImageDimensions,
+  isGptImageSize,
+  type GptImageQuality,
+} from "@/lib/providers/gpt-image";
+import {
   ProviderError,
   type ImageGenerationInput,
   type ImageGenerationProvider,
@@ -24,9 +29,19 @@ const PROVIDER_SLUG = "fal";
 
 /**
  * Under the route's `maxDuration` of 60, with room left for Storage and the
- * charge — the same ceiling the Google image adapter uses.
+ * charge — the same ceiling the Google image adapter uses. A model that needs
+ * longer says so in its shape (`timeoutMs`), and the route's clock is sized for
+ * the longest of them.
  */
 const IMAGE_TIMEOUT_MS = 50_000;
+
+/**
+ * GPT Image 2 in high quality can pass a minute, and fal's page states no time
+ * (read on 19/12/2026). Under the canvas route's `maxDuration` of 300, with a
+ * minute left for Storage and the charge. A wait cut short still costs us the
+ * image at fal — never the user's wallet, which is only charged on success.
+ */
+const GPT_IMAGE_TIMEOUT_MS = 240_000;
 
 /**
  * Every fal image model we know how to ask, by catalogue slug.
@@ -40,10 +55,51 @@ type ImageModelShape = {
   textEndpoint: string;
   /** Endpoint when references travel; `null` if the model takes none. */
   editEndpoint: string | null;
-  /** The one size the model renders, in the catalogue's vocabulary. */
-  onlySize: string;
+  /** The sizes the model renders, in the catalogue's vocabulary. */
+  sizes: readonly string[];
+  /** How long to wait for one picture; `IMAGE_TIMEOUT_MS` when absent. */
+  timeoutMs?: number;
   buildInput: (input: ImageGenerationInput, referenceUrls: readonly string[]) => Record<string, unknown>;
 };
+
+/**
+ * OpenAI's GPT Image 2 through fal (A4, 19/12/2026, docs/plano-catalogo-aberto.md
+ * §11): two endpoints, one quality per catalogue line. The size and the quality
+ * come from gpt-image.ts, the rules every road to the model shares.
+ */
+function gptImageShape(quality: GptImageQuality): ImageModelShape {
+  return {
+    textEndpoint: "openai/gpt-image-2",
+    editEndpoint: "openai/gpt-image-2/edit",
+    sizes: ["1K", "2K", "4K"],
+    timeoutMs: GPT_IMAGE_TIMEOUT_MS,
+    buildInput: (input, referenceUrls) => {
+      const dimensions = isGptImageSize(input.imageSize)
+        ? gptImageDimensions(input.aspectRatio, input.imageSize)
+        : null;
+
+      if (dimensions === null) {
+        throw new ProviderError(
+          "provider",
+          "this model cannot draw this size or ratio",
+          `${input.aspectRatio} at ${input.imageSize}`,
+        );
+      }
+
+      return {
+        prompt: input.prompt,
+        image_size: dimensions,
+        quality,
+        // One per call (invariant 12), PNG like the rest of the house, and the
+        // picture back inside the answer — the same three as the Muse.
+        num_images: 1,
+        output_format: "png",
+        sync_mode: true,
+        ...(referenceUrls.length > 0 ? { image_urls: referenceUrls } : {}),
+      };
+    },
+  };
+}
 
 const MODELS: Record<string, ImageModelShape> = {
   /**
@@ -57,7 +113,7 @@ const MODELS: Record<string, ImageModelShape> = {
     editEndpoint: "meta/muse-image/edit",
     // Its only size. The catalogue sells this one and greys out the others —
     // selling "4K" for a 2.5 MP picture would be naming a size we do not draw.
-    onlySize: "2K",
+    sizes: ["2K"],
     buildInput: (input, referenceUrls) => ({
       prompt: input.prompt,
       aspect_ratio: input.aspectRatio,
@@ -74,6 +130,8 @@ const MODELS: Record<string, ImageModelShape> = {
       ...(referenceUrls.length > 0 ? { image_urls: referenceUrls } : {}),
     }),
   },
+  "openai/gpt-image-2": gptImageShape("high"),
+  "openai/gpt-image-2-medium": gptImageShape("medium"),
 };
 
 function shapeFor(slug: string): ImageModelShape {
@@ -96,14 +154,14 @@ function toDataUri(payload: ImagePayload): string {
 function buildRequest(
   slug: string,
   input: ImageGenerationInput,
-): { endpoint: string; body: Record<string, unknown> } {
+): { endpoint: string; body: Record<string, unknown>; timeoutMs: number } {
   const shape = shapeFor(slug);
 
-  if (input.imageSize !== shape.onlySize) {
+  if (!shape.sizes.includes(input.imageSize)) {
     throw new ProviderError(
       "provider",
-      "this model renders at one fixed size",
-      `asked ${input.imageSize}, renders ${shape.onlySize}`,
+      "this model does not render this size",
+      `asked ${input.imageSize}, renders ${shape.sizes.join(", ")}`,
     );
   }
 
@@ -115,7 +173,11 @@ function buildRequest(
 
   const endpoint = references.length > 0 && shape.editEndpoint ? shape.editEndpoint : shape.textEndpoint;
 
-  return { endpoint, body: shape.buildInput(input, references.map(toDataUri)) };
+  return {
+    endpoint,
+    body: shape.buildInput(input, references.map(toDataUri)),
+    timeoutMs: shape.timeoutMs ?? IMAGE_TIMEOUT_MS,
+  };
 }
 
 // [\s\S] and not the dotall flag: the project targets an ES level without it.
@@ -184,7 +246,7 @@ export const falImageProvider: ImageGenerationProvider = {
     const answer = await runDirect({
       endpoint: request.endpoint,
       input: request.body,
-      timeoutMs: IMAGE_TIMEOUT_MS,
+      timeoutMs: request.timeoutMs,
     });
 
     return {
@@ -197,4 +259,4 @@ export const falImageProvider: ImageGenerationProvider = {
 };
 
 /** For the harness only. */
-export const FAL_IMAGE_INTERNALS = { buildRequest, readImage, MODELS, IMAGE_TIMEOUT_MS };
+export const FAL_IMAGE_INTERNALS = { buildRequest, readImage, MODELS, IMAGE_TIMEOUT_MS, GPT_IMAGE_TIMEOUT_MS };

@@ -409,7 +409,7 @@ Vercel quando a frente de Voz abrir.
 | A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | 🟡 **o bloco Gerar Vídeo já escolhe tudo** (§10, 14/12): linha → versão, qualidade, duração, proporção e som. **Falta a Máquina** — hoje ela fica no modelo padrão, em 720p, muda (`src/lib/video/machine-model.ts`); levar a escolha até ela mexe no motorista (R2) |
 | A2 | os três primeiros modelos de vídeo; ligados no teste com voz | 🟡 **ligados em 14/12, com os outros cinco de Kling e Veo** (decisão do dono), e a entrada de pedido de cada um escrita e provada sem rede (§10). **Falta o clique pago, com som** |
 | A3 | a prateleira de vídeo cresce | 🟡 **12 modelos cadastrados em 14/12** (§10) — Kling 6, Veo 3, Seedance 3, **todos ligados** (o Seedance por último, depois de o código novo estar no site). Leva seguinte: Wan e outros, quando o dono pedir |
-| A4 | imagem — **os geradores da fal primeiro**; GPT Image 2 direto depois; xAI por último | ⏳ |
+| A4 | imagem — **os geradores da fal primeiro**; GPT Image 2 direto depois; xAI por último | 🟡 **o GPT Image 2 pela fal, alta e média** (§11, 19/12) — no catálogo de produção, código no disco; falta o clique do dono |
 
 | A5 | o painel de modelos — com a escolha do caminho, fal ou direto (8.7) | ⏳ |
 
@@ -507,3 +507,81 @@ teto(centavos × 1,35 ÷ 5) × 5. **O teto entre os ligados é 12.230 ⚡** (Kli
 - **A escolha guardada acompanha a troca de modelo** — visto na tela: com «4K · 8s · som» guardados, clicar na linha
   Veo abre o Veo 3.1 em 4K, 8 s, com som (3.565 ⚡). O preço está no botão antes do clique; **se trocar de linha deve
   voltar ao padrão é pergunta para o dono.**
+
+---
+
+## 11. GPT Image 2 pela fal — alta e média, 1K, 2K e 4K — 19/12/2026
+
+**Por que agora.** Na madrugada de 19/12 os dois Nano Banana e o Muse recusaram **12 de 12** pedidos do provador
+virtual com o baby doll e a Soraia, de todos os jeitos (com ficha, com foto, com e sem a foto de costas da peça, no
+Modo de criação e no padrão), todos a 0 ⚡. O mesmo pedido, feito pelo dono no ChatGPT, saiu. **Decisão do dono, no
+mesmo dia:** pôr o GPT Image 2 para funcionar, pela fal, **em alta e em média, nos três tamanhos** — e deixar o motor
+pronto para o caminho direto na OpenAI, como opção (§8.7).
+
+**O que se leu na fal (19/12):** `openai/gpt-image-2` (só texto) e `openai/gpt-image-2/edit` (até 16 referências,
+«image URLs or base64 data URIs»); tamanho livre — lados múltiplos de 16, lado maior até 3.840, proporção até 3:1,
+entre 655.360 e 8.294.400 pixels; qualidade `low`/`medium`/`high`; `sync_mode` devolve a imagem na resposta; filtro de
+segurança ligado por padrão (**fica ligado** — desligar é só para quem a fal autoriza). O preço publicado é por
+qualidade e tamanho, «incluindo uma imagem de entrada»; referência a mais custa tokens de imagem (US$ 8 / 1M) que a
+resposta **não informa**. **A página não diz quanto tempo uma imagem leva.**
+
+**Como entra — sem tocar em nenhuma função que cobra:**
+
+- **Duas linhas do catálogo, no fornecedor `fal`:** `openai/gpt-image-2` (**alta**) e `openai/gpt-image-2-medium`
+  (**média**). A qualidade é parte do que se vende, como uma versão: cada linha tem o seu preço por tamanho em
+  `ai_model_image_prices`, e `record_generation` lê como lê o do Nano Banana. Uma coluna de qualidade mexeria nas
+  quatro funções do ledger; duas linhas não mexem em nenhuma.
+- **As famílias (8.7):** `gpt-image-2` e `gpt-image-2-medium` — quando o caminho direto entrar, as linhas da OpenAI
+  entram nas mesmas famílias, uma por fornecedor, e a tela agrupa.
+- **O preço, pela régua da casa** (centavos = teto(US$ × 550); Sparks = teto(centavos × 1,35 ÷ 5) × 5), sobre a
+  linha da tabela da fal que cobre o tamanho mais pesado de cada faixa:
+
+  | | 1K (até 1024×1024) | 2K (até 2560×1440 em pixels) | 4K (até 3840×2160) |
+  |---|---|---|---|
+  | alta | US$ 0,219 → **165 ⚡** | US$ 0,234 → **175 ⚡** | US$ 0,413 → **310 ⚡** |
+  | média | US$ 0,061 → **50 ⚡** | US$ 0,068 → **55 ⚡** | US$ 0,113 → **90 ⚡** |
+
+  *(A tabela mandada ao dono dizia 45 e 95 na média; a conta pela régua dá 50 e 90 — vale a régua.)*
+- **O tamanho em pixels** sai da proporção: lado maior 1.024 / 2.048 / 3.840, arredondado a 16, com o teto de
+  pixels de cada faixa (1K ≤ 1.048.576; 2K ≤ 3.686.400; 4K ≤ 8.294.400) e o piso de 655.360. Assim nenhuma imagem
+  sai maior que a linha de preço que a cobre.
+- **O motor é um só, para os dois caminhos:** `src/lib/providers/gpt-image.ts` — função pura que dá a qualidade e o
+  tamanho em pixels. O adaptador da fal usa hoje; o adaptador direto da OpenAI vai usar a mesma, sem copiar regra.
+- **O tempo.** O GPT Image 2 em alta pode passar de um minuto. A rota do canvas sobe o `maxDuration` de 60 para
+  **300** (o teto da Vercel com fluid compute), e o adaptador espera até **240 s** pelo GPT. Continua sendo imagem
+  dentro do pedido (invariante 1); só o relógio cresce. **Se a fal estourar o tempo, ela cobra a gente e a imagem se
+  perde** — o pior caso do nosso lado é uma imagem paga à fal, nunca uma cobrança na carteira de quem usa.
+- **O custo real** (`lib/ai/pricing.ts`) grava o preço da tabela por tamanho. As referências a mais não entram, porque
+  a fal não as informa: **o primeiro clique é conferido no painel da fal, por id** (runbook), e o preço se ajusta se
+  a régua não fechar.
+
+**O caminho direto na OpenAI — preparado, não ligado.** A linha `gpt-image-2` da OpenAI continua «em breve». Para
+ligar falta: o adaptador `openai-image.ts` (pequeno, sobre o mesmo `gpt-image.ts`), a linha de qualidade média, os
+preços por tamanho e a família nas linhas que já existem — **isto reescreve uma linha do catálogo, e espera o ok do
+dono** — e um clique pago por caminho.
+
+**A prova:** a 0 ⚡, o pedido montado sem rede para as 2 qualidades × 3 tamanhos × 10 proporções (pixels dentro dos
+limites da fal e da faixa de preço); a migration no banco de ensaio, com o preço lido por `record_generation`;
+modelo sem tabela recusado antes de qualquer chamada. **A metade do dono:** um clique no GPT Image 2 alta, 2K,
+quantidade 1 — **pior caso 175 ⚡** na carteira e **uma** imagem na fal.
+
+| passo | status |
+|---|---|
+| plano escrito | ✅ 19/12 |
+| catálogo, adaptador e prova a 0 ⚡ | ✅ 19/12 — migration em produção (28 modelos, 13 preços, extrato igual); adaptador 21/21, banco de ensaio 24/24, mutantes 4 de 5 vermelhos (o do tamanho sobrevive porque a regra de pixels também recusa o 512); código no disco |
+| o clique do dono | ✅ 19/12 — 9 cliques em alta 1K: 5 gerados (−165 cada, 5 lançamentos, 5 arquivos), 4 recusados a 0 ⚡; a fal, pelo saldo que o dono leu, ≈ US$ 0,12–0,13 por imagem gerada (§11.1) |
+
+### 11.1 · O primeiro uso, 19/12/2026 — o que a conta mostrou
+
+- **No banco:** 9 gerações no GPT Image 2 · alta, 1K, 9:16 — **5 geradas, cada uma com um lançamento de −165 e um
+  arquivo; 4 recusadas, sem lançamento.** Carteira 2.261 → 1.436, igual à soma do extrato.
+- **Na fal, pelo saldo que o dono leu no painel:** 3,95 → 3,82 → 3,70 → 3,58 — **US$ 0,12 a 0,13 por imagem
+  gerada**, com 2 ou 3 referências. O nosso custo real gravou **121 centavos** por imagem (US$ 0,219, a linha 1024×1024
+  da tabela); o de verdade é perto de **70**. O 9:16 em 1K sai com 608×1088 pixels, bem abaixo do teto da faixa, e a
+  tabela da fal é cobrada pelo tamanho que sai. **O preço de 165 ⚡ fica como está** até haver medida no 2K e no 4K;
+  baixar é decisão do dono, com os números na mão.
+- **A conferência por id** (`runbook-conta-fal.md`) continua sendo do dono, no painel; o saldo bate com 3 das 5
+  imagens que ele acompanhou.
+- **As recusas** voltam da fal como 422, *«The content could not be processed»*, sobre o prompt — o moderador da
+  OpenAI, antes de desenhar. Ficavam gravadas como *«declined to animate this»*, o texto da porta de vídeo; desde
+  19/12 a porta diz *«declined this request»* para vídeo e imagem.

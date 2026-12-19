@@ -202,7 +202,7 @@ Cada referência carrega, além da diretiva, uma **cláusula fixa de fidelidade*
 
 #### Do bloco ao Resultado
 
-Geração de canvas é **síncrona** nesta fase (decisão N5), pelo mesmo motivo da canônica: uma imagem cabe no `maxDuration` de 60. O caminho é o provado — saldo antes da chamada, Storage → `assets` → cobrança, e a imagem cai antes se a cobrança falhar.
+Geração de canvas é **síncrona** nesta fase (decisão N5), pelo mesmo motivo da canônica: uma imagem cabe no `maxDuration` — de 60 até 19/12/2026, e de **300** desde então, na rota do canvas e na página do studio, porque o GPT Image 2 em alta pode passar de um minuto (o adaptador espera até 240 s; `docs/plano-catalogo-aberto.md` §11). O caminho é o provado — saldo antes da chamada, Storage → `assets` → cobrança, e a imagem cai antes se a cobrança falhar.
 
 **Quantidade 1–4 é síncrona paralela, e é uma rota, não uma Server Action** *(10/08/2026, revisão parcial da N5).* Pedir quatro imagens dispara **quatro requisições independentes** — cada uma com a sua linha em `generations`, o seu débito no ledger e o seu jeito de falhar. Não existe "geração em lote" no servidor: o endpoint sabe fazer uma imagem, e quatro é o navegador pedindo quatro vezes ao mesmo tempo.
 

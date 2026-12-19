@@ -59,6 +59,7 @@ import {
   sheetAnchorSlots,
 } from "@/lib/generation/capacity";
 import { useGenerationTick } from "@/lib/generation/generation-feed";
+import { identityImageFor, identityShot } from "@/lib/generation/identity-image";
 import {
   listNodeGenerations,
   type GenerationThumb,
@@ -131,6 +132,8 @@ export type GeneratorNodeData = {
    * never phrases. Always read through `readImageStyle`.
    */
   style?: unknown;
+  /** The character's look (P5b): a key of the mentioned version's `visuais`, or none. */
+  visual?: string | null;
   /** Optional direction. Standard adjustments stay in the graph while paused. */
   commercial?: CommercialMode | null;
   /** How many images one click asks for, 1 to 4. Absent means one. */
@@ -409,7 +412,28 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const mentions = findMentions(prompt);
   const scene = sceneWithoutMentions(prompt, mentions);
   const mentioned = mentionedCharacter(prompt, characters);
-  const commercialAnchor = useCommercialAnchor(commercial, mentions, mentioned);
+  // P5b — which of her images this block sends, by what the picture shows. The
+  // look is kept only while the mentioned character still has it, so a stale key
+  // in the node never reaches the server.
+  const shot = identityShot({
+    commercial,
+    style,
+    poseHeard:
+      data.referencesEnabled === true &&
+      (data.references ?? []).some((reference) => reference.papel === "pose"),
+  });
+  const visualKey =
+    typeof data.visual === "string" &&
+    mentioned?.activeVersion?.sheet.visuais.some((entry) => entry.chave === data.visual)
+      ? data.visual
+      : null;
+  const commercialAnchor = useCommercialAnchor(commercial, mentions, mentioned, visualKey);
+  /** The looks of the mentioned character, and whether the chosen one lends a body (P5c). */
+  const looks = mentioned?.activeVersion?.sheet.visuais ?? [];
+  const lookImage = mentioned?.activeVersion && visualKey
+    ? identityImageFor(mentioned.activeVersion.sheet, shot, visualKey)
+    : null;
+  const lookName = looks.find((look) => look.chave === visualKey)?.nome ?? null;
 
   // What "inherit" resolves to right now, shown in the selector itself — a
   // default the user cannot see is a default the user cannot trust.
@@ -473,7 +497,9 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const capacity = generatorCapacity({
     modelSlug: model?.slug ?? null,
     referenceCount: references.length,
-    reserved: commercial ? Number(commercialAnchor.assetId !== null) : sheetAnchorSlots(mentioned),
+    reserved: commercial
+      ? Number(commercialAnchor.assetId !== null)
+      : sheetAnchorSlots(mentioned, shot, visualKey),
   });
 
   /**
@@ -484,13 +510,15 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
    */
   const anchorFolha = commercial
     ? commercialAnchor.assetId
-    : mentioned?.activeVersion?.sheet.imagens_canonicas.folha_completa ?? null;
+    : mentioned?.activeVersion
+      ? identityImageFor(mentioned.activeVersion.sheet, shot, visualKey)?.assetId ?? null
+      : null;
   const anchorSheet = mentioned && anchorFolha
     ? {
         assetId: anchorFolha,
-        handle: commercial && mentions[0]?.versionNumber
+        handle: (commercial && mentions[0]?.versionNumber
           ? `${mentioned.handle}@v${mentions[0].versionNumber}`
-          : mentioned.handle,
+          : mentioned.handle) + (lookName ? ` · ${lookName}` : ""),
       }
     : null;
 
@@ -631,6 +659,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
       references,
       referencesEnabled,
       ...(commercial ? { commercial, style: null } : style ? { style } : {}),
+      ...(visualKey ? { visual: visualKey } : {}),
     };
   }
 
@@ -829,6 +858,25 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const totalSparks = sizePrice ? quantity * sizePrice.sparks : null;
   /** Fechados, os Ajustes dizem quantos estão em uso — o Visual escolhido conta. */
   const adjustmentsInUse = commercial ? 1 : activeAdjustments + (estiloKey ? 1 : 0);
+  /**
+   * «Visual da personagem» (P5c): Base or one of her looks. Only when the
+   * mentioned version has looks — a choice with one option is not a choice.
+   */
+  const lookControl = looks.length > 0 ? (
+    <div className="space-y-1">
+      <ChoiceRow<string>
+        label={t.styles.look.label}
+        auto={t.styles.look.base}
+        options={looks.map((look) => look.chave)}
+        labels={Object.fromEntries(looks.map((look) => [look.chave, look.nome]))}
+        value={visualKey}
+        onChange={(next) => updateNodeData(id, { visual: next })}
+      />
+      {lookImage?.bodyFromBase ? (
+        <p className="text-[11px] leading-snug text-warning">{t.styles.look.noBody}</p>
+      ) : null}
+    </div>
+  ) : null;
   const characterControl = (
     <CharacterSelect
       id={`character-${id}`}
@@ -1269,6 +1317,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                 </p>
                 {/* A catalog request with a mention needs a way to remove it. */}
                 {commercial === "provador_virtual" || mentions.length > 0 ? characterControl : null}
+                {commercial === "provador_virtual" ? lookControl : null}
                 <CommercialPreview
                   mode={commercial}
                   plan={plan}
@@ -1300,6 +1349,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
               />
               {characterControl}
             </div>
+            {lookControl}
 
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -1656,6 +1706,8 @@ function failureMessage(result: Extract<CanvasGenerationResult, { ok: false }>):
       return errors.emptyRequest;
     case "empty_character":
       return errors.emptyCharacter;
+    case "unknown_visual":
+      return `${errors.unknownVisualPrefix} @${result.handle ?? ""} ${errors.unknownVisualSuffix}`;
     case "unknown_handle":
       return `${errors.unknownHandlePrefix} @${result.handle ?? ""} ${errors.unknownHandleSuffix}`;
     case "not_linked":

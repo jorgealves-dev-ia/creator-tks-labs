@@ -34,7 +34,12 @@ const EMPTY_GRAPH: CanvasGraph = { nodes: [], edges: [] };
  * ao padrão de dez segundos — e o estrago só apareceria numa extração real, que
  * custa Sparks, morrendo no meio sem ninguém entender por quê.
  */
-export const maxDuration = 60;
+/**
+ * De 60 para 300 em 19/12/2026: a ficha também gera imagem por Server Action
+ * desta página, e o GPT Image 2 espera até 240 s (fal-image.ts). Abaixo disso a
+ * plataforma mataria a geração no meio, com a imagem já paga à fal.
+ */
+export const maxDuration = 300;
 
 export default async function StudioPage(props: PageProps<"/studio">) {
   const searchParams = await props.searchParams;

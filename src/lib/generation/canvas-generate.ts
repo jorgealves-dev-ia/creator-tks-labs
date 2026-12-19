@@ -2,6 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
+import { identityImageFor, identityShot, type IdentitySource } from "@/lib/generation/identity-image";
+
 import { imageRealCostCents } from "@/lib/ai/pricing";
 import { forgetSignedUrls, signWithThumbnails } from "@/lib/assets/signing";
 import { storeThumbnail } from "@/lib/assets/thumbnail";
@@ -213,6 +215,12 @@ const generateSchema = z.object({
    */
   style: imageStyleSchema.nullish(),
   commercial: z.enum(COMMERCIAL_MODES).nullish(),
+  /**
+   * Which look of the character (P5b) — the **key**, never the image. The
+   * server finds it in the frozen version and refuses an unknown key before the
+   * balance is read; the image itself is chosen by `identityImageFor`.
+   */
+  visual: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(30).nullish().default(null),
   /**
    * A ficha de cena, quando quem chama é a Máquina — Ciclo 3 · Fase 2.
    *
@@ -468,9 +476,15 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
   // do que o modelo lê, e o compilador é função pura do que vai ao modelo.
   const promptCompiled = {
     text: prompt.text,
-    structure: sceneProvenance
-      ? { ...prompt.structure, storyboard: sceneProvenance }
-      : prompt.structure,
+    structure: {
+      ...prompt.structure,
+      ...(sceneProvenance ? { storyboard: sceneProvenance } : {}),
+      // P5b — which of her images went, and which look. Beside the version, so a
+      // year from now the record says what the model actually saw.
+      ...(character
+        ? { identidade_imagem: character.identidadeImagem, visual: character.visual }
+        : {}),
+    },
   };
 
   // 10. The call. No retry: a repeated image generation is a second image billed
@@ -803,6 +817,27 @@ async function requestCharacter(
 
     character = resolved.character;
   }
+
+  // P5b — the right image of her for this shot, chosen once, here, for both the
+  // generation and the preview. With no look and the face in frame it is the
+  // full sheet, as it always was.
+  if (request.visual && !character) return { ok: false, reason: "invalid" };
+  if (character) {
+    const shot = identityShot({
+      commercial: request.commercial ?? null,
+      style: request.style ?? null,
+      poseHeard: request.referencesEnabled &&
+        request.references.some((reference) => reference.papel === "pose"),
+    });
+    const image = identityImageFor(character.sheet, shot, request.visual ?? null);
+    if (!image) return { ok: false, reason: "unknown_visual", handle: character.handle };
+    character = {
+      ...character,
+      folhaAssetId: image.assetId,
+      identidadeImagem: image.source,
+      visual: image.visual,
+    };
+  }
   return { ok: true, character, mentions };
 }
 
@@ -1016,7 +1051,12 @@ type ResolvedCharacter = {
   versionId: string;
   versionNumber: number;
   sheet: CharacterSheet;
+  /** The image of her this request sends as image 1 — despite the name, not always the sheet (P5b). */
   folhaAssetId: string | null;
+  /** Which of her images that is, for `structure.identidade_imagem`. */
+  identidadeImagem: IdentitySource | null;
+  /** The look asked for, for `structure.visual`. */
+  visual: string | null;
 };
 
 /**
@@ -1113,6 +1153,8 @@ async function resolveCharacter(
       versionNumber: version.version_number,
       sheet,
       folhaAssetId: sheet.imagens_canonicas.folha_completa,
+      identidadeImagem: sheet.imagens_canonicas.folha_completa ? "folha_completa" : null,
+      visual: null,
     },
   };
 }

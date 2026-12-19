@@ -24,11 +24,13 @@ import { runCanvasGeneration } from "@/lib/generation/canvas-generate";
  */
 
 /**
- * Above the adapter's own 50s ceiling, so a slow generation fails as our clear
+ * Above the adapters' own ceilings, so a slow generation fails as our clear
  * error rather than as the platform killing the request mid-flight. A 4K image
- * is the reason this is not left at the default.
+ * was the reason this left the default; GPT Image 2, which waits up to 240 s
+ * (fal-image.ts), is the reason it went from 60 to 300 on 19/12/2026 — still an
+ * image inside the request (invariant 1), with a longer clock.
  */
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   let body: unknown;

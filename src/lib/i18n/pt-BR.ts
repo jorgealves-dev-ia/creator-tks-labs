@@ -588,6 +588,11 @@ export const t = {
         neutral: "O traje padrão desta ficha será de compressão esportiva opaca.",
         invalid: "Escolha uma imagem válida em JPG, PNG ou WebP.",
         complete: "Abrir ficha completa",
+        face: "Rosto",
+        body: "Corpo de frente",
+        back: "Costas",
+        optional: "opcional",
+        roles: "O rosto vai quando ele aparece; o corpo, quando não. Folha ou foto avulsa, as duas servem.",
       },
       stepLabel: "Passo",
       of: "de",
@@ -629,6 +634,29 @@ export const t = {
       },
     },
 
+    /** Os visuais da personagem (P5c): a mesma pessoa em outra maquiagem ou outro cabelo. */
+    visuais: {
+      title: "Visuais",
+      hint: "A mesma personagem em outra maquiagem ou outro cabelo. O nome é só para você escolher no bloco.",
+      add: "+ Visual",
+      name: "Nome do visual",
+      namePlaceholder: "Cereja, Cabelo preso…",
+      face: "Rosto",
+      body: "Corpo (opcional)",
+      confirm: "Adicionar visual",
+      cancel: "Cancelar",
+      remove: "Tirar",
+      choose: "Enviar",
+      replace: "Trocar",
+      uploading: "Enviando…",
+      limit: "Até 12 visuais por versão.",
+      nameTaken: "Já existe um visual com esse nome.",
+      needsFace: "Envie o rosto do visual.",
+      invalid: "Escolha uma imagem válida em JPG, PNG ou WebP.",
+      tooLarge: "A imagem passa de 10 MB.",
+      uploadFailed: "Não foi possível enviar a imagem. Tente de novo.",
+      saved: "Fica guardado quando você salvar a versão.",
+    },
     editor: {
       title: "Personagem",
       close: "Fechar",
@@ -1361,6 +1389,12 @@ export const t = {
     },
   },
   styles: {
+    /** O visual da personagem no Gerar Imagem (P5c). */
+    look: {
+      label: "Visual da personagem",
+      base: "Base",
+      noBody: "Este visual não tem foto de corpo: vai o corpo da base.",
+    },
     commercial: {
       label: "Modo de criação",
       mixedVersions: "Escolha uma única versão salva da personagem, a partir de @v1.",
@@ -3025,6 +3059,8 @@ export const t = {
       emptyRequest: "Escreva a cena ou chame uma personagem com @.",
       emptyCharacter:
         "Esta versão não tem folha completa nem campos confirmados — não há o que ancorar. Confirme campos ou gere a folha antes.",
+      unknownVisualPrefix: "Este visual não existe na versão de",
+      unknownVisualSuffix: "que vai na geração. Escolha outro em Ajustes.",
       unknownHandlePrefix: "Não existe personagem",
       unknownHandleSuffix: "no seu arsenal.",
       // Diz as duas coisas que a pessoa precisa: ela não sumiu, e onde fica o

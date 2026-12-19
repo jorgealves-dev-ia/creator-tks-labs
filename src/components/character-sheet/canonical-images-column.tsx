@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { SheetUpdater } from "@/components/character-sheet/field-row";
+import { VisuaisEditor } from "@/components/character-sheet/visuais-editor";
 import { defaultModelId, findModel, ModelSelect } from "@/components/ui/model-select";
 import type { CatalogProvider } from "@/lib/ai/catalog-types";
 import {
@@ -329,6 +330,11 @@ export function CanonicalImagesColumn({
             ))}
           </div>
         </section>
+
+        {/* P5c — the looks: the same person in another make-up or hair. */}
+        <div className="mt-6">
+          <VisuaisEditor entityId={entityId} sheet={sheet} update={update} readOnly={readOnly} />
+        </div>
 
         {readOnly ? null : (
           <p className="mt-5 text-[11px] leading-relaxed text-ink-faint">{copy.flow}</p>

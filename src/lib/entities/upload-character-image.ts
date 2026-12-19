@@ -1,7 +1,11 @@
 import { storeThumbnailInBrowser } from "@/lib/assets/thumbnail-client";
 import { IMMUTABLE_CACHE_CONTROL } from "@/lib/assets/thumbnail-path";
 import type { ImagemCanonicaSlot } from "@/lib/character-sheet/dictionary";
-import { attachCanonicalImage, type AttachImageResult } from "@/lib/entities/image-actions";
+import {
+  attachCanonicalImage,
+  type AttachImageResult,
+  type VisualImageRole,
+} from "@/lib/entities/image-actions";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export const MAX_CANONICAL_BYTES = 10 * 1024 * 1024;
@@ -9,7 +13,7 @@ export const MAX_CANONICAL_BYTES = 10 * 1024 * 1024;
 /** One storage path for the wizard and the editor. Both save the asset id in the draft. */
 export async function uploadCharacterImage(
   entityId: string,
-  slot: ImagemCanonicaSlot,
+  slot: ImagemCanonicaSlot | VisualImageRole,
   file: File,
 ): Promise<AttachImageResult> {
   const supabase = createSupabaseBrowserClient();

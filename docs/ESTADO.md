@@ -6,11 +6,29 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**Última reescrita:** 18/12/2026, à noite — **✅ o provador virtual fechado e em produção** (logo abaixo); antes, a T1j; antes, 17/12/2026 — **🟡 T1g e T2 PUBLICADAS por ordem do dono** (*«Pode subir pra produção… Quero ver em
-produção»*, depois de acompanhar a prova de tela ao vivo). **Abertos, e dele, os dois primeiros cliques pagos, agora no
-site:** a primeira imagem do Muse (**pior caso 10 ⚡ por imagem, 40 ⚡ com a quantidade em 4**) e o primeiro vídeo com a
-proporção trocada (**pior caso: o preço do botão, uma submissão**). Depois de cada um, conferir no banco a cobrança e o
-arquivo.
+**Última reescrita:** 19/12/2026, madrugada — **✅ a P5 e o GPT Image 2 pela fal fechados e em produção** (logo abaixo);
+antes, o «Excluir personagem» de verdade; antes, 18/12, o provador virtual. **Abertos, e do dono:** a primeira imagem do
+Muse (pior caso 10 ⚡) e o primeiro vídeo com a proporção trocada (pior caso: o preço do botão, uma submissão).
+
+**19/12/2026, madrugada — ✅ o GPT Image 2 pela fal, alta e média, 1K/2K/4K, e ✅ a P5 fecha.** De 00:43 a 00:58 os dois
+Nano Banana recusaram **12 de 12** pedidos do provador com o baby doll — com a P5 fazendo a parte dela: uma foto só da
+Soraia, o corpo do visual Cereja, sem pedir o rosto. **Decisão do dono:** o GPT Image 2 pela fal, alta (165 / 175 / 310
+⚡) e média (50 / 55 / 90 ⚡), e o motor pronto para o caminho direto. **Catálogo** pela migration
+`20261219041445_gpt_image_fal` (só insere; 26 → 28 modelos, 7 → 13 preços, 49 → 50 migrations, a linha da OpenAI
+intacta). **Código:** `gpt-image.ts` (pixels e qualidade, para os dois caminhos), as formas no `fal-image.ts`, limites,
+custo real, e o relógio da rota do canvas e da página de 60 para **300 s**. Provas: adaptador **21 de 21** com a rede
+falsa, mutantes 4 de 5 vermelhos, banco de ensaio **24 de 24**, Muse 31 de 31, a mira do lote verde. **O clique do dono,
+01:24–01:39, alta 1K 9:16:** 9 cliques, **5 gerados** (5 × −165, 5 arquivos; carteira 1.436 = soma do extrato) e 4
+recusados a 0 ⚡ — dois dos gerados são a P5 pura (`@soraiajully`, visual Cereja, foto de corpo como imagem 1, versão
+congelada). **A fal cobrou ≈ US$ 0,12–0,13 por imagem** (pelo saldo que o dono leu), contra os US$ 0,219 que o custo real
+grava — o preço fica até medir 2K e 4K. **O que o dono achou:** *«o produto pelas costas»* recusado, *«o vestido de
+costas»* aceito — a medir antes de virar regra. **A recusa** era gravada como *«declined to animate this»*; agora
+*«declined this request»*. Planos: [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §11 e
+[`plano-provador-virtual.md`](plano-provador-virtual.md) §8.10.
+
+**Próximo gesto:** o dono segue testando no site; o que medir — o 2K e o 4K do GPT (custo de verdade na fal), as
+palavras que o moderador da OpenAI recusa, o reflexo do espelho com o celular. **O caminho direto na OpenAI** espera o ok
+do dono para reescrever a linha `gpt-image-2` da OpenAI (família, preço por tamanho) e um clique pago.
 
 **19/12/2026, madrugada — ✅ «Excluir personagem» apaga de verdade, 0 ⚡.** O dono excluiu a @soraiajully para
 recomeçar e o @ continuava «em uso»: excluir só arquivava, e o arquivamento prende o nome. **Decisão dele:** excluir é
@@ -568,7 +586,7 @@ evidência que não se sobrescreve.
 | 15 | **Os estilos, sem nenhuma geração de verdade** (15/12): as receitas foram lidas, não vistas — **e os gestos do Diretor também**: bons no texto, ainda não num vídeo. **A observar na E5:** a frase fixa *«shot on a professional camera»* (regra 11) ao lado do acabamento UGC, que pede celular; e a duração dos gestos no Kling | a E5, do dono |
 | 17 | **O Diretor espera o modelo, e às vezes o modelo não chega** (15/12): 10 a 21 s por ida, e com o teto de 30 s **2 de 12** idas reais passaram do tempo (a linha da casa foi, como devia). **O corte do SDK do Google não dispara com 20 s ou mais** (com 5 e 15 s, sim; causa não achada) — a garantia é a corrida contra o relógio no Diretor; vale para qualquer chamada longa do adaptador de texto. A pensar, sem pressa: um aviso na tela durante a espera; ler o Diretor em paralelo com a tradução. **0 ⚡.** | plano |
 | 18 | **A biblioteca de estilos (15/12), dois restos:** a varredura de órfãos **não varre o balde `style-library`** (as colunas estão declaradas; uma remoção que falhe ao apagar um estilo deixa o arquivo lá); e **o Resultado ligando-se sozinho ao vídeo do fluxo pronto** foi provado no store, não visto na tela — depende de uma imagem gerada, e a primeira vez é na E5. **0 ⚡.** | plano / E5 |
-| 19 | **P5 · a imagem certa para cada plano, com os visuais:** ✅ plano aprovado (§8 do [`plano-provador-virtual.md`](plano-provador-virtual.md)). **✅ P5a em produção (19/12)** — o bloco `visuais` na ficha e a migration `20261219015150_visuais_congelados`, aplicada pelo ritual; a trava 5 de 5 em produção (§8.8). **Próximo gesto: a P5b** — a escolha da imagem (`identityImageFor`). | Claude |
+| 19 | **P5 · a imagem certa para cada plano, com os visuais:** ✅ P5a em produção (19/12). **🟡 P5b e P5c prontas no disco, não commitadas** (§8.9 do [`plano-provador-virtual.md`](plano-provador-virtual.md)) — a escolha da imagem (5.928 casos, 0 falhas, 5 mutantes reprovados), o passo da foto com Rosto/Corpo/Costas e os visuais, a seção Visuais na ficha e «Visual da personagem» no Gerar Imagem. Mexem na imagem que vai ao fornecedor pago: **ficam fora do git até o clique do dono (P5d, pior caso 75 ⚡)**. **Tela conferida a 0 ⚡ (19/12).** **Próximo gesto: o clique do dono** — a @soraiajully (rascunho, sem imagem) recebe as imagens e os visuais pela ficha completa, salva a v1, e um Gerar Imagem no Provador virtual comercial com o visual Cereja; pior caso 75 ⚡. | Jorge |
 | 11 | **Backlog nomeado:** cards **Pose, Character Sheet e Produto com a foto inteira** — ✅ confirmado ao vivo em 21/11; **«transporte do envio com progresso real»** — *gatilho: quando envios acima de 5 MB virarem rotina (vídeo, Take Mode)*; **detecção de formato** (1:1, 4:5, 9:16) — na frente de formatos IG; **a resposta perdida de uma leitura não sobrevive a recarregar a página** (a leitura fica gravada e cobrada; o card não a recebe); **o custo real do Roteiro pode estar subcontado** — o adaptador de texto grava só os tokens de resposta, e o Google reporta o pensamento à parte; é só o registro do custo, não o Spark; **investigar se a trava de navegador consegue ler o perfil realmente conectado**; o envio que **nunca responde no registro** deixa 2 objetos — de propósito; saem pela varredura depois de 24 h; arquivar/ocultar na galeria; filtros e busca; o glifo ⇥ com contraste fraco; três arestas órfãs; o «Reanimar» é tudo-ou-nada; **montar duas vezes o mesmo roteiro faz DOIS filmes idênticos**; **uma leitura de carteira que falha vira «você tem 0 ⚡»** — **mente sobre dinheiro** *(a leitura de produto já não faz isso; os outros caminhos, sim)*; **os outros `<dialog>`** com o buraco do `nowheel`; re-semear o canvas quando o HMR cria um store vazio; `edited_at` × `updated_at` em relógios diferentes; **`nanoid` < 3.3.18** (1 alta do `npm audit`, transitiva do Next 16.3.0); **a sonda de chaves na TELA**; o cadastro com confirmação por e-mail no dev local precisaria da 5599 nos redirecionamentos do Supabase; o card antigo do «Projeto teste Foto da Blusa» guarda como Nome o rótulo do arquivo, gravado antes da F1. | plano |
 
 ---

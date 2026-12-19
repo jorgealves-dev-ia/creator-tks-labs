@@ -50,6 +50,7 @@ import {
   mentionedCharacter,
   sheetAnchorSlots,
 } from "@/lib/generation/capacity";
+import { blockIdentity } from "@/lib/generation/identity-image";
 import { joinPrompt, wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { useGenerationFeed } from "@/lib/generation/generation-feed";
 import { t } from "@/lib/i18n/pt-BR";
@@ -443,7 +444,17 @@ function freeSlots(
   return generatorCapacity({
     modelSlug: findModel(providers, modelId)?.slug ?? null,
     referenceCount: references.length,
-    reserved: sheetAnchorSlots(personagemDoBloco(target, nodes, edges, characters)),
+    reserved: (() => {
+      const character = personagemDoBloco(target, nodes, edges, characters);
+      // P5b: the block's shot and look decide which image of her takes slot 1.
+      if (target.type !== "generator") return sheetAnchorSlots(character);
+      const { shot, visual } = blockIdentity(target.data);
+      return sheetAnchorSlots(
+        character,
+        shot,
+        character?.activeVersion?.sheet.visuais.some((entry) => entry.chave === visual) ? visual : null,
+      );
+    })(),
   }).free;
 }
 

@@ -1,5 +1,6 @@
 import type { CharacterEntity } from "@/lib/entities/types";
 import { findMentions } from "@/lib/generation/mentions";
+import { identityImageFor, type IdentityShot } from "@/lib/generation/identity-image";
 import { maxReferences } from "@/lib/generation/presets";
 
 /**
@@ -74,7 +75,16 @@ export function mentionedCharacter(
   );
 }
 
-/** 1 when this character's active version has a complete sheet to anchor with. */
-export function sheetAnchorSlots(character: CharacterEntity | null): number {
-  return character?.activeVersion?.sheet.imagens_canonicas.folha_completa ? 1 : 0;
+/**
+ * 1 when this character's active version has an image to anchor this shot with —
+ * the one `identityImageFor` picks (P5b). With the face in frame and no look,
+ * that is the full sheet, as it always was.
+ */
+export function sheetAnchorSlots(
+  character: CharacterEntity | null,
+  shot: IdentityShot = "rosto",
+  visual: string | null = null,
+): number {
+  const sheet = character?.activeVersion?.sheet;
+  return sheet && identityImageFor(sheet, shot, visual)?.assetId ? 1 : 0;
 }

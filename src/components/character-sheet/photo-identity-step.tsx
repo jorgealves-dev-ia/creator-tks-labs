@@ -1,23 +1,21 @@
 import { useRef, useState } from "react";
-import { z } from "zod";
 
 import type { SheetUpdater } from "@/components/character-sheet/field-row";
 import { OptionSelect } from "@/components/character-sheet/option-select";
+import { VisuaisEditor } from "@/components/character-sheet/visuais-editor";
 import { Button } from "@/components/ui/button";
-import {
-  extensionFor,
-  sniffImageType,
-  SNIFF_BYTES,
-  UPLOAD_IMAGE_TYPES,
-} from "@/lib/assets/image-bytes";
+import { UPLOAD_IMAGE_TYPES } from "@/lib/assets/image-bytes";
 import { IDADE_APARENTE, singleGroup } from "@/lib/character-sheet/dictionary";
 import { type CharacterSheet, withValue } from "@/lib/character-sheet/schema";
-import { MAX_CANONICAL_BYTES, uploadCharacterImage } from "@/lib/entities/upload-character-image";
+import { prepareImageFile } from "@/lib/entities/prepare-image-file";
+import { uploadCharacterImage } from "@/lib/entities/upload-character-image";
 import { t } from "@/lib/i18n/pt-BR";
 
 const { visual, resumo } = t.characterSheet.wizard;
 const images = t.characterSheet.editor.images;
-const photoSchema = z.file().min(1).max(MAX_CANONICAL_BYTES);
+
+/** The base images of the photo path (P5c): the face is required; body and back help the shots without one. */
+type BaseSlot = "folha_completa" | "turnaround_frente" | "turnaround_costas";
 
 /** The quick path only supplies a visual anchor. No paid extraction or inferred DNA. */
 export function PhotoIdentityStep({
@@ -37,49 +35,36 @@ export function PhotoIdentityStep({
   onSaveV1: () => Promise<string | null>;
   onComplete: () => void;
 }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [url, setUrl] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"upload" | "save" | null>(null);
+  const [urls, setUrls] = useState<Partial<Record<BaseSlot, string>>>({});
+  const [busy, setBusy] = useState<BaseSlot | "save" | "looks" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const hasPhoto = Boolean(sheet.imagens_canonicas.folha_completa);
 
-  async function upload(file: File) {
+  async function upload(slot: BaseSlot, file: File) {
     if (busy) return;
-    if (!photoSchema.safeParse(file).success) {
-      setError(file.size > MAX_CANONICAL_BYTES ? images.tooLarge : visual.invalid);
-      return;
-    }
-    setBusy("upload");
+    setBusy(slot);
     onBusy(true);
     setError(null);
     try {
-      const type = sniffImageType(new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer()));
-      if (!type) {
-        setError(visual.invalid);
+      const prepared = await prepareImageFile(file);
+      if (!prepared.ok) {
+        setError(prepared.reason === "too_large" ? images.tooLarge : visual.invalid);
         return;
       }
-      // Marketplace images are often saved under the wrong extension.
-      const photo = new File([file], "photo." + extensionFor(type), { type });
-      if (typeof createImageBitmap === "function") {
-        const bitmap = await createImageBitmap(photo).catch(() => null);
-        if (!bitmap) {
-          setError(visual.invalid);
-          return;
-        }
-        bitmap.close();
-      }
-      const result = await uploadCharacterImage(entityId, "folha_completa", photo);
+      const result = await uploadCharacterImage(entityId, slot, prepared.file);
       if (!result.ok) {
         setError(images.uploadFailed);
         return;
       }
 
       update((draft) => {
-        draft.imagens_canonicas.folha_completa = result.image.assetId;
+        draft.imagens_canonicas[slot] = result.image.assetId;
         // Only new characters created through this shortcut get the neutral outfit.
-        draft.padroes_variaveis.traje_canonico.valor = "compressao_esportiva";
+        if (slot === "folha_completa") {
+          draft.padroes_variaveis.traje_canonico.valor = "compressao_esportiva";
+        }
       });
-      setUrl(result.image.url);
+      setUrls((known) => ({ ...known, [slot]: result.image.url }));
     } catch {
       setError(images.uploadFailed);
     } finally {
@@ -109,34 +94,28 @@ export function PhotoIdentityStep({
         <p className="mt-1 text-xs leading-relaxed text-ink-muted">{visual.hint}</p>
       </div>
       <fieldset className="space-y-4" disabled={Boolean(busy)}>
-        <input
-          ref={input}
-          type="file"
-          accept={UPLOAD_IMAGE_TYPES.join(",")}
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (file) void upload(file);
-          }}
+        <PhotoButton
+          label={visual.face}
+          url={urls.folha_completa ?? null}
+          busy={busy === "folha_completa"}
+          large
+          onFile={(file) => void upload("folha_completa", file)}
         />
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed
-                     border-accent/50 bg-accent-soft p-4 text-sm font-medium text-ink
-                     transition-colors hover:border-accent disabled:cursor-wait"
-        >
-          {url ? (
-            // Private short-lived thumbnail from the same storage as the editor.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={url} alt={visual.title} className="h-40 w-full rounded-lg object-contain" />
-          ) : null}
-          <span aria-live="polite">
-            {busy === "upload" ? images.uploading : url ? images.replace : visual.choose}
-          </span>
-          <span className="text-xs font-normal text-ink-muted">{visual.formats}</span>
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <PhotoButton
+            label={`${visual.body} · ${visual.optional}`}
+            url={urls.turnaround_frente ?? null}
+            busy={busy === "turnaround_frente"}
+            onFile={(file) => void upload("turnaround_frente", file)}
+          />
+          <PhotoButton
+            label={`${visual.back} · ${visual.optional}`}
+            url={urls.turnaround_costas ?? null}
+            busy={busy === "turnaround_costas"}
+            onFile={(file) => void upload("turnaround_costas", file)}
+          />
+        </div>
+        <p className="text-xs leading-relaxed text-ink-muted">{visual.roles}</p>
         <div>
           <label htmlFor="visual-age" className="mb-1.5 block text-xs font-medium text-ink-muted">
             {visual.age}
@@ -154,6 +133,15 @@ export function PhotoIdentityStep({
           />
         </div>
       </fieldset>
+      <VisuaisEditor
+        entityId={entityId}
+        sheet={sheet}
+        update={update}
+        onBusy={(looksBusy) => {
+          setBusy(looksBusy ? "looks" : null);
+          onBusy(looksBusy);
+        }}
+      />
       <p className="text-xs leading-relaxed text-ink-muted">
         {visual.neutral} {hasPhoto ? visual.ready : null}
       </p>
@@ -167,5 +155,55 @@ export function PhotoIdentityStep({
         </Button>
       </div>
     </div>
+  );
+}
+
+/** One base image of the photo path: the face large, body and back small beside each other. */
+function PhotoButton({
+  label,
+  url,
+  busy,
+  large = false,
+  onFile,
+}: {
+  label: string;
+  url: string | null;
+  busy: boolean;
+  large?: boolean;
+  onFile: (file: File) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept={UPLOAD_IMAGE_TYPES.join(",")}
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) onFile(file);
+        }}
+      />
+      <button
+        type="button"
+        onClick={() => input.current?.click()}
+        className={`flex w-full flex-col items-center gap-2 rounded-xl border border-dashed
+                   border-accent/50 bg-accent-soft text-ink transition-colors hover:border-accent
+                   disabled:cursor-wait ${large ? "p-4 text-sm font-medium" : "p-2 text-xs"}`}
+      >
+        {url ? (
+          // Private short-lived thumbnail from the same storage as the editor.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt={label} className={`${large ? "h-40" : "h-24"} w-full rounded-lg object-contain`} />
+        ) : null}
+        <span className="font-medium">{label}</span>
+        <span aria-live="polite">
+          {busy ? images.uploading : url ? images.replace : visual.choose}
+        </span>
+        {large ? <span className="text-xs font-normal text-ink-muted">{visual.formats}</span> : null}
+      </button>
+    </>
   );
 }

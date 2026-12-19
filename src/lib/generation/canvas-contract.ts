@@ -109,6 +109,8 @@ export type CanvasGenerationRequest = {
   style?: ImageStyleChoice | null;
   /** Opt-in image direction. Omitted by existing canvases and the storyboard. */
   commercial?: CommercialMode | null;
+  /** The character's look (P5b) — a key of the frozen version's `visuais`. */
+  visual?: string | null;
   /**
    * De qual ficha de cena esta imagem é — só a Máquina manda isto.
    *
@@ -128,6 +130,7 @@ export type CanvasGenerationFailure =
   | "insufficient_balance"
   | "empty_request"
   | "empty_character"
+  | "unknown_visual"
   | "unknown_handle"
   /**
    * A personagem existe e é do usuário, mas não trabalha **neste** projeto

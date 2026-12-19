@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { getCharacterVersionSheet, listCharacterVersions } from "@/lib/entities/actions";
 import { useEntitiesStore } from "@/lib/entities/store";
 import type { CharacterEntity } from "@/lib/entities/types";
+import { identityImageFor } from "@/lib/generation/identity-image";
 import type { Mention } from "@/lib/generation/mentions";
 import { t } from "@/lib/i18n/pt-BR";
 import type { CommercialMode } from "@/lib/styles/commercial-mode";
@@ -29,6 +30,7 @@ export function useCommercialAnchor(
   mode: CommercialMode | null,
   mentions: readonly Mention[],
   character: CharacterEntity | null,
+  visual: string | null = null,
 ): Anchor {
   const first = mentions[0];
   const number = first?.versionNumber ?? null;
@@ -74,7 +76,15 @@ export function useCommercialAnchor(
           number,
           anchor: {
             versionId: version.id,
-            assetId: result.sheet.imagens_canonicas.folha_completa,
+            // P5b — the faceless shot of the try-on: her body, not the sheet. The
+            // look is kept only if this older version has it too.
+            assetId: identityImageFor(
+              result.sheet,
+              "sem_rosto",
+              visual !== null && result.sheet.visuais.some((entry) => entry.chave === visual)
+                ? visual
+                : null,
+            )?.assetId ?? null,
             warning: null,
           },
         });
@@ -86,7 +96,7 @@ export function useCommercialAnchor(
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [entityId, number]);
+  }, [entityId, number, visual]);
 
   if (!mode || !first || mode === "catalogo_produto") return empty;
   if (many) return { ...empty, warning: errors.multipleCharacters };
@@ -110,7 +120,7 @@ export function useCommercialAnchor(
   }
   return {
     versionId: active.id,
-    assetId: active.sheet.imagens_canonicas.folha_completa,
+    assetId: identityImageFor(active.sheet, "sem_rosto", visual)?.assetId ?? null,
     warning: null,
   };
 }

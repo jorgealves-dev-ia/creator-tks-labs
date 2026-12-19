@@ -27,7 +27,7 @@
 | [Personagem (@)](#personagem) | ✅ feito | A voz da personagem (identidade de voz na ficha) — frente de Voz |
 | [Gerar Vídeo](#gerar-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
 | [Máquina](#maquina) | 🟡 parcial | Escolher o modelo de vídeo na Máquina (A1) · A pergunta 0.3 — a aba escondida |
-| [Modelos de imagem](#modelos-imagem) | 🟡 parcial | A primeira imagem do Muse, do dono (T2) · Os outros geradores de imagem da fal (A4) · GPT Image 2 direto, depois · Grok por último (chave da xAI) |
+| [Modelos de imagem](#modelos-imagem) | 🟡 parcial | A primeira imagem do Muse, do dono (T2) · Os outros geradores de imagem da fal (A4) · O GPT Image 2 direto na OpenAI — o motor já serve; falta o adaptador e a linha da OpenAI com preço por tamanho (ok do dono) · Grok por último (chave da xAI) |
 | [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan e outros (A3) |
 | [Famílias de modelo](#familias) | 🟡 parcial | A escolha do caminho na tela (A5) |
 | [Formatos por canal](#presets) | 🟡 parcial | O pixel do canal (nada sai em 1080 × 1350) · TikTok Shop, Pinterest, capas, banners, anúncios |
@@ -766,9 +766,9 @@
 <a id="fal"></a>
 ### fal — ✅ feito
 
-*Vídeo e o Muse de imagem; voz no catálogo* · camadas: Por dentro, Dinheiro, Catálogo
+*Vídeo, o Muse e o GPT Image 2; voz no catálogo* · camadas: Por dentro, Dinheiro, Catálogo
 
-**O que é.** O fornecedor de vídeo e, desde 17/12/2026 (T2), de imagem. Fila, assinatura, status, download e a chamada direta em `fal-queue.ts`; o vídeo por modelo em `fal.ts`; a imagem (o Muse) em `fal-image.ts`, pela porta direta, sem fila. Saldo pré-pago: é o teto de estrago.
+**O que é.** O fornecedor de vídeo e, desde 17/12/2026 (T2), de imagem. Fila, assinatura, status, download e a chamada direta em `fal-queue.ts`; o vídeo por modelo em `fal.ts`; a imagem (o Muse e, desde 19/12/2026, o GPT Image 2 em alta e média) em `fal-image.ts`, pela porta direta, sem fila; as regras do GPT Image 2, para os dois caminhos, em `gpt-image.ts`. Saldo pré-pago: é o teto de estrago.
 
 **Como usar.** Recarga automática: NUNCA. O dono confere o saldo antes de testes pagos.
 
@@ -955,21 +955,21 @@
 <a id="modelos-imagem"></a>
 ### Modelos de imagem — 🟡 parcial
 
-*Gemini e o Muse, com preço por resolução* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+*Gemini, o Muse e o GPT Image 2, com preço por resolução* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
 
-**O que é.** Os modelos com `image_gen` e o preço de cada resolução em `ai_model_image_prices`. O seletor do gerador lê só os ligados. Desde 17/12/2026 (T2), o Muse Image (Meta, pela fal): um tamanho só, 2K a 10 ⚡.
+**O que é.** Os modelos com `image_gen` e o preço de cada resolução em `ai_model_image_prices`. O seletor do gerador lê só os ligados. Desde 17/12/2026 (T2), o Muse Image (Meta, pela fal): um tamanho só, 2K a 10 ⚡. Desde 19/12/2026 (A4), o GPT Image 2 pela fal em duas linhas — alta (165 / 175 / 310 ⚡) e média (50 / 55 / 90 ⚡), em 1K, 2K e 4K.
 
 **Como usar.** Modelo novo: migration com o preço por resolução + adapter.
 
 **Falta:**
 - A primeira imagem do Muse, do dono (T2)
 - Os outros geradores de imagem da fal (A4)
-- GPT Image 2 direto, depois
+- O GPT Image 2 direto na OpenAI — o motor já serve; falta o adaptador e a linha da OpenAI com preço por tamanho (ok do dono)
 - Grok por último (chave da xAI)
 
 **Ligações:** ← **Google (Gemini)** (oferece) · → **record_generation** (o preço)
 
-**Código:** `src/lib/ai/catalog.ts` · `src/lib/ai/catalog-types.ts` · `src/lib/ai/pricing.ts` · `src/components/ui/model-select.tsx` · `supabase/migrations/20261217124033_muse_imagem.sql`
+**Código:** `src/lib/ai/catalog.ts` · `src/lib/ai/catalog-types.ts` · `src/lib/ai/pricing.ts` · `src/components/ui/model-select.tsx` · `supabase/migrations/20261217124033_muse_imagem.sql` · `supabase/migrations/20261219041445_gpt_image_fal.sql` · `src/lib/providers/gpt-image.ts`
 
 **Banco:** `ai_models` · `ai_model_image_prices` · `enforce_image_price_capability`
 

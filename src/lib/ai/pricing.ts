@@ -103,6 +103,19 @@ const IMAGE_PRICES_USD: Record<string, ImagePrice> = {
     perImage: { "2K": 0.01 },
     input: 0,
   },
+  // OpenAI's GPT Image 2 through fal, read on 19/12/2026 — the edit table,
+  // "including one input image", at the row each size band is capped by (see
+  // gpt-image.ts). References beyond the first cost image tokens fal does not
+  // report, so `input` stays zero and the figure is a floor: the first paid
+  // click is reconciled against fal's panel by id (docs/runbook-conta-fal.md).
+  "openai/gpt-image-2": {
+    perImage: { "1K": 0.219, "2K": 0.234, "4K": 0.413 },
+    input: 0,
+  },
+  "openai/gpt-image-2-medium": {
+    perImage: { "1K": 0.061, "2K": 0.068, "4K": 0.113 },
+    input: 0,
+  },
 };
 
 /**

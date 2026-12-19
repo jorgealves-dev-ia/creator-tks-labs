@@ -121,7 +121,8 @@ páginas 7 a 10.
 | `extraction` | xAI | Grok 4 | 10 ⚡ | ❌ não existe `xai.ts`, **nem a chave** |
 | `image_gen` | Google | Nano Banana 2 (`gemini-3.1-flash-image`) — padrão | 1K 50 ⚡ · 2K 75 ⚡ · 4K 110 ⚡ | ✅ |
 | `image_gen` | Google | Nano Banana Pro (`gemini-3-pro-image`) | 1K 100 ⚡ · 2K 100 ⚡ · 4K 180 ⚡ | ✅ |
-| `image_gen` | OpenAI | GPT Image 2 | 125 ⚡ de base, **sem preço por tamanho** | ❌ «(em breve)» |
+| `image_gen` | OpenAI | GPT Image 2 | 125 ⚡ de base, **sem preço por tamanho** | ❌ «(em breve)» — o caminho direto; **pela fal, ✅ desde 19/12/2026** (linha abaixo) |
+| `image_gen` | fal.ai | GPT Image 2 · alta e · média (`openai/gpt-image-2`, `…-medium`) | alta 1K 165 · 2K 175 · 4K 310 ⚡ · média 50 · 55 · 90 ⚡ | ✅ `fal-image.ts` + `gpt-image.ts` ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §11) |
 | `image_gen` | xAI | Grok Imagine | 55 ⚡ de base, **sem preço por tamanho** | ❌ «(em breve)» — e sem chave |
 | `video_gen` | fal.ai | Kling 2.1 *standard*, image-to-video — padrão (**o único até 14/12**; desde então são 12 — [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10) | 5 s · 720p = 210 ⚡ (custo real R$ 1,54) — a única linha de `ai_model_video_prices` | ✅ `fal.ts` |
 

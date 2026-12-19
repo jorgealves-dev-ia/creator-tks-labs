@@ -605,7 +605,10 @@ function classifyHttpError(status: number, body: string): ProviderError {
   }
 
   if (REFUSAL_MARKERS.some((marker) => lowered.includes(marker))) {
-    return new ProviderError("refused", "the provider declined to animate this", detail);
+    // «Declined this», and not «declined to animate this»: since the Muse
+    // (17/12/2026) the same door answers for images too, and on 19/12 a refused
+    // GPT Image 2 picture was recorded as an animation nobody asked for.
+    return new ProviderError("refused", "the provider declined this request", detail);
   }
 
   return new ProviderError("provider", `the provider returned ${status}`, detail);

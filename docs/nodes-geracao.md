@@ -316,6 +316,24 @@ Em Ajustes do Gerar Imagem, **«Modo de criação»**: Padrão do canvas (o de s
   troca de modelo automática.
 - **A selfie não vira «de costas»:** o espelho dela não é foto das costas, e o «Preparar a imagem de costas» não a usa.
 
+### 3.6.1 O Visual da personagem e a imagem certa para cada plano *(P5b e P5c, 19/12/2026)*
+
+A `@` manda **uma** imagem da personagem, escolhida pelo que a cena mostra — `identityImageFor`
+(`src/lib/generation/identity-image.ts`), a mesma função no servidor e na faixa do bloco:
+
+| a cena | sem visual | com um visual |
+|---|---|---|
+| o rosto aparece | a folha completa *(o de sempre)* | o Rosto do visual |
+| sem rosto (Modo de criação, estilo sem rosto) | Frente → folha | o Corpo do visual → Frente → folha |
+| de costas | Costas → Frente → folha | Costas → o Corpo do visual → Frente → folha |
+
+Em Ajustes, com uma `@` que tem visuais, **«Visual da personagem»**: *Base* · os nomes. Vale também no Provador
+virtual comercial. A faixa mostra a imagem que vai, com o nome do visual (`@soraiajully · Cereja`), e avisa quando o
+visual não tem corpo: *«Este visual não tem foto de corpo: vai o corpo da base.»* O navegador manda a **chave**; o
+servidor a procura na versão congelada e recusa a desconhecida antes do saldo (`unknown_visual`). A geração grava
+`structure.identidade_imagem` e `structure.visual`. **O compilador não mudou** — a frase da âncora já seguia o
+`hidesFace` da P1 —, e o card de Character Sheet manda o que se escolheu nele, como antes.
+
 ## 4. O seletor de referências (a Galeria)
 
 Modal com duas fontes:

@@ -9175,6 +9175,22 @@ ficha **vazia**, e uma foto ruim apagaria a personagem da tela.
 chama não protege nada, e passaria verde. E a função de produção foi comparada com a do repositório pelo md5 antes —
 iguais —, para não sobrescrever um ajuste feito à mão sem saber.
 
+## 19/12/2026 — P5b e P5c: uma imagem por cena, escolhida num lugar só
+
+A `@` deixou de mandar sempre a folha completa: manda a imagem que a cena pede (rosto, corpo, costas, ou a de um
+visual), por `identityImageFor`, a mesma função no servidor e na tela.
+
+**Por que a escolha mora no servidor, antes do compilador, e não dentro dele:** o compilador já sabia escrever a frase
+certa para cena sem rosto (P1); faltava só trocar **qual** imagem ele recebe. Mexendo antes dele, o texto de todo
+pedido com rosto em quadro e sem visual ficou idêntico ao de antes — provado caso a caso —, e o risco ficou do tamanho
+da mudança.
+
+**Uma correção do próprio plano:** o §8.3 dizia que a vaga Costas da personagem destravaria «de costas sem foto das
+costas». Não destrava, e não deve: aquela trava pede as costas **do produto**; a personagem de costas, de roupa
+neutra, não diz como a peça é atrás.
+
+**Fica fora do git até o clique do dono**, pela regra 8: muda a imagem que vai ao fornecedor pago.
+
 ## 19/12/2026, madrugada — «Excluir personagem» apaga de verdade
 
 **O que aconteceu:** o dono excluiu a @soraiajully para recomeçar a criação, e o @ continuava «já está em uso». Excluir
@@ -9207,3 +9223,50 @@ publicaria função nova como `/rest/v1/rpc`.
 Vinculo D2 e Soraia Jully, nenhuma com versão ou geração — foram apagadas pela mesma `delete_character`, e o
 @soraiajully ficou livre. O «Pijama», arquivado em 10/08, é um produto do tempo em que produto era entidade: a função
 não o toca, e ele não prende nome de personagem.
+
+
+## 19/12/2026, madrugada — o GPT Image 2 pela fal, alta e média
+
+**O que aconteceu.** Com a P5 no lugar — uma foto só da Soraia, o corpo do visual Cereja, sem pedir o rosto —, os dois
+Nano Banana recusaram **12 de 12** pedidos do provador com o baby doll, de 00:43 a 00:58, de todos os jeitos que o dono
+tentou; o Muse também. Todos a 0 ⚡. O mesmo pedido saiu no ChatGPT, onde quem desenha é o GPT Image 2.
+
+**Decisão do dono:** o GPT Image 2 pela fal, **nas qualidades alta e média, em 1K, 2K e 4K**, e o motor pronto para o
+caminho direto na OpenAI (8.7).
+
+**Como, e por quê assim:**
+- **Uma linha do catálogo por qualidade**, e não uma coluna de qualidade: o preço por tamanho já mora em
+  `ai_model_image_prices`, e `record_generation` o lê como lê o do Nano Banana. Uma dimensão nova de preço mexeria
+  nas funções do ledger; duas linhas não mexem em nenhuma. As famílias `gpt-image-2` e `gpt-image-2-medium` recebem
+  o caminho direto quando ele entrar.
+- **O preço pela régua da casa**, sobre a linha da tabela da fal que cobre o tamanho mais pesado de cada faixa — e o
+  adaptador nunca desenha mais pixels que ela. A tabela mandada ao dono dizia 45 e 95 ⚡ na média; a conta dá **50 e
+  90** — vale a régua.
+- **As regras do modelo num arquivo só** (`src/lib/providers/gpt-image.ts`), puro, que o adaptador direto vai usar
+  sem copiar.
+- **O relógio de 60 para 300 s** na rota do canvas e na página do studio: a fal não diz quanto o GPT demora, e uma
+  espera cortada no meio deixa a imagem paga à fal e perdida. Continua sendo imagem dentro do pedido (invariante 1).
+- **O filtro de segurança da fal fica no padrão.** Desligar é para quem a fal autoriza, e não é o caso.
+
+**O que fica aberto:** o custo das referências além da primeira, que a fal cobra e não informa — o primeiro clique se
+confere no painel, por id; e o caminho direto, que reescreve a linha da OpenAI que já existe e espera o ok do dono.
+
+
+## 19/12/2026, madrugada — o primeiro uso do GPT Image 2, e a P5 fecha
+
+**O clique do dono, alta 1K 9:16, 01:24–01:39:** 9 cliques, 5 gerados e 4 recusados. Os 5 gerados: 5 lançamentos de
+−165, um por geração, 5 arquivos; a carteira de 2.261 foi a 1.436, igual à soma do extrato. As recusas não cobraram.
+Dois dos gerados são a P5 sem ajuda nenhuma — `@soraiajully` com o visual Cereja, a foto de corpo como imagem 1, a
+versão congelada —, e isso fecha a P5d.
+
+**O custo de verdade.** Pelo saldo da fal que o dono leu (3,95 → 3,82 → 3,70 → 3,58), cada imagem gerada custou US$ 0,12
+a 0,13; o custo real gravado é US$ 0,219 (121 centavos), a linha 1024×1024 da tabela, porque a faixa 1K foi precificada
+pelo seu tamanho mais pesado. **O preço fica:** uma medida só, num tamanho só, não basta para baixar — e baixar é decisão
+do dono.
+
+**O texto da recusa.** A fal devolve 422 *«The content could not be processed»* quando o moderador da OpenAI recusa o
+prompt. A porta da fal gravava toda recusa como *«declined to animate this»*, texto do tempo em que ela só servia vídeo;
+passou a *«declined this request»*. É texto interno: a tela traduz pelo tipo do erro, não pela frase.
+
+**O que o dono achou e fica por medir:** trocar «o produto pelas costas» por «o vestido de costas» fez o mesmo pedido
+passar. Dois casos não fazem regra; se repetir, o pedido do provador passa a dizer o nome da peça.
