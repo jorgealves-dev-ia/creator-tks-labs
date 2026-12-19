@@ -231,6 +231,7 @@
 
 **Como usar.** Criar pela prateleira, pôr as fotos (Frente, Costas e Lado à vista), escrever a descrição no «?» ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.
 
+- P6.1 local. O provador combina Nome e Descrição visual quando se complementam. A revisão dos termos é opcional.
 - O nome do arquivo nunca preenche o Nome nem entra no prompt.
 - Desde a T1d (16/12/2026), a descrição mora atrás do «?» e o aviso de público é um ponto amarelo nele.
 
@@ -239,11 +240,11 @@
 
 **Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · ← **Do produto à venda** (o produto em alta) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Máquina** (o slot do produto)
 
-**Código:** `src/components/nodes/input-product-node.tsx` · `src/components/nodes/legacy-product-node.tsx` · `src/lib/generation/product-text.ts`
+**Código:** `src/components/nodes/input-product-node.tsx` · `src/components/nodes/legacy-product-node.tsx` · `src/lib/generation/product-text.ts` · `src/lib/product-reading/product-context.ts`
 
 **Banco:** `assets`
 
-**Docs:** [`docs/plano-produto-diz.md`](plano-produto-diz.md) · [`docs/plano-fix-produto.md`](plano-fix-produto.md)
+**Docs:** [`docs/plano-produto-diz.md`](plano-produto-diz.md) · [`docs/plano-fix-produto.md`](plano-fix-produto.md) · [`docs/plano-produto-p61.md`](plano-produto-p61.md)
 
 <a id="leitura-produto"></a>
 ### Ler a foto — ✅ feito
@@ -254,6 +255,7 @@
 
 **Como usar.** No card de Produto, escolher o modelo e clicar «Ler a foto · N ⚡».
 
+- P6.1 local · contrato v3. A leitura usa apenas a primeira foto e preserva campos preenchidos.
 - Cobra por `record_product_reading`, com o preço do catálogo. Falha não cobra.
 
 **Ligações:** ← **Input de Produto** (a primeira foto) · → **Input de Produto** (Nome e Descrição) · → **record_product_reading** (cobra) · → **Camada de adapters** (lê a foto)
@@ -272,6 +274,8 @@
 **O que é.** Card que entrega uma imagem de pose ou de ângulo de câmera ao gerador.
 
 **Como usar.** Criar pela prateleira e ligar ao gerador.
+
+- Evolução proposta na P6.2 para o Arsenal: oferecer poses de biblioteca e manter a opção de foto própria.
 
 **Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (pose ou ângulo)
 
@@ -400,17 +404,18 @@
 
 **Como usar.** Ligar os Inputs e conferir o custo. Em Ajustes, selecionar o provador comercial ou o catálogo para dirigir pelas fotos, com texto opcional. Cada imagem é uma requisição e um débito.
 
+- P6.2 local. Selfie frontal por padrão, inclusive com fotos de costas. Segundo espelho opcional em Ajustes com Frente e Costas da mesma peça. P6.3 validada. No Resultado frontal, preparar a imagem de costas cria um bloco sem gasto. Confira a prévia e gere separadamente.
 - A anatomia é normativa (invariante 12).
 - Imagem cabe no request (exceção N5); vídeo nunca.
 - Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes.
 
 **Ligações:** ← **Input de Imagem** (referência pelo fio) · ← **Input de Produto** (fotos + descrição) · ← **Input de Pose/Ângulo** (pose ou ângulo) · ← **Input de Character Sheet** (a folha) · ← **Input de Cenário** (o lugar) · ← **Input de Prompt** (o texto) · ← **Personagem (@)** (@ — versão congelada) · ← **Formatos por canal** (o formato) · ← **Estilos de vídeo** (o quadro de partida) · ← **Carrossel 📌** (a sequência) · ← **Modo Rápido** (o mesmo núcleo) · → **Resultado** (a imagem) · → **Compilador de prompt** (prompt em português)
 
-**Código:** `src/components/nodes/generator-node.tsx` · `src/components/nodes/commercial-image-preview.tsx` · `src/lib/styles/commercial-mode.ts` · `src/lib/styles/compose-commercial.ts` · `src/app/studio/preview-commercial-prompt.ts` · `src/lib/generation/image-failure-reason.ts` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/prompt-field.tsx` · `src/components/nodes/reference-strip.tsx` · `src/components/nodes/reference-picker.tsx` · `src/components/nodes/use-image-catalog.ts` · `src/lib/generation/canvas-generate.ts` · `src/lib/generation/canvas-contract.ts` · `src/lib/generation/references.ts` · `src/app/api/generations/canvas/route.ts`
+**Código:** `src/components/nodes/generator-node.tsx` · `src/components/nodes/commercial-image-preview.tsx` · `src/lib/styles/commercial-mode.ts` · `src/lib/styles/compose-commercial.ts` · `src/lib/generation/identity-image.ts` · `src/components/nodes/use-commercial-anchor.ts` · `src/lib/canvas/back-view.ts` · `scripts/teste-provador-p6.mjs` · `src/app/studio/preview-commercial-prompt.ts` · `src/lib/generation/image-failure-reason.ts` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/prompt-field.tsx` · `src/components/nodes/reference-strip.tsx` · `src/components/nodes/reference-picker.tsx` · `src/components/nodes/use-image-catalog.ts` · `src/lib/generation/canvas-generate.ts` · `src/lib/generation/canvas-contract.ts` · `src/lib/generation/references.ts` · `src/app/api/generations/canvas/route.ts`
 
 **Banco:** `generations` · `record_generation` · `ai_model_image_prices`
 
-**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3. O node Gerar Imagem · [`docs/plano-provador-virtual.md`](plano-provador-virtual.md)
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3. O node Gerar Imagem · [`docs/plano-provador-virtual.md`](plano-provador-virtual.md) · [`docs/plano-provador-p6.md`](plano-provador-p6.md) · [`docs/plano-provador-p62.md`](plano-provador-p62.md) · [`docs/plano-provador-p63.md`](plano-provador-p63.md) · [`docs/plano-produto-p61.md`](plano-produto-p61.md)
 
 <a id="resultado"></a>
 ### Resultado — ✅ feito
@@ -421,13 +426,15 @@
 
 **Como usar.** Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo.
 
+- P6.3 validada. Preparar a imagem de costas reutiliza a frente do provador e o Produto. A imagem traseira segue para De costas nos modelos de vídeo compatíveis.
+
 **Ligações:** ← **Gerar Imagem** (a imagem) · ← **Gerar Vídeo** (o clipe) · ← **Tempo real** (aparece no canvas) · → **Gerar Vídeo** (quadro inicial) · → **Continuar pelo último quadro** (último quadro) · → **Galeria** (fica guardado)
 
-**Código:** `src/components/nodes/result-node.tsx` · `src/components/nodes/download-button.tsx` · `src/lib/assets/download-name.ts` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts`
+**Código:** `src/lib/canvas/fitting-source.ts` · `src/components/nodes/result-node.tsx` · `src/components/nodes/download-button.tsx` · `src/lib/assets/download-name.ts` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts`
 
 **Banco:** `generations`
 
-**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5. O node Resultado
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5. O node Resultado · [`docs/plano-provador-p63.md`](plano-provador-p63.md)
 
 <a id="gerar-video"></a>
 ### Gerar Vídeo — 🟡 parcial
@@ -436,8 +443,9 @@
 
 **O que é.** O bloco que anima uma imagem num clipe. Assíncrono: a rota enfileira, a fal devolve pelo webhook, o débito só acontece na entrega.
 
-**Como usar.** Ligar um Resultado como quadro inicial, escrever o movimento, conferir o custo e gerar.
+**Como usar.** Ligar um Resultado como quadro inicial, acrescentar a vista De costas se o modelo aceitar, orientar o movimento por texto, conferir o custo e gerar. Continuar deste vídeo aproveita o último quadro.
 
+- P6.4 validada. Conferir se a partida é a foto usada para gerar a traseira do provador. A troca do fio depende do clique.
 - Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.
 - O túnel do webhook vive no comando, nunca no arquivo.
 - Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto.
@@ -450,11 +458,11 @@
 
 **Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Estilos de vídeo** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
 
-**Código:** `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/components/nodes/pop-menu.tsx` · `src/lib/video/framing.ts` · `src/lib/video/reframe.ts` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
+**Código:** `src/lib/canvas/video-view-pair.ts` · `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/components/nodes/pop-menu.tsx` · `src/lib/video/framing.ts` · `src/lib/video/reframe.ts` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
 
 **Banco:** `generations` · `submit_video_generation` · `attach_video_job` · `ai_model_video_prices`
 
-**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/arquitetura.md`](arquitetura.md) § Decisão 1
+**Docs:** [`docs/plano-video-p64.md`](plano-video-p64.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/arquitetura.md`](arquitetura.md) § Decisão 1
 
 <a id="continuar"></a>
 ### Continuar pelo último quadro — ✅ feito

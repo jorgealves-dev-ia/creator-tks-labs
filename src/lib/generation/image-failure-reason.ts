@@ -32,6 +32,9 @@ export function imageFailureReason(
   ) {
     return "refused";
   }
+  if (has(/^(?:invalid_image|invalid_image_format|unsupported_image_format|image_parse_error)$/i)) {
+    return "invalid_image";
+  }
   if (has(/^(?:image_other|(?:image generation |request )?blocked(?: for unspecified reasons)?[.!]?(?:$| Please\b))/i)) {
     return "blocked";
   }

@@ -26,7 +26,8 @@ import { joinPrompt, wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { PROMPT_MAX_LENGTH } from "@/lib/generation/capacity";
 import { useGenerationTick } from "@/lib/generation/generation-feed";
-import { listNodeVideos, type VideoJobRow } from "@/lib/generation/history";
+import { originalFrontNode, videoViewPair } from "@/lib/canvas/video-view-pair";
+import { loadResultCard, listNodeVideos, type VideoJobRow } from "@/lib/generation/history";
 import { findMentions } from "@/lib/generation/mentions";
 import { videoFrameState } from "@/lib/generation/progress";
 import { durationLabel, estimateFor, videoTimeKey } from "@/lib/generation/timing";
@@ -329,6 +330,29 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   /** Ligada, e de um modelo que a recebe: só assim ela entra no pedido. */
   const backInUse =
     backAssetId !== null && backAssetId !== sourceAssetId && model?.secondView === true;
+  // Older P6.3 results have the angle but not the lineage on the canvas.
+  const rear = useCanvasStore(state => backInUse
+    ? state.nodes.find(n => n.id === data.backNodeId && n.type === "result" &&
+        n.data.assetId === backAssetId && n.data.fittingView === "costas")?.data
+    : undefined);
+  const legacyId = rear && rear.fittingFrontId === undefined && typeof rear.generationId === "string"
+    ? rear.generationId : null;
+  const [origin, setOrigin] = useState<{ id: string; back: string; front: string | null } | null>(null);
+  useEffect(() => {
+    if (!legacyId || !backAssetId) return;
+    let active = true;
+    const finish = (front: string | null) => {
+      if (active) setOrigin({ id: legacyId, back: backAssetId, front });
+    };
+    void loadResultCard(legacyId).then(({ fitting }) => {
+      finish(fitting?.assetId === backAssetId ? fitting.frontAssetId : null);
+    }).catch(() => finish(null));
+    return () => { active = false; };
+  }, [legacyId, backAssetId]);
+  const resolved = legacyId && origin?.id === legacyId && origin.back === backAssetId ? origin : null;
+  const expected = typeof rear?.fittingFrontId === "string" ? rear.fittingFrontId : resolved?.front ?? null;
+  const pairStatus = legacyId && !resolved ? "checking" : videoViewPair(sourceAssetId, expected, backAssetId);
+  const originalId = useCanvasStore(state => originalFrontNode(state.nodes, expected));
   const backModels = models.filter((entry) => entry.secondView).map((entry) => entry.displayName);
 
   // -------------------------------------------------------------------------
@@ -842,6 +866,24 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
                       : copy.backEmpty}
               </p>
             </div>
+            ) : null}
+            {rear ? (
+              <div role="status" data-view-pair={pairStatus} className="mt-2 text-[11px] leading-relaxed">
+                <p className={pairStatus === "different" ? "text-warning" : "text-ink-muted"}>
+                  {copy.pair[pairStatus]}
+                </p>
+                {originalId && (pairStatus === "different" || pairStatus === "empty") ? (
+                  <button
+                    type="button"
+                    className="nodrag mt-1 text-accent hover:underline"
+                    onClick={() => useCanvasStore.getState().onConnect({
+                      source: originalId, target: id, sourceHandle: null, targetHandle: null,
+                    })}
+                  >
+                    {copy.pair.connect}
+                  </button>
+                ) : null}
+              </div>
             ) : null}
           </section>
 

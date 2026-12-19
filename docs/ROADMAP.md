@@ -1,5 +1,7 @@
 # ROADMAP — o mapa vivo
 
+**Em andamento · 19/12** — [P6.4 Conferência do par no vídeo](plano-video-p64.md) após a geração traseira da [P6.3](plano-provador-p63.md).
+
 > **O checklist que nunca existiu.** Quanto do esboço original existe, e em que ordem
 > falta o resto. **A régua da ordem mudou em 13/12/2026:** deixou de ser o caminho até um
 > post publicado e passou a ser **o sistema pronto para o dia a dia de geração — vídeo

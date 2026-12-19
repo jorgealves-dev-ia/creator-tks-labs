@@ -6,9 +6,53 @@ import { previewCommercialPrompt } from "@/app/studio/preview-commercial-prompt"
 import { usePromptInspector } from "@/lib/canvas/prompt-inspector-store";
 import type { CanvasGenerationRequest } from "@/lib/generation/canvas-contract";
 import { t } from "@/lib/i18n/pt-BR";
-import type { commercialPlan, CommercialMode } from "@/lib/styles/commercial-mode";
+import { Chip, ChoiceRow, Field } from "@/components/nodes/choice-controls";
+import { fittingCapture, FIXED_VIEWS, type FittingView, type commercialPlan, type CommercialMode } from "@/lib/styles/commercial-mode";
 
 const copy = t.styles.commercial;
+
+// Keep one persisted choice. Switching capture cannot leave a hidden mirror active.
+export function FittingControls({ value, resolved, onChange }: {
+  value: FittingView | null;
+  resolved: FittingView | null;
+  onChange: (next: FittingView | null) => void;
+}) {
+  const capture = value ? fittingCapture(value) : null;
+  const selfie = fittingCapture(value ?? resolved ?? "frente") === "selfie";
+  return (
+    <>
+      <ChoiceRow
+        label={copy.capture}
+        auto={copy.auto}
+        options={["selfie", "fixa"] as const}
+        labels={copy.captures}
+        value={capture}
+        onChange={(next) => onChange(next === null ? null : next === "fixa" ? "frente_fixa" : "frente")}
+      />
+      {selfie ? (
+        <label className="nodrag flex cursor-pointer items-center gap-2 text-xs text-ink">
+          <input
+            type="checkbox"
+            className="size-4 accent-accent"
+            checked={value === "espelhos"}
+            onChange={(event) => onChange(event.target.checked ? "espelhos" : "frente")}
+          />
+          {copy.secondMirror}
+        </label>
+      ) : (
+        <Field label={copy.view}>
+          <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={copy.view}>
+            {FIXED_VIEWS.map((option) => (
+              <Chip key={option} active={option === (value ?? resolved)} onClick={() => onChange(option)}>
+                {copy.views[option]}
+              </Chip>
+            ))}
+          </div>
+        </Field>
+      )}
+    </>
+  );
+}
 
 /**
  * This summary is local and describes the active wires in the same order as the
@@ -33,7 +77,7 @@ export function CommercialPreview({
   versionId: string | null;
 }) {
   const allowed = usePromptInspector((state) => state.allowed);
-  const groups = ["products", "identities", "scenes", "poses"] as const;
+  const groups = ["products", "identities", "continuity", "scenes", "poses"] as const;
 
   return (
     <section
@@ -57,7 +101,7 @@ export function CommercialPreview({
         </p>
       ) : (
         <>
-          <p className="text-ink-muted">{copy.directions[mode]}</p>
+          <p className="text-ink-muted">{plan.continuity.length ? copy.matchFront : plan.view ? copy.shots[plan.view] : copy.directions[mode]}</p>
           <dl className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
             {groups.map((key) =>
               plan[key].length ? (

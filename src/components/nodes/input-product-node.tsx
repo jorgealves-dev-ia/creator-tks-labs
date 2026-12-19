@@ -14,6 +14,7 @@ import {
   placePhoto,
   PRODUCT_SIDES,
   readProductPhotos,
+  sideOfPhoto,
   removePhoto,
   unmarkedPhotos,
   type ProductPhotos,
@@ -33,6 +34,7 @@ import {
   type ReadingCatalogStatus,
 } from "@/lib/product-reading/catalog-store";
 import { readingGate, readingModelFor, type ReadingGate } from "@/lib/product-reading/gate";
+import { productContext } from "@/lib/product-reading/product-context";
 import { PRODUCT_DESCRIPTION_MAX, PRODUCT_NAME_MAX } from "@/lib/product-reading/limits";
 import {
   checkLostReading,
@@ -122,6 +124,8 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
   const photos = readProductPhotos(data);
   const { assetIds } = photos;
   const descricao = data.instrucao ?? "";
+  const { status } = productContext(nome, descricao);
+  const firstSide = assetIds.length ? sideOfPhoto(photos.sides, assetIds[0]) : null;
 
   /**
    * The guard, at the source.
@@ -386,6 +390,15 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
           </div>
         </div>
 
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] leading-relaxed text-ink-muted" data-product-context={status}>
+          <span>{copy.context[status]}</span>
+          {!editing && audienceCount > 0 ? (
+            <button type="button" onClick={toggleDescription} className="nodrag text-warning hover:underline">
+              {copy.reviewTerms} ({audienceCount})
+            </button>
+          ) : null}
+        </div>
+
         {editing ? (
           <div className="mt-2" data-description-editor>
             <div className="mb-1 flex items-baseline justify-between">
@@ -592,6 +605,12 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                     assetIds.length === 1 ? copy.referenceSingular : copy.referencePlural
                   }.`}
         </p>
+
+        {assetIds.length > 1 && status !== "both" ? (
+          <p className="mt-1 text-[11px] leading-relaxed text-ink-muted" data-reading-source>
+            {firstSide ? copy.readSide(copy.sides[firstSide]) : copy.readOther}
+          </p>
+        ) : null}
 
         {/* ── «Ler a foto · 4 ⚡» e o modelo, one quiet line ────────────────
             The price is ON the button because it is the number R1 asks to be

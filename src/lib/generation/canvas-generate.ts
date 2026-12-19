@@ -34,6 +34,7 @@ import {
   isProductCard,
   planReferenceTexts,
   productDescriptionAt,
+  productTitleAt,
   type ProductReadingText,
 } from "@/lib/generation/product-text";
 import { REFERENCE_KINDS } from "@/lib/generation/references";
@@ -52,7 +53,7 @@ import { ProviderError, providerErrorDetail } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
 import { t } from "@/lib/i18n/pt-BR";
 import { isPlatformOwner } from "@/lib/system-map/owner";
-import { commercialPlan, COMMERCIAL_MODES, type CommercialMode } from "@/lib/styles/commercial-mode";
+import { commercialPlan, FITTING_VIEWS, COMMERCIAL_MODES, type CommercialMode } from "@/lib/styles/commercial-mode";
 import { imageStyleSchema, STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
 import { outfitOf, seenFromBehind } from "@/lib/styles/outfit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -100,6 +101,7 @@ type GenerationParams = {
    */
   estilo?: ImageStyleChoice;
   commercial?: CommercialMode;
+  failure_reason?: CanvasGenerationFailure;
 };
 
 /** Error codes raised by public.record_generation — see the migrations. */
@@ -162,6 +164,7 @@ const referenceSchema = z.object({
    * product card", which is exactly what the text did before the F2.
    */
   inputType: z.string().max(40).nullable().default(null),
+  expectedProduct: z.array(z.object({ assetId: z.uuid(), side: z.enum(PRODUCT_SIDES).nullable() })).max(5).optional(),
   /**
    * The reading that wrote the card's Descrição. The browser NAMES a reading,
    * and the server reads its text — it never sends English (F2, item 2).
@@ -215,6 +218,7 @@ const generateSchema = z.object({
    */
   style: imageStyleSchema.nullish(),
   commercial: z.enum(COMMERCIAL_MODES).nullish(),
+  fittingView: z.enum(FITTING_VIEWS).nullish(),
   /**
    * Which look of the character (P5b) — the **key**, never the image. The
    * server finds it in the frozen version and refuses an unknown key before the
@@ -318,11 +322,11 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
   const cast = await requestCharacter(supabase, userId, request);
   if (!cast.ok) return cast;
   const { character, mentions } = cast;
-  if (!validDirection(request, character)) return { ok: false, reason: "invalid" };
 
   // The scene is the prompt minus the mentions: `@luna` alone means "show me
   // her", not a stage direction to translate.
   const scene = sceneWithoutMentions(request.prompt, mentions);
+  if (!validDirection(request, character, scene)) return { ok: false, reason: "invalid" };
 
   // -------------------------------------------------------------------------
   // 2b. A cena, quando a Máquina é quem chama — e a recusa mora AQUI.
@@ -521,7 +525,7 @@ export async function runCanvasGeneration(input: unknown): Promise<CanvasGenerat
       modelId: model.id,
       character,
       promptCompiled,
-      params,
+      params: { ...params, failure_reason: reason },
       detail: providerErrorDetail(error),
     });
 
@@ -824,6 +828,8 @@ async function requestCharacter(
   if (request.visual && !character) return { ok: false, reason: "invalid" };
   if (character) {
     const shot = identityShot({
+      fittingView: request.fittingView,
+      scene: sceneWithoutMentions(request.prompt, mentions),
       commercial: request.commercial ?? null,
       style: request.style ?? null,
       poseHeard: request.referencesEnabled &&
@@ -842,7 +848,8 @@ async function requestCharacter(
 }
 
 /** Both paths use the same muted wires and assignment checks, before translation. */
-function validDirection(request: CanvasInput, character: ResolvedCharacter | null): boolean {
+function validDirection(request: CanvasInput, character: ResolvedCharacter | null, scene: string): boolean {
+  if (request.fittingView && request.commercial !== "provador_virtual") return false;
   if (!request.commercial) return true;
   if (request.style || request.scene || !request.referencesEnabled) return false;
   if (request.anguloKey || request.iluminacaoKey || request.expressaoKey || request.estiloKey) return false;
@@ -851,6 +858,8 @@ function validDirection(request: CanvasInput, character: ResolvedCharacter | nul
   )) return false;
   const plan = commercialPlan({
     mode: request.commercial,
+    view: request.fittingView,
+    scene,
     references: request.references,
     hasMention: !!character,
     anchorId: character?.folhaAssetId ?? null,
@@ -940,7 +949,7 @@ async function prepareCanvasPrompt(
   //     which mirrors buildCanvasPrompt — the compiler stays the authority on
   //     who speaks.
   const readings = await loadProductReadings(supabase, heard);
-  const texts = planReferenceTexts(heard, readings);
+  const texts = planReferenceTexts(heard, readings, request.commercial === "provador_virtual");
 
   // 6. Portuguese in, English out — before a single Spark is at risk.
   const items = [
@@ -975,8 +984,11 @@ async function prepareCanvasPrompt(
     instrucaoEn: isProductCard(reference)
       ? ""
       : (translation.translations[`ref.${index}`] ?? "").trim(),
+    tituloProduto: productTitleAt(texts, index, translation.translations),
     descricao: productDescriptionAt(texts, index, translation.translations),
     origem: reference.origem,
+    inputType: reference.inputType,
+    expectedProduct: reference.expectedProduct,
     papel: reference.papel,
     lado: reference.lado,
     grupoId: reference.groupId,
@@ -1012,6 +1024,8 @@ async function prepareCanvasPrompt(
     referencias: references,
     referenciasSilenciadas: silenced,
     estiloDeConteudo: request.style ?? null,
+    sceneWithoutHandle: scene,
+    fittingView: request.fittingView,
     commercial: request.commercial ?? null,
   });
 
@@ -1037,8 +1051,9 @@ export async function readCommercialPreview(input: unknown): Promise<
   const userId = claims?.claims?.sub;
   if (!userId || !(await isPlatformOwner(supabase, userId))) return { ok: false };
   const cast = await requestCharacter(supabase, userId, request);
-  if (!cast.ok || !validDirection(request, cast.character)) return { ok: false };
+  if (!cast.ok) return { ok: false };
   const scene = sceneWithoutMentions(request.prompt, cast.mentions);
+  if (!validDirection(request, cast.character, scene)) return { ok: false };
   const result = await prepareCanvasPrompt(supabase, request, cast.character, cast.mentions, scene, "preview");
   return result.ok ? { ok: true, text: result.prompt.text, pending: result.pending } : { ok: false };
 }

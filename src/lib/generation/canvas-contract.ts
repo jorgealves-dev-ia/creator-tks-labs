@@ -1,6 +1,6 @@
 import type { ProductSide } from "@/lib/canvas/product-sides";
 import type { ReferenceKind, ReferenceOrigin } from "@/lib/generation/references";
-import type { CommercialMode } from "@/lib/styles/commercial-mode";
+import type { CommercialMode, FittingView } from "@/lib/styles/commercial-mode";
 import type { ImageStyleChoice } from "@/lib/styles/menu";
 
 /**
@@ -109,6 +109,7 @@ export type CanvasGenerationRequest = {
   style?: ImageStyleChoice | null;
   /** Opt-in image direction. Omitted by existing canvases and the storyboard. */
   commercial?: CommercialMode | null;
+  fittingView?: FittingView | null;
   /** The character's look (P5b) — a key of the frozen version's `visuais`. */
   visual?: string | null;
   /**
@@ -154,6 +155,7 @@ export type CanvasGenerationFailure =
   | "translation_failed"
   | "refused"
   | "blocked"
+  | "invalid_image"
   | "no_image"
   | "provider_timeout"
   | "provider_failure"

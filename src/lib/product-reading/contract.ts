@@ -3,34 +3,11 @@ import { z } from "zod";
 import { PRODUCT_DESCRIPTION_MAX, PRODUCT_NAME_MAX } from "@/lib/product-reading/limits";
 
 /**
- * The reading contract — what a model is asked when it reads a product photo,
- * and what its answer has to be. F1 of docs/plano-produto-diz.md.
- *
- * ---------------------------------------------------------------------------
- * The system prompt below is v2, BYTE FOR BYTE
- * ---------------------------------------------------------------------------
- *
- * It is the text the F0 measured: four paid readings, two models, a
- * pre-registered answer key (26 and 27/09/2026). Its rule 2 — describe only what
- * the photo shows; who the piece is for only with visible evidence — is the
- * owner's sentence, word for word. A prompt that differs from the measured one
- * by a comma is a prompt nobody measured.
- *
- * So it was not typed here. `scratchpad/harness/contrato-v2-no-codigo.mjs`
- * copied it from the plan (which was itself copied by script from the evidence
- * file), and the F1 proofs check the md5 of what THIS MODULE exports against
- * the three numbers in the plan:
- *
- *   system prompt   99f41400f7f0b2d95da4557e7e99558a   (2020 characters)
- *   turn request    6cd53a1fe702a2efae2a284c9209cbef   (lives in the adapters)
- *   schema          1d7cc33e69e304cba818a72436931c1b   (JSON, two-space indent)
- *
- * **Changing the contract is the owner's decision**, with a new version (v3)
- * and new readings — never a silent edit. If the md5 proof goes red, that is
- * what happened.
+ * P6.1 v3 changes the instructions for new readings only. The measured v2
+ * and its evidence remain in docs/plano-produto-diz.md. Same three fields,
+ * provider schema and validation for both versions. Paid validation pending.
  */
-
-export const PRODUCT_READING_CONTRACT_VERSION = "v2";
+export const PRODUCT_READING_CONTRACT_VERSION = "v3";
 
 export const PRODUCT_READING_SYSTEM_PROMPT = `Você lê a foto de um PRODUTO e escreve o que ele é, para que um gerador de imagens o reproduza fielmente sem ver a foto.
 
@@ -40,7 +17,7 @@ Sua resposta inteira é um objeto JSON: o primeiro caractere é "{" e o último 
 
   {"nome": "...", "descricao_pt": "...", "descricao_en": "..."}
 
-- "nome": curto, em português, como um vendedor chamaria o produto numa etiqueta. No máximo 60 caracteres.
+- "nome": curto, em português, com o tipo do produto e um traço visível distintivo, como a cor. Evite copiar a descrição inteira. No máximo 60 caracteres.
 - "descricao_pt": em português, texto corrido, até 600 caracteres.
 - "descricao_en": a MESMA descrição, em inglês, até 600 caracteres. Começa pelo que o produto é — por exemplo "A short-sleeve blouse in …" —, porque é lida por um gerador de imagens.
 
@@ -48,12 +25,12 @@ O QUE A DESCRIÇÃO DIZ, nesta ordem
 
 1. O que o produto é — o substantivo exato.
 2. Os atributos visíveis que alguém precisaria para desenhá-lo sem ver a foto: cor, material ou textura aparente, forma, corte e caimento, comprimento (numa roupa: até onde ela vai no corpo), manga, gola ou decote, estampa, fechamento, acabamentos e detalhes.
-3. Como se usa ou se veste.
+3. Se a vista for inequívoca, associe os detalhes à frente, às costas ou à lateral visível. Não deduza o lado oculto nem a finalidade de uso.
 
 REGRAS INEGOCIÁVEIS
 
 1. Descreva o PRODUTO, nunca uma pessoa. Se alguém o veste ou o segura, ignore a pessoa por completo: nada de corpo, rosto, cabelo, pose ou expressão. Nunca tente identificar, nomear ou reconhecer ninguém.
-2. Descreva apenas o que a foto evidencia. Atributos de quem usa a peça — faixa etária (infantil/adulto), gênero, modelagem (plus size) — só entram se houver evidência visível na foto (etiqueta, referência de escala, corpo vestindo). Na dúvida, omita.
+2. No nome e nas duas descrições, só indique público, gênero, faixa etária ou tamanho se estiver escrito de forma legível no produto ou na etiqueta. Não deduza essas informações de quem veste a peça.
 3. Não invente o que não se vê. Marca, composição do tecido, tamanho, preço: o que a foto não mostra, a descrição não diz. Material que só se vê pela aparência é "aparente" — "aparenta malha", nunca "100% algodão".
 4. Não descreva o fundo, a luz nem o enquadramento da foto — eles não são o produto.
 5. As duas descrições dizem a mesma coisa: o inglês não acrescenta nem tira nada do português.`;

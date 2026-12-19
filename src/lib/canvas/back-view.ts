@@ -1,5 +1,6 @@
 import type { Edge, Node } from "@xyflow/react";
 
+import type { FittingSource } from "@/lib/canvas/fitting-source";
 import { readCommercialMode } from "@/lib/styles/commercial-mode";
 import { imageChoiceOf, readCarriedStyle, readImageStyle, STYLE_MENU } from "@/lib/styles/menu";
 
@@ -21,10 +22,12 @@ export const BACK_HANDLE = "costas";
 
 /** A Resultado made from behind: it goes to the second entrance, never the first. */
 export function isBackResult(node: Node | undefined): boolean {
-  return node?.type === "result" && readCarriedStyle(node.data.style)?.angle === "de_costas";
+  return node?.type === "result" &&
+    (node.data.fittingView === "costas" || readCarriedStyle(node.data.style)?.angle === "de_costas");
 }
 
 type Reference = {
+  inputType?: string;
   assetId: string;
   kind: string | null;
   origem: string;
@@ -52,7 +55,23 @@ export function backViewPlan(nodes: readonly Node[], result: Node | undefined): 
   const style = result?.type === "result" ? readCarriedStyle(result.data.style) : null;
   const assetId = result?.data.assetId;
 
-  if (!result || !style || style.angle || result.data.kind === "video") return { state: "none" };
+  if (!result || result.type !== "result" || result.data.kind === "video") return { state: "none" };
+  if (!style) {
+    const source = nodes.find(n => n.id === result.data.sourceNodeId && n.type === "generator");
+    const view = result.data.fittingView;
+    if (!source || !result.data.generationId || typeof assetId !== "string" ||
+      (view == null ? source.data.commercial !== "provador_virtual" : view !== "frente" && view !== "frente_fixa")) {
+      return { state: "none" };
+    }
+    const existing = nodes.find(n => n.type === "generator" && n.data.commercial === "provador_virtual" &&
+      n.data.fittingView === "costas" && referencesOf(n).some(r => r.inputType === "fitting-front" && r.assetId === assetId));
+    if (existing) return { state: "exists", blockId: existing.id };
+    if (!referencesOf(source).some(r => r.inputType === "input-product" && r.lado === "costas")) {
+      return { state: "no_back_photo" };
+    }
+    return { state: "ready", source };
+  }
+  if (style.angle) return { state: "none" };
   if (typeof assetId !== "string") return { state: "none" };
   if (!STYLE_MENU[style.key].angles.includes("de_costas")) return { state: "none" };
 
@@ -89,6 +108,32 @@ export function backViewPlan(nodes: readonly Node[], result: Node | undefined): 
  * the original block produced. The model, the format, the text and the products
  * come along, with their wires.
  */
+export function fittingBackBlock(input: Parameters<typeof backViewBlock>[0], front: FittingSource) {
+  const { source, result, id, position } = input;
+  if (front.assetId !== result.data.assetId || !["frente", "frente_fixa"].includes(front.view)) return null;
+  const products = referencesOf(source).filter(r => r.inputType === "input-product" && r.groupId);
+  const group = products[0]?.groupId;
+  // One garment only. A missing rear photo may have been added after the selfie.
+  if (!group || products.some(r => r.groupId !== group) || !products.some(r => r.lado === "costas") ||
+      !front.products.length || !front.products.every(p => products.some(r =>
+        r.assetId === p.assetId && (r.lado ?? null) === p.side)) ||
+      products.some(r => r.lado !== "costas" && !front.products.some(p => p.assetId === r.assetId)) ||
+      !input.edges.some(e => e.source === group && e.target === source.id)) return null;
+
+  return {
+    node: { id, type: "generator", position, data: {
+      modelId: front.modelId, presetId: front.presetId, imageSize: front.imageSize,
+      prompt: front.prompt, visual: front.visual, commercial: "provador_virtual", fittingView: "costas",
+      quantity: 1, referencesEnabled: true,
+      references: [...structuredClone(products), {
+        expectedProduct: products.map(r => ({ assetId: r.assetId, side: r.lado ?? null })),
+        assetId: front.assetId, kind: null, instrucao: "", origem: "resultado", inputType: "fitting-front",
+      }],
+    } },
+    edges: [group, result.id].map(source => ({ source, target: id, id: `${source}->${id}` })),
+  };
+}
+
 export function backViewBlock(input: {
   id: string;
   source: Node;
@@ -126,6 +171,7 @@ export function backViewBlock(input: {
   // A previously generated front view still owns its original back-view
   // action, even if the source block now directs commercial shots.
   delete data.commercial;
+  delete data.fittingView;
   delete data.lastAssetIds;
   delete data.lastGenerationIds;
   delete data.lastAssetId;

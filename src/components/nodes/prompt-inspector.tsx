@@ -19,6 +19,7 @@ import {
 import { findReferenceKind } from "@/lib/generation/references";
 import { loadGeneration, type GenerationRecord } from "@/lib/generation/history";
 import { t } from "@/lib/i18n/pt-BR";
+import { readFittingView } from "@/lib/styles/commercial-mode";
 
 /**
  * "Ver prompt usado" — the stored recipe of one image, read back.
@@ -108,6 +109,9 @@ function InspectorDialog({ generationId }: { generationId: string }) {
   }, [close]);
 
   const structure = record?.structure ?? null;
+  const fitting = structure?.receita?.versao === "commercial-3"
+    ? readFittingView(structure.receita.composicao)
+    : null;
 
   return (
     <div
@@ -221,9 +225,10 @@ function InspectorDialog({ generationId }: { generationId: string }) {
 
                   {structure.receita ? (
                     <Section title={`${copy.recipe} · ${structure.receita.estilo}`}>
+                      {fitting ? <p className="mb-2 text-sm text-ink">{t.styles.commercial.shots[fitting]}</p> : null}
                       <ul className="space-y-2 text-sm leading-relaxed text-ink-muted">
-                        {structure.receita.quadro.map((piece) => (
-                          <li key={piece.campo}>
+                        {structure.receita.quadro.map((piece, index) => (
+                          <li key={`${piece.campo}-${index}`}>
                             <span className="text-ink">{piece.campo}</span>
                             <span className="text-ink-faint">{" → "}</span>
                             {piece.frase}
@@ -347,6 +352,13 @@ function InspectorDialog({ generationId }: { generationId: string }) {
                                       {" → "}
                                       {reference.instrucao_en}
                                     </span>
+                                  </p>
+                                ) : null}
+
+                                {reference.nome_produto_pt ? (
+                                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                                    <span className="font-medium text-ink">{copy.productName}</span>
+                                    {" “"}{reference.nome_produto_pt}{"” → "}{reference.nome_produto_en}
                                   </p>
                                 ) : null}
 

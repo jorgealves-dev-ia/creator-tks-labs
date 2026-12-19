@@ -50,6 +50,7 @@ export function useResultColumn(sourceNodeId: string): PlaceResult {
           aspectRatio: card?.aspectRatio ?? null,
           ...(kind === "video" ? { kind: "video" } : {}),
           // O estilo viaja com a imagem: ligada a um Gerar Vídeo, ela o entrega.
+          ...(card?.fitting ? { fittingView: card.fitting.view, fittingFrontId: card.fitting.frontAssetId } : {}),
           ...(card?.style ? { style: card.style } : {}),
         },
       });

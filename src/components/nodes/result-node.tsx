@@ -8,6 +8,7 @@ import { useAssetDownload } from "@/components/nodes/download-button";
 import { useLightbox } from "@/components/nodes/lightbox";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { signAssets } from "@/lib/assets/sign-batch";
+import { loadResultCard } from "@/lib/generation/history";
 import { backViewPlan } from "@/lib/canvas/back-view";
 import { usePromptInspector } from "@/lib/canvas/prompt-inspector-store";
 import { useCanvasStore } from "@/lib/canvas/store";
@@ -37,6 +38,7 @@ const GENERATOR_HEIGHT = 640;
 
 export type ResultNodeData = {
   assetId: string;
+  fittingView?: string;
   generationId?: string | null;
   /** Which character was in it, for the caption. Null when there was no `@`. */
   handle?: string | null;
@@ -136,10 +138,26 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
     };
   }, [assetId, ehVideo]);
 
-  function prepareBackView() {
-    const prepared = addBackView({ resultNodeId: id });
-
-    if (!prepared) return;
+  const [checking, setChecking] = useState(false);
+  const [backError, setBackError] = useState(false);
+  async function prepareBackView() {
+    if (checking) return;
+    setBackError(false);
+    const needsFront = !style && backView === "ready";
+    setChecking(true);
+    let prepared;
+    try {
+      const front = needsFront ? (await loadResultCard(data.generationId)).fitting : null;
+      if (!needsFront || front) prepared = addBackView({ resultNodeId: id, front: front ?? undefined });
+    } catch {
+      setBackError(true);
+    } finally {
+      setChecking(false);
+    }
+    if (!prepared) {
+      setBackError(true);
+      return;
+    }
 
     const node = useCanvasStore.getState().nodes.find((entry) => entry.id === prepared.id);
 
@@ -283,6 +301,9 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
         </div>
       ) : null}
 
+      {data.fittingView === "costas" ? (
+        <p className="border-t border-line px-3 py-2 text-[11px] text-ink-muted">{copy.backView.video}</p>
+      ) : null}
       {style ? (
         <p className="border-t border-line px-3 py-1.5 text-[10px] text-ink-muted" data-card-style>
           {t.styles.cardPrefix} {STYLE_MENU[style.key].pt}
@@ -293,12 +314,14 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
       {/* A segunda imagem do vídeo (E5c): prepara o bloco e não gera nada. */}
       {url && backView !== "none" && backView !== "no_block" ? (
         <div className="border-t border-line px-3 py-2" data-back-view={backView}>
+          {backError ? <p role="alert" className="text-xs text-warning">{copy.backView.mismatch}</p> : null}
           {backView === "no_back_photo" ? (
             <p className="text-[10px] leading-snug text-ink-faint">{copy.backView.noBackPhoto}</p>
           ) : (
             <button
               type="button"
               title={copy.backView.hint}
+              disabled={checking}
               onClick={prepareBackView}
               className="nodrag w-full rounded-md border border-line px-2 py-1 text-[10px]
                          font-medium text-ink-muted transition-colors hover:border-line-strong

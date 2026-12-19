@@ -9270,3 +9270,22 @@ passou a *«declined this request»*. É texto interno: a tela traduz pelo tipo 
 
 **O que o dono achou e fica por medir:** trocar «o produto pelas costas» por «o vestido de costas» fez o mesmo pedido
 passar. Dois casos não fazem regra; se repetir, o pedido do provador passa a dizer o nome da peça.
+
+## 19/12/2026 — P6 do provador em homologação local
+
+O dono aprovou o [plano](plano-provador-p6.md) e reservou para si os testes pagos. A selfie frontal fixa da P5 proibia os reflexos extras que a cena de duas vistas exigia. A direção agora usa os lados marcados no mesmo Produto e a descrição já disponível. O reflexo é uma instrução de foto, sem garantia de fidelidade para o vídeo. Sem mudança de catálogo, saldo, esquema ou filtros. Resultados anteriores são referência de comparação. Ainda não há medição de aceitação da nova receita.
+
+## 19/12/2026 — P6.1 aprovada, implementação local
+
+O dono confirmou geração com nome manual e geração após leitura na P6. Para o provador, a P6.1 revisa a decisão 9.2 da frente Produto. Nome e descrição complementares passam juntos, uma vez por grupo. Contrato v3 para novas leituras de produto, com atributos observáveis da primeira foto e orientação sobre o lado visível. A v2 medida continua documentada. Revisão de termos opcional. Sem mudança no banco, nos preços ou na direção de espelhos. [Provas e limites](plano-produto-p61.md).
+
+## 19/12/2026 — P6.2 · selfie frontal e segundo espelho opcional
+
+O dono relatou geração concluída após a leitura v3 em card limpo e um vídeo de 4 s no Veo 3.1 Lite sem áudio. A foto de costas descreve a peça, mas exibir o reflexo exige escolha. A receita commercial-3 separa essa intenção das referências. O modelo pode divergir em celular, pés ou outros detalhes. A câmera fixa permite preparar vistas independentes no Canvas atual. O [plano](plano-provador-p62.md) distingue vídeo já existente, futuras vistas derivadas, biblioteca do Arsenal, E6 e publicação.
+
+## 19/12/2026 — P6.3 · reaproveitar a frente
+
+A selfie simples aprovada vira referência da vista traseira. O botão prepara o bloco sem gerar. O servidor lê os dados da geração sob RLS e devolve só os dados necessários. Um Produto por par, conferência de fotos e lados, versão da menção explícita e quantidade inicial 1. O vídeo usa a entrada De costas já disponível conforme o modelo. [Plano e provas](plano-provador-p63.md).
+
+## 19/12/2026 — Conferir o par antes do vídeo
+O teste da P6.3 confirmou a entrega traseira. Na captura, a partida parecia vir de outra geração. [P6.4](plano-video-p64.md) compara os IDs e oferece reconexão manual. Sem alteração no envio ou no preço do vídeo.

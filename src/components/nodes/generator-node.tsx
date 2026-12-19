@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { StatusPill } from "@/components/nodes/block-parts";
 import { ChoiceRow, Collapsible } from "@/components/nodes/choice-controls";
-import { CommercialPreview } from "@/components/nodes/commercial-image-preview";
+import { CommercialPreview, FittingControls } from "@/components/nodes/commercial-image-preview";
 import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
 import { ImageConfig } from "@/components/nodes/image-config";
 import { NodeHeader } from "@/components/nodes/node-header";
@@ -48,6 +48,8 @@ import { useEntitiesStore } from "@/lib/entities/store";
 import type { CanvasGenerationRequest, CanvasGenerationResult } from "@/lib/generation/canvas-contract";
 import {
   COMMERCIAL_MODES,
+  readFittingView,
+  type FittingView,
   commercialPlan,
   readCommercialMode,
   type CommercialMode,
@@ -136,6 +138,7 @@ export type GeneratorNodeData = {
   visual?: string | null;
   /** Optional direction. Standard adjustments stay in the graph while paused. */
   commercial?: CommercialMode | null;
+  fittingView?: FittingView | null;
   /** How many images one click asks for, 1 to 4. Absent means one. */
   quantity?: number;
   /** The images attached to this block, in the order they will be numbered. */
@@ -355,6 +358,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const iluminacaoKey = data.iluminacaoKey ?? null;
   const expressaoKey = data.expressaoKey ?? null;
   const commercial = readCommercialMode(data.commercial);
+  const fittingView = commercial === "provador_virtual" ? readFittingView(data.fittingView) : null;
   const style = commercial ? null : readImageStyle(data.style);
   const styleEntry = style ? STYLE_MENU[style.key] : null;
   /** A face kept out of the frame has no expression to ask about. */
@@ -417,6 +421,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   // in the node never reaches the server.
   const shot = identityShot({
     commercial,
+    fittingView,
+    scene,
     style,
     poseHeard:
       data.referencesEnabled === true &&
@@ -424,10 +430,11 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   });
   const visualKey =
     typeof data.visual === "string" &&
-    mentioned?.activeVersion?.sheet.visuais.some((entry) => entry.chave === data.visual)
+    (mentioned?.activeVersion?.sheet.visuais.some((entry) => entry.chave === data.visual) ||
+      (commercial && mentions[0]?.versionNumber && data.references?.some(r => r.inputType === "fitting-front")))
       ? data.visual
       : null;
-  const commercialAnchor = useCommercialAnchor(commercial, mentions, mentioned, visualKey);
+  const commercialAnchor = useCommercialAnchor(commercial, mentions, mentioned, visualKey, shot);
   /** The looks of the mentioned character, and whether the chosen one lends a body (P5c). */
   const looks = mentioned?.activeVersion?.sheet.visuais ?? [];
   const lookImage = mentioned?.activeVersion && visualKey
@@ -525,6 +532,8 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
   const plan = commercial
     ? commercialPlan({
         mode: commercial,
+        view: fittingView,
+        scene,
         references: heard,
         hasMention: mentions.length > 0,
         anchorId: anchorFolha,
@@ -658,7 +667,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
       expressaoKey: commercial ? null : expressaoKey,
       references,
       referencesEnabled,
-      ...(commercial ? { commercial, style: null } : style ? { style } : {}),
+      ...(commercial ? { commercial, style: null, ...(fittingView ? { fittingView } : {}) } : style ? { style } : {}),
       ...(visualKey ? { visual: visualKey } : {}),
     };
   }
@@ -857,7 +866,7 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
     !sizeOffered;
   const totalSparks = sizePrice ? quantity * sizePrice.sparks : null;
   /** Fechados, os Ajustes dizem quantos estão em uso — o Visual escolhido conta. */
-  const adjustmentsInUse = commercial ? 1 : activeAdjustments + (estiloKey ? 1 : 0);
+  const adjustmentsInUse = commercial ? 1 + Number(!!fittingView) : activeAdjustments + (estiloKey ? 1 : 0);
   /**
    * «Visual da personagem» (P5c): Base or one of her looks. Only when the
    * mentioned version has looks — a choice with one option is not a choice.
@@ -1318,6 +1327,13 @@ export function GeneratorNode({ id, data, selected }: NodeProps<GeneratorNodeTyp
                 {/* A catalog request with a mention needs a way to remove it. */}
                 {commercial === "provador_virtual" || mentions.length > 0 ? characterControl : null}
                 {commercial === "provador_virtual" ? lookControl : null}
+                {commercial === "provador_virtual" ? (
+                  <FittingControls
+                    resolved={plan.view}
+                    value={fittingView}
+                    onChange={(next) => updateNodeData(id, { fittingView: next })}
+                  />
+                ) : null}
                 <CommercialPreview
                   mode={commercial}
                   plan={plan}
@@ -1736,6 +1752,8 @@ function failureMessage(result: Extract<CanvasGenerationResult, { ok: false }>):
       return errors.blocked;
     case "no_image":
       return errors.noImage;
+    case "invalid_image":
+      return errors.invalidImage;
     case "provider_timeout":
       return errors.providerTimeout;
     case "provider_failure":

@@ -1,4 +1,5 @@
 import { findAudienceTerms, removeAudienceTerm } from "@/lib/product-reading/audience-terms";
+import { productContext } from "@/lib/product-reading/product-context";
 import type { ProductTextOrigin } from "@/lib/prompt/canvas";
 
 /**
@@ -29,7 +30,7 @@ import type { ProductTextOrigin } from "@/lib/prompt/canvas";
 export type HeardReferenceText = {
   instrucao: string;
   groupId: string | null;
-  /** The card's Nome. Enters the prompt only when the Descrição is empty. */
+  /** Nome complements the description only in the fitting room. */
   groupLabel: string;
   /** Which card handed it over. Only "input-product" has a Descrição. */
   inputType: string | null;
@@ -44,6 +45,8 @@ export type ProductReadingText = { pt: string; en: string };
 export type ProductDescription = { pt: string; en: string; origem: ProductTextOrigin };
 
 export type ReferenceTextPlan = {
+  /** Complementary titles keyed by group leader. */
+  titles: ReadonlyMap<number, string>;
   /** Which positions speak for their group — the first photo of each. */
   leaders: ReadonlySet<number>;
   /** What the translator receives, besides the scene. Ids: `ref.N` and `desc.N`. */
@@ -73,7 +76,9 @@ export function isProductCard(reference: Pick<HeardReferenceText, "inputType">):
 export function planReferenceTexts(
   heard: readonly HeardReferenceText[],
   readings: ReadonlyMap<string, ProductReadingText>,
+  fittingRoom = false,
 ): ReferenceTextPlan {
+  const titles = new Map<number, string>();
   const leaders = new Set<number>();
   const seenGroups = new Set<string>();
 
@@ -102,7 +107,11 @@ export function planReferenceTexts(
       return;
     }
 
-    const descricao = reference.instrucao.trim();
+    const { title: nome, details: descricao, repeated } = productContext(reference.groupLabel, reference.instrucao);
+    if (fittingRoom && descricao && nome && !repeated) {
+      titles.set(index, nome);
+      items.push({ id: `name.${index}`, text: nome });
+    }
 
     if (descricao !== "") {
       const reading = reference.readingId ? readings.get(reference.readingId) : undefined;
@@ -123,15 +132,21 @@ export function planReferenceTexts(
       return;
     }
 
-    const nome = reference.groupLabel.trim();
-
     if (nome !== "") {
       products.set(index, { pt: nome, origem: "nome", en: null });
       items.push({ id: `desc.${index}`, text: nome });
     }
   });
 
-  return { leaders, items, products };
+  return { leaders, items, products, titles };
+}
+
+export function productTitleAt(plan: ReferenceTextPlan, index: number, translations: Record<string, string>) {
+  const pt = plan.titles.get(index);
+  if (!pt) return null;
+  const en = translations[`name.${index}`]?.trim();
+  if (!en) throw new Error("Missing product name translation");
+  return { pt, en };
 }
 
 /** Enough for any description; a text that needs more is not a description. */

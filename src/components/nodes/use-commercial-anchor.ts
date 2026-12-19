@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { getCharacterVersionSheet, listCharacterVersions } from "@/lib/entities/actions";
 import { useEntitiesStore } from "@/lib/entities/store";
 import type { CharacterEntity } from "@/lib/entities/types";
-import { identityImageFor } from "@/lib/generation/identity-image";
+import { identityImageFor, type IdentityShot } from "@/lib/generation/identity-image";
 import type { Mention } from "@/lib/generation/mentions";
 import { t } from "@/lib/i18n/pt-BR";
 import type { CommercialMode } from "@/lib/styles/commercial-mode";
@@ -30,7 +30,8 @@ export function useCommercialAnchor(
   mode: CommercialMode | null,
   mentions: readonly Mention[],
   character: CharacterEntity | null,
-  visual: string | null = null,
+  visual: string | null,
+  shot: IdentityShot,
 ): Anchor {
   const first = mentions[0];
   const number = first?.versionNumber ?? null;
@@ -47,6 +48,8 @@ export function useCommercialAnchor(
   const [record, setRecord] = useState<{
     entityId: string;
     number: number;
+    shot: IdentityShot;
+    visual: string | null;
     anchor: Anchor;
   } | null>(null);
 
@@ -57,7 +60,7 @@ export function useCommercialAnchor(
     const timer = setTimeout(async () => {
       const fail = () => {
         if (!cancelled) {
-          setRecord({ entityId, number, anchor: { ...empty, warning: copy.versionFailed } });
+          setRecord({ entityId, number, shot, visual, anchor: { ...empty, warning: copy.versionFailed } });
         }
       };
       try {
@@ -74,13 +77,14 @@ export function useCommercialAnchor(
         setRecord({
           entityId,
           number,
+          shot,
+          visual,
           anchor: {
             versionId: version.id,
-            // P5b — the faceless shot of the try-on: her body, not the sheet. The
-            // look is kept only if this older version has it too.
+            // Re-evaluate the selected angle against this frozen version.
             assetId: identityImageFor(
               result.sheet,
-              "sem_rosto",
+              shot,
               visual !== null && result.sheet.visuais.some((entry) => entry.chave === visual)
                 ? visual
                 : null,
@@ -96,7 +100,7 @@ export function useCommercialAnchor(
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [entityId, number, visual]);
+  }, [entityId, number, visual, shot]);
 
   if (!mode || !first || mode === "catalogo_produto") return empty;
   if (many) return { ...empty, warning: errors.multipleCharacters };
@@ -108,7 +112,7 @@ export function useCommercialAnchor(
     return { ...empty, warning: `${prefix} @${first.handle} ${suffix}` };
   }
   if (entityId) {
-    return record?.entityId === entityId && record.number === number
+    return record?.entityId === entityId && record.number === number && record.shot === shot && record.visual === visual
       ? record.anchor
       : { ...empty, warning: copy.versionLoading };
   }
@@ -120,7 +124,7 @@ export function useCommercialAnchor(
   }
   return {
     versionId: active.id,
-    assetId: identityImageFor(active.sheet, "sem_rosto", visual)?.assetId ?? null,
+    assetId: identityImageFor(active.sheet, shot, visual)?.assetId ?? null,
     warning: null,
   };
 }

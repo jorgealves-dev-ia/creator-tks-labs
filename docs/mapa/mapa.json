@@ -172,10 +172,10 @@
       "front": "docs/plano-produto-diz.md",
       "what": "O produto como uma unidade: as fotos entram juntas no gerador, e a descrição vira palavra no prompt.",
       "howToUse": "Criar pela prateleira, pôr as fotos (Frente, Costas e Lado à vista), escrever a descrição no «?» ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.",
-      "notes": ["O nome do arquivo nunca preenche o Nome nem entra no prompt.", "Desde a T1d (16/12/2026), a descrição mora atrás do «?» e o aviso de público é um ponto amarelo nele."],
-      "code": ["src/components/nodes/input-product-node.tsx", "src/components/nodes/legacy-product-node.tsx", "src/lib/generation/product-text.ts"],
+      "notes": ["P6.1 local. O provador combina Nome e Descrição visual quando se complementam. A revisão dos termos é opcional.", "O nome do arquivo nunca preenche o Nome nem entra no prompt.", "Desde a T1d (16/12/2026), a descrição mora atrás do «?» e o aviso de público é um ponto amarelo nele."],
+      "code": ["src/components/nodes/input-product-node.tsx", "src/components/nodes/legacy-product-node.tsx", "src/lib/generation/product-text.ts", "src/lib/product-reading/product-context.ts"],
       "db": ["assets"],
-      "docs": [{ "file": "docs/plano-produto-diz.md" }, { "file": "docs/plano-fix-produto.md" }],
+      "docs": [{ "file": "docs/plano-produto-diz.md" }, { "file": "docs/plano-fix-produto.md" }, { "file": "docs/plano-produto-p61.md" }],
       "missing": ["A blusa VESTIDA pela personagem — aberta, sem clique marcado"]
     },
     {
@@ -188,7 +188,7 @@
       "front": "docs/plano-produto-diz.md",
       "what": "A IA lê a primeira foto do produto e escreve Nome e Descrição — só no campo vazio —, com o preço no botão. O aviso de público destaca palavras de gênero, idade ou tamanho.",
       "howToUse": "No card de Produto, escolher o modelo e clicar «Ler a foto · N ⚡».",
-      "notes": ["Cobra por `record_product_reading`, com o preço do catálogo. Falha não cobra."],
+      "notes": ["P6.1 local · contrato v3. A leitura usa apenas a primeira foto e preserva campos preenchidos.", "Cobra por `record_product_reading`, com o preço do catálogo. Falha não cobra."],
       "code": ["src/lib/product-reading/actions.ts", "src/lib/product-reading/read-card.ts", "src/lib/product-reading/contract.ts", "src/lib/product-reading/audience-terms.ts", "src/lib/product-reading/gate.ts", "src/components/nodes/use-product-reading-catalog.ts"],
       "db": ["extractions", "record_product_reading", "assert_product_reading_catalog"],
       "docs": [{ "file": "docs/motor-extracao.md" }, { "file": "docs/plano-produto-diz.md" }]
@@ -202,7 +202,7 @@
       "status": "done",
       "what": "Card que entrega uma imagem de pose ou de ângulo de câmera ao gerador.",
       "howToUse": "Criar pela prateleira e ligar ao gerador.",
-      "notes": [],
+      "notes": ["Evolução proposta na P6.2 para o Arsenal: oferecer poses de biblioteca e manter a opção de foto própria."],
       "code": ["src/components/nodes/input-pose-node.tsx"],
       "db": [],
       "docs": [{ "file": "docs/nodes-geracao.md", "section": "3.1 Os nodes de Input" }]
@@ -303,10 +303,10 @@
       "status": "done",
       "what": "O bloco gerador de imagem: modelo, formato, qualidade e quantidade; a chave de inputs; o prompt em português com `@`; o custo multiplicado antes do clique.",
       "howToUse": "Ligar os Inputs e conferir o custo. Em Ajustes, selecionar o provador comercial ou o catálogo para dirigir pelas fotos, com texto opcional. Cada imagem é uma requisição e um débito.",
-      "notes": ["A anatomia é normativa (invariante 12).", "Imagem cabe no request (exceção N5); vídeo nunca.", "Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes."],
-      "code": ["src/components/nodes/generator-node.tsx", "src/components/nodes/commercial-image-preview.tsx", "src/lib/styles/commercial-mode.ts", "src/lib/styles/compose-commercial.ts", "src/app/studio/preview-commercial-prompt.ts", "src/lib/generation/image-failure-reason.ts", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/prompt-field.tsx", "src/components/nodes/reference-strip.tsx", "src/components/nodes/reference-picker.tsx", "src/components/nodes/use-image-catalog.ts", "src/lib/generation/canvas-generate.ts", "src/lib/generation/canvas-contract.ts", "src/lib/generation/references.ts", "src/app/api/generations/canvas/route.ts"],
+      "notes": ["P6.2 local. Selfie frontal por padrão, inclusive com fotos de costas. Segundo espelho opcional em Ajustes com Frente e Costas da mesma peça. P6.3 validada. No Resultado frontal, preparar a imagem de costas cria um bloco sem gasto. Confira a prévia e gere separadamente.", "A anatomia é normativa (invariante 12).", "Imagem cabe no request (exceção N5); vídeo nunca.", "Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes."],
+      "code": ["src/components/nodes/generator-node.tsx", "src/components/nodes/commercial-image-preview.tsx", "src/lib/styles/commercial-mode.ts", "src/lib/styles/compose-commercial.ts", "src/lib/generation/identity-image.ts", "src/components/nodes/use-commercial-anchor.ts", "src/lib/canvas/back-view.ts", "scripts/teste-provador-p6.mjs", "src/app/studio/preview-commercial-prompt.ts", "src/lib/generation/image-failure-reason.ts", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/prompt-field.tsx", "src/components/nodes/reference-strip.tsx", "src/components/nodes/reference-picker.tsx", "src/components/nodes/use-image-catalog.ts", "src/lib/generation/canvas-generate.ts", "src/lib/generation/canvas-contract.ts", "src/lib/generation/references.ts", "src/app/api/generations/canvas/route.ts"],
       "db": ["generations", "record_generation", "ai_model_image_prices"],
-      "docs": [{ "file": "docs/nodes-geracao.md", "section": "3. O node Gerar Imagem" }, { "file": "docs/plano-provador-virtual.md" }]
+      "docs": [{ "file": "docs/nodes-geracao.md", "section": "3. O node Gerar Imagem" }, { "file": "docs/plano-provador-virtual.md" }, { "file": "docs/plano-provador-p6.md" }, { "file": "docs/plano-provador-p62.md" }, { "file": "docs/plano-provador-p63.md" }, { "file": "docs/plano-produto-p61.md" }]
     },
     {
       "id": "resultado",
@@ -317,10 +317,10 @@
       "status": "done",
       "what": "O node que recebe o que foi gerado, com a grade, o lightbox, o estilo com que nasceu e — só para a conta dona — o inspetor do prompt.",
       "howToUse": "Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo.",
-      "notes": [],
-      "code": ["src/components/nodes/result-node.tsx", "src/components/nodes/download-button.tsx", "src/lib/assets/download-name.ts", "src/components/nodes/result-grid.tsx", "src/components/nodes/result-frame.tsx", "src/components/nodes/lightbox.tsx", "src/components/nodes/prompt-inspector.tsx", "src/lib/generation/history.ts"],
+      "notes": ["P6.3 validada. Preparar a imagem de costas reutiliza a frente do provador e o Produto. A imagem traseira segue para De costas nos modelos de vídeo compatíveis."],
+      "code": ["src/lib/canvas/fitting-source.ts", "src/components/nodes/result-node.tsx", "src/components/nodes/download-button.tsx", "src/lib/assets/download-name.ts", "src/components/nodes/result-grid.tsx", "src/components/nodes/result-frame.tsx", "src/components/nodes/lightbox.tsx", "src/components/nodes/prompt-inspector.tsx", "src/lib/generation/history.ts"],
       "db": ["generations"],
-      "docs": [{ "file": "docs/nodes-geracao.md", "section": "5. O node Resultado" }]
+      "docs": [{ "file": "docs/nodes-geracao.md", "section": "5. O node Resultado" }, { "file": "docs/plano-provador-p63.md" }]
     },
     {
       "id": "gerar-video",
@@ -331,11 +331,11 @@
       "status": "partial",
       "front": "docs/plano-catalogo-aberto.md",
       "what": "O bloco que anima uma imagem num clipe. Assíncrono: a rota enfileira, a fal devolve pelo webhook, o débito só acontece na entrega.",
-      "howToUse": "Ligar um Resultado como quadro inicial, escrever o movimento, conferir o custo e gerar.",
-      "notes": ["Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.", "O túnel do webhook vive no comando, nunca no arquivo.", "Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto.", "Desde a T1g (17/12/2026): o motor é uma barra de botões com menus; a proporção é livre (a do modelo viaja no pedido, as outras recortam a imagem de partida no servidor); o tempo e o custo do último vídeo ficam no cabeçalho; «Continuar» é a saída da borda direita; Ajustes abre numa janela."],
-      "code": ["src/components/nodes/video-generator-node.tsx", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/use-video-catalog.ts", "src/components/nodes/video-config.tsx", "src/components/nodes/pop-menu.tsx", "src/lib/video/framing.ts", "src/lib/video/reframe.ts", "src/lib/video/video-options.ts", "src/lib/generation/video-generate.ts", "src/lib/generation/video-contract.ts", "src/app/api/generations/video/route.ts"],
+      "howToUse": "Ligar um Resultado como quadro inicial, acrescentar a vista De costas se o modelo aceitar, orientar o movimento por texto, conferir o custo e gerar. Continuar deste vídeo aproveita o último quadro.",
+      "notes": ["P6.4 validada. Conferir se a partida é a foto usada para gerar a traseira do provador. A troca do fio depende do clique.", "Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.", "O túnel do webhook vive no comando, nunca no arquivo.", "Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto.", "Desde a T1g (17/12/2026): o motor é uma barra de botões com menus; a proporção é livre (a do modelo viaja no pedido, as outras recortam a imagem de partida no servidor); o tempo e o custo do último vídeo ficam no cabeçalho; «Continuar» é a saída da borda direita; Ajustes abre numa janela."],
+      "code": ["src/lib/canvas/video-view-pair.ts", "src/components/nodes/video-generator-node.tsx", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/use-video-catalog.ts", "src/components/nodes/video-config.tsx", "src/components/nodes/pop-menu.tsx", "src/lib/video/framing.ts", "src/lib/video/reframe.ts", "src/lib/video/video-options.ts", "src/lib/generation/video-generate.ts", "src/lib/generation/video-contract.ts", "src/app/api/generations/video/route.ts"],
       "db": ["generations", "submit_video_generation", "attach_video_job", "ai_model_video_prices"],
-      "docs": [{ "file": "docs/plano-catalogo-aberto.md" }, { "file": "docs/arquitetura.md", "section": "Decisão 1" }],
+      "docs": [{ "file": "docs/plano-video-p64.md" }, { "file": "docs/plano-catalogo-aberto.md" }, { "file": "docs/arquitetura.md", "section": "Decisão 1" }],
       "missing": ["O primeiro clipe pago de um modelo novo, com som", "A mesma configuração na Máquina (A1)", "«Voz e fala»: a voz escolhida no bloco (V3)"]
     },
     {

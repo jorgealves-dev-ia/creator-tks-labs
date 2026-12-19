@@ -10,6 +10,7 @@ import {
 } from "@/lib/character-sheet/dictionary";
 import type { CharacterSheet } from "@/lib/character-sheet/schema";
 import {
+  positionPhrase,
   referenceDescription,
   referenceFidelity,
   referenceRoleClause,
@@ -27,7 +28,8 @@ import {
   type ImageRecipeAudit,
 } from "@/lib/styles/compose-image";
 import type { ProductSide } from "@/lib/canvas/product-sides";
-import { commercialPlan, type CommercialMode } from "@/lib/styles/commercial-mode";
+import { commercialPlan, type FittingView, type CommercialMode } from "@/lib/styles/commercial-mode";
+import { productContext } from "@/lib/product-reading/product-context";
 import { commercialRecipe } from "@/lib/styles/compose-commercial";
 import { STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
 import { isFrontView, outfitOf, seenFromBehind } from "@/lib/styles/outfit";
@@ -87,6 +89,8 @@ export type CanvasReferenceInput = {
   /** The same sentence in English, translated at generation time. */
   instrucaoEn: string;
   origem: ReferenceOrigin;
+  inputType?: string | null;
+  expectedProduct?: {assetId: string; side: ProductSide | null}[];
   /**
    * Set when this image arrived with others that count as one thing. Every
    * member carries the same id, and that is what turns them into one
@@ -104,6 +108,7 @@ export type CanvasReferenceInput = {
    * route on the first photo of a product card, and only there: the compiler
    * glues text, it never decides which text (decisão 3 do dono, 21/09).
    */
+  tituloProduto?: { pt: string; en: string } | null;
   descricao?: { pt: string; en: string; origem: ProductTextOrigin } | null;
 };
 
@@ -170,6 +175,8 @@ export type BuildCanvasPromptOptions = {
    */
   estiloDeConteudo?: ImageStyleChoice | null;
   commercial?: CommercialMode | null;
+  fittingView?: FittingView | null;
+  sceneWithoutHandle?: string;
 };
 
 // ---------------------------------------------------------------------------
@@ -242,6 +249,8 @@ export type CanvasReferenceDirective = {
    * the first photo of a product card that had words, null everywhere else —
    * and null on every generation from before 10/12/2026.
    */
+  nome_produto_pt?: string;
+  nome_produto_en?: string;
   descricao_pt: string | null;
   descricao_en: string | null;
   descricao_origem: ProductTextOrigin | null;
@@ -418,6 +427,8 @@ export function buildCanvasPrompt({
   referenciasSilenciadas,
   estiloDeConteudo = null,
   commercial = null,
+  fittingView = null,
+  sceneWithoutHandle = cenaPt,
 }: BuildCanvasPromptOptions): CanvasPrompt {
   /**
    * The sheet goes once (T1j, 18/12/2026). With «@luna» in the prompt and a
@@ -438,6 +449,8 @@ export function buildCanvasPrompt({
   const directed = hasSceneText || estiloDeConteudo !== null || commercial !== null;
   const plan = commercial ? commercialPlan({
     mode: commercial,
+    scene: sceneWithoutHandle,
+    view: fittingView,
     references: referenciasRecebidas,
     hasMention: personagem !== null,
     anchorId,
@@ -449,7 +462,7 @@ export function buildCanvasPrompt({
   const fromBehind = seenFromBehind(estiloDeConteudo, poseInput);
   /** The face is out of the frame — by the style, or seen from behind: nothing may ask for one. */
   const hidesFace =
-    commercial !== null ||
+    (commercial !== null && plan?.view !== "frente_fixa") ||
     (estiloDeConteudo !== null && (!STYLE_MENU[estiloDeConteudo.key].showsFace || fromBehind));
 
   // Rule 11's hierarchy, resolved once and recorded: the node decides which
@@ -563,7 +576,7 @@ export function buildCanvasPrompt({
     // three copies of "reproduce the exact product" describe three products.
     const speaks = !grupoId || leaderByGroup.get(grupoId) === index;
 
-    const papel: ReferenceRole | null = isFrontView(reference, fromBehind)
+    const papel: ReferenceRole | null = isFrontView(reference, fromBehind || !!plan?.continuity.includes(ordem))
       ? "frente"
       : (reference.papel ?? null);
     const subject = referenceSubject(reference.kind, positions);
@@ -606,6 +619,10 @@ export function buildCanvasPrompt({
       unidade_en: speaks ? referenceUnity(positions) : null,
       papel,
       papel_en: speaks ? referenceRoleClause(papel, positions, hidesFace) : null,
+      ...(plan?.view && speaks && reference.tituloProduto && plan.products.includes(ordem) ? {
+        nome_produto_pt: reference.tituloProduto.pt,
+        nome_produto_en: reference.tituloProduto.en.replace(/\s+/g, " ").trim(),
+      } : {}),
       descricao_pt: descricaoEn ? (descricao?.pt.trim() ?? null) : null,
       descricao_en: descricaoEn || null,
       descricao_origem: descricaoEn ? (descricao?.origem ?? null) : null,
@@ -640,6 +657,14 @@ export function buildCanvasPrompt({
   if (plan) {
     for (const ref of directives) {
       ref.diretiva_en = ref.instrucao_en ? `Image ${ref.ordem}: ${ref.instrucao_en}` : "";
+      if (plan.view && ref.descricao_en && plan.products.includes(ref.ordem)) {
+        const label = ref.nome_produto_en;
+        const detail = ref.descricao_en;
+        const text = label && !productContext(label, detail).repeated
+          ? `${label}. Visible details: ${detail}`
+          : detail;
+        ref.descricao_frase_en = `Garment in reference ${positionPhrase(ref.grupo?.ordens ?? [ref.ordem])}: ${text}`;
+      }
       ref.papel_en = null;
       ref.fidelidade_en = null;
       if (ref.unidade_en && ref.grupo) {
@@ -649,7 +674,7 @@ export function buildCanvasPrompt({
   }
 
   const receita = commercial && plan
-    ? commercialRecipe(commercial, plan)
+    ? commercialRecipe(commercial, plan, hasSceneText)
     : estiloDeConteudo
     ? composeImageRecipe({
         choice: estiloDeConteudo,

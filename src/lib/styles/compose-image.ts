@@ -38,6 +38,11 @@ import { STYLE_RECIPES, type StyleCatalogue } from "@/lib/styles/recipes";
 
 export type ImageRecipeAudit = {
   versao: string;
+  captura?: "selfie" | "fixa";
+  segundo_espelho?: boolean;
+  composicao?: import("./commercial-mode").FittingView;
+  origem_composicao?: import("./commercial-mode").CommercialPlan["source"];
+  texto_complementar?: boolean;
   estilo: string;
   /** The scene the style directs, in the order it is read. */
   quadro: StylePiece[];

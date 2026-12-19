@@ -139,7 +139,9 @@ Três regras que valem para todo tipo de input:
 
 O card diz **o que o produto é**, em palavras — porque *nome não é foto*: sem a palavra «blusa», o modelo de imagem já desenhou um vestido a partir da foto de uma blusa (Frente A′, 07/09). O plano, as medições e o contrato de leitura estão em [`plano-produto-diz.md`](plano-produto-diz.md); aqui fica o que é **normativo na tela**.
 
-**A ordem, de cima para baixo:** **Nome** (até 120 caracteres) → **Fotos** (até 5, «N de 5») → **Descrição** (até 2.000, com contador) → **o aviso de público**, só quando há o que avisar → **Modelo de leitura** → **«Ler a foto · N ⚡»** → a frase do que o clique vai fazer, ou do que fez → «Ocupa N referências no bloco».
+**[P6.1 em homologação local](plano-produto-p61.md).** O resumo abaixo do Nome distingue campos preenchidos e abre a revisão opcional. Em novas leituras, a v3 descreve somente a primeira foto. O provador aproveita nome e descrição complementares uma vez por grupo. Os demais modos mantêm a prioridade da descrição.
+
+**A ordem original, de cima para baixo:** **Nome** (até 120 caracteres) → **Fotos** (até 5, «N de 5») → **Descrição** (até 2.000, com contador) → **o aviso de público**, só quando há o que avisar → **Modelo de leitura** → **«Ler a foto · N ⚡»** → a frase do que o clique vai fazer, ou do que fez → «Ocupa N referências no bloco».
 
 1. **A Descrição é a antiga «Instrução», maior** — a mesma chave `instrucao` no `data` do card, então o texto de um card antigo abre no campo novo sem migração de dado. Três portas levam a ela e ao Nome: **digitar, colar e ler a foto**. O teto (2.000) é o mesmo do card, da rota de geração e do contrato de leitura — uma constante só (`lib/product-reading/limits.ts`) —, e colar além dele **corta dizendo quantos caracteres ficaram de fora**: nunca em silêncio.
 2. **O preço mora no botão, e vem do catálogo** (`ai_models.extraction_sparks`). É o número que a R1 manda comparar antes do clique — *se o botão não disser o esperado, o clique não acontece*. Sem modelo selecionável o botão diz só «Ler a foto», fica desligado e explica por quê.
@@ -304,14 +306,12 @@ Em Ajustes do Gerar Imagem, **«Modo de criação»**: Padrão do canvas (o de s
 - **Os papéis saem das fotos ligadas:** no provador, o card de Produto é o produto e a imagem da pessoa (Input de
   Imagem, card de Character Sheet ou a folha do `@`) é a identidade — só corpo, proporções, pele e cabelo. No catálogo,
   só o produto, sem pessoa, mão ou manequim.
-- **O provador é a selfie no espelho:** uma modelo virtual adulta, de frente, um celular cobrindo o rosto inteiro, a
-  peça inteira, apresentação neutra e profissional; copia só o produto, nunca a modelo nem o layout do vendedor. Receita
-  `commercial-1`, curta por desenho (765 caracteres com um produto e uma foto).
+- **[P6.2 local](plano-provador-p62.md).** Em Captura automática, só o @ pede selfie frontal com um espelho mesmo com Frente e Costas no Produto. Ative “Mostrar as costas em um segundo espelho” para uma única foto com reflexo. Para outra imagem, escolha Câmera fixa → Costas. A câmera fixa também oferece Frontal com rosto visível, Lateral, Três quartos e Detalhe. A prévia e a geração compartilham a decisão. Receita `commercial-3` para o provador e `commercial-1` para o catálogo.
 - **O que não fecha para antes da tradução e do saldo:** sem produto; provador sem identidade; pessoa no catálogo;
   identidades em conflito; Estilo marcado junto. O botão diz o que falta.
 - **A prévia:** a conta dona vê o pedido inteiro antes de gerar, sem gasto; o texto ainda não traduzido aparece
   marcado `[PT · …]`.
-- **O motivo da falha** fica na tela: recusa do fornecedor, bloqueio, nenhuma imagem, tempo esgotado ou falha dele.
+- **O motivo da falha** fica na tela: recusa do fornecedor, bloqueio, imagem inválida, nenhuma imagem, tempo esgotado ou falha dele.
 - **Preço e cobrança, os de sempre:** o do catálogo, no botão; uma requisição por imagem; nenhuma retentativa e nenhuma
   troca de modelo automática.
 - **A selfie não vira «de costas»:** o espelho dela não é foto das costas, e o «Preparar a imagem de costas» não a usa.
@@ -343,6 +343,8 @@ Modal com duas fontes:
 Uma imagem usada uma vez fica na galeria para sempre — subir o produto uma vez, usar em cem gerações.
 
 ## 5. O node Resultado e o encadeamento
+
+**[P6.3 local](plano-provador-p63.md).** No Resultado frontal do provador com um Produto conectado e Costas marcada, Preparar a imagem de costas cria ou reabre o gerador traseiro. A foto pronta orienta a continuidade. Gerar exige outro clique. O Resultado traseiro novo segue para a entrada De costas do vídeo.
 
 **O "Ver prompt" fala a mesma língua da faixa** *(11/08/2026 — itens 3a/3b/3c da D1).* A seção de referências se chama `Input "Referências"`, o mesmo nome da chave no bloco; cada item é rotulado pelo card de origem, na forma curta (`Imagem 2 · Character Sheet`, `Imagens 3 e 4 · Produto · {nome}`) — dos mesmos dados, pela mesma função da faixa, para os dois lugares não poderem divergir. **A folha da menção ganhou linha própria como `Imagem 1 · Folha da @luna · âncora`**: ela nunca esteve na lista, porque mora em `personagem.folha_asset_id` e não é input, e por isso a leitura começava em "Imagem 2" sem nada explicando o 1. O par português→inglês é separado por seta (`Sorriso aberto → warm open smile`) em vez de duas linhas coladas, e o corpo do painel subiu de 10–11px para 12–14px: um registro que existe para ser conferido tem que ser legível.
 

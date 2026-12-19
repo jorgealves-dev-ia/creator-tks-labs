@@ -1,5 +1,6 @@
 "use server";
 
+import { fittingSource, type FittingSource } from "@/lib/canvas/fitting-source";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -358,6 +359,7 @@ export async function listNodeVideos(input: unknown): Promise<VideoJobRow[]> {
  * ser resolvido no servidor.
  */
 export type ResultCardData = {
+  fitting?: FittingSource | null;
   aspectRatio: string | null;
   handle: string | null;
   versionNumber: number | null;
@@ -389,7 +391,7 @@ export async function loadResultCard(input: unknown): Promise<ResultCardData> {
   // mesmo que nascer sem os dados.
   const { data: row } = await supabase
     .from("generations")
-    .select("params, entity_id, entity_version_id")
+    .select("params, entity_id, entity_version_id, model_id, result_asset_id, prompt_compiled")
     .eq("id", parsed.data)
     .maybeSingle();
 
@@ -402,7 +404,8 @@ export async function loadResultCard(input: unknown): Promise<ResultCardData> {
 
   // Sem personagem não há legenda a buscar, e as duas consultas seguintes não
   // acontecem. É o caso mais comum de todos: cena livre, sem `@`.
-  if (!row.entity_id) return { ...NO_CARD_DATA, aspectRatio, style };
+  const fitting = fittingSource(row);
+  if (!row.entity_id) return { ...NO_CARD_DATA, aspectRatio, style, fitting: fitting?.prompt ? null : fitting };
 
   const { data: entity } = await supabase
     .from("entities")
@@ -422,7 +425,8 @@ export async function loadResultCard(input: unknown): Promise<ResultCardData> {
     versionNumber = version?.version_number ?? null;
   }
 
-  return { aspectRatio, handle: entity?.handle ?? null, versionNumber, style };
+  const sameVersion = entity && versionNumber && fitting?.prompt === `@${entity.handle}@v${versionNumber}`;
+  return { aspectRatio, handle: entity?.handle ?? null, versionNumber, style, fitting: sameVersion ? fitting : null };
 }
 
 /**

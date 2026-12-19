@@ -20,6 +20,7 @@ import {
 import {
   BACK_HANDLE,
   backViewBlock,
+  fittingBackBlock,
   backViewPlan,
   isBackResult,
 } from "@/lib/canvas/back-view";
@@ -1363,7 +1364,7 @@ type CanvasState = {
    * Gerar of that block, and it is the person's. Asked twice, it shows the one
    * that is already there.
    */
-  addBackView: (input: { resultNodeId: string }) => { id: string; created: boolean } | null;
+  addBackView: (input: { resultNodeId: string; front?: import("./fitting-source").FittingSource }) => { id: string; created: boolean } | null;
   /**
    * Takes one attached image off a generating block — and, when that image
    * arrived through a wire, takes the wire with it.
@@ -2622,7 +2623,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       };
     }),
 
-  addBackView: ({ resultNodeId }) => {
+  addBackView: ({ resultNodeId, front }) => {
     const state = get();
     const result = state.nodes.find((node) => node.id === resultNodeId);
     const plan = backViewPlan(state.nodes, result);
@@ -2644,7 +2645,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
 
     const id = crypto.randomUUID();
     const { source } = plan;
-    const block = backViewBlock({
+    const input = {
       id,
       source,
       result,
@@ -2655,7 +2656,10 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
         x: source.position.x,
         y: source.position.y + (source.measured?.height ?? source.height ?? STYLE_FLOW_HEIGHT) + 72,
       }),
-    });
+    };
+    const block = front ? fittingBackBlock(input, front) :
+      result.data.style ? backViewBlock(input) : null;
+    if (!block) return null;
 
     set({
       nodes: [

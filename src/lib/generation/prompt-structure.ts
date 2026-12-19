@@ -163,6 +163,8 @@ export const structureSchema = z.object({
         papel: z.string().nullable().default(null),
         papel_en: z.string().nullable().default(null),
         /** Frente 1 · F2. Ausentes em toda geração anterior a 10/12/2026 — e nulo lê certo para elas. */
+        nome_produto_pt: z.string().optional(),
+        nome_produto_en: z.string().optional(),
         descricao_pt: z.string().nullable().default(null),
         descricao_en: z.string().nullable().default(null),
         descricao_origem: z.string().nullable().default(null),
@@ -201,6 +203,9 @@ export const structureSchema = z.object({
     .object({
       versao: z.string(),
       estilo: z.string(),
+      composicao: z.string().optional(),
+      captura: z.string().optional(),
+      segundo_espelho: z.boolean().optional(),
       quadro: z
         .array(
           z.object({

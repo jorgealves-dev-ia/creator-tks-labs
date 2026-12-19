@@ -1110,7 +1110,16 @@ export const t = {
     product: {
       title: "Input de Produto",
       nameLabel: "Nome",
-      namePlaceholder: "Biquíni cortininha verde",
+      namePlaceholder: "Nome do produto (opcional)",
+      context: {
+        empty: "Dê um nome ou use a leitura opcional",
+        name: "Nome preenchido",
+        description: "Descrição disponível",
+        both: "Nome e descrição disponíveis",
+      },
+      reviewTerms: "Revisar termos",
+      readSide: (side: string) => `A leitura usa só a foto de ${side.toLowerCase()}.`,
+      readOther: "A leitura usa só a primeira das outras fotos.",
       photosLabel: "Fotos",
       photosOf: "de",
       photosHint: "Tudo opcional. Com a foto de costas, o motor pode mostrar o verso sem inventar.",
@@ -1133,7 +1142,7 @@ export const t = {
        * Era «Instrução» até 02/10/2026 (Frente 1, resposta 9.1 do dono): um campo
        * só, maior. O texto dos cards antigos continua onde estava, sob o nome novo.
        */
-      descriptionLabel: "Descrição",
+      descriptionLabel: "Descrição visual",
       descriptionPlaceholder:
         "O que o produto é: peça, cor, material, detalhes. Escreva, cole ou use «Ler a foto».",
       /** «312 / 2.000» — o teto é o único filtro, e o contador mostra onde se está. */
@@ -1250,13 +1259,13 @@ export const t = {
        * remoção silenciosa: o texto só muda no clique.
        */
       audience: {
-        title: "Público, gênero ou tamanho no texto",
-        hint: "Essas palavras mudam a peça que a IA desenha. Mantenha só o que a foto mostra — um clique tira.",
+        title: "Revisão opcional de público e tamanho",
+        hint: "Termos de gênero, idade ou tamanho podem influenciar a imagem. Mantenha os que estiverem corretos. Clique no × para remover um termo.",
         inName: "No Nome",
         inDescription: "Na Descrição",
         removeHint: (termo: string) => `Tirar «${termo}» do texto`,
         /** O ponto amarelo no «?» (T1d): o aviso continua, só mudou de lugar. */
-        dot: "Palavras de público, gênero ou tamanho no texto — clique no ? para ver e tirar.",
+        dot: "Revisão opcional de termos. Você pode gerar sem editar.",
       },
 
       /**
@@ -1402,9 +1411,27 @@ export const t = {
       versionFailed: "Não foi possível carregar essa versão. Confira o número depois do @v.",
       muted: "As fotos estão conectadas, mas as referências estão desligadas.",
       standard: "Padrão do canvas",
+      capture: "Captura",
+      view: "Vista",
+      auto: "Automática",
+      captures: { selfie: "Selfie no espelho", fixa: "Câmera fixa" },
+      secondMirror: "Mostrar as costas em um segundo espelho",
+      views: {
+        frente_fixa: "Frontal", costas: "Costas",
+        lado: "Lateral", tres_quartos: "Três quartos", detalhe: "Detalhe",
+      },
+      shots: {
+        frente: "Selfie frontal com o celular cobrindo o rosto. Um único espelho, sem reflexo das costas.",
+        frente_fixa: "Câmera fixa de frente, com rosto visível e mãos livres, sem celular nem espelho.",
+        espelhos: "Selfie frontal com o celular cobrindo o rosto. Um segundo espelho mostra as costas da mesma peça.",
+        costas: "Vista de costas com a peça inteira e o rosto fora de vista.",
+        lado: "Vista lateral da peça com o rosto fora do quadro.",
+        tres_quartos: "Vista em três quartos para mostrar a frente e o caimento lateral, sem o rosto.",
+        detalhe: "Close do acabamento da peça no corpo, sem o rosto.",
+      },
       modes: { provador_virtual: "Provador virtual comercial", catalogo_produto: "Catálogo sem modelo" },
       hints: {
-        provador_virtual: "Para avatares virtuais adultos. Ligue o Produto e uma Imagem da personagem, uma folha ou um @. O texto é opcional.",
+        provador_virtual: "Ligue o Produto e uma foto, folha ou @ de um avatar adulto. O padrão é a selfie frontal, mesmo com fotos de costas.",
         catalogo_produto: "Ligue as fotos do produto. Mesmo que apareça alguém na foto, a direção pede a peça sozinha.",
       },
       directions: {
@@ -1412,12 +1439,22 @@ export const t = {
         catalogo_produto: "Foto do produto sem modelo, com luz uniforme e fundo limpo. Preservar as cores, os materiais e o acabamento.",
       },
       issues: {
+        back: "Marque a foto das costas no Produto para usar essa vista.",
+        changedProduct: "As fotos ou os lados mudaram desde a preparação. Restaure o Produto original antes de gerar as costas.",
+        mirror: "Para mostrar o reflexo das costas, ative o segundo espelho na selfie ou ajuste o texto.",
+        views: "Para duas fotos, gere uma vista por vez e ajuste o texto. Para uma única foto com reflexo, ative o segundo espelho.",
+        pair: "Marque Frente e Costas no mesmo card de Produto para usar os dois espelhos.",
+        side: "Marque a foto do lado no Produto para usar a vista lateral.",
+        front: "Marque Frente no Produto ou escolha uma vista disponível em Câmera fixa.",
+        direction: "A composição escolhida difere do texto. Use Automática ou ajuste a direção no prompt.",
         product: "Conecte uma foto no card Produto. Pode usar Outras fotos.",
         identity: "Indique a personagem com uma Imagem, uma folha ou um @.",
         catalog: "No catálogo, mantenha só as fotos do produto e o cenário. Retire o @, a pose e imagens avulsas da personagem.",
         conflict: "Use uma única fonte para a personagem. Confira se a mesma foto entrou em papéis diferentes.",
       },
       summary: "Prévia da direção",
+      continuity: "Foto frontal",
+      matchFront: "Vista de costas no mesmo ambiente, com o enquadramento, a luz e o visual da foto frontal. Confira os detalhes antes de animar.",
       products: "Produto",
       identities: "Personagem",
       scenes: "Cenário",
@@ -1560,7 +1597,15 @@ export const t = {
     backHint:
       "Ligue aqui a imagem de costas da mesma cena. O vídeo continua começando na imagem de partida.",
     backEmpty: "ligue a imagem de costas, e ela pode virar no vídeo.",
-    backInUse: "vai junto, para as costas saírem iguais a esta imagem.",
+    backInUse: "referência para o movimento, sem definir o quadro final.",
+    pair: {
+      match: "A partida é a foto usada para gerar esta vista de costas.",
+      different: "Esta vista de costas foi gerada a partir de outra foto. Confira a partida antes de gerar.",
+      empty: "Falta ligar a imagem de partida.",
+      unknown: "Não foi possível confirmar a foto de origem. Confira as duas vistas.",
+      checking: "Conferindo a origem da vista de costas…",
+      connect: "Usar a frente original como partida",
+    },
     backSame: "é a mesma da partida. Ligue a imagem de costas.",
     backUnsupported: (modelo: string, aceitam: readonly string[]) =>
       aceitam.length > 0
@@ -2921,6 +2966,8 @@ export const t = {
       /** A imagem de costas (E5c). O botão prepara; quem gera é a pessoa, no bloco. */
       backView: {
         prepare: "Preparar a imagem de costas",
+        mismatch: "Confira se este resultado é frontal e se o bloco original mantém o mesmo Produto e as mesmas fotos. Nada foi gerado.",
+        video: "Vista traseira · Ligue em De costas no Gerar Vídeo, se o modelo aceitar.",
         show: "Ver o bloco da imagem de costas",
         hint: "Cria um Gerar Imagem já ligado para a mesma pessoa, de costas. Não gera nem gasta nada.",
         noBackPhoto: "Para a imagem de costas, ponha a foto de costas no Input de Produto.",
@@ -3031,6 +3078,7 @@ export const t = {
        * origem do inglês: o da leitura da foto, a tradução feita na geração, ou
        * o Nome, quando a Descrição estava vazia.
        */
+      productName: "Nome do produto",
       productText: "Descrição do produto",
       productTextOrigin: {
         leitura: "inglês da leitura da foto",
@@ -3092,6 +3140,7 @@ export const t = {
       refused: "O provedor bloqueou a geração por política de conteúdo. Confira a cena e as fotos. Nenhum crédito foi cobrado.",
       blocked: "O provedor bloqueou a geração sem informar o motivo. Nenhum crédito foi cobrado.",
       noImage: "O provedor respondeu sem entregar uma imagem. Nenhum crédito foi cobrado.",
+      invalidImage: "O provedor indicou uma imagem inválida. Confira o formato e as fotos de referência.",
       providerTimeout: "A resposta do provedor demorou demais. Confira o histórico antes de tentar novamente.",
       providerFailure: "O provedor não conseguiu concluir a geração. Nenhum crédito foi cobrado.",
       failed: "Não foi possível gerar a imagem.",

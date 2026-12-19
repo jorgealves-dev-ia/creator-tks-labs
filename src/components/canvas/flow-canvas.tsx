@@ -448,7 +448,8 @@ function freeSlots(
       const character = personagemDoBloco(target, nodes, edges, characters);
       // P5b: the block's shot and look decide which image of her takes slot 1.
       if (target.type !== "generator") return sheetAnchorSlots(character);
-      const { shot, visual } = blockIdentity(target.data);
+      const own = typeof target.data.prompt === "string" ? target.data.prompt : "";
+      const { shot, visual } = blockIdentity(target.data, joinPrompt(wiredPrompt(nodes, edges, target.id), own));
       return sheetAnchorSlots(
         character,
         shot,

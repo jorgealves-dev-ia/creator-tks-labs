@@ -17,7 +17,8 @@
  * exactly what every generation sent before this file existed.
  */
 import type { CharacterSheet } from "@/lib/character-sheet/schema";
-import { readCommercialMode, type CommercialMode } from "@/lib/styles/commercial-mode";
+import { findMentions, sceneWithoutMentions } from "@/lib/generation/mentions";
+import { fittingDirection, readCommercialMode, readFittingView, type FittingView, type CommercialMode } from "@/lib/styles/commercial-mode";
 import { readImageStyle, STYLE_MENU, type ImageStyleChoice } from "@/lib/styles/menu";
 import { seenFromBehind } from "@/lib/styles/outfit";
 
@@ -47,9 +48,16 @@ export type IdentityImage = {
  */
 export function identityShot(input: {
   commercial: CommercialMode | null;
+  fittingView?: FittingView | null;
+  scene?: string;
   style: ImageStyleChoice | null;
   poseHeard: boolean;
 }): IdentityShot {
+  if (input.commercial === "provador_virtual") {
+    const { view } = fittingDirection(input.fittingView ?? null, input.scene ?? "");
+    if (view === "costas") return "costas";
+    if (view === "frente_fixa") return "rosto";
+  }
   if (input.commercial) return "sem_rosto";
   if (!input.style) return "rosto";
   if (seenFromBehind(input.style, input.poseHeard)) return "costas";
@@ -57,7 +65,7 @@ export function identityShot(input: {
 }
 
 /** A generator block's own data, read the way the block itself reads it. */
-export function blockIdentity(data: Record<string, unknown>): { shot: IdentityShot; visual: string | null } {
+export function blockIdentity(data: Record<string, unknown>, prompt = ""): { shot: IdentityShot; visual: string | null } {
   const commercial = readCommercialMode(data.commercial);
   const style = commercial ? null : readImageStyle(data.style);
   const references = Array.isArray(data.references) ? data.references : [];
@@ -66,7 +74,11 @@ export function blockIdentity(data: Record<string, unknown>): { shot: IdentitySh
       typeof reference === "object" && reference !== null && (reference as { papel?: unknown }).papel === "pose",
   );
   return {
-    shot: identityShot({ commercial, style, poseHeard }),
+    shot: identityShot({
+      commercial, style, poseHeard,
+      fittingView: readFittingView(data.fittingView),
+      scene: sceneWithoutMentions(prompt, findMentions(prompt)),
+    }),
     visual: typeof data.visual === "string" && data.visual !== "" ? data.visual : null,
   };
 }
