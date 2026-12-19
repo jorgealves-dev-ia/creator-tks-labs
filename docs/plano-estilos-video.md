@@ -367,9 +367,9 @@ versão dele**: cada geração grava com que versão nasceu.
 |---|---|
 | o pedido de vídeo não cabe no modelo | teto de **2.500 caracteres** (o menor dos 12, o Kling 2.1/3.0, lido na fonte); saem primeiro os gestos, até sobrarem 2, **nunca uma trava**; se ainda não couber, recusa antes de gastar |
 | um card de **Pose** ou de **Cenário** ligado e ouvido | o enquadramento (ou o cenário) do estilo cala — a imagem ligada vale mais que a palavra |
-| há personagem | o **Corpo** não é perguntado nem dito: a ficha já sabe |
+| há personagem | o **Corpo** não é perguntado nem dito: a ficha já sabe — **mas a idade fica**: «The person is an adult» continua no pedido *(18/12/2026, receita `2026-12-18.1`; morava dentro da frase do corpo e saía junto)* |
 | o **Visual** é desenho (anime…) | o Acabamento, que fala de fotografia, cala |
-| o estilo **esconde o rosto** | a frase «case o rosto com a folha» sai, e entra a que pede corpo, pele e cabelo; a expressão cala |
+| o estilo **esconde o rosto** | a frase «case o rosto com a folha» sai, e entra a que pede corpo, pele e cabelo; a expressão cala — **também no card de Character Sheet**, que pedia o rosto mesmo assim até 18/12/2026 ([`plano-provador-virtual.md`](plano-provador-virtual.md), P1) |
 | o ângulo antigo dos «Ajustes de cena» | cala com estilo marcado; a iluminação continua valendo |
 | gerar **sem digitar nada** | com estilo, pode — desde que haja um produto ouvido ou uma personagem; senão, recusa antes do saldo |
 | o estilo que chegou pelo fio | troca e sai junto com a imagem; **o que a pessoa marcou, o fio não toca** |

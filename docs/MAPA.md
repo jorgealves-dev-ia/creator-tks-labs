@@ -410,7 +410,7 @@
 
 **Banco:** `generations` · `record_generation` · `ai_model_image_prices`
 
-**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3. O node Gerar Imagem
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 3. O node Gerar Imagem · [`docs/plano-provador-virtual.md`](plano-provador-virtual.md)
 
 <a id="resultado"></a>
 ### Resultado — ✅ feito

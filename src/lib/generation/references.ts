@@ -223,6 +223,19 @@ export const REFERENCE_ROLES: Record<ReferenceRole, string> = {
     "do not copy its pose",
 };
 
+/**
+ * The folha clause when the picture keeps the face out of the frame (18/12/2026).
+ *
+ * The `@` anchor already had this half (`hiddenFaceAnchor`); a Character Sheet card
+ * did not, and asked for the face a faceless style had just hidden. Measured on the
+ * baby doll of 18/12: with the same request otherwise, the product alone passed and
+ * the product plus a sheet asking for "the face … precisely" was refused.
+ */
+const FOLHA_HIDDEN_FACE =
+  "Reference {n} is a character reference sheet: match the hair, body proportions " +
+  "and skin tone to it precisely, for the parts of the person that are in frame. " +
+  "Where more than one identity reference is given, they are the same person";
+
 const ROLE_KEYS: ReadonlySet<string> = new Set(Object.keys(REFERENCE_ROLES));
 
 function isRole(papel: string | null): papel is ReferenceRole {
@@ -233,8 +246,13 @@ function isRole(papel: string | null): papel is ReferenceRole {
 export function referenceRoleClause(
   papel: string | null,
   positions: readonly number[],
+  faceHidden = false,
 ): string | null {
-  const clause = isRole(papel) ? REFERENCE_ROLES[papel] : null;
+  const clause = !isRole(papel)
+    ? null
+    : papel === "folha" && faceHidden
+      ? FOLHA_HIDDEN_FACE
+      : REFERENCE_ROLES[papel];
 
   return clause ? atPositions(clause, positions) : null;
 }

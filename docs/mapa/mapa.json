@@ -306,7 +306,7 @@
       "notes": ["A anatomia é normativa (invariante 12).", "Imagem cabe no request (exceção N5); vídeo nunca.", "Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes."],
       "code": ["src/components/nodes/generator-node.tsx", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/prompt-field.tsx", "src/components/nodes/reference-strip.tsx", "src/components/nodes/reference-picker.tsx", "src/components/nodes/use-image-catalog.ts", "src/lib/generation/canvas-generate.ts", "src/lib/generation/canvas-contract.ts", "src/lib/generation/references.ts", "src/app/api/generations/canvas/route.ts"],
       "db": ["generations", "record_generation", "ai_model_image_prices"],
-      "docs": [{ "file": "docs/nodes-geracao.md", "section": "3. O node Gerar Imagem" }]
+      "docs": [{ "file": "docs/nodes-geracao.md", "section": "3. O node Gerar Imagem" }, { "file": "docs/plano-provador-virtual.md" }]
     },
     {
       "id": "resultado",

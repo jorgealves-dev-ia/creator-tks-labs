@@ -121,6 +121,8 @@ const catalogueSchema = z.object({
   scenarios: z.record(z.enum(SCENARIO_KEYS), phrase),
   bodies: z.record(z.enum(BODY_KEYS), phrase),
   bodyDefault: phrase,
+  /** Said when a sheet answers the body (18/12/2026): the age never stands down. */
+  adult: phrase,
   movements: z.record(z.enum(MOVEMENT_KEYS), phrase),
   cameras: z.record(z.enum(CAMERA_KEYS), phrase),
   productUse: z.object({

@@ -208,6 +208,10 @@ export function composeImageRecipe(
   if (menu.showsBody) {
     if (input.hasIdentity || frontHeard) {
       if (choice.body) paused.push("corpo");
+      // The sheet answers the body, never the age (18/12/2026). The adult sentence
+      // lived inside the body one, so wiring a character took it out of the
+      // request — measured on the baby doll refusal of that day.
+      quadro.push({ campo: "adulto", chave: null, origem: "estilo", frase: catalogue.adult });
     } else {
       quadro.push({
         campo: "corpo",

@@ -9077,3 +9077,51 @@ confuso de qual que foi». Quem troca o modelo é a pessoa, no seletor do bloco.
 a folha ia **duas vezes** — como imagem 1 e de novo como imagem 4, com uma segunda frase de identidade. O compilador
 agora manda a da menção e registra a cópia em `structure.referencias_repetidas` (o «Ver prompt» diz «Imagem
 repetida»). Sem repetição, o pedido é o mesmo de antes, byte a byte (prova: 17 de 17; o mutante sem o filtro, 12 de 17).
+
+## 18/12/2026 — O rosto que ninguém via, a idade que sumia, e o provador do Codex
+
+A Soraia não vestia o baby doll no TKS — Nano Banana e Muse recusaram em todos os formatos —, e o ChatGPT vestia, com o
+mesmo produto. O dono pediu a análise ao **Codex** (OpenAI), aprovou o que ele propôs e trouxe a conversa para cá
+quando a cota dele acabou no meio do código. O pedido: analisar, ajustar, **«não é para inventar»**; a personagem nasce
+de nome, @, gênero e imagem; poucas palavras; «como se a gente estivesse utilizando o próprio modelo diretamente».
+
+**O banco decidiu a leitura.** Das 22 gerações de imagem do dia, as 10 do Nano Banana se separam por uma coisa só:
+**as 6 que pediam «match the face» foram recusadas, as 4 que não pediam passaram.** O tamanho não separa nada — 853
+caracteres recusou, 2.683 passou. O Codex tinha apontado os 2.857 caracteres como o «erro fatal»; era uma hipótese
+razoável, e a tabela a desmente. O que pesa é pedir a um modelo que copie com precisão o rosto de uma pessoa realista
+numa foto com uma peça íntima. O Muse recusa esta peça até sem pessoa: é dele.
+
+**Decisões.**
+
+1. **Corrigir as duas contradições do caminho de sempre (P1).** Com a personagem ligada, o estilo não descreve o
+   corpo — a ficha responde —, e a frase «The person is an adult» ia junto, porque morava na frase do corpo. Agora ela
+   fica (receita `2026-12-18.1`). E o card de Character Sheet passa a seguir a regra que a menção `@` já seguia desde
+   15/12: estilo sem rosto, ou foto de costas, pede cabelo, proporções e pele «para as partes da pessoa que estão em
+   quadro», nunca o rosto. **Por quê:** as duas contradiziam o que o próprio estilo já tinha decidido. Nenhuma das duas
+   disfarça o pedido — a idade é verdade, e o rosto não estava na foto.
+2. **O Modo de criação do Codex fica como opção, ao lado do Provador** (Padrão do canvas · Provador virtual comercial ·
+   Catálogo sem modelo), sem substituir o estilo. **Por quê:** é o desenho que o dono aprovou; unificar os dois
+   provadores é decisão dele, depois de usar os dois.
+3. **A personagem por foto vira o padrão do assistente**, e a ficha completa fica a um clique. **Por quê:** as
+   palavras do dono. O Codex a tinha deixado atrás da ficha completa.
+4. **«Presented in a neutral, professional way» entra na receita do provador comercial.** **Por quê:** são as palavras
+   do pedido do dono que passou («apresentação neutra e profissional da roupa») — tirado do que funcionou, não
+   inventado.
+5. **A entrega se divide pelo que pode gastar.** A P1 é só texto do pedido: provada fora do navegador, vai para
+   produção com o ok do dono. O Codex refez a rota que manda a imagem ao provedor pago (`canvas-generate.ts`, ~450
+   linhas): pela regra 8, essa parte espera a tela e o clique pago do dono, sem commit até lá.
+
+**O que não fizemos, de propósito.** Nenhuma frase de «personagem fictícia» no caminho de sempre: a pessoa pode subir
+a foto de alguém real, e a frase viraria disfarce (o modo comercial diz «virtual» porque a casa só aceita personagem
+sintética, e o assistente pede isso). Nenhuma troca automática de modelo (decisão de 18/12). Nenhum corte nas
+receitas dos estilos: o tamanho não é a causa, e cortar sem medir é inventar.
+
+**A prova.** 3.960 pedidos montados com o HEAD e com o código novo: 996 idênticos, 2.964 diferentes **só** pelas duas
+correções, 0 sem explicação; todo estilo com corpo em cena diz que a pessoa é adulta (3.600 de 3.600), e o card só
+pede o rosto com o rosto em cena (880 de 880). O mesmo na P1 sozinha, e quatro mutantes vermelhos. Os testes do
+Codex, levados para o `scratchpad`, passam de lá. Detalhe e caminhos em
+[`plano-provador-virtual.md`](plano-provador-virtual.md).
+
+**A lição:** um número que não separa os casos não é causa, por mais visível que seja. A tabela das gerações do dia
+custou uma consulta e trocou a direção do conserto — de «encurtar o pedido» para «não pedir o rosto que a foto não
+mostra».

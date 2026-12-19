@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-15.4",
+  "version": "2026-12-18.1",
   "finishes": {
     "ugc": {
       "image": "Casual creator look, as if a friend had taken it with a recent phone: natural light, an ordinary real place, nothing staged, still sharp and realistic",
@@ -44,6 +44,7 @@
     "plus_size": "The person is an adult with a natural plus-size build"
   },
   "bodyDefault": "The person is an adult with a natural, realistic build",
+  "adult": "The person is an adult",
   "movements": {
     "delicados": "Movement quality: delicate and fluid — small, soft, continuous gestures with no sudden starts or stops",
     "dinamicos": "Movement quality: lively and rhythmic — quick, confident gestures, always physically natural",

@@ -591,7 +591,7 @@ export function buildCanvasPrompt({
         : null,
       unidade_en: speaks ? referenceUnity(positions) : null,
       papel,
-      papel_en: speaks ? referenceRoleClause(papel, positions) : null,
+      papel_en: speaks ? referenceRoleClause(papel, positions, hidesFace) : null,
       descricao_pt: descricaoEn ? (descricao?.pt.trim() ?? null) : null,
       descricao_en: descricaoEn || null,
       descricao_origem: descricaoEn ? (descricao?.origem ?? null) : null,
