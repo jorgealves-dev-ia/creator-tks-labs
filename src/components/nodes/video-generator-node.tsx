@@ -12,6 +12,8 @@ import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
 import { DownloadButton } from "@/components/nodes/download-button";
 import { NodeHeader } from "@/components/nodes/node-header";
 import { BlockDialog, HoverTip } from "@/components/nodes/pop-menu";
+import { ChoiceRow } from "@/components/nodes/choice-controls";
+import { FITTING_ACTIONS, fittingMotionIssue, motionPreview, readFittingAction, type FittingAction } from "@/lib/styles/fitting-motion";
 import { VideoStylePanel } from "@/components/nodes/style-picker";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
 import { useResultColumn } from "@/components/nodes/use-result-column";
@@ -134,6 +136,7 @@ export type VideoGeneratorNodeData = {
    * sempre por `readVideoStyle`: um canvas salvo pode trazer qualquer coisa.
    */
   style?: unknown;
+  fittingAction?: FittingAction | null;
   /**
    * Quem escolheu: a imagem ligada ("image") ou a pessoa ("user"). Só o que veio
    * da imagem é trocado quando a imagem troca — o que a pessoa marcou fica.
@@ -210,9 +213,11 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   const prompt = joinPrompt(cardPrompt, ownPrompt);
   const sourceAssetId = data.sourceAssetId ?? null;
   const backAssetId = data.backAssetId ?? null;
-  const style = readVideoStyle(data.style);
+  const fittingAction = readFittingAction(data.fittingAction);
+  const savedStyle = readVideoStyle(data.style);
+  const style = fittingAction ? null : savedStyle;
   /** Fechados, os Ajustes dizem quantos estão em uso: o estilo e o que se marcou nele. */
-  const adjustmentsInUse = style
+  const adjustmentsInUse = fittingAction ? 1 : style
     ? 1 + [style.movement, style.camera, style.finish].filter((key) => key !== null).length
     : 0;
   // Ajustes abre numa janela (T1g): o botão diz quantos estão em uso.
@@ -389,7 +394,16 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   // confere o saldo de novo de qualquer jeito, na submissão.
   const noBalance = price > 0 && balance !== null && balance < price;
 
-  const blocked =
+  const motionIssue = fittingMotionIssue(fittingAction, backInUse);
+  const motion = copy.fittingMotion;
+  const motionSummary = fittingAction ? (
+    <div className="space-y-1 text-xs leading-relaxed text-ink-muted" data-fitting-action={fittingAction}>
+      <p><strong>{motion.previewLabel}</strong> · {motion.preview[motionPreview(fittingAction, !!prompt.trim())]}</p>
+      {motionIssue ? <p role="alert" className="text-warning">{motion.needsBack}</p> : null}
+      {fittingAction === "giro" && option && option.seconds < 6 ? <p className="text-warning">{motion.short}</p> : null}
+    </div>
+  ) : null;
+  const blocked = motionIssue ?? (
     !model || !option
       ? "no_model"
       : !sourceAssetId
@@ -402,7 +416,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
               ? "queue_full"
               : noBalance
                 ? "balance"
-                : null;
+                : null);
 
   async function generate() {
     if (!projectId || !model || !option || !sourceAssetId || blocked || submitting) return;
@@ -424,7 +438,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
       withAudio: option.withAudio,
       aspectRatio,
       // Nulo não viaja: sem estilo, o pedido é o de sempre, campo a campo.
-      ...(style ? { style } : {}),
+      ...(fittingAction ? { fittingAction } : style ? { style } : {}),
     });
 
     setSubmitting(false);
@@ -867,6 +881,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
               </p>
             </div>
             ) : null}
+            {motionSummary}
             {rear ? (
               <div role="status" data-view-pair={pairStatus} className="mt-2 text-[11px] leading-relaxed">
                 <p className={pairStatus === "different" ? "text-warning" : "text-ink-muted"}>
@@ -919,7 +934,22 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             >
               {/* O estilo é o que a pessoa sabe dizer; o resto do bloco já nasce
                   com uma resposta. As mesmas escolhas de antes, numa janela. */}
-              <div data-adjustments>
+              <div data-adjustments className="space-y-3">
+                <ChoiceRow<FittingAction>
+                  label={motion.label}
+                  auto={motion.off}
+                  options={FITTING_ACTIONS}
+                  labels={motion.actions}
+                  value={fittingAction}
+                  onChange={(next) => updateNodeData(id, { fittingAction: next })}
+                />
+                {fittingAction ? (
+                  <>
+                    {motionSummary}
+                    <p className="text-xs text-ink-muted">{motion.note}</p>
+                    {savedStyle ? <p className="text-xs text-ink-muted">{motion.paused}</p> : null}
+                  </>
+                ) : (
                 <VideoStylePanel
                   nodeId={id}
                   style={style}
@@ -927,6 +957,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
                   backInUse={backInUse}
                   onChange={(next) => updateNodeData(id, { style: next, styleFrom: "user" })}
                 />
+                )}
               </div>
             </BlockDialog>
           ) : null}

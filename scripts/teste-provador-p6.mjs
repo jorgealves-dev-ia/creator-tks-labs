@@ -438,3 +438,49 @@ test("P6.4 · não sugere reconexão com outra foto, vídeo ou costas", () => {
   assert.equal(videoViewPair(ids[4], null, ids[5]), "unknown");
   assert.equal(videoViewPair(ids[4], ids[5], ids[5]), "unknown");
 });
+
+const { FITTING_ACTIONS, readFittingAction, fittingMotionIssue, motionPreview } =
+  await import("../src/lib/styles/fitting-motion.ts");
+const { composeFittingMotion } = await import("../src/lib/styles/compose-fitting-motion.ts");
+const { ChoiceRow } = await import("../src/components/nodes/choice-controls.tsx");
+
+test("P6.5 · fluxo original sem chave e seleção acessível", () => {
+  assert.equal(readFittingAction(undefined), null);
+  assert.equal(readFittingAction("livre"), null);
+  assert.equal(fittingMotionIssue(null, false), null);
+  const labels = t.videoNode.fittingMotion;
+  const rendered = renderToStaticMarkup(createElement(ChoiceRow, {
+    label: labels.label, auto: labels.off, options: FITTING_ACTIONS, labels: labels.actions, value: null,
+  }));
+  assert.equal(rendered.match(/role="radio"/g)?.length, 6);
+  assert.equal(rendered.match(/aria-checked="true"/g)?.length, 1);
+  assert.ok(rendered.includes(labels.off));
+});
+
+for (const action of FITTING_ACTIONS) {
+  test("P6.5 · " + action + " com e sem segunda vista", () => {
+    for (const back of [null, "@Element1"]) {
+      const output = composeFittingMotion(action, 5, "", back);
+      const required = action === "costas" || action === "giro";
+      assert.equal(output.ok, !required || !!back);
+      assert.equal(!!fittingMotionIssue(action, !!back), !output.ok);
+      if (!output.ok) continue;
+      assert.ok(t.videoNode.fittingMotion.preview[output.audit.gesto]);
+      assert.equal(output.audit.acao, action);
+      assert.match(output.text, /5-second/);
+      assert.equal(output.text.includes("@Element1"), !!back);
+      assert.equal(output.text.includes("half turn"), action === "costas");
+      assert.equal(output.text.includes("Turn once"), action === "giro");
+      assert.match(output.text, /same hand/);
+      const extra = composeFittingMotion(action, 8, "Move slowly.", back);
+      assert.equal(extra.text.match(/Move slowly/g)?.length, 1);
+      assert.equal(extra.audit.gesto, motionPreview(action, true));
+      if (action === "auto") assert.doesNotMatch(extra.text, /Shift weight/);
+    }
+  });
+}
+
+test("P6.5 · teto do pedido preserva a instrução sem truncar", () => {
+  const result = composeFittingMotion("lado", 4, "x".repeat(2480), null);
+  assert.deepEqual(result, { ok: false, reason: "prompt_too_long" });
+});

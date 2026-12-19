@@ -6,13 +6,13 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
-**19/12/2026 · [P6.4 Conferência do par](plano-video-p64.md) validada pelo dono.** Fechamento autorizado da P6 até a P6.4.
+**19/12/2026 · [P6.5 Direção de movimento](plano-video-p65.md) com interface conferida pelo dono.** P6 até P6.4 no origin/master em 0a77ea6. Reconexão da frente original validada pelo dono.
 
-**Provado.** Selfie frontal, leitura v3, geração traseira e ligação De costas. Jorge confirmou o aviso e o botão Usar a frente original como partida, com reconexão correta no Canvas autenticado. 48/48 testes, typecheck, lint e mapa verdes.
+**Provado.** Ações em Ajustes, prévia, exigência da segunda vista e montagem do pedido. 55/55 testes sem rede, typecheck, lint dos arquivos alterados e mapa verdes.
 
-**Aberto.** O movimento do par ainda não foi avaliado em vídeo. Permanecem pendentes a primeira imagem do Muse e o vídeo com proporção trocada.
+**Aberto.** Validação visual do movimento em teste pago adiado. E6 continua separada para vídeo de referência. Pendentes a primeira imagem do Muse e o vídeo com proporção trocada.
 
-**Próximo gesto.** P6.5, direção de movimento no bloco Gerar Vídeo. Testes pagos reservados ao dono.
+**Próximo gesto.** Planejar E6. Só o dono testa vídeo pago quando desejar, uma submissão pelo preço do botão.
 
 **19/12/2026, madrugada — ✅ o GPT Image 2 pela fal, alta e média, 1K/2K/4K, e ✅ a P5 fecha.** De 00:43 a 00:58 os dois
 Nano Banana recusaram **12 de 12** pedidos do provador com o baby doll — com a P5 fazendo a parte dela: uma foto só da

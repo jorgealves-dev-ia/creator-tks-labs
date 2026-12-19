@@ -65,6 +65,7 @@ export type VideoGenerationRequest = {
    * sem estilo, com o pedido de sempre.
    */
   style?: VideoStyleChoice | null;
+  fittingAction?: import("@/lib/styles/fitting-motion").FittingAction;
 };
 
 export type VideoGenerationFailure =

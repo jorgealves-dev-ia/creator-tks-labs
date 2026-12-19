@@ -25,6 +25,8 @@ import {
   type DirectorTimeline,
 } from "@/lib/styles/compose-video";
 import { runDirector, type DirectorOutcome } from "@/lib/styles/director";
+import { FITTING_ACTIONS, fittingMotionIssue } from "@/lib/styles/fitting-motion";
+import { composeFittingMotion } from "@/lib/styles/compose-fitting-motion";
 import { videoStyleSchema } from "@/lib/styles/menu";
 import { resolveFraming } from "@/lib/video/framing";
 import { reframeToRatio } from "@/lib/video/reframe";
@@ -87,6 +89,7 @@ const requestSchema = z.object({
    * catálogo, do saldo e do provedor. Ausente = o pedido de sempre.
    */
   style: videoStyleSchema.nullish(),
+  fittingAction: z.enum(FITTING_ACTIONS).optional(),
 });
 
 /**
@@ -130,6 +133,10 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   if (!parsed.success) return fail("invalid");
 
   const request = parsed.data;
+  const action = request.fittingAction;
+  if (action && (request.style || request.scene || fittingMotionIssue(action, !!request.backAssetId))) {
+    return fail("invalid");
+  }
   const supabase = await createSupabaseServerClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
@@ -288,7 +295,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // 5. Português entra, inglês sai — antes de um Spark estar em risco.
   const scenePt = request.prompt.trim();
-  let sceneEn = DEFAULT_MOTION_EN;
+  let sceneEn = action ? "" : DEFAULT_MOTION_EN;
 
   if (scenePt !== "") {
     const translation = await translateItems(supabase, [{ id: "cena", text: scenePt }]);
@@ -333,7 +340,9 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // Sem estilo, a frase da pessoa dirige sozinha; com a imagem de costas, o pedido
   // só ganha a frase que diz ao modelo de quem ela é.
-  const plain =
+  const motion = action ? composeFittingMotion(action, request.durationSeconds, sceneEn, secondView) : null;
+  if (motion && !motion.ok) return fail(motion.reason);
+  const plain = motion ? motion.text :
     secondView === null ? sceneEn : `${closed(sceneEn)} ${closed(secondViewSentence(secondView))}`;
 
   if (secondView !== null && !house && plain.length > VIDEO_PROMPT_LIMIT) {
@@ -392,7 +401,8 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       // Marcado, porque a frase padrão é o sistema falando. Um registro que não
       // distingue "o usuário não escreveu nada" de "o usuário escreveu isto" é
       // um registro que envelhece em falso.
-      cena_origem: scenePt === "" ? ("padrao" as const) : ("usuario" as const),
+      cena_origem: action ? "acao_provador" : scenePt === "" ? ("padrao" as const) : ("usuario" as const),
+      ...(motion ? { movimento_provador: motion.audit } : {}),
       fonte_asset_id: request.sourceAssetId,
       ...(backAssetId ? { costas_asset_id: backAssetId } : {}),
       duracao_segundos: request.durationSeconds,
@@ -448,6 +458,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
         // `created_at` to `completed_at`.
         tempo: { preparo_ms: Date.now() - startedAt },
         ...(request.style ? { estilo: request.style } : {}),
+        ...(action ? { fittingAction: action } : {}),
       },
       p_summary: {
         duracao_segundos: request.durationSeconds,

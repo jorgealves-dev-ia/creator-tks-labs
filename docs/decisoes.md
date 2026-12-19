@@ -9289,3 +9289,7 @@ A selfie simples aprovada vira referência da vista traseira. O botão prepara o
 
 ## 19/12/2026 — Conferir o par antes do vídeo
 O teste da P6.3 confirmou a entrega traseira. Na captura, a partida parecia vir de outra geração. [P6.4](plano-video-p64.md) compara os IDs e oferece reconexão manual. Sem alteração no envio ou no preço do vídeo.
+
+## 19/12/2026 — P6.5 · ações do provador
+
+Decisão local para a [P6.5](plano-video-p65.md). Seleção explícita em Ajustes para preservar fluxos antigos e evitar duas direções simultâneas. Automática com texto respeita o movimento escrito. Costas e Giro completo exigem referência traseira aceita pelo modelo. Vídeo de movimento fica para E6. Primeira versão local sem novos envios pagos.

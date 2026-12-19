@@ -445,6 +445,7 @@
 
 **Como usar.** Ligar um Resultado como quadro inicial, acrescentar a vista De costas se o modelo aceitar, orientar o movimento por texto, conferir o custo e gerar. Continuar deste vídeo aproveita o último quadro.
 
+- P6.5 · interface conferida pelo dono, teste pago adiado. Ação do provador em Ajustes, com prévia sem custo. O Input de Movimento em vídeo segue em E6.
 - P6.4 validada. Conferir se a partida é a foto usada para gerar a traseira do provador. A troca do fio depende do clique.
 - Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.
 - O túnel do webhook vive no comando, nunca no arquivo.
@@ -458,11 +459,11 @@
 
 **Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Estilos de vídeo** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
 
-**Código:** `src/lib/canvas/video-view-pair.ts` · `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/components/nodes/pop-menu.tsx` · `src/lib/video/framing.ts` · `src/lib/video/reframe.ts` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
+**Código:** `src/lib/styles/fitting-motion.ts` · `src/lib/styles/compose-fitting-motion.ts` · `src/lib/canvas/video-view-pair.ts` · `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/components/nodes/pop-menu.tsx` · `src/lib/video/framing.ts` · `src/lib/video/reframe.ts` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
 
 **Banco:** `generations` · `submit_video_generation` · `attach_video_job` · `ai_model_video_prices`
 
-**Docs:** [`docs/plano-video-p64.md`](plano-video-p64.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/arquitetura.md`](arquitetura.md) § Decisão 1
+**Docs:** [`docs/plano-video-p64.md`](plano-video-p64.md) · [`docs/plano-video-p65.md`](plano-video-p65.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/arquitetura.md`](arquitetura.md) § Decisão 1
 
 <a id="continuar"></a>
 ### Continuar pelo último quadro — ✅ feito

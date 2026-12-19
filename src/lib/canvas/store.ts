@@ -1965,7 +1965,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
                 data: {
                   ...node.data,
                   ...(isVideo
-                    ? { style: videoChoiceOf(pick), styleFrom: "user" }
+                    ? { style: videoChoiceOf(pick), styleFrom: "user", fittingAction: null }
                     : { style: imageChoiceOf(pick) }),
                   ...(current.trim() === "" && extra ? { prompt: extra } : {}),
                 },
