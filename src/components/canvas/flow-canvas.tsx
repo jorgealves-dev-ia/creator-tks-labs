@@ -26,6 +26,7 @@ import { VideoGeneratorNode } from "@/components/nodes/video-generator-node";
 import { InputImageNode } from "@/components/nodes/input-image-node";
 import { InputProductNode } from "@/components/nodes/input-product-node";
 import { InputPoseNode } from "@/components/nodes/input-pose-node";
+import { InputMotionNode } from "@/components/nodes/input-motion-node";
 import { InputPromptNode } from "@/components/nodes/input-prompt-node";
 import { InputSceneNode } from "@/components/nodes/input-scene-node";
 import { InputSheetNode } from "@/components/nodes/input-sheet-node";
@@ -74,6 +75,7 @@ const nodeTypes: NodeTypes = {
   "input-product": InputProductNode,
   "input-pose": InputPoseNode,
   "input-scene": InputSceneNode,
+  "input-motion": InputMotionNode,
   "input-prompt": InputPromptNode,
   "input-sheet": InputSheetNode,
 };

@@ -51,3 +51,6 @@ logs/
 *.log
 # arquivos de trabalho temporários (regra global do Jorge)
 .tmp/
+
+/public/inicio/motor-video-local.js
+/public/inicio/motor-video-local.wasm

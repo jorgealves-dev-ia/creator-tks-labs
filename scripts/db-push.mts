@@ -160,7 +160,7 @@ function runCli(args: readonly string[], secrets: readonly string[], timeoutMs: 
 }
 
 function versionsIn(text: string): string[] {
-  return [...new Set([...text.matchAll(/\b(\d{14})_[A-Za-z0-9_]+\.sql\b/g)].map((match) => match[1] ?? ""))].sort();
+  return [...new Set([...text.matchAll(/\b(\d{14})_[A-Za-z0-9_-]+\.sql\b/g)].map((match) => match[1] ?? ""))].sort();
 }
 
 function selfTest(): number {
@@ -180,6 +180,7 @@ function selfTest(): number {
     ["a porta 6543 é recusada", !checkTarget(url.replace(":5432/", ":6543/"), "abcdefghijklmnopqrst").ok],
     ["a conexão direta é recusada", !checkTarget(url.replace("aws-0-sa-east-1.pooler.supabase.com", "db.abcdefghijklmnopqrst.supabase.co"), "abcdefghijklmnopqrst").ok],
     ["variável ausente é recusada", !checkTarget(undefined, "abcdefghijklmnopqrst").ok],
+    ["a versão com hífen também conta", versionsIn(" • 20261219191541_motion-e6.sql").join() === "20261219191541"],
     ["as versões saem da lista do ensaio", versionsIn(" • 20261002121933_product_readings.sql\n • 20261101000000_x.sql").join() === "20261002121933,20261101000000"],
   ];
   let failed = 0;

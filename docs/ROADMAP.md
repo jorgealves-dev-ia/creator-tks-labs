@@ -1,6 +1,6 @@
 # ROADMAP — o mapa vivo
 
-**Interface conferida · 19/12** — [P6.5 Direção de movimento](plano-video-p65.md). E6 continua reservada ao Input de Movimento em vídeo.
+**Interface conferida · 19/12** — [P6.5 Direção de movimento](plano-video-p65.md). [E6 · Motion Control e biblioteca do Arsenal](plano-motion-control.md) em implementação local. Trechos de 4 a 30 s e biblioteca privada. Catálogo ativo em produção. Verificação paga pendente.
 
 > **O checklist que nunca existiu.** Quanto do esboço original existe, e em que ordem
 > falta o resto. **A régua da ordem mudou em 13/12/2026:** deixou de ser o caminho até um
@@ -268,7 +268,7 @@ ponto de arquitetura da Publicação (§3).*
 - **MCP server** — nenhuma rota, nenhuma dependência.
 - **Módulo Publicação** — nenhuma tabela, nenhum código de conta social, Meta Graph API ou
   calendário. *(As duas ocorrências de «publicação» em `src/lib` são a publicação do Realtime.)*
-- **Motion Control** — só a análise em [`notas-modo-take.md`](notas-modo-take.md).
+- **Motion Control** — [plano E6](plano-motion-control.md) e análise em [`notas-modo-take.md`](notas-modo-take.md).
 
 **Existe só como nome**, sem nada que o use:
 

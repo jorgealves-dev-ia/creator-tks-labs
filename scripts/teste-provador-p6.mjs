@@ -27,10 +27,11 @@ registerHooks({
     if (id === "@/components/nodes/choice-controls") {
       return next(new URL("../src/components/nodes/choice-controls.tsx", import.meta.url).href, context);
     }
+    if (id === "@/lib/sparks") return next(new URL("../src/lib/sparks/index.ts", import.meta.url).href, context);
     if (id.startsWith("@/")) {
       return next(new URL("../src/" + id.slice(2) + ".ts", import.meta.url).href, context);
     }
-    if (id.startsWith(".") && context.parentURL?.includes("/src/") && !id.endsWith(".ts")) {
+    if (id.startsWith(".") && context.parentURL?.includes("/src/") && !context.parentURL.includes("/node_modules/") && !id.endsWith(".ts")) {
       return next(id + ".ts", context);
     }
     return next(id, context);
@@ -483,4 +484,13 @@ for (const action of FITTING_ACTIONS) {
 test("P6.5 · teto do pedido preserva a instrução sem truncar", () => {
   const result = composeFittingMotion("lado", 4, "x".repeat(2480), null);
   assert.deepEqual(result, { ok: false, reason: "prompt_too_long" });
+});
+
+test("Gerar Vídeo · saldo, preço e diferença sem oferecer compra inexistente", async () => {
+  const { VideoBalanceNotice } = await import("../src/components/nodes/block-parts.tsx");
+  const render = balance => renderToStaticMarkup(createElement(VideoBalanceNotice, { balance, price: 420 }));
+  const html = render(10);
+  for (const label of ["Saldo insuficiente", "10 ⚡", "420 ⚡", "410 ⚡", 'href="/conta"']) assert.ok(html.includes(label));
+  for (const balance of [null,420,9130]) assert.equal(render(balance),"");
+  assert.ok(render(0).includes("Faltam"));
 });

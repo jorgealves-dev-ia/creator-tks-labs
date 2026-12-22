@@ -17,6 +17,7 @@ import { useCanvasStore } from "@/lib/canvas/store";
 import { useEntitiesStore } from "@/lib/entities/store";
 import { useCharacterPortraits } from "@/lib/entities/use-portraits";
 import { t } from "@/lib/i18n/pt-BR";
+import { MotionLibrary } from "@/components/styles/motion-library-dialog";
 import { useStyleLibrary } from "@/lib/styles/library-store";
 
 /**
@@ -52,6 +53,7 @@ export function NodeSidebar() {
   const searchParams = useSearchParams();
   const portraits = useCharacterPortraits();
 
+  const [motions,setMotions] = useState(false);
   const [creating, setCreating] = useState(false);
   const [picking, setPicking] = useState(false);
   /** Quem está no diálogo de desvincular, se alguém. */
@@ -673,6 +675,12 @@ export function NodeSidebar() {
           </div>
 
           <div className="px-3">
+            {motions && <MotionLibrary close={()=>setMotions(false)} choose={motion=>addNode("input-motion",{motion})}/>}
+            <button type="button" onClick={()=>setMotions(true)} title="Biblioteca de movimentos"
+              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left text-sm text-ink hover:bg-surface-hover">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line text-accent"><NodeIcon kind="input-motion" className="size-4"/></span>
+              <span className={revealed("w-[13.5rem] shrink-0 text-xs font-medium")}>Meus movimentos</span>
+            </button>
             <button
               type="button"
               onClick={() => useStyleLibrary.getState().open({ mode: "flow" })}
@@ -771,6 +779,11 @@ export const INPUT_TYPES: readonly { kind: NodeKind; label: string; hint: string
     kind: "input-image",
     label: t.inputs.image.title,
     hint: t.inputs.sidebarHint,
+  },
+  {
+    kind: "input-motion",
+    label: "Input de Movimento",
+    hint: "Use um trecho de vídeo de até 30 segundos",
   },
   {
     kind: "input-prompt",

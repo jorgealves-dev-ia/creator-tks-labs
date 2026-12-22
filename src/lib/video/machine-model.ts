@@ -13,12 +13,12 @@
  * Pure, and typed loosely on purpose: the screen holds `CatalogProvider`s and so
  * does the server, and neither should need a cast to ask the same question.
  */
-export function machineVideoModel<Model extends { isDefault: boolean }>(
+export function machineVideoModel<Model extends { isDefault: boolean; slug?: string }>(
   providers: readonly { status: string; models: readonly Model[] }[],
 ): Model | null {
   const models = providers
     .filter((provider) => provider.status === "ready")
-    .flatMap((provider) => provider.models);
+    .flatMap((provider) => provider.models).filter(m=>!m.slug?.endsWith("/motion-control"));
 
   return models.find((model) => model.isDefault) ?? models[0] ?? null;
 }

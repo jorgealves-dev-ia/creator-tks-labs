@@ -20,6 +20,7 @@ export type NodeKind =
   | "input-product"
   | "input-pose"
   | "input-scene"
+  | "input-motion"
   | "input-prompt"
   | "input-sheet";
 
@@ -151,6 +152,7 @@ const PATHS: Record<NodeKind, React.ReactNode> = {
   ),
 
   // Lines of text: the one input that hands over words.
+  "input-motion": <path d="M1 5h4M2 8h3M1 11h4M7 2.5l8 5.5-8 5.5z" {...STROKE}/>,
   "input-prompt": (
     <>
       <rect x="1.8" y="2.5" width="12.4" height="11" rx="1.6" {...STROKE} />

@@ -1,4 +1,5 @@
 import "server-only";
+import {MOTION_ROUTE} from "@/lib/video/motion-control-model";
 
 import {
   downloadFile,
@@ -231,6 +232,22 @@ export const falVideoProvider: VideoGenerationProvider = {
   secondViewMention,
 
   async submitVideo({ model, input, webhookUrl }): Promise<VideoSubmission> {
+    if (model.slug === MOTION_ROUTE) {
+      if (!input.motionVideo?.startsWith("https://") || input.withAudio || input.secondView || input.aspectRatio ||
+          !Number.isInteger(input.durationSeconds) || input.durationSeconds < 4 || input.durationSeconds > 30) {
+        throw new ProviderError("provider", "invalid motion control input");
+      }
+      return submitToQueue({
+        endpoint:model.slug,
+        input:{
+          image_url:asDataUri(input.image), video_url:input.motionVideo,
+          character_orientation:"video", keep_original_sound:false,
+          ...(input.prompt ? {prompt:input.prompt} : {}),
+        },
+        webhookUrl,
+      });
+    }
+    if (input.motionVideo) throw new ProviderError("provider","unsupported motion video");
     const build = requestBuilderFor(model.slug);
 
     // Never dropped in silence: a clip that ignored the second picture would be
@@ -310,6 +327,10 @@ export const falVideoProvider: VideoGenerationProvider = {
     const envelope = body as { status?: unknown; error?: unknown; payload?: unknown };
 
     if (envelope.status === "ERROR") {
+      const errors = (envelope.payload as {detail?:unknown} | null)?.detail;
+      if (Array.isArray(errors) && errors.some(item=>item?.msg==="Video URL is invalid")) {
+        return {state:"failed",detail:"O provedor não conseguiu abrir o link do vídeo de movimento.",refused:false};
+      }
       const detail =
         typeof envelope.error === "string" && envelope.error !== ""
           ? envelope.error

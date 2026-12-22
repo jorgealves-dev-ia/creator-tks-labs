@@ -160,6 +160,8 @@ export function classify(
   const recent: StoredObject[] = [];
 
   for (const object of objects) {
+    // E6 stores immutable clips and private templates by id outside the assets table.
+    if (/^[^/]+\/(movimentos\/[a-f0-9-]+\.mp4|modelos-movimento\/[a-f0-9-]+\.json)$/i.test(object.name)) continue;
     if (isAccountedFor(object.name, registered)) continue;
 
     const created = Date.parse(object.createdAt);

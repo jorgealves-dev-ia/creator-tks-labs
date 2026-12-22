@@ -3,6 +3,7 @@ import "server-only";
 import { IMMUTABLE_CACHE_CONTROL } from "@/lib/assets/thumbnail-path";
 import { findVideoProvider } from "@/lib/providers/registry";
 import { providerErrorDetail, type VideoJobState } from "@/lib/providers/types";
+import { deliveryPath } from "@/lib/video/motion-delivery-url";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -90,6 +91,13 @@ export async function completeVideoGeneration(input: {
     generation.provider_job_id !== input.providerJobId
   ) {
     return { kind: "not_found" };
+  }
+
+  // The provider has finished reading the temporary copy. Keep the original
+  // in the user's library. An interrupted cleanup is covered by the 24h sweep.
+  if ((generation.params as { motion_clip_id?: unknown })?.motion_clip_id &&
+      (input.outcome.state === "succeeded" || input.outcome.state === "failed")) {
+    await supabase.storage.from("assets").remove([deliveryPath(generation.id)]).catch(() => undefined);
   }
 
   // 2–5. Fracasso não baixa nada e não cobra nada.

@@ -6,13 +6,46 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
+### 22/12/2026 · Comparar e recortar conferido no Canvas autenticado, 0 ⚡
+
+**Provado** em `localhost:5599`, no fluxo da Soraia (20 nodes, 14 fios, 0 por medir): geração anterior e movimento original abrem e andam juntos (720 × 1280, 8 s, 240 quadros); quadro a quadro, velocidade, marcação de trecho e Restaurar respondem; cópia de 2 s com Corte de selfie saiu em MP4 720 × 1280. **Corrigido:** `MotionPreview` e `MotionDetails` tinham a mesma chave no Input de Movimento; o aviso do React sumiu.
+
+**Aberto.** O efeito do olhar numa geração futura, pelo dono. O build local não rodou (o dono pediu o servidor de pé): quem confere é o build da Vercel. **Próximo gesto.** Publicação autorizada pelo dono em 22/12; ler o build da Vercel e, quando ele quiser, o próximo vídeo pago pelo preço do botão.
+
+### 19/12/2026 · Comparação e recorte no Resultado de vídeo
+
+Comparador no card de vídeo, corte temporal, zoom, cópia local e orientação opcional de olhar no Motion Control. Ver [plano E6](plano-motion-control.md). Chrome isolado com os arquivos reais do teste Cereja validou a troca de fonte, avanço por quadro e exportação de 1 s e 8 s. Testes locais E6 e P6 passaram. Falta o efeito do olhar em uma geração futura pelo dono.
+
+Antes da integração E6 em produção, conferidos por leitura restrita ao projeto em 19/12 pelo pooler do repositório (MCP indisponível). 28 modelos, 661 preços de vídeo e 50 migrations até 20261219041445, nenhum Motion Control. Ativação autorizada pelo dono.
+
+
+
+
+### 19/12/2026 · Saldo insuficiente no Gerar Vídeo
+
+O cabeçalho identifica saldo insuficiente mesmo antes da confirmação do movimento. O aviso exibe saldo disponível, custo, diferença e link para o extrato em outra aba. Carteira de teste conciliada manualmente pelo critério de preços de vídeo. A estimativa não acompanha alterações futuras de saldo na fal.
+
+### E6 · Correção do 422 · 19/12/2026
+
+A fila aceitou a submissão e o resultado detalhado da fal informou Video URL is invalid. Falha sem débito. O servidor agora envia em video_url uma URL HTTPS assinada por uma hora de uma cópia privada por geração, fora do prefixo editável. A conclusão tenta remover a cópia em sucesso ou falha. Resíduos ficam sujeitos à varredura geral. A referência da biblioteca permanece. Teste sintético via Range retornou 206 video/mp4, amostra removida. O dono confirmou a entrega em testes pagos.
+
+### 19/12/2026 · Prévia de vídeo incompatível
+
+Quando o navegador só reconhece o áudio, o card tenta converter o vídeo localmente em MP4 H.264 com FFmpeg WebAssembly em worker (limite de entrada para a conversão de 256 MB). O arquivo original permanece no navegador. O botão de confirmação só aparece com duração válida. Chrome com vídeo sintético de 8,4 s passou de 0 × 0 para 360 × 640 e manteve a duração. Sem chamada à fal.
+
+**19/12/2026 · [E6 em implementação local](plano-motion-control.md)**
+
+- Card e biblioteca privada no Arsenal, 11 categorias, ficha manual e porta Movimento em Gerar Vídeo. Migration 20261219191541 aplicada em produção. Após a aplicação, 29 modelos, 688 preços e 51 migrations. Modelo e fornecedor ativos, 27 preços de 4 a 30 s, 8 s por 420 ⚡.
+- 51 migrations no banco de ensaio, com 27 preços. Recortes sintéticos de 4 e 30 s conferidos no Chrome. Fila e biblioteca simuladas. Sem gasto.
+- Próximo passo é verificar o Canvas autenticado, conferir o retorno da fal antes da geração. Prova paga só pelo dono. Análise automática de estrutura e coleção da plataforma continuam pendentes.
+
 **19/12/2026 · [P6.5 Direção de movimento](plano-video-p65.md) com interface conferida pelo dono.** P6 até P6.4 no origin/master em 0a77ea6. Reconexão da frente original validada pelo dono.
 
 **Provado.** Ações em Ajustes, prévia, exigência da segunda vista e montagem do pedido. 55/55 testes sem rede, typecheck, lint dos arquivos alterados e mapa verdes.
 
 **Aberto.** Validação visual do movimento em teste pago adiado. E6 continua separada para vídeo de referência. Pendentes a primeira imagem do Muse e o vídeo com proporção trocada.
 
-**Próximo gesto.** Planejar E6. Só o dono testa vídeo pago quando desejar, uma submissão pelo preço do botão.
+**Próximo gesto.** P6.5 enviada a origin/master em ea8e013. Só o dono testa vídeo pago quando desejar, uma submissão pelo preço do botão.
 
 **19/12/2026, madrugada — ✅ o GPT Image 2 pela fal, alta e média, 1K/2K/4K, e ✅ a P5 fecha.** De 00:43 a 00:58 os dois
 Nano Banana recusaram **12 de 12** pedidos do provador com o baby doll — com a P5 fazendo a parte dela: uma foto só da

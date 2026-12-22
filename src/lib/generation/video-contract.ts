@@ -32,6 +32,7 @@ export type VideoGenerationRequest = {
   modelId: string;
   /** A imagem de partida, que chega **por fio**, de um Input ou de um Resultado. */
   sourceAssetId: string;
+  motionClip?: {id:string; expectedSparks:number; phoneGaze?:boolean};
   /**
    * The same person from behind (E5c). Only for a model whose catalogue entry says
    * `secondView`; sent to another, the server refuses before the balance.

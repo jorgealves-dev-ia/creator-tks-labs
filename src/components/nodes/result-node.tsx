@@ -1,5 +1,6 @@
 "use client";
 
+import { CompareVideoButton } from "./compare-video-dialog";
 import { SaveAsStyle } from "@/components/styles/save-as-style";
 import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useEffect, useState } from "react";
@@ -382,6 +383,7 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
         </div>
       )}
 
+      {ehVideo && url && <CompareVideoButton assetId={assetId} />}
       {/* Um vídeo que agradou vira estilo da biblioteca (E4). */}
       {ehVideo && url ? <SaveAsStyle assetId={assetId} initialStyle={style?.key ?? null} /> : null}
 

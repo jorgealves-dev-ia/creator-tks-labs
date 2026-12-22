@@ -487,6 +487,7 @@ const INPUT_NODE_WIDTH = 224;
 const INPUT_CARD_WIDTHS: Readonly<Record<string, number>> = {
   "input-product": 320,
   "input-prompt": 288,
+  "input-motion": 320,
 };
 
 /** The room a port's «+» leaves between the new card and the block, for the port names. */
@@ -1561,6 +1562,13 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
             ? { ...requested, targetHandle: null }
             : requested;
 
+      if (origin?.type === "input-motion") {
+        if (!toVideo || state.edges.some(edge => edge.target === requested.target &&
+          state.nodes.some(n => n.id === edge.source && n.type === "input-motion"))) return state;
+        return {edges:addEdge({...requested,targetHandle:null},state.edges),revision:state.revision+1,
+          saveStatus:"dirty" as const,notice:null};
+      }
+
       // The words of an Input de Prompt. The wire is the whole link — nothing is
       // copied into the block — and a block with no sentence to add to refuses
       // it: a wire drawn where it does nothing is a promise the canvas breaks.
@@ -2148,6 +2156,9 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
       const generator = state.nodes.find((node) => node.id === generatorId);
 
       if (!generator) return state;
+
+      if(type==="input-motion" && (generator.type!==VIDEO_TARGET ||
+        state.edges.some(edge=>edge.target===generatorId && state.nodes.some(n=>n.id===edge.source && n.type==="input-motion")))) return state;
 
       // O card nasce à esquerda do bloco, com a largura DELE: o de Produto e o de
       // Prompt são mais largos que o de Imagem, e com a largura de um card de

@@ -9293,3 +9293,28 @@ O teste da P6.3 confirmou a entrega traseira. Na captura, a partida parecia vir 
 ## 19/12/2026 — P6.5 · ações do provador
 
 Decisão local para a [P6.5](plano-video-p65.md). Seleção explícita em Ajustes para preservar fluxos antigos e evitar duas direções simultâneas. Automática com texto respeita o movimento escrito. Costas e Giro completo exigem referência traseira aceita pelo modelo. Vídeo de movimento fica para E6. Primeira versão local sem novos envios pagos.
+
+
+## 19/12/2026 · E6 · Movimento
+
+O dono optou pelo teto do Kling com orientação pelo vídeo, 30 s. O trecho vira um modelo privado antes da geração, com ficha editável para reaproveitar a apresentação. A análise de gancho por IA fica separada e requer orçamento próprio. Fios de costas e ações manuais permanecem no grafo e ficam inativos durante a cópia. O preço usa a duração conferida no servidor.
+
+## 19/12/2026 · Ativação do Kling Motion Control
+
+Modelo habilitado por solicitação do dono. Catálogo verificado pelo pooler do projeto, somente leitura, pois o MCP não estava disponível. A prévia desenha os quadros em canvas proporcional e mostra o intervalo escolhido. Teste de 360 × 640 no Chrome com quadros diferentes. Pagamento reservado ao dono.
+
+### 19/12/2026 · Prévia de vídeo incompatível
+
+Quando o navegador só reconhece o áudio, o card tenta converter o vídeo localmente em MP4 H.264 com FFmpeg WebAssembly em worker (limite de entrada para a conversão de 256 MB). O arquivo original permanece no navegador. O botão de confirmação só aparece com duração válida. Chrome com vídeo sintético de 8,4 s passou de 0 × 0 para 360 × 640 e manteve a duração. Sem chamada à fal.
+
+### E6 · Correção do 422 · 19/12/2026
+
+A fila aceitou a submissão e o resultado detalhado da fal informou Video URL is invalid. Falha sem débito. O servidor agora envia em video_url uma URL HTTPS assinada por uma hora de uma cópia privada por geração, fora do prefixo editável. A conclusão tenta remover a cópia em sucesso ou falha. Resíduos ficam sujeitos à varredura geral. A referência da biblioteca permanece. Teste sintético via Range retornou 206 video/mp4, amostra removida. Falta validação paga pelo dono.
+
+### 19/12/2026 · Saldo insuficiente no Gerar Vídeo
+
+O cabeçalho identifica saldo insuficiente mesmo antes da confirmação do movimento. O aviso exibe saldo disponível, custo, diferença e link para o extrato em outra aba. Carteira de teste conciliada manualmente pelo critério de preços de vídeo. A estimativa não acompanha alterações futuras de saldo na fal.
+
+### 19/12/2026 · Comparação e recorte no Resultado de vídeo
+
+O Resultado usa a geração anterior do mesmo fluxo e oferece o trecho de movimento como alternativa. Dois vídeos por vez permitem conferir o gesto e a continuidade. O recorte exporta uma cópia local para preservar o histórico e os fios. O olhar para o telefone é opcional para evitar inserir uma selfie em outros tipos de cena.

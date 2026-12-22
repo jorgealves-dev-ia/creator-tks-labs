@@ -332,7 +332,7 @@
       "front": "docs/plano-catalogo-aberto.md",
       "what": "O bloco que anima uma imagem num clipe. Assíncrono: a rota enfileira, a fal devolve pelo webhook, o débito só acontece na entrega.",
       "howToUse": "Ligar um Resultado como quadro inicial, acrescentar a vista De costas se o modelo aceitar, orientar o movimento por texto, conferir o custo e gerar. Continuar deste vídeo aproveita o último quadro.",
-      "notes": ["P6.5 · interface conferida pelo dono, teste pago adiado. Ação do provador em Ajustes, com prévia sem custo. O Input de Movimento em vídeo segue em E6.", "P6.4 validada. Conferir se a partida é a foto usada para gerar a traseira do provador. A troca do fio depende do clique.", "Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.", "O túnel do webhook vive no comando, nunca no arquivo.", "Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto.", "Desde a T1g (17/12/2026): o motor é uma barra de botões com menus; a proporção é livre (a do modelo viaja no pedido, as outras recortam a imagem de partida no servidor); o tempo e o custo do último vídeo ficam no cabeçalho; «Continuar» é a saída da borda direita; Ajustes abre numa janela."],
+      "notes": ["P6.5 · interface conferida pelo dono, teste pago adiado. Ação do provador em Ajustes, com prévia sem custo. A porta Movimento recebe o trecho da E6.", "P6.4 validada. Conferir se a partida é a foto usada para gerar a traseira do provador. A troca do fio depende do clique.", "Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.", "O túnel do webhook vive no comando, nunca no arquivo.", "Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto.", "Desde a T1g (17/12/2026): o motor é uma barra de botões com menus; a proporção é livre (a do modelo viaja no pedido, as outras recortam a imagem de partida no servidor); o tempo e o custo do último vídeo ficam no cabeçalho; «Continuar» é a saída da borda direita; Ajustes abre numa janela."],
       "code": ["src/lib/styles/fitting-motion.ts", "src/lib/styles/compose-fitting-motion.ts", "src/lib/canvas/video-view-pair.ts", "src/components/nodes/video-generator-node.tsx", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/use-video-catalog.ts", "src/components/nodes/video-config.tsx", "src/components/nodes/pop-menu.tsx", "src/lib/video/framing.ts", "src/lib/video/reframe.ts", "src/lib/video/video-options.ts", "src/lib/generation/video-generate.ts", "src/lib/generation/video-contract.ts", "src/app/api/generations/video/route.ts"],
       "db": ["generations", "submit_video_generation", "attach_video_job", "ai_model_video_prices"],
       "docs": [{ "file": "docs/plano-video-p64.md" }, { "file": "docs/plano-video-p65.md" }, { "file": "docs/plano-catalogo-aberto.md" }, { "file": "docs/arquitetura.md", "section": "Decisão 1" }],
@@ -836,7 +836,7 @@
       "status": "queued",
       "front": "docs/plano-voz.md",
       "what": "Vídeo + áudio → a boca mexendo com a fala. Decisão do dono (14/12): a sincronia do Kling — 55 ⚡ por bloco de 5 s, lado de 720 a 1920 px. Os clipes antigos (716 px) não servem; o motor passou a pedir 720p ou mais.",
-      "howToUse": "—",
+      "howToUse": "Planejado · Arsenal → Movimento → enviar ou selecionar trecho → ligar ao Gerar Vídeo com a foto pronta.",
       "notes": ["📌 «Não pode ficar de lado» — dono, 13/12."],
       "code": [],
       "db": [],
@@ -859,19 +859,54 @@
     },
     {
       "id": "motion-control",
-      "zone": "futuro",
-      "layers": ["futuro"],
-      "title": "Motion Control 📌",
+      "zone": "entradas",
+      "layers": [
+        "uso"
+      ],
+      "title": "Input de Movimento · Motion Control",
       "short": "O Input de Movimento: copiar o movimento de um vídeo",
-      "status": "queued",
-      "front": "docs/plano-estilos-video.md",
-      "what": "Um card de Input que recebe um vídeo. Ligado a um Gerar Vídeo, a personagem faz o movimento dele (Kling Motion Control 2.6: uma imagem + um vídeo). O que der certo se salva na biblioteca de estilos, com nome.",
-      "howToUse": "—",
-      "notes": ["📌 «Não pode ficar de lado» — dono, 13/12. Em 14/12 ele pediu o «input de movimento», e a peça entrou na frente dos estilos como a fase E6.", "Cobra por segundo do vídeo de referência (≈ 53 ⚡ por segundo no Standard): é a única fase da frente que encosta em dinheiro. Estreia com teto de 10 s.", "Limite lido na fonte: o vídeo de referência pede pessoa de corpo inteiro ou meio corpo, com a cabeça à vista."],
-      "code": [],
+      "status": "partial",
+      "front": "docs/plano-motion-control.md",
+      "what": "Um trecho mudo de 4 a 30 s dirige o movimento no Gerar Vídeo. Fichas privadas reutilizáveis com gancho, ângulo, sequência e 11 categorias.",
+      "howToUse": "Arsenal → Input de Movimento → escolher vídeo → Usar trecho → Salvar como modelo. Meus movimentos abre a galeria. Ligar à porta Movimento com uma imagem de partida.",
+      "notes": [
+        "Kling 2.6 Standard orientado pelo vídeo. 5 s · 265 ⚡, 30 s · 1.560 ⚡. Modelo ativo em produção. 8 s · 420 ⚡.",
+        "POV, No Face e Unboxing podem não transferir bem sem tronco e cabeça visíveis. A ficha é manual.",
+        "Uma conexão pausa Ação do provador e Diretor. A foto de costas não viaja com o movimento.",
+        "Selfie permite orientar o olhar para a tela do celular. No Resultado, Comparar e recortar mostra a geração anterior do fluxo ou o movimento original. Corte de selfie e seleção de trecho exportam uma cópia local."
+      ],
+      "code": [
+        "src/components/nodes/input-motion-node.tsx",
+        "src/components/styles/motion-library-dialog.tsx",
+        "src/lib/video/motion-control-model.ts",
+        "src/lib/video/motion-delivery-url.ts",
+        "src/lib/video/motion-library-actions.ts",
+        "src/lib/video/prepare-motion-clip.ts",
+        "src/components/nodes/compare-video-dialog.tsx",
+        "src/lib/video/compare-video-player.ts",
+        "src/lib/video/compare-video-source.ts",
+        "src/lib/providers/fal.ts",
+        "src/lib/generation/video-generate.ts"
+      ],
       "db": [],
-      "docs": [{ "file": "docs/plano-estilos-video.md", "section": "3.6 O Input de Movimento" }, { "file": "docs/ROADMAP.md", "section": "2.1 O catálogo a estabelecer" }],
-      "missing": ["E6 do plano de estilos: o card, o modo «copiar o movimento», o modelo no catálogo (desligado), o adaptador e o preço por segundo no portão", "A metade do dono: um vídeo para valer"]
+      "docs": [
+        {
+          "file": "docs/plano-motion-control.md",
+          "section": "Ordem de entrega e critérios"
+        },
+        {
+          "file": "docs/plano-estilos-video.md",
+          "section": "3.6 O Input de Movimento"
+        },
+        {
+          "file": "docs/ROADMAP.md",
+          "section": "2.1 O catálogo a estabelecer"
+        }
+      ],
+      "missing": [
+        "Conferir comparador no Canvas autenticado e validar orientação de olhar em teste futuro do dono",
+        "Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos"
+      ]
     },
     {
       "id": "estilos-video",
@@ -1129,7 +1164,7 @@
     { "from": "estilos-video", "to": "roteiro", "label": "a receita" },
     { "from": "estilos-video", "to": "gerar-imagem", "label": "o quadro de partida" },
     { "from": "estilos-video", "to": "gerar-video", "label": "o movimento" },
-    { "from": "motion-control", "to": "estilos-video", "label": "o movimento salvo" },
+    { "from": "prateleira", "to": "motion-control", "label": "Meus movimentos" },
     { "from": "agentes-venda", "to": "input-produto", "label": "a estratégia" },
     { "from": "carrossel", "to": "gerar-imagem", "label": "a sequência" },
     { "from": "mcp", "to": "mapa", "label": "a primeira ferramenta" },

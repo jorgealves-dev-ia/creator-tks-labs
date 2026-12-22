@@ -195,6 +195,8 @@ Uma grade de cartões — abre pelo seletor «Estilo» de qualquer bloco e pelo 
   para servir de vitrine** — o primeiro vídeo para valer de cada estilo é o exemplo dele.
 - É a lista que o MCP vai oferecer.
 
+Detalhamento vigente em [E6 · Motion Control](plano-motion-control.md). A troca de modelo pede confirmação e a biblioteca permite salvar o trecho antes da geração.
+
 ### 3.6 O Input de Movimento — «copie o movimento deste vídeo»
 
 Um card novo na prateleira de Inputs, ao lado de Imagem, Produto, Pose e Character Sheet: **Movimento**. Recebe
@@ -299,7 +301,7 @@ lados. Cada fase fechada vai para produção no mesmo dia, com a prova no resumo
 | E0, E1, E2, E4, E7, E8 | **não** | **0 ⚡** — nenhuma requisição a provedor pago; nenhum clique em Gerar é dado |
 | **E3**, a medida de qualidade do Diretor | **0 ⚡ na carteira e 0 na fal**; centavos na conta do modelo de texto | no máximo **30 chamadas** de leitura de imagem ao modelo de texto mais barato do catálogo — o número em reais é escrito no chat **antes** de rodar, lido do preço do catálogo |
 | **E5** | ⚠️ **sim** | por clique, **uma submissão**: o número do botão da imagem e o do vídeo, escritos no chat antes |
-| **E6** | ⚠️ **sim** | **segundos do vídeo de referência × preço por segundo do catálogo** — hoje ≈ 53 ⚡ por segundo no Standard: **5 s = 265 ⚡ · 10 s = 530 ⚡**. O card de Movimento estreia com **teto de 10 s**: acima disso é recusado antes do provedor. Um clique, uma submissão |
+| **E6** | ⚠️ **sim** | **tarifa em USD × segundos, com arredondamento sobre o total** no Kling 2.6 Standard: **5 s = 265 ⚡ · 10 s = 520 ⚡**. O card de Movimento estreia com **teto de 30 s**: acima disso é recusado antes do provedor. Um clique, uma submissão |
 
 **R2:** a E7 toca a Máquina. A simulação vermelha→verde do motorista roda antes de qualquer commit dela.
 
@@ -332,7 +334,7 @@ falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é co
    dele (E3) usa o modelo de texto de verdade, com o teto de 30 chamadas dito antes.
 5. **A ordem:** E0 → E1 → E2 em sequência (o estilo nos dois blocos), depois o Diretor (E3), a biblioteca (E4), **o
    primeiro vídeo para valer (E5)**, o Input de Movimento (E6), Roteiro e Máquina (E7), a personagem (E8).
-6. **O Input de Movimento estreia no Kling Motion Control Standard, com teto de 10 s** (até 530 ⚡ por clique), e o
+6. **O Input de Movimento estreia no Kling Motion Control Standard, com teto de 30 s** (até 1.560 ⚡ por clique), e o
    modelo entra desligado até o código estar no ar.
 
 ---

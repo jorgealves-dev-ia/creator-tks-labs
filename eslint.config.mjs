@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The machine's scratch folder (gitignored): screenshots, PDFs, throwaway scripts.
     ".tmp/**",
+    "public/inicio/motor-video-local.js",
   ]),
 ]);
 

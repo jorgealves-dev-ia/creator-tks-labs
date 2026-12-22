@@ -25,6 +25,7 @@ export type PortId =
   | "pose"
   | "referencia"
   | "texto"
+  | "movimento"
   | "partida"
   | "costas";
 
@@ -73,14 +74,10 @@ export const IMAGE_PORTS: readonly PortSpec[] = [
   port("texto", ["input-prompt"], "texto", "input-prompt"),
 ];
 
-/**
- * Gerar Vídeo: the three things its engine takes today. The product reaches the
- * Director through the starting picture, a scene has no place in a video
- * request, and Movimento is E6 — ports for them would be dead wires.
- */
 export const VIDEO_PORTS: readonly PortSpec[] = [
   port("partida", PICTURE_CARDS, "imagem", "input-image"),
   port("costas", PICTURE_CARDS, "imagem", "input-image"),
+  port("movimento", ["input-motion"], "cena", "input-motion"),
   port("texto", ["input-prompt"], "texto", "input-prompt"),
 ];
 

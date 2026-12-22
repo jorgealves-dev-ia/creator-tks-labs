@@ -195,6 +195,7 @@ export type ImageGenerationProvider = {
  * model to crop or letterbox something the user already framed.
  */
 export type VideoGenerationInput = {
+  motionVideo?: string;
   /** The compiled prompt, already in English. Adapters never translate. */
   prompt: string;
   /** The still the motion starts from. */

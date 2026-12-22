@@ -3,6 +3,7 @@
 import { useReactFlow } from "@xyflow/react";
 import { useCallback } from "react";
 
+import { formatSparks, sparksToCents } from "@/lib/sparks";
 import { t } from "@/lib/i18n/pt-BR";
 
 /**
@@ -16,14 +17,14 @@ import { t } from "@/lib/i18n/pt-BR";
 
 const copy = t.generation.block;
 
-export type BlockState = "ready" | "busy" | "blocked";
+export type BlockState = "ready" | "busy" | "blocked" | "balance";
 
 /** The status in the header's corner: ready, generating, or something missing. */
 export function StatusPill({ state, hint }: { state: BlockState; hint?: string }) {
   const tone =
     state === "busy"
       ? "bg-warning animate-pulse"
-      : state === "blocked"
+      : state === "balance" ? "bg-warning" : state === "blocked"
         ? "bg-ink-faint"
         : "bg-positive";
 
@@ -34,8 +35,27 @@ export function StatusPill({ state, hint }: { state: BlockState; hint?: string }
       data-status={state}
     >
       <span className={`size-1.5 rounded-full ${tone}`} aria-hidden />
-      {state === "busy" ? copy.busy : state === "blocked" ? copy.blocked : copy.ready}
+      {state === "busy" ? copy.busy : state === "balance" ? copy.lowBalance : state === "blocked" ? copy.blocked : copy.ready}
     </span>
+  );
+}
+
+export function VideoBalanceNotice({ balance, price }: { balance: number | null; price: number }) {
+  if (balance === null || balance >= price) return null;
+  const amount = (sparks: number) => formatSparks(sparksToCents(sparks)) + " ⚡";
+  return (
+    <div role="status" className="nodrag rounded-lg border border-warning/40 bg-warning/5 p-3 text-xs">
+      <strong className="text-warning">{copy.lowBalance}</strong>
+      <dl className="my-2 grid grid-cols-2 gap-y-1 text-ink-muted tabular-nums">
+        <dt>{copy.available}</dt><dd className="text-right">{amount(balance)}</dd>
+        <dt>{copy.required}</dt><dd className="text-right">{amount(price)}</dd>
+        <dt className="text-warning">{copy.missingSparks}</dt>
+        <dd className="text-right font-semibold text-warning">{amount(price - balance)}</dd>
+      </dl>
+      <a href="/conta" target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-2">
+        {copy.statement} ↗
+      </a>
+    </div>
   );
 }
 

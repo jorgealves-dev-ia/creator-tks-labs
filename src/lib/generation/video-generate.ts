@@ -1,6 +1,9 @@
 import "server-only";
+import { motionDeliveryUrl } from "@/lib/video/motion-delivery-url";
 
 import { z } from "zod";
+import sharp from "sharp";
+import {MOTION_ROUTE,clipPath,inspectMotion,motionSeconds,selfieDirection} from "@/lib/video/motion-control-model";
 
 import { loadImagePayloads } from "@/lib/generation/asset-payloads";
 import {
@@ -72,6 +75,7 @@ const requestSchema = z.object({
   prompt: z.string().max(2000),
   modelId: z.uuid(),
   sourceAssetId: z.uuid(),
+  motionClip:z.object({id:z.uuid(),expectedSparks:z.number().int().positive(),phoneGaze:z.boolean().optional()}).optional(),
   /** A imagem de costas (E5c). Ausente = o pedido de sempre, byte a byte. */
   backAssetId: z.uuid().nullish(),
   durationSeconds: z.number().int().positive().max(600),
@@ -183,6 +187,11 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     return fail("invalid");
   }
 
+  const guide = request.motionClip;
+  if ((model.slug === MOTION_ROUTE) !== !!guide) return fail("invalid");
+  if (guide && (action || request.style || request.scene || request.backAssetId || request.withAudio ||
+      request.aspectRatio || !motionSeconds.safeParse(request.durationSeconds).success)) return fail("invalid");
+
   const provider = findVideoProvider(providerRow.slug);
 
   if (!provider || !isProviderConfigured(providerRow.env_var_name)) {
@@ -212,7 +221,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
           withAudio: request.withAudio,
         });
 
-  if (!price) return fail("unsupported_duration");
+  if (!price || (guide && price.sparks !== guide.expectedSparks)) return fail("unsupported_duration");
 
   // 2c. A proporção é escolha de quem gera, em todo modelo (T1g, 17/12/2026).
   //     Nula = a da imagem. Na lista do modelo, viaja no pedido. Fora dela, mas
@@ -279,6 +288,19 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   const backImage = payloads[1] ?? null;
   let sourceImage = payloads[0];
+  let motionVideo: Blob | undefined;
+  if(guide){
+    try{
+      const meta=await sharp(Buffer.from(sourceImage.base64,"base64")).metadata();
+      const ratio=meta.width/meta.height;
+      if(Math.min(meta.width,meta.height)<340 || ratio<0.4 || ratio>2.5) return fail("invalid");
+      // Submit exactly the bytes inspected. Never accept a client URL or fetch
+      // a replaceable object twice between verification and pricing.
+      const {data:blob}=await supabase.storage.from("assets").download(clipPath(userId,guide.id));
+      if(!blob || !await inspectMotion(blob,request.durationSeconds)) return fail("missing_reference");
+      motionVideo = blob;
+    }catch{return fail("missing_reference");}
+  }
   let reframed: { de: string; para: string } | null = null;
 
   // 4b. O modelo que segue a imagem recebe a imagem JÁ na proporção pedida. Um
@@ -295,7 +317,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // 5. Português entra, inglês sai — antes de um Spark estar em risco.
   const scenePt = request.prompt.trim();
-  let sceneEn = action ? "" : DEFAULT_MOTION_EN;
+  let sceneEn = action || guide ? "" : DEFAULT_MOTION_EN;
 
   if (scenePt !== "") {
     const translation = await translateItems(supabase, [{ id: "cena", text: scenePt }]);
@@ -389,7 +411,8 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const directed = director?.origem === "diretor" ? compose(director.timeline) : null;
   const composed = directed && directed.ok ? directed : house;
 
-  const promptText = composed ? composed.text : plain;
+  const promptText = guide?.phoneGaze ? selfieDirection(plain) : composed ? composed.text : plain;
+  if (guide?.phoneGaze && promptText.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
 
   const promptCompiled = {
     text: promptText,
@@ -401,7 +424,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       // Marcado, porque a frase padrão é o sistema falando. Um registro que não
       // distingue "o usuário não escreveu nada" de "o usuário escreveu isto" é
       // um registro que envelhece em falso.
-      cena_origem: action ? "acao_provador" : scenePt === "" ? ("padrao" as const) : ("usuario" as const),
+      cena_origem: guide ? "video_movimento" : action ? "acao_provador" : scenePt === "" ? ("padrao" as const) : ("usuario" as const),
       ...(motion ? { movimento_provador: motion.audit } : {}),
       fonte_asset_id: request.sourceAssetId,
       ...(backAssetId ? { costas_asset_id: backAssetId } : {}),
@@ -451,6 +474,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       p_prompt_compiled: promptCompiled,
       p_params: {
         source_asset_id: request.sourceAssetId,
+        ...(guide ? {motion_clip_id:guide.id,phone_gaze:!!guide.phoneGaze} : {}),
         ...(backAssetId ? { back_asset_id: backAssetId } : {}),
         prompt_pt: scenePt,
         aspect_ratio: aspectRatio,
@@ -488,6 +512,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       input: {
         prompt: promptText,
         image: sourceImage,
+        ...(motionVideo ? { motionVideo: await motionDeliveryUrl(generation.id, motionVideo) } : {}),
         durationSeconds: request.durationSeconds,
         resolution: price.resolution,
         withAudio: price.withAudio,

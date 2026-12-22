@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copiar-motor-video.mjs",
+    "prebuild": "node scripts/copiar-motor-video.mjs",
     "dev": "next dev --port 5599",
     "build": "next build",
     "start": "next start --port 5599",
@@ -15,6 +17,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.116.0",
+    "@ffmpeg/core": "0.12.10",
     "@google/genai": "^2.16.0",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.2",

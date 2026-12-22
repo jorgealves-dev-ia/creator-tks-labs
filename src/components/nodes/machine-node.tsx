@@ -457,7 +457,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
   // seletor de uma opção só é um gesto cobrado por nada.
   const videoModels = videoProviders
     .filter((provider) => provider.status === "ready")
-    .flatMap((provider) => provider.models);
+    .flatMap((provider) => provider.models).filter(m=>!m.slug.endsWith("/motion-control"));
   const videoModel = videoModels.find((modelo) => modelo.isDefault) ?? videoModels[0] ?? null;
   const precoDaDuracao = videoModel
     ? (segundos: number) =>

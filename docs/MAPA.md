@@ -12,11 +12,11 @@
 
 | camada | o que mostra | peças |
 |---|---|---|
-| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 27 |
+| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 28 |
 | **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 37 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 25 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 9 |
-| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 14 |
+| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 13 |
 
 ## O que falta
 
@@ -34,7 +34,7 @@
 | [Voz](#voz) | ⏳ na fila | A fala vira áudio, com a lista de vozes (V1) · A seção «Voz» na ficha (V2) · Clonar uma voz (V5) · A ElevenLabs direto, com a chave do dono (V6) |
 | [Sincronia labial 📌](#sincronia-labial) | ⏳ na fila | «Voz e fala» no Gerar Vídeo e «Dar voz» no Resultado (V3) · A etapa na Máquina (V4) · A montagem junta cena com som e cena sem som — hoje recusa (V4) |
 | [Avatar falante](#avatar) | ◌ projeção | — |
-| [Motion Control 📌](#motion-control) | ⏳ na fila | E6 do plano de estilos: o card, o modo «copiar o movimento», o modelo no catálogo (desligado), o adaptador e o preço por segundo no portão · A metade do dono: um vídeo para valer |
+| [Input de Movimento · Motion Control](#motion-control) | 🟡 parcial | Conferir comparador no Canvas autenticado e validar orientação de olhar em teste futuro do dono · Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos |
 | [Estilos de vídeo](#estilos-video) | 🟡 parcial | E5: o primeiro vídeo para valer — e ele vira o primeiro exemplo da biblioteca · A varredura de órfãos ainda não varre o balde style-library · E6: o Input de Movimento · E7: Roteiro e Máquina · E8: o padrão na personagem |
 | [Agentes de venda](#agentes-venda) | ◌ projeção | — |
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
@@ -197,7 +197,7 @@
 
 **Como usar.** Passar o ponteiro no trilho e arrastar ou clicar no tipo.
 
-**Ligações:** ← **Fluxos (abas)** (no canvas) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card) · → **Input de Cenário** (cria o card) · → **Input de Prompt** (cria o card)
+**Ligações:** ← **Fluxos (abas)** (no canvas) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card) · → **Input de Cenário** (cria o card) · → **Input de Prompt** (cria o card) · → **Input de Movimento · Motion Control** (Meus movimentos)
 
 **Código:** `src/components/canvas/node-sidebar.tsx` · `src/lib/canvas/drag.ts`
 
@@ -393,6 +393,30 @@
 
 **Docs:** [`docs/geracao-canonica.md`](geracao-canonica.md)
 
+<a id="motion-control"></a>
+### Input de Movimento · Motion Control — 🟡 parcial
+
+*O Input de Movimento: copiar o movimento de um vídeo* · camadas: Uso · frente: [`docs/plano-motion-control.md`](plano-motion-control.md)
+
+**O que é.** Um trecho mudo de 4 a 30 s dirige o movimento no Gerar Vídeo. Fichas privadas reutilizáveis com gancho, ângulo, sequência e 11 categorias.
+
+**Como usar.** Arsenal → Input de Movimento → escolher vídeo → Usar trecho → Salvar como modelo. Meus movimentos abre a galeria. Ligar à porta Movimento com uma imagem de partida.
+
+- Kling 2.6 Standard orientado pelo vídeo. 5 s · 265 ⚡, 30 s · 1.560 ⚡. Modelo ativo em produção. 8 s · 420 ⚡.
+- POV, No Face e Unboxing podem não transferir bem sem tronco e cabeça visíveis. A ficha é manual.
+- Uma conexão pausa Ação do provador e Diretor. A foto de costas não viaja com o movimento.
+- Selfie permite orientar o olhar para a tela do celular. No Resultado, Comparar e recortar mostra a geração anterior do fluxo ou o movimento original. Corte de selfie e seleção de trecho exportam uma cópia local.
+
+**Falta:**
+- Conferir comparador no Canvas autenticado e validar orientação de olhar em teste futuro do dono
+- Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos
+
+**Ligações:** ← **Prateleira de tipos** (Meus movimentos) · → **Gerar Vídeo** (o movimento)
+
+**Código:** `src/components/nodes/input-motion-node.tsx` · `src/components/styles/motion-library-dialog.tsx` · `src/lib/video/motion-control-model.ts` · `src/lib/video/motion-delivery-url.ts` · `src/lib/video/motion-library-actions.ts` · `src/lib/video/prepare-motion-clip.ts` · `src/components/nodes/compare-video-dialog.tsx` · `src/lib/video/compare-video-player.ts` · `src/lib/video/compare-video-source.ts` · `src/lib/providers/fal.ts` · `src/lib/generation/video-generate.ts`
+
+**Docs:** [`docs/plano-motion-control.md`](plano-motion-control.md) § Ordem de entrega e critérios · [`docs/plano-estilos-video.md`](plano-estilos-video.md) § 3.6 O Input de Movimento · [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer
+
 ## Gerar
 
 <a id="gerar-imagem"></a>
@@ -445,7 +469,7 @@
 
 **Como usar.** Ligar um Resultado como quadro inicial, acrescentar a vista De costas se o modelo aceitar, orientar o movimento por texto, conferir o custo e gerar. Continuar deste vídeo aproveita o último quadro.
 
-- P6.5 · interface conferida pelo dono, teste pago adiado. Ação do provador em Ajustes, com prévia sem custo. O Input de Movimento em vídeo segue em E6.
+- P6.5 · interface conferida pelo dono, teste pago adiado. Ação do provador em Ajustes, com prévia sem custo. A porta Movimento recebe o trecho da E6.
 - P6.4 validada. Conferir se a partida é a foto usada para gerar a traseira do provador. A troca do fio depende do clique.
 - Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.
 - O túnel do webhook vive no comando, nunca no arquivo.
@@ -457,7 +481,7 @@
 - A mesma configuração na Máquina (A1)
 - «Voz e fala»: a voz escolhida no bloco (V3)
 
-**Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Motion Control 📌** (o movimento) · ← **Estilos de vídeo** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
+**Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (quadro inicial) · ← **Continuar pelo último quadro** (o próximo clipe) · ← **Input de Movimento · Motion Control** (o movimento) · ← **Estilos de vídeo** (o movimento) · ← **Modo Take** (as tomadas) · → **Resultado** (o clipe) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira) · → **Sincronia labial 📌** (o clipe)
 
 **Código:** `src/lib/styles/fitting-motion.ts` · `src/lib/styles/compose-fitting-motion.ts` · `src/lib/canvas/video-view-pair.ts` · `src/components/nodes/video-generator-node.tsx` · `src/components/nodes/block-ports.tsx` · `src/lib/canvas/ports.ts` · `src/components/nodes/use-video-catalog.ts` · `src/components/nodes/video-config.tsx` · `src/components/nodes/pop-menu.tsx` · `src/lib/video/framing.ts` · `src/lib/video/reframe.ts` · `src/lib/video/video-options.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/app/api/generations/video/route.ts`
 
@@ -509,7 +533,7 @@
 - E7: Roteiro e Máquina
 - E8: o padrão na personagem
 
-**Ligações:** ← **Motion Control 📌** (o movimento salvo) · → **Roteiro** (a receita) · → **Gerar Imagem** (o quadro de partida) · → **Gerar Vídeo** (o movimento)
+**Ligações:** → **Roteiro** (a receita) · → **Gerar Imagem** (o quadro de partida) · → **Gerar Vídeo** (o movimento)
 
 **Código:** `src/lib/styles/menu.ts` · `src/config/style-recipes.json` · `src/lib/styles/recipes.ts` · `src/lib/styles/compose-image.ts` · `src/lib/styles/compose-video.ts` · `src/lib/styles/director.ts` · `src/components/nodes/style-picker.tsx` · `src/components/nodes/choice-controls.tsx` · `src/lib/styles/library.ts` · `src/lib/styles/library-actions.ts` · `src/components/styles/style-library.tsx` · `src/components/styles/save-as-style.tsx`
 
@@ -1134,7 +1158,7 @@
 
 **O que é.** Vídeo + áudio → a boca mexendo com a fala. Decisão do dono (14/12): a sincronia do Kling — 55 ⚡ por bloco de 5 s, lado de 720 a 1920 px. Os clipes antigos (716 px) não servem; o motor passou a pedir 720p ou mais.
 
-**Como usar.** —
+**Como usar.** Planejado · Arsenal → Movimento → enviar ou selecionar trecho → ligar ao Gerar Vídeo com a foto pronta.
 
 - 📌 «Não pode ficar de lado» — dono, 13/12.
 
@@ -1159,27 +1183,6 @@
 **Ligações:** ← **Voz** (o áudio)
 
 **Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § O que a A0 leu
-
-<a id="motion-control"></a>
-### Motion Control 📌 — ⏳ na fila
-
-*O Input de Movimento: copiar o movimento de um vídeo* · camadas: Futuro · frente: [`docs/plano-estilos-video.md`](plano-estilos-video.md)
-
-**O que é.** Um card de Input que recebe um vídeo. Ligado a um Gerar Vídeo, a personagem faz o movimento dele (Kling Motion Control 2.6: uma imagem + um vídeo). O que der certo se salva na biblioteca de estilos, com nome.
-
-**Como usar.** —
-
-- 📌 «Não pode ficar de lado» — dono, 13/12. Em 14/12 ele pediu o «input de movimento», e a peça entrou na frente dos estilos como a fase E6.
-- Cobra por segundo do vídeo de referência (≈ 53 ⚡ por segundo no Standard): é a única fase da frente que encosta em dinheiro. Estreia com teto de 10 s.
-- Limite lido na fonte: o vídeo de referência pede pessoa de corpo inteiro ou meio corpo, com a cabeça à vista.
-
-**Falta:**
-- E6 do plano de estilos: o card, o modo «copiar o movimento», o modelo no catálogo (desligado), o adaptador e o preço por segundo no portão
-- A metade do dono: um vídeo para valer
-
-**Ligações:** → **Gerar Vídeo** (o movimento) · → **Estilos de vídeo** (o movimento salvo)
-
-**Docs:** [`docs/plano-estilos-video.md`](plano-estilos-video.md) § 3.6 O Input de Movimento · [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer
 
 <a id="agentes-venda"></a>
 ### Agentes de venda — ◌ projeção

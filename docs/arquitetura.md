@@ -525,3 +525,12 @@ Em produção, os mesmos nomes vivem nas Environment Variables da Vercel, marcad
 As 9 regras de segurança são **inegociáveis** e vivem no `CLAUDE.md` na raiz, porque precisam estar diante do Claude Code em toda sessão. Não são repetidas aqui para não existirem em duas versões que podem divergir.
 
 O resumo em uma linha: segredo nunca no git, `SUPABASE_SERVICE_ROLE_KEY` só no servidor, RLS default-deny em tudo, webhook valida segredo antes de processar, chamada a provedor de IA só no servidor.
+
+
+## E6 · Referências de movimento
+
+Bucket privado assets, com RLS pelo primeiro segmento (usuário). Em movimentos ficam MP4 por UUID e em modelos-movimento ficam fichas JSON por UUID. O grafo guarda a ficha e o id do trecho. O servidor deriva o caminho da sessão. A varredura geral de órfãos exclui esses dois formatos porque o registro fica fora da tabela assets. Remover um modelo preserva usos em projetos. Falta uma varredura específica antes da limpeza física. A migration 20261219191541 acrescenta uma rota ativa e 27 preços às tabelas existentes. Nenhuma tabela, função de cobrança ou permissão nova.
+
+### E6 · Correção do 422 · 19/12/2026
+
+A fila aceitou a submissão e o resultado detalhado da fal informou Video URL is invalid. Falha sem débito. O servidor agora envia em video_url uma URL HTTPS assinada por uma hora de uma cópia privada por geração, fora do prefixo editável. A conclusão tenta remover a cópia em sucesso ou falha. Resíduos ficam sujeitos à varredura geral. A referência da biblioteca permanece. Teste sintético via Range retornou 206 video/mp4, amostra removida. Falta validação paga pelo dono.
