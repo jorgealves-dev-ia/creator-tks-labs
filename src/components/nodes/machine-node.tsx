@@ -51,6 +51,7 @@ import {
   type Partida,
 } from "@/lib/storyboard/machine-video";
 import { buildSceneMotion } from "@/lib/storyboard/scene-prompt";
+import { motionModel } from "@/lib/video/motion-models";
 
 const copy = t.machineNode;
 
@@ -457,7 +458,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
   // seletor de uma opção só é um gesto cobrado por nada.
   const videoModels = videoProviders
     .filter((provider) => provider.status === "ready")
-    .flatMap((provider) => provider.models).filter(m=>!m.slug.endsWith("/motion-control"));
+    .flatMap((provider) => provider.models).filter((model) => motionModel(model.slug) === null);
   const videoModel = videoModels.find((modelo) => modelo.isDefault) ?? videoModels[0] ?? null;
   const precoDaDuracao = videoModel
     ? (segundos: number) =>

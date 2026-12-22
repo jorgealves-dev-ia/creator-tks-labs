@@ -9318,3 +9318,11 @@ O cabeçalho identifica saldo insuficiente mesmo antes da confirmação do movim
 ### 19/12/2026 · Comparação e recorte no Resultado de vídeo
 
 O Resultado usa a geração anterior do mesmo fluxo e oferece o trecho de movimento como alternativa. Dois vídeos por vez permitem conferir o gesto e a continuidade. O recorte exporta uma cópia local para preservar o histórico e os fios. O olhar para o telefone é opcional para evitar inserir uma selfie em outros tipos de cena.
+
+### 22/12/2026 · O bloco Gerar Vídeo tem ponto de saída, e ele não se puxa à mão
+
+Na T1g o conector saiu porque «nada consome vídeo», mas os Resultados se penduram nele: os fios eram salvos e nunca desenhados. O ponto voltou só para desenhar o fio, atrás do botão «Continuar», sem aceitar ligação manual — a razão original continua valendo.
+
+### 22/12/2026 · Copiar movimento deixa de ser de um modelo só
+
+O dono apontou que o mercado copia movimento com vários modelos, e a pesquisa confirmou: o limite era nosso. A rota única virou lista fechada, com o formato de cada pedido no adaptador. O que muda preço ou resultado vai sempre escrito no pedido, nunca no padrão do fornecedor. A caixa de confirmação saiu: o preço no botão é a autorização, e o servidor recusa se ele mudou. O Wan Motion é cobrado por quadro, então o preço conta 30 quadros por segundo e o servidor recusa trecho mais denso. Ver [plano](plano-modelos-movimento.md).

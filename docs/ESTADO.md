@@ -6,6 +6,14 @@
 > frente está no `plano-*.md` dela; o *como está hoje* está no código — e **o lugar de
 > tudo isso no mapa inteiro está em [`ROADMAP.md`](ROADMAP.md).**
 
+### 22/12/2026 · Cinco modelos novos para copiar movimento (M1), e o fio do Resultado de vídeo
+
+**Publicado em 22/12.** O Gerar Vídeo não tinha ponto de saída desde que «Continuar» virou o botão da borda: os fios estavam salvos e o React Flow não os desenhava. Ponto de saída posto atrás do botão; o fio aparece na página de teste com o bloco real. **Falta o canvas do dono.**
+
+**M1 publicada em 22/12 com o ok do dono, 0 ⚡** ([plano](plano-modelos-movimento.md)): Kling 2.6 Pro, Kling 3.0 Standard e Pro, DreamActor 2 e Wan Motion, na mesma barra do Gerar Vídeo comum, com o preço do trecho no botão. **Provado:** migration no banco de ensaio 34/34 (29 → 34 modelos, 688 → 823 preços, nada antigo mudou, cobra uma vez, falha de graça); pedido das 6 rotas campo a campo, 11/11; provador 56/56; bloco real em página isolada, com a rede interceptada.
+
+**Aberto.** A migration `20261222165758` **não foi aplicada**: só depois do código no ar, senão o site de hoje lista os cinco no Gerar Vídeo comum. Qualidade de cada modelo e valor cobrado pela fal: só o uso diz. **Próximo gesto:** com o deploy no ar, aplicar a migration (autorizada pelo dono); depois o clique dele, no site (sugestão: Kling 3.0 Pro, 8 s, pior caso 1.000 ⚡). Em seguida, a M2.
+
 ### 22/12/2026 · Comparar e recortar conferido no Canvas autenticado, 0 ⚡
 
 **Provado** em `localhost:5599`, no fluxo da Soraia (20 nodes, 14 fios, 0 por medir): geração anterior e movimento original abrem e andam juntos (720 × 1280, 8 s, 240 quadros); quadro a quadro, velocidade, marcação de trecho e Restaurar respondem; cópia de 2 s com Corte de selfie saiu em MP4 720 × 1280. **Corrigido:** `MotionPreview` e `MotionDetails` tinham a mesma chave no Input de Movimento; o aviso do React sumiu.

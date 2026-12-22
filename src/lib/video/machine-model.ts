@@ -1,3 +1,5 @@
+import { motionModel } from "@/lib/video/motion-models";
+
 /**
  * Which video model the Máquina animates with — one rule, in one place.
  *
@@ -18,7 +20,7 @@ export function machineVideoModel<Model extends { isDefault: boolean; slug?: str
 ): Model | null {
   const models = providers
     .filter((provider) => provider.status === "ready")
-    .flatMap((provider) => provider.models).filter(m=>!m.slug?.endsWith("/motion-control"));
+    .flatMap((provider) => provider.models).filter((model) => motionModel(model.slug) === null);
 
   return models.find((model) => model.isDefault) ?? models[0] ?? null;
 }

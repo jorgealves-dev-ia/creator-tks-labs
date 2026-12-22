@@ -1,7 +1,8 @@
 "use client";
 
-import {clipSchema,MOTION_ROUTE} from "@/lib/video/motion-control-model";
-import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
+import { clipSchema } from "@/lib/video/motion-control-model";
+import { motionModel } from "@/lib/video/motion-models";
+import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -117,6 +118,8 @@ export type VideoGeneratorNodeData = {
    */
   placedResults?: string[];
   modelId?: string | null;
+  /** O modelo que copia movimento, guardado à parte: soltar o fio devolve o de sempre. */
+  motionModelId?: string | null;
   /**
    * A configuração do clipe (14/12/2026). Guardada como a pessoa a escolheu, e
    * **reencaixada** no que o modelo atual vende a cada leitura: trocar de modelo
@@ -224,7 +227,6 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   });
   const copying = !!wiredMotion;
   const clip = clipSchema.safeParse(wiredMotion && wiredMotion!=="multiple" ? wiredMotion.data.motion : null).data;
-  const [confirmed,setConfirmed]=useState("");
   const fittingAction = copying ? null : readFittingAction(data.fittingAction);
   const savedStyle = readVideoStyle(data.style);
   const style = copying || fittingAction ? null : savedStyle;
@@ -251,8 +253,8 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   // -------------------------------------------------------------------------
   // O catálogo decide o modelo, a duração e o preço — nesta ordem
   // -------------------------------------------------------------------------
-  const models = providers.filter((provider) => provider.status === "ready").flatMap((p) => p.models).filter(m=>(m.slug===MOTION_ROUTE)===copying);
-  const model = models.find((entry) => entry.id === data.modelId) ?? models.find((m) => m.isDefault) ?? models[0] ?? null;
+  const models = providers.filter((provider) => provider.status === "ready").flatMap((p) => p.models).filter((entry) => (motionModel(entry.slug) !== null) === copying);
+  const model = models.find((entry) => entry.id === (copying ? data.motionModelId : data.modelId)) ?? models.find((m) => m.isDefault) ?? models[0] ?? null;
   // A escolha guardada, reencaixada no que ESTE modelo vende: resolução que ele
   // não tem vira a padrão, duração que ele não tem vira a mais próxima, som que
   // ele não gera é desligado. O que sai daqui é sempre uma linha do catálogo —
@@ -264,10 +266,17 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
         withAudio: data.withAudio ?? false,
       })
     : null;
+  // A barra existe antes de o trecho existir: até lá mostra o que o modelo vende,
+  // e o botão fica sem preço.
+  const barOption = option ?? (copying && model ? resolveVideoChoice(model.videoOptions) : null);
+  /** O modelo que não lê texto (DreamActor) recebe o pedido sem ele, e a tela avisa. */
+  const readsText = !copying || motionModel(model?.slug)?.readsText !== false;
+  const sentPrompt = readsText ? prompt.trim() : "";
+  const phoneGaze = copying && readsText && data.phoneGaze === true;
   // A proporção é da pessoa em todo modelo (T1g): as do modelo viajam no pedido,
   // e as outras a casa cumpre recortando a imagem de partida, no servidor.
   const aspectRatio =
-    !copying && model && data.aspectRatio && resolveFraming(model.aspectRatios, data.aspectRatio) !== null
+    model && data.aspectRatio && resolveFraming(model.aspectRatios, data.aspectRatio) !== null
       ? data.aspectRatio
       : null;
   const price = option?.sparks ?? 0;
@@ -399,7 +408,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
 
   useEffect(() => () => setBusy(id, false), [id, setBusy]);
 
-  const hasMention = findMentions(prompt).length > 0;
+  const hasMention = findMentions(sentPrompt).length > 0;
   const queueFull = live.length >= MAX_LIVE_VIDEOS;
   // `null` é "a página ainda não semeou a carteira", não "zero". Bloquear nesse
   // instante seria recusar por um número que ainda não foi lido — e o servidor
@@ -415,15 +424,14 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
       {fittingAction === "giro" && option && option.seconds < 6 ? <p className="text-warning">{motion.short}</p> : null}
     </div>
   ) : null;
-  const approval = JSON.stringify([clip?.clipId,model?.id,price,backAssetId,clip?.seconds,data.phoneGaze]);
-  const blocked = copying && (!clip || confirmed!==approval) ? "motion_pending" : motionIssue ?? (
+  const blocked = copying && !clip ? "motion_pending" : motionIssue ?? (
     !model || !option
       ? "no_model"
       : !sourceAssetId
         ? "no_still"
         : hasMention
           ? "mention"
-          : cardPrompt !== "" && prompt.trim().length > promptLimit
+          : cardPrompt !== "" && sentPrompt.length > promptLimit
             ? "too_long"
             : queueFull
               ? "queue_full"
@@ -441,9 +449,9 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
       projectId,
       workflowId: useCanvasStore.getState().workflowId,
       nodeId: id,
-      prompt: prompt.trim(),
+      prompt: sentPrompt,
       modelId: model.id,
-      ...(clip ? {motionClip:{id:clip.clipId,expectedSparks:price,phoneGaze:data.phoneGaze===true}} : {}),
+      ...(clip ? { motionClip: { id: clip.clipId, expectedSparks: price, phoneGaze } } : {}),
       sourceAssetId,
       // Só viaja quando vai ser usada: sem ela, o pedido é o de sempre.
       ...(backInUse ? { backAssetId } : {}),
@@ -775,24 +783,30 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
             {/* Modelo, qualidade, duração, proporção e som — tudo antes do clique
                 (decisão do dono, 14/12/2026). Cada troca grava a VONTADE no node;
                 a linha do catálogo que ela compra é recalculada acima. */}
-            {copying ? <div className="nodrag space-y-2 rounded-lg border border-accent/40 bg-surface p-3 text-xs text-ink-muted">
-              <strong className="text-ink">Copiar movimento · Kling 2.6 Standard</strong>
-              <p>{wiredMotion==="multiple"?"Conecte apenas um movimento.":clip?clip.name+" · "+clip.seconds+" s · sem áudio":"Escolha um trecho no Input de Movimento."}</p>
-              <p>Ação do provador, estilo e Diretor pausados. O texto conectado é opcional.</p>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={data.phoneGaze===true} onChange={e=>updateNodeData(id,{phoneGaze:e.target.checked})}/>
-                Selfie · manter o olhar na tela do celular
-              </label>
-              {backAssetId && <p className="text-warning">A foto de costas ficará fora deste pedido.</p>}
-              {clip && (!option ? <p className="text-warning">Motion Control indisponível no catálogo para este trecho. Geração bloqueada.</p> :
-                <label className="flex items-center gap-2"><input type="checkbox" checked={confirmed===approval} onChange={e=>setConfirmed(e.target.checked?approval:"")}/>
-                Usar este modelo e trecho · {price} ⚡</label>)}
-            </div> : <VideoConfig
+            <VideoConfig
               models={models}
               model={model}
-              option={option}
+              option={barOption}
               aspectRatio={aspectRatio}
-              trailing={
+              motion={copying ? { seconds: clip?.seconds ?? null } : null}
+              trailing={copying ? (
+                // Ajustes não vale aqui: o vídeo ligado é quem dirige. No lugar
+                // dele, a única orientação que se soma ao movimento.
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={phoneGaze}
+                  disabled={!readsText}
+                  title={readsText ? copy.copyMotion.gazeTip : copy.copyMotion.gazeUnavailable(model?.displayName ?? "")}
+                  onClick={() => updateNodeData(id, { phoneGaze: data.phoneGaze !== true })}
+                  data-config="gaze"
+                  className={`nodrag flex h-8 items-center rounded-lg border px-2 text-xs transition-colors
+                              hover:border-accent disabled:cursor-not-allowed disabled:opacity-40
+                              ${phoneGaze ? "border-accent bg-accent/10 text-ink" : "border-line bg-surface text-ink-muted"}`}
+                >
+                  {copy.copyMotion.gaze}
+                </button>
+              ) : (
                 // Ajustes mora na linha do som (pedido do dono, 17/12/2026): abre
                 // a janela, e o número diz quantos estão em uso.
                 <button
@@ -821,8 +835,8 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
                     </span>
                   ) : null}
                 </button>
-              }
-              onModel={(modelId) => updateNodeData(id, { modelId })}
+              )}
+              onModel={(modelId) => updateNodeData(id, copying ? { motionModelId: modelId } : { modelId })}
               onChoice={(patch) =>
                 updateNodeData(id, {
                   ...(patch.seconds !== undefined ? { durationSeconds: patch.seconds } : {}),
@@ -831,7 +845,24 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
                 })
               }
               onAspectRatio={(value) => updateNodeData(id, { aspectRatio: value })}
-            />}
+            />
+            {copying ? (
+              <div className="space-y-1 text-xs leading-relaxed text-ink-muted" data-copy-motion>
+                <p className={clip ? undefined : "text-warning"}>
+                  {wiredMotion === "multiple"
+                    ? copy.copyMotion.multiple
+                    : clip
+                      ? <><strong className="text-ink">{copy.copyMotion.label}</strong> · {copy.copyMotion.clip(clip.name, clip.seconds)}</>
+                      : copy.copyMotion.empty}
+                </p>
+                <p>{copy.copyMotion.paused}</p>
+                {!readsText && prompt.trim() !== "" && model ? (
+                  <p className="text-warning">{copy.copyMotion.textIgnored(model.displayName)}</p>
+                ) : null}
+                {backAssetId ? <p className="text-warning">{copy.copyMotion.backIgnored}</p> : null}
+                {clip && model && !option ? <p className="text-warning">{copy.copyMotion.unavailable}</p> : null}
+              </div>
+            ) : null}
           </section>
 
         </div>
@@ -1033,14 +1064,25 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
         </div>
       ) : null}
 
-      {/* Só entrada. Nada consome vídeo ainda, e um conector que não liga a
-          lugar nenhum é uma promessa que o canvas não pode cumprir.
+      {/* As entradas. A saída logo abaixo só desenha o fio dos Resultados.
 
           T1e: as três portas com nome — Imagem de partida, De costas (cinza
           quando o modelo não usa a segunda imagem) e Texto. O fio «De costas»
           guarda o nome que já tinha; os outros continuam sem nome, e é o desenho
           que os põe na porta. */}
       <BlockPorts nodeId={id} blockType="video-generator" muted={{ costas: !model?.secondView }} />
+
+      {/* Where the wire to each Resultado leaves from. The wires were always
+          saved; without a source handle React Flow silently drew none of them.
+          Not connectable by hand: the cards hang themselves here, and nothing
+          takes a video from this block yet. Behind the «Continuar» button. */}
+      <Handle
+        type="source"
+        position={Position.Right}
+        isConnectable={false}
+        style={{ top: CONTINUE_PORT_TOP }}
+        className="!size-2.5 !border-2 !border-canvas !bg-accent"
+      />
     </div>
   );
 }

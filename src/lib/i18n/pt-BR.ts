@@ -1574,6 +1574,29 @@ export const t = {
       soundTipExtra: (sparks: number) => `Ligar soma ${sparks} ⚡.`,
       soundTipSame: "Ligar não muda o preço.",
       soundTipVoice: "A voz da personagem é outra etapa.",
+      /** A barra quando há um Input de Movimento ligado (22/12/2026). */
+      motionDialogTitle: "Modelo para copiar o movimento",
+      motionDialogNote: "Só os modelos que copiam o movimento de um vídeo. O preço é o do trecho ligado.",
+      motionDuration: "do trecho",
+      motionDurationTip: "O vídeo tem a duração do trecho ligado na porta Movimento. Para mudar, escolha outro trecho no card.",
+      motionSoundTip: "Copiar movimento entrega o vídeo sem som.",
+      motionUnavailable: (seconds: number) => `não aceita ${seconds}s`,
+      motionPrice: (sparks: number) => `${sparks} ⚡`,
+      motionAspectHint: "A foto é recortada para esta proporção antes de ir. Prefira um trecho na mesma proporção.",
+    },
+    /** O que o bloco diz enquanto copia o movimento de um vídeo. */
+    copyMotion: {
+      label: "Copiando o movimento",
+      clip: (name: string, seconds: number) => `${name} · ${seconds}s`,
+      empty: "Escolha um trecho no Input de Movimento.",
+      multiple: "Há mais de um movimento ligado. Deixe apenas um fio.",
+      paused: "Ação do provador, estilo e Diretor ficam pausados.",
+      textIgnored: (model: string) => `O ${model} não lê texto. O texto ligado fica fora deste pedido.`,
+      backIgnored: "A foto de costas fica fora deste pedido.",
+      gaze: "Olhar no celular",
+      gazeTip: "Para selfie no espelho: pede que a pessoa mantenha o olhar na tela do celular.",
+      gazeUnavailable: (model: string) => `O ${model} não recebe esta orientação.`,
+      unavailable: "Nenhum modelo aceita este trecho.",
     },
     /** T1g: o que sai do cabeçalho e da borda direita do bloco. */
     tookTip: "Quanto tempo este vídeo levou para ficar pronto",
@@ -1716,6 +1739,8 @@ export const t = {
       mention_not_supported:
         "Neste bloco a personagem entra pela imagem, não pelo @. Tire a menção do texto.",
       unsupported_duration: "Este modelo não vende esta duração.",
+      motion_image_size:
+        "A foto não serve para este modelo: ela é pequena ou comprida demais. Use uma foto maior, outra proporção ou outro modelo. Nada foi cobrado.",
       /** A ficha apontada sumiu do roteiro entre o clique e o pedido. */
       unknown_scene: "Essa cena não está mais no roteiro. Recarregue a página.",
       /**

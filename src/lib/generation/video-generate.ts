@@ -2,8 +2,9 @@ import "server-only";
 import { motionDeliveryUrl } from "@/lib/video/motion-delivery-url";
 
 import { z } from "zod";
-import sharp from "sharp";
-import {MOTION_ROUTE,clipPath,inspectMotion,motionSeconds,selfieDirection} from "@/lib/video/motion-control-model";
+import { clipPath, inspectMotion, motionSeconds, selfieDirection } from "@/lib/video/motion-control-model";
+import { motionImage } from "@/lib/video/motion-image";
+import { motionModel } from "@/lib/video/motion-models";
 
 import { loadImagePayloads } from "@/lib/generation/asset-payloads";
 import {
@@ -188,9 +189,12 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   }
 
   const guide = request.motionClip;
-  if ((model.slug === MOTION_ROUTE) !== !!guide) return fail("invalid");
+  const motionRoute = motionModel(model.slug);
+  if ((motionRoute !== null) !== !!guide) return fail("invalid");
   if (guide && (action || request.style || request.scene || request.backAssetId || request.withAudio ||
-      request.aspectRatio || !motionSeconds.safeParse(request.durationSeconds).success)) return fail("invalid");
+      !motionSeconds.safeParse(request.durationSeconds).success)) return fail("invalid");
+  // Text for a route that has no prompt would be paid for and lost.
+  if (motionRoute && !motionRoute.readsText && (request.prompt.trim() !== "" || guide?.phoneGaze)) return fail("invalid");
 
   const provider = findVideoProvider(providerRow.slug);
 
@@ -291,9 +295,6 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   let motionVideo: Blob | undefined;
   if(guide){
     try{
-      const meta=await sharp(Buffer.from(sourceImage.base64,"base64")).metadata();
-      const ratio=meta.width/meta.height;
-      if(Math.min(meta.width,meta.height)<340 || ratio<0.4 || ratio>2.5) return fail("invalid");
       // Submit exactly the bytes inspected. Never accept a client URL or fetch
       // a replaceable object twice between verification and pricing.
       const {data:blob}=await supabase.storage.from("assets").download(clipPath(userId,guide.id));
@@ -313,6 +314,16 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
     sourceImage = result.image;
     if (result.cropped) reframed = { de: result.from, para: result.to };
+  }
+
+  // 4c. O tamanho que o modelo de movimento aceita, conferido na imagem que vai
+  //     de fato: depois do recorte, nunca antes.
+  if (motionRoute) {
+    const fitted = await motionImage(sourceImage, motionRoute);
+
+    if (!fitted) return fail("motion_image_size");
+
+    sourceImage = fitted;
   }
 
   // 5. Português entra, inglês sai — antes de um Spark estar em risco.

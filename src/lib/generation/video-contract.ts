@@ -71,6 +71,7 @@ export type VideoGenerationRequest = {
 
 export type VideoGenerationFailure =
   | "invalid"
+  | "motion_image_size"
   | "unauthenticated"
   | "not_configured"
   /**

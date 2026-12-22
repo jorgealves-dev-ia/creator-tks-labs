@@ -55,6 +55,7 @@ export function VideoConfig({
   onChoice,
   onAspectRatio,
   trailing,
+  motion = null,
 }: {
   models: readonly CatalogModel[];
   model: CatalogModel | null;
@@ -66,6 +67,12 @@ export function VideoConfig({
   onAspectRatio: (value: string | null) => void;
   /** O que fecha a barra, na linha do som — hoje, o botão de Ajustes. */
   trailing?: ReactNode;
+  /**
+   * Presente quando o bloco copia o movimento de um vídeo: a duração é a do
+   * trecho (nula enquanto não há trecho), o vídeo sai mudo, e a janela mostra o
+   * preço DESTE trecho em cada modelo.
+   */
+  motion?: { seconds: number | null } | null;
 }) {
   const [open, setOpen] = useState<"model" | "aspect" | "quality" | "duration" | null>(null);
   const aspectRef = useRef<HTMLButtonElement>(null);
@@ -117,19 +124,33 @@ export function VideoConfig({
       </Pill>
 
       {/* ── Duração ── */}
-      <Pill
-        ref={durationRef}
-        label={copy.durationLabel}
-        onClick={() => setOpen("duration")}
-        data-config="duration"
-      >
-        {option.seconds}s
-      </Pill>
+      {motion ? (
+        <HoverTip tip={copy.motionDurationTip}>
+          <span
+            tabIndex={0}
+            data-config="duration"
+            className="nodrag flex h-8 items-center gap-1 rounded-lg border border-dashed border-line px-2 text-xs text-ink-muted"
+          >
+            {motion.seconds === null ? copy.durationLabel : `${motion.seconds}s`} {copy.motionDuration}
+          </span>
+        </HoverTip>
+      ) : (
+        <Pill
+          ref={durationRef}
+          label={copy.durationLabel}
+          onClick={() => setOpen("duration")}
+          data-config="duration"
+        >
+          {option.seconds}s
+        </Pill>
+      )}
 
       {/* ── Som do modelo: uma chave, na mesma linha ── */}
       <HoverTip
         tip={
-          !hasSound
+          motion
+            ? copy.motionSoundTip
+            : !hasSound
             ? copy.soundUnavailable
             : `${option.withAudio ? copy.soundTipOn : copy.soundTipOff} ${
                 soundExtra > 0 ? copy.soundTipExtra(soundExtra) : copy.soundTipSame
@@ -174,6 +195,7 @@ export function VideoConfig({
         <ModelDialog
           models={models}
           current={model}
+          motion={motion}
           onPick={(modelId) => {
             onModel(modelId);
             close();
@@ -217,7 +239,7 @@ export function VideoConfig({
             (ratio) => resolveFraming(model.aspectRatios, ratio)?.kind === "crop",
           ) ? (
             <p className="mt-1 border-t border-line px-2.5 pb-1 pt-2 text-xs leading-snug text-ink-faint">
-              {copy.aspectCropHint}
+              {motion ? copy.motionAspectHint : copy.aspectCropHint}
             </p>
           ) : null}
         </PopMenu>
@@ -371,18 +393,20 @@ export function AspectIcon({ ratio }: { ratio: string | null }) {
 function ModelDialog({
   models,
   current,
+  motion,
   onPick,
   onClose,
 }: {
   models: readonly CatalogModel[];
   current: CatalogModel;
+  motion: { seconds: number | null } | null;
   onPick: (modelId: string) => void;
   onClose: () => void;
 }) {
   return (
     <BlockDialog
-      title={copy.modelDialogTitle}
-      note={copy.modelDialogNote}
+      title={motion ? copy.motionDialogTitle : copy.modelDialogTitle}
+      note={motion ? copy.motionDialogNote : copy.modelDialogNote}
       width="34rem"
       onClose={onClose}
     >
@@ -399,6 +423,13 @@ function ModelDialog({
                   (a, b) => a - b,
                 );
                 const active = entry.id === current.id;
+                // Com um trecho ligado, o preço é o dele — e quem não o vende não se escolhe.
+                const clipSeconds = motion?.seconds ?? null;
+                const quote =
+                  clipSeconds === null
+                    ? null
+                    : entry.videoOptions.find((item) => item.seconds === clipSeconds && !item.withAudio);
+                const unavailable = clipSeconds !== null && !quote;
                 const tags = [
                   resolutions.length > 0
                     ? copy.tagRange(
@@ -418,10 +449,11 @@ function ModelDialog({
                     key={entry.id}
                     type="button"
                     aria-pressed={active}
+                    disabled={unavailable}
                     onClick={() => onPick(entry.id)}
                     data-model={entry.id}
                     className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left
-                                transition-colors
+                                transition-colors disabled:cursor-not-allowed disabled:opacity-50
                                 ${
                                   active
                                     ? "border-accent bg-accent/10"
@@ -442,11 +474,15 @@ function ModelDialog({
                       </span>
                     </span>
                     <span className="shrink-0 text-xs tabular-nums text-ink-muted">
-                      {copy.modelFrom(
-                        entry.videoOptions.length > 0
-                          ? Math.min(...entry.videoOptions.map((item) => item.sparks))
-                          : entry.sparks,
-                      )}
+                      {quote
+                        ? copy.motionPrice(quote.sparks)
+                        : unavailable
+                          ? copy.motionUnavailable(clipSeconds)
+                          : copy.modelFrom(
+                              entry.videoOptions.length > 0
+                                ? Math.min(...entry.videoOptions.map((item) => item.sparks))
+                                : entry.sparks,
+                            )}
                     </span>
                   </button>
                 );

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-export const MOTION_ROUTE = "fal-ai/kling-video/v2.6/standard/motion-control";
 export function selfieDirection(text: string) {
   const direction =
     "Keep the same phone in the same hand throughout the mirror selfie. Keep the eyes naturally focused on its screen, without looking away. Preserve any occlusion of the face by the phone.";
@@ -45,6 +44,9 @@ export async function inspectMotion(blob: Blob, seconds: number) {
     const video = await input.getPrimaryVideoTrack();
     if (!video || tracks.length !== 1 || (await video.getCodec()) !== "avc") return false;
     const duration = await video.computeDuration();
+    // Some routes bill by frame. Every clip we cut has 30 per second, and the
+    // catalogue price assumes it: a denser file would cost more than it says.
+    if ((await video.computePacketStats()).averagePacketRate > 30.5) return false;
     return (
       (await video.getDisplayWidth()) >= 340 &&
       (await video.getDisplayHeight()) >= 340 &&

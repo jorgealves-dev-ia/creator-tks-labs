@@ -879,6 +879,8 @@
         "src/components/nodes/input-motion-node.tsx",
         "src/components/styles/motion-library-dialog.tsx",
         "src/lib/video/motion-control-model.ts",
+        "src/lib/video/motion-models.ts",
+        "src/lib/video/motion-image.ts",
         "src/lib/video/motion-delivery-url.ts",
         "src/lib/video/motion-library-actions.ts",
         "src/lib/video/prepare-motion-clip.ts",
@@ -893,6 +895,10 @@
         {
           "file": "docs/plano-motion-control.md",
           "section": "Ordem de entrega e critérios"
+        },
+        {
+          "file": "docs/plano-modelos-movimento.md",
+          "section": "1. O que a pesquisa achou"
         },
         {
           "file": "docs/plano-estilos-video.md",

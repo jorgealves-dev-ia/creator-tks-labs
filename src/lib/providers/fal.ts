@@ -1,5 +1,5 @@
 import "server-only";
-import {MOTION_ROUTE} from "@/lib/video/motion-control-model";
+import { motionModel, type MotionModel } from "@/lib/video/motion-models";
 
 import {
   downloadFile,
@@ -218,6 +218,8 @@ const ENDPOINT_OVERRIDES: Record<
 
 /** The mention of a route, read from the shape that will build its request. */
 function secondViewMention(slug: string): string | null {
+  // Kling 3 Motion Control shares the prefix of Kling 3, not its request.
+  if (motionModel(slug)) return null;
   if (ENDPOINT_OVERRIDES[slug]?.buildInput) return null;
 
   return REQUEST_SHAPES.find((shape) => slug.startsWith(shape.prefix))?.secondViewMention ?? null;
@@ -226,24 +228,51 @@ function secondViewMention(slug: string): string | null {
 const asDataUri = (image: { mimeType: string; base64: string }) =>
   `data:${image.mimeType};base64,${image.base64}`;
 
+/**
+ * The request of each motion route, read on 2026-12-22 (docs/plano-modelos-movimento.md).
+ * What changes the price or the result is always spelled out, never left to the
+ * provider's default: Kling keeps the clip's sound unless told not to, and Wan
+ * charges extra for `enhance_identity`.
+ */
+const MOTION_INPUTS: Record<
+  MotionModel["shape"],
+  (imageUrl: string, videoUrl: string, prompt: string) => Record<string, unknown>
+> = {
+  kling: (image_url, video_url, prompt) => ({
+    image_url,
+    video_url,
+    character_orientation: "video",
+    keep_original_sound: false,
+    ...(prompt ? { prompt } : {}),
+  }),
+  // The first second is a transition from the photo to the movement; this cuts it.
+  dreamactor: (image_url, video_url) => ({ image_url, video_url, trim_first_second: true }),
+  wan: (image_url, video_url, prompt) => ({
+    image_url,
+    video_url,
+    adapt_motion: true,
+    enhance_identity: false,
+    ...(prompt ? { prompt } : {}),
+  }),
+};
+
 export const falVideoProvider: VideoGenerationProvider = {
   slug: PROVIDER_SLUG,
 
   secondViewMention,
 
   async submitVideo({ model, input, webhookUrl }): Promise<VideoSubmission> {
-    if (model.slug === MOTION_ROUTE) {
+    const motion = motionModel(model.slug);
+
+    if (motion) {
       if (!input.motionVideo?.startsWith("https://") || input.withAudio || input.secondView || input.aspectRatio ||
+          (input.prompt && !motion.readsText) ||
           !Number.isInteger(input.durationSeconds) || input.durationSeconds < 4 || input.durationSeconds > 30) {
         throw new ProviderError("provider", "invalid motion control input");
       }
       return submitToQueue({
-        endpoint:model.slug,
-        input:{
-          image_url:asDataUri(input.image), video_url:input.motionVideo,
-          character_orientation:"video", keep_original_sound:false,
-          ...(input.prompt ? {prompt:input.prompt} : {}),
-        },
+        endpoint: model.slug,
+        input: MOTION_INPUTS[motion.shape](asDataUri(input.image), input.motionVideo, input.prompt),
         webhookUrl,
       });
     }

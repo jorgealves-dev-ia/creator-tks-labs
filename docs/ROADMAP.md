@@ -268,7 +268,7 @@ ponto de arquitetura da Publicação (§3).*
 - **MCP server** — nenhuma rota, nenhuma dependência.
 - **Módulo Publicação** — nenhuma tabela, nenhum código de conta social, Meta Graph API ou
   calendário. *(As duas ocorrências de «publicação» em `src/lib` são a publicação do Realtime.)*
-- **Motion Control** — [plano E6](plano-motion-control.md) e análise em [`notas-modo-take.md`](notas-modo-take.md).
+- **Motion Control** — [plano E6](plano-motion-control.md), [mais modelos](plano-modelos-movimento.md) (✅ aprovado em 22/12; 🟡 M1 construída, falta publicar e o clique do dono) e análise em [`notas-modo-take.md`](notas-modo-take.md).
 
 **Existe só como nome**, sem nada que o use:
 

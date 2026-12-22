@@ -174,10 +174,12 @@ export function splitModelName(
 ): { lineLabel: string; versionLabel: string } {
   if (line === null || line === "") return { lineLabel: displayName, versionLabel: displayName };
 
-  const lineLabel = line.charAt(0).toUpperCase() + line.slice(1);
-  const prefix = displayName.slice(0, line.length);
-  const rest =
-    prefix.toLowerCase() === line.toLowerCase() ? displayName.slice(line.length).trim() : "";
+  // `kling-motion` is the Kling line seen from the Movimento port: same name on screen.
+  const name = line.replace(/-motion$/, "");
+  const prefix = displayName.slice(0, name.length);
+  const matches = prefix.toLowerCase() === name.toLowerCase();
+  const lineLabel = matches ? prefix : name.charAt(0).toUpperCase() + name.slice(1);
+  const rest = matches ? displayName.slice(name.length).trim() : "";
 
   return { lineLabel, versionLabel: rest === "" ? displayName : rest };
 }
