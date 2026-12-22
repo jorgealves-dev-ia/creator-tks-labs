@@ -1,7 +1,7 @@
 # Copiar movimento com mais modelos
 
-> **Status: ✅ aprovado pelo dono em 22/12/2026 («Pode começar»). 🟡 M1 construída e provada a 0 ⚡; faltam publicar, ligar o
-> catálogo e o primeiro clique do dono.** Pedido dele: todos os modelos que copiam movimento de
+> **Status: ✅ aprovado pelo dono em 22/12/2026 («Pode começar»). 🟡 M1 em produção, com o catálogo
+> ligado; falta o primeiro clique do dono.** Pedido dele: todos os modelos que copiam movimento de
 > verdade, no mesmo desenho de escolha do Gerar Vídeo comum. Continuação da [E6](plano-motion-control.md).
 
 ## 1. O que a pesquisa achou
@@ -73,7 +73,7 @@ na janela, qualidade, proporção. Muda só o que precisa mudar:
 | Fase | Entrega | Prova | Status |
 |---|---|---|---|
 | **M0** | o fio do Resultado de vídeo volta a aparecer | tipos e lint; na tela | 🟡 visto na página de teste com o bloco real; falta o canvas do dono |
-| **M1** | a barra de escolha + os 5 dedicados novos | pedido de cada modelo sem rede, banco de ensaio, tela a 0 ⚡; depois um clique do dono | 🟡 construída e provada; migration **não aplicada** |
+| **M1** | a barra de escolha + os 5 dedicados novos | pedido de cada modelo sem rede, banco de ensaio, tela a 0 ⚡; depois um clique do dono | 🟡 em produção desde 22/12, migration aplicada; falta o clique |
 | **M2** | os 8 por referência, com a frase de cópia escrita por nós | igual à M1 | ⬜ |
 | **M3** | comparar resultados e tirar da lista o que não prestar | os vídeos do dono | ⬜ |
 
@@ -90,8 +90,8 @@ Nenhuma função de cobrança muda: `submit_video_generation` e `complete_video_
   Wan é a foto ou o trecho; por isso a tela sugere um trecho na mesma proporção.
 - 720p no Standard e 1080p no Pro vêm das opções do próprio Kling; a fal não escreve isso na ficha.
 - O modelo de movimento é guardado à parte (`motionModelId`): soltar o fio devolve o modelo comum de antes.
-- **Ordem de ligar: primeiro o código no ar, depois a migration `20261222165758_modelos_movimento`.** O código que está em
-  produção hoje mostraria os cinco na lista do Gerar Vídeo comum, onde eles não funcionam.
+- **Ordem de ligar: primeiro o código no ar, depois a migration `20261222165758_modelos_movimento`.** Feito nessa ordem em 22/12. O código
+  anterior mostraria os cinco na lista do Gerar Vídeo comum, onde eles não funcionam.
 
 ## 4. Dinheiro
 

@@ -12,7 +12,9 @@
 
 **M1 publicada em 22/12 com o ok do dono, 0 ⚡** ([plano](plano-modelos-movimento.md)): Kling 2.6 Pro, Kling 3.0 Standard e Pro, DreamActor 2 e Wan Motion, na mesma barra do Gerar Vídeo comum, com o preço do trecho no botão. **Provado:** migration no banco de ensaio 34/34 (29 → 34 modelos, 688 → 823 preços, nada antigo mudou, cobra uma vez, falha de graça); pedido das 6 rotas campo a campo, 11/11; provador 56/56; bloco real em página isolada, com a rede interceptada.
 
-**Aberto.** A migration `20261222165758` **não foi aplicada**: só depois do código no ar, senão o site de hoje lista os cinco no Gerar Vídeo comum. Qualidade de cada modelo e valor cobrado pela fal: só o uso diz. **Próximo gesto:** com o deploy no ar, aplicar a migration (autorizada pelo dono); depois o clique dele, no site (sugestão: Kling 3.0 Pro, 8 s, pior caso 1.000 ⚡). Em seguida, a M2.
+**Catálogo ligado** depois do deploy (`8e7fa9e`), migration `20261222165758`: 29 → 34 modelos, 688 → 823 preços; as linhas antigas idênticas (hash), 147 lançamentos, 8.240 ⚡ e 781 gerações sem mudança.
+
+**Aberto.** Qualidade de cada modelo e valor cobrado pela fal: só o uso diz. **Próximo gesto:** o clique do dono, no site (sugestão: Kling 3.0 Pro, 8 s, pior caso 1.000 ⚡). Em seguida, a M2.
 
 ### 22/12/2026 · Comparar e recortar conferido no Canvas autenticado, 0 ⚡
 
