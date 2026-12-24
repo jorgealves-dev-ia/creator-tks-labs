@@ -19,6 +19,6 @@ M2 e M3 do movimento são evolução futura. [Outras pendências](pendencias-do-
 
 ## Próximo gesto
 
-No Maestri, espaço de trabalho «Creator TKS Labs»: o dono diz ao Maestro a primeira fatia de verdade, sem dinheiro. O Maestro escreve o contrato, distribui entre Alicerce e Iris e reporta; o que precisar de tela vem pela ponte (`scratchpad\ponte\`) ao chat do aplicativo. Este fechamento de documentação ainda espera o ok do dono para o commit.
+No Maestri, espaço de trabalho «Creator TKS Labs»: o dono diz ao Maestro a primeira fatia de verdade, sem dinheiro. O Maestro escreve o contrato, distribui entre Alicerce e Iris e reporta; o que precisar de tela vem pela ponte (`scratchpad\ponte\`) ao chat do aplicativo.
 
 Quando Jorge decidir testar os modelos de movimento, seguir o [registro por modelo](plano-modelos-movimento.md): valor conferido antes de cada clique, e entrega, extrato e custo da fal comparados um a um.
