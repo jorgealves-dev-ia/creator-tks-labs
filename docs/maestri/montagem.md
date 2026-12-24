@@ -56,7 +56,7 @@ maestri preset create "TKS Codex"   --command "codex --no-daemon -m gpt-6.3-astr
 
 Nenhum preset leva opção que pule as permissões.
 
-### A3 · Os seis papéis
+### A3 · Os sete papéis
 
 O texto de cada papel é o arquivo inteiro. Papéis **só deste espaço de trabalho** (`--scope current`).
 
@@ -68,6 +68,7 @@ maestri role create "TKS Frontend"    "$(cat $P/frontend.md)"    --scope current
 maestri role create "TKS Visual"      "$(cat $P/visual.md)"      --scope current
 maestri role create "TKS Audiovisual" "$(cat $P/audiovisual.md)" --scope current
 maestri role create "TKS Auditor"     "$(cat $P/auditor.md)"     --scope current
+maestri role create "TKS Revisor"     "$(cat $P/revisor.md)"     --scope current
 ```
 
 Confira um deles por inteiro: `maestri role show "TKS Maestro"` tem de terminar em «nada se apaga sem o Jorge.»
@@ -151,15 +152,60 @@ Maestro.
 
 ---
 
-## Parte C — o time completo (fase O2, só quando o Jorge pedir)
+## Parte C — o time completo (fase O2 — pedida pelo Jorge em 24/12/2026)
 
-O Maestro recruta quem falta, com a mesma receita do B3 e do B4:
+Quem executa é o Maestro. `maestri list` antes de tudo: só entra quem falta.
+
+### C1 · Papéis: um novo e quatro regravados
+
+```bash
+P=docs/maestri/papeis
+maestri role create "TKS Revisor"  "$(cat $P/revisor.md)"  --scope current
+maestri role write  "TKS Maestro"  "$(cat $P/maestro.md)"
+maestri role write  "TKS Auditor"  "$(cat $P/auditor.md)"
+maestri role write  "TKS Backend"  "$(cat $P/backend.md)"
+maestri role write  "TKS Frontend" "$(cat $P/frontend.md)"
+```
+
+O seu próprio papel mudou: **releia `docs/maestri/papeis/maestro.md`** agora. Alicerce já está de pé com o texto
+antigo: diga a ela, por `maestri ask`, para reler `docs/maestri/papeis/backend.md` — sem reiniciar o terminal.
+
+### C2 · Recrutar os cinco que faltam
 
 | Nome | Preset | Papel | Fios |
 |---|---|---|---|
 | Vitrine | `TKS Sonnet` | `TKS Frontend` | Alicerce, Iris, Claquete; `contrato`, `workboard`, `achados` |
 | Claquete | `TKS Codex` | `TKS Audiovisual` | Alicerce, Vitrine, Iris; `contrato`, `workboard`, `achados` |
-| Lupa | `TKS Codex` | `TKS Auditor` | `contrato`, `achados` |
+| Lupa | `TKS Codex` | `TKS Auditor` | **Prumo**; `contrato`, `achados` |
+| Prumo | `TKS Opus` | `TKS Revisor` | **Lupa**, Iris, Claquete; `contrato`, `achados` |
 | Curador | `TKS Sonnet` | `Curador` (global, já existe) | nenhum além do Maestro |
+
+```bash
+RAIZ="$(git rev-parse --show-toplevel)"
+maestri recruit "Vitrine"  --preset "TKS Sonnet" --role "TKS Frontend"    --dir "$RAIZ"
+maestri recruit "Claquete" --preset "TKS Codex"  --role "TKS Audiovisual" --dir "$RAIZ"
+maestri recruit "Lupa"     --preset "TKS Codex"  --role "TKS Auditor"     --dir "$RAIZ"
+maestri recruit "Prumo"    --preset "TKS Opus"   --role "TKS Revisor"     --dir "$RAIZ"
+maestri recruit "Curador"  --preset "TKS Sonnet" --role "Curador"         --dir "$RAIZ"
+```
+
+Terminal que nascer parado numa pergunta (os servidores do `.mcp.json`, um anúncio do Codex): responda como no
+piloto e anote. Ligue os fios da tabela com `maestri connect` e arrume o canvas: Claude à esquerda (Alicerce,
+Vitrine, Prumo, Curador), Codex à direita (Iris, Claquete, Lupa).
+
+### C3 · Provar a dupla
+
+1. `maestri list` → **8 agentes e 6 notas**. Cole a saída.
+2. **A dupla conversa:** peça a Prumo que pergunte a Lupa, por `maestri ask`, qual é a primeira das três perguntas
+   da diretriz, e que devolva a resposta dela a você. É a prova de que Claude e Codex se falam sem passar pelo
+   Maestro.
+3. Uma ida e volta curta com Vitrine, com Claquete e com o Curador (só «diga o seu papel em uma linha»).
+4. `git status --short` → nada de `.maestri/`.
+
+### C4 · Relatório
+
+Grave em `do-maestro.md` e na nota `ponte`, com a primeira linha «TIME COMPLETO» e a data: os quatro resultados
+do C3, quem nasceu parado e em quê, e o que não deu para conferir. Em seguida, sem esperar, comece a ordem que
+estiver em `do-app.md`.
 
 Depois, **só a pedido do Jorge**: `maestri partitura create "Creator TKS Labs"`, para guardar o desenho.

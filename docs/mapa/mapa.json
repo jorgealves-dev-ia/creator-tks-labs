@@ -126,13 +126,13 @@
       "short": "Quem constrói o sistema, e quem é a única mão em quê",
       "status": "partial",
       "front": "docs/plano-maestri.md",
-      "what": "A equipe que desenvolve o TKS no canvas do Maestri: um Maestro regendo, o ecossistema Claude na engenharia (Alicerce, Vitrine), o Codex na direção visual e audiovisual (Iris, Claquete) e na auditoria (Lupa), e o Curador levando ao cofre o que vale guardar. Não é uma peça do produto: é como o produto é feito.",
+      "what": "A equipe que desenvolve o TKS no canvas do Maestri: um Maestro regendo, o ecossistema Claude na engenharia (Alicerce, Vitrine), o Codex na direção visual e audiovisual (Iris, Claquete), a dupla de revisão (Lupa, Codex, e Prumo, Claude) e o Curador levando ao cofre o que vale guardar. Não é uma peça do produto: é como o produto é feito.",
       "howToUse": "Dono: fala com o Maestro no Maestri; o chat do aplicativo do Claude coordena por fora e faz a verificação no navegador. Agentes: ler o próprio papel em `docs/maestri/papeis/` e a tabela «Uma mão só» do plano antes de escrever qualquer coisa.",
       "notes": ["Nenhum agente do canvas gera nada que custe crédito: clique pago é do dono.", "Os papéis apontam para o `CLAUDE.md` e nunca copiam regra."],
-      "code": ["docs/maestri/montagem.md", "docs/maestri/papeis/maestro.md", "docs/maestri/papeis/backend.md", "docs/maestri/papeis/frontend.md", "docs/maestri/papeis/visual.md", "docs/maestri/papeis/audiovisual.md", "docs/maestri/papeis/auditor.md"],
+      "code": ["docs/maestri/montagem.md", "docs/maestri/papeis/maestro.md", "docs/maestri/papeis/backend.md", "docs/maestri/papeis/frontend.md", "docs/maestri/papeis/visual.md", "docs/maestri/papeis/audiovisual.md", "docs/maestri/papeis/auditor.md", "docs/maestri/papeis/revisor.md"],
       "db": [],
       "docs": [{ "file": "docs/plano-maestri.md" }],
-      "missing": ["A primeira fatia de verdade pelo piloto de três, do contrato ao fechamento (fecha a O1)", "Vitrine, Claquete e Lupa, a primeira revisão cruzada e o primeiro andar (O2)", "A partitura salva e o Curador no cofre (O3)"]
+      "missing": ["A primeira fatia de verdade, do contrato ao fechamento: a T4a do TikTok, com o veredito da dupla e o parecer de blindagem (O2)", "O primeiro andar em paralelo (O2)", "A partitura salva e o Curador no cofre (O3)"]
     },
     {
       "id": "fluxos",

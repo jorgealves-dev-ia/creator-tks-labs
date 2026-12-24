@@ -23,7 +23,7 @@
 | peça | status | o que falta |
 |---|---|---|
 | [Mapa do sistema](#mapa) | 🟡 parcial | O ponto «ligado agora», lido do banco (M2) · «O que falta» ligado à ordem da fila do ROADMAP (M3) · A lista «O que falta» aberta cobre os primeiros cartões de um caminho aceso |
-| [Equipe de agentes](#equipe) | 🟡 parcial | A primeira fatia de verdade pelo piloto de três, do contrato ao fechamento (fecha a O1) · Vitrine, Claquete e Lupa, a primeira revisão cruzada e o primeiro andar (O2) · A partitura salva e o Curador no cofre (O3) |
+| [Equipe de agentes](#equipe) | 🟡 parcial | A primeira fatia de verdade, do contrato ao fechamento: a T4a do TikTok, com o veredito da dupla e o parecer de blindagem (O2) · O primeiro andar em paralelo (O2) · A partitura salva e o Curador no cofre (O3) |
 | [Input de Produto](#input-produto) | ✅ feito | A blusa VESTIDA pela personagem — aberta, sem clique marcado |
 | [Personagem (@)](#personagem) | ✅ feito | A voz da personagem (identidade de voz na ficha) — frente de Voz |
 | [Gerar Vídeo](#gerar-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
@@ -171,7 +171,7 @@
 
 *Quem constrói o sistema, e quem é a única mão em quê* · camadas: Por dentro · frente: [`docs/plano-maestri.md`](plano-maestri.md)
 
-**O que é.** A equipe que desenvolve o TKS no canvas do Maestri: um Maestro regendo, o ecossistema Claude na engenharia (Alicerce, Vitrine), o Codex na direção visual e audiovisual (Iris, Claquete) e na auditoria (Lupa), e o Curador levando ao cofre o que vale guardar. Não é uma peça do produto: é como o produto é feito.
+**O que é.** A equipe que desenvolve o TKS no canvas do Maestri: um Maestro regendo, o ecossistema Claude na engenharia (Alicerce, Vitrine), o Codex na direção visual e audiovisual (Iris, Claquete), a dupla de revisão (Lupa, Codex, e Prumo, Claude) e o Curador levando ao cofre o que vale guardar. Não é uma peça do produto: é como o produto é feito.
 
 **Como usar.** Dono: fala com o Maestro no Maestri; o chat do aplicativo do Claude coordena por fora e faz a verificação no navegador. Agentes: ler o próprio papel em `docs/maestri/papeis/` e a tabela «Uma mão só» do plano antes de escrever qualquer coisa.
 
@@ -179,13 +179,13 @@
 - Os papéis apontam para o `CLAUDE.md` e nunca copiam regra.
 
 **Falta:**
-- A primeira fatia de verdade pelo piloto de três, do contrato ao fechamento (fecha a O1)
-- Vitrine, Claquete e Lupa, a primeira revisão cruzada e o primeiro andar (O2)
+- A primeira fatia de verdade, do contrato ao fechamento: a T4a do TikTok, com o veredito da dupla e o parecer de blindagem (O2)
+- O primeiro andar em paralelo (O2)
 - A partitura salva e o Curador no cofre (O3)
 
 **Ligações:** → **Mapa do sistema** (os agentes leem antes de trabalhar)
 
-**Código:** `docs/maestri/montagem.md` · `docs/maestri/papeis/maestro.md` · `docs/maestri/papeis/backend.md` · `docs/maestri/papeis/frontend.md` · `docs/maestri/papeis/visual.md` · `docs/maestri/papeis/audiovisual.md` · `docs/maestri/papeis/auditor.md`
+**Código:** `docs/maestri/montagem.md` · `docs/maestri/papeis/maestro.md` · `docs/maestri/papeis/backend.md` · `docs/maestri/papeis/frontend.md` · `docs/maestri/papeis/visual.md` · `docs/maestri/papeis/audiovisual.md` · `docs/maestri/papeis/auditor.md` · `docs/maestri/papeis/revisor.md`
 
 **Docs:** [`docs/plano-maestri.md`](plano-maestri.md)
 

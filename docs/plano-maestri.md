@@ -1,7 +1,9 @@
 # A equipe de agentes no Maestri
 
-> **Status: ✅ aprovado pelo dono em 24/12/2026 («Aprovo tudo»). ✅ O0 escrita. 🟡 O1: o piloto de três está
-> montado no canvas e os canos estão provados (§7.2); falta a primeira fatia de verdade, que o dono escolhe.** Pedido dele: desenvolver o TKS com vários agentes no canvas
+> **Status: ✅ aprovado pelo dono em 24/12/2026 («Aprovo tudo»). ✅ O0 escrita. ✅ O1 montada e provada (§7.2).
+> 🟡 O2 aberta no mesmo dia, por pedido do dono: o time completo de pé — oito cadeiras —, a revisão em dupla e o
+> portão de blindagem (§4). A primeira fatia de verdade é a T4a do [plano do TikTok](plano-tiktok-shop.md): ligar a
+> conta e publicar no ambiente de teste.** Pedido dele: desenvolver o TKS com vários agentes no canvas
 > do Maestri — o ecossistema Claude na engenharia, o Codex na inteligência visual e audiovisual, um Maestro
 > regendo —, com o chat do aplicativo do Claude coordenando por fora e fazendo a verificação no navegador.
 
@@ -21,10 +23,12 @@ frente é zero, e o que ela consome é limite de assinatura do Claude e do Codex
 | O `CLAUDE.md` tem 68 KB | Cada terminal Claude paga isso ao nascer: é o maior custo fixo da equipe (§8) |
 | `.maestri/` não estava no `.gitignore` | Entrou nesta fase, antes do primeiro agente |
 
-## 2. As sete cadeiras
+## 2. As oito cadeiras
 
-Cinco fixas e duas que só acordam quando chamadas. O nome é o do terminal no canvas; o papel é o texto em
-[`maestri/papeis/`](maestri/papeis/), que a montagem registra no Maestri.
+Eram sete no plano aprovado, com duas que só acordariam quando chamadas. **Em 24/12 o dono pediu o time inteiro de
+pé e mais uma cadeira**: um revisor Claude, para que toda fatia seja lida por um Codex e por um Claude que debatem
+entre si (§4). O nome é o do terminal no canvas; o papel é o texto em [`maestri/papeis/`](maestri/papeis/), que a
+montagem registra no Maestri.
 
 | Nome | Cadeira | Onde roda | Preset | Papel | Faz |
 |---|---|---|---|---|---|
@@ -33,8 +37,11 @@ Cinco fixas e duas que só acordam quando chamadas. O nome é o do terminal no c
 | **Vitrine** | Frontend | Claude Code | `TKS Sonnet` | [`frontend.md`](maestri/papeis/frontend.md) | Telas, blocos do canvas, textos da interface |
 | **Iris** | Direção Visual | Codex | `TKS Codex` | [`visual.md`](maestri/papeis/visual.md) | Imagem: pedidos, receitas, consistência de personagem e de produto, avaliação do que foi gerado |
 | **Claquete** | Direção Audiovisual | Codex | `TKS Codex` | [`audiovisual.md`](maestri/papeis/audiovisual.md) | Vídeo, movimento, voz, leitura das fichas dos modelos |
-| **Lupa** *(sob demanda)* | Auditoria | Codex | `TKS Codex` | [`auditor.md`](maestri/papeis/auditor.md) | Revisa o que o Claude escreveu. Só lê e aponta |
-| **Curador** *(sob demanda)* | Segundo cérebro | Claude Code | `TKS Sonnet` | o papel global «Curador», que já existe | Leva ao cofre o que vale guardar, no fim de cada fase |
+| **Lupa** | Revisão · Codex | Codex | `TKS Codex` | [`auditor.md`](maestri/papeis/auditor.md) | Metade da dupla de revisão. Só lê e aponta |
+| **Prumo** | Revisão · Claude | Claude Code | `TKS Opus` | [`revisor.md`](maestri/papeis/revisor.md) | A outra metade da dupla; supervisiona a validação visual do Codex. Só lê e aponta |
+| **Curador** | Segundo cérebro | Claude Code | `TKS Sonnet` | o papel global «Curador», que já existe | Leva ao cofre o que vale guardar, no fim de cada fase |
+
+Terminal parado não gasta: Lupa, Prumo e o Curador ficam de pé e só consomem quando recebem trabalho.
 
 **Os presets** (o comando que cada terminal roda):
 
@@ -74,17 +81,27 @@ permissões: os agentes rodam com as regras de `.claude/settings.json`.
 copiar: `D:\Z - Meus Projetos DevIA\Creator TKS Labs\scratchpad\ponte\do-maestro.md` (o Maestro grava, o chat lê)
 e `do-app.md` (o chat grava, o Maestro lê). Fica fora do repositório, então nunca entra em commit.
 
-## 4. Revisão cruzada
+## 4. Revisão: a dupla, o visual, a blindagem e o teste
 
-| O que foi feito | Quem revisa | Como |
+**A diretriz da casa** *(dono, 24/12/2026)*: **o melhor resultado, da forma mais avançada, com o menor código
+possível.** Ela entra no critério de pronto de toda fatia, e é o que a dupla confere.
+
+| Portão | Quem | Como |
 |---|---|---|
-| Código escrito por Alicerce ou Vitrine | **Lupa** (Codex) | Lê o diff, escreve em `achados`. Nunca edita |
-| Proposta visual ou audiovisual de Iris ou Claquete | **Alicerce** (Claude) | Confere contra as invariantes do `CLAUDE.md` antes de ligar no código |
-| Qualquer coisa que toca dinheiro | os dois acima, **o chat do aplicativo** e **o dono** | A regra 8 não muda: fica aberta e sem commit até a metade do dono |
-| O que só se vê na tela | **o chat do aplicativo**, em `localhost:5599` | Com a regra do bastão; prova em número |
-| Geração que custa crédito | **o dono**, à mão | Com o pior caso escrito antes (R1) |
+| **A dupla** — toda fatia implementada, e todo plano antes de ir ao dono | **Lupa** (Codex) e **Prumo** (Claude) | Cada um lê o diff e escreve o seu parecer **sozinho**; depois os dois **debatem entre si**, direto, em uma ou duas rodadas; sai **um veredito da dupla** em `achados`. Três perguntas: está certo? é a melhor forma? é o menor código? Nunca editam |
+| **O visual** — tela, imagem, vídeo | **Iris** ou **Claquete** (Codex), com a supervisão de **Prumo** (Claude) | O Codex diz se está bom de ver; Prumo confere contra as invariantes e o `produto.md`. As capturas vêm do chat do aplicativo |
+| **A blindagem** — o que toca dinheiro, identidade, segredo, integração externa ou superfície pública | **o chat do aplicativo** | Com o checklist de blindagem do cofre (`Conhecimento/Segurança/blindagem.md`), no nível **N3 + N-IA**: o TKS tem login, carteira, vários clientes, integrações e IA. O Maestro manda pela ponte o que mudou; o parecer volta em `do-app.md`. Nada de segredo, token ou regra de negócio no navegador. Sem o parecer a fatia não fecha |
+| **O teste na tela** — o que dá para simular | **o chat do aplicativo**, em `localhost:5599` | Com a regra do bastão; prova em número |
+| **O teste real** — o que gasta, o que publica, o que pede a conta do dono | **o dono**, à mão | Com o pior caso escrito antes (R1). A regra 8 não muda: o que toca dinheiro fica aberto e sem commit até a metade dele |
 
-Achado crítico ou alto volta ao dono do arquivo antes do commit. Silêncio não é aprovação.
+Achado crítico ou alto volta ao dono do arquivo antes do commit. Divergência que a dupla não resolve vai para
+`para-o-jorge`, com as duas posições e o custo de cada uma. Silêncio não é aprovação.
+
+**O que a blindagem cobra, em uma linha cada** (o detalhe e a evidência de cada item moram no cofre): nenhum
+segredo no código, no pacote do navegador, em log ou em nota; toda tabela com RLS e política; toda rota e ação
+conferindo quem é e o que pode, no servidor; toda entrada validada; token de terceiro cifrado em repouso, nunca
+em coluna comum; webhook com assinatura; erro sem detalhe interno; o que a IA lê é dado, o que ela devolve é
+entrada não confiável.
 
 ## 5. Uma mão só
 
@@ -121,7 +138,7 @@ no ramo dele e nunca dá push.
 |---|---|---|---|
 | **O0 · Preparo** | Este plano, os seis papéis, o roteiro de montagem, `.maestri/` no `.gitignore`, a peça no mapa | `npm run mapa:conferir` verde; a lista de arquivos | ✅ escrita em 24/12 |
 | **O1 · Piloto de três** | Espaço de trabalho, presets, papéis registrados; Maestro, Alicerce e Iris no canvas; as seis notas; a ponte | Os números do §7.1 | 🟡 montado e provado em 24/12 (§7.2); falta a fatia de verdade |
-| **O2 · Time completo** | Vitrine, Claquete e Lupa; a primeira revisão cruzada; o primeiro andar em paralelo | Um achado real em `achados` com desfecho; um andar juntado com o ok do dono | fila |
+| **O2 · Time completo** | Vitrine, Claquete, Lupa, Prumo e o Curador; a dupla de revisão; o portão de blindagem; a primeira fatia de verdade (T4a do TikTok); o primeiro andar em paralelo | `maestri list` com 8 agentes; Prumo e Lupa se falando sem o Maestro; um veredito da dupla em `achados` com desfecho; um parecer de blindagem em `do-app.md` | 🟡 aberta em 24/12 |
 | **O3 · Partitura e cofre** | O desenho salvo como partitura «Creator TKS Labs»; o Curador leva o primeiro resumo de fase ao cofre | `maestri partitura list` mostra a partitura; a nota existe no cofre | fila |
 
 ### 7.1 O que prova o piloto (O1)
@@ -167,12 +184,38 @@ Criados: 4 presets, 6 papéis só deste espaço de trabalho (texto idêntico aos
   parar, o esforço passa para um perfil do Codex.
 - **O papel do Maestro só vale sozinho depois de reiniciar o terminal dele**; até lá ele trabalha pelo arquivo.
 
+### 7.3 O que a O2 mediu até aqui (24/12/2026)
+
+O Maestro executou a Parte C do roteiro. Relatório dele em `scratchpad\ponte\do-maestro.md`.
+
+| Prova | Resultado |
+|---|---|
+| `maestri list` | **8 agentes** (Maestro, Alicerce, Iris, Vitrine, Claquete, Lupa, Prumo, Curador) e **6 notas** |
+| Papéis | «TKS Revisor» criado e quatro regravados; os 7 comparados com os arquivos: **0 linhas diferentes** |
+| A dupla se fala | Prumo perguntou a Lupa e ela respondeu direto a ele, sem passar pelo Maestro |
+| Ida e volta | Vitrine, Claquete e o Curador devolveram o próprio papel, os três certos; Alicerce releu o papel dela |
+| `git status` | **0 linhas** de `.maestri/` |
+
+**Ainda sem prova:** um veredito da dupla sobre trabalho de verdade e um parecer de blindagem — os dois nascem com
+o plano da T4a. **Para o dono olhar:**
+
+- **Vitrine, Prumo e o Curador também abriram em modo automático**, como Alicerce. Os presets não pedem isso.
+- **Os quatro terminais Claude recrutados têm o Supabase ligado, e ele escreve.** Pelo papel, só Alicerce escreve
+  no banco: hoje isso é regra escrita, não trava. O Maestro sugere desligar nos outros três; a decisão é do dono.
+- Alicerce não tem fio direto com Lupa nem com Prumo: a conversa com a autora passa por `achados` ou pelo Maestro.
+- Não conferido: o login do Supabase e da Vercel nos terminais novos; mensagem longa para o Codex; se uma conta
+  aguenta os oito trabalhando juntos.
+
 ## 8. Perguntas abertas
 
 - **O Codex gera imagem pela assinatura dele?** Iris declarou que sim (ferramenta `image_gen__imagegen`). **Nada
   foi gerado**: não se sabe se funciona nem quanto consome da assinatura. Gerar dentro do produto continua custando
   crédito e continua do dono.
-- **Uma conta ou várias?** Cinco terminais na mesma assinatura dividem o mesmo limite. O Maestri aceita uma conta
+- **Uma conta ou várias?** Oito terminais — cinco Claude e três Codex — dividem o limite de cada assinatura. O Maestri aceita uma conta
   por terminal (`--account`); decidir quando o limite apertar.
+- **O checklist de blindagem não tem um bloco para «o TKS como cliente de login de terceiros»** (o caso do TikTok):
+  `state` contra falsificação de pedido, PKCE, endereço de retorno exato, escopo mínimo, renovação e revogação de
+  token, apagar os dados ao desligar a conta. A blindagem da T4a confere esses pontos mesmo assim; levar o bloco ao
+  cofre é trabalho do Curador, com o ok do dono.
 - **O peso do `CLAUDE.md`.** 68 KB por terminal Claude, a cada nascimento. Emagrecê-lo (o detalhe já mora em
   `docs/`) é uma frente à parte, que só o dono abre.
