@@ -14,14 +14,16 @@ O estúdio deixa de ser fábrica de personagens e vira **linha de produção de 
 
 **N1 — Conectores no node, não node de referência.** Nada de peça separada para referências: o node de geração exibe **conectores visíveis na borda**; o clique já abre a ação certa (imagem → seletor com galeria/upload; a área de prompt vive dentro do node). Referências anexadas aparecem numa faixa de miniaturas com **"+"** para adicionar mais. *(Decisão do Jorge, inspirada na inspeção do Magnific e melhor que a proposta original de node separado.)*
 
-> **16/12/2026 — os conectores ganharam nome (T1e de [`plano-tiktok-shop.md`](plano-tiktok-shop.md)).** O Gerar Imagem
+> **T1e e E6 — os conectores ganharam nome (T1e de [`plano-tiktok-shop.md`](plano-tiktok-shop.md)).** O Gerar Imagem
 > tem sete portas na borda esquerda, de cima para baixo — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto —, e
-> o Gerar Vídeo tem três — Imagem de partida, De costas, Texto —, cada uma na cor do que recebe, com o nome à vista
+> desde a E6 o Gerar Vídeo tem quatro — Imagem de partida, De costas, Movimento, Texto —, cada uma na cor do que recebe, com o nome à vista
 > enquanto vazia e um «+» que cria o card daquele tipo já ligado. **O clique no buraquinho deixou de abrir o seletor:**
 > quem faz isso agora é o «+» da porta Referência (e o «+» da faixa, que continua). **A porta é desenho:** o fio guardado
 > é o de antes, e a numeração das referências continua sendo a ordem dos fios.
 
-**N2 — `@` só resolve personagem congelada.** Digitar `@` no prompt abre o seletor de personagens com versão salva; `@luna` = versão ativa, `@luna@v2` = específica; rascunho nunca (regra herdada do versionamento). Mencionar anexa automaticamente: DNA compilado + folha completa como referência de imagem + restrições. **Uma personagem por geração na v1** (multi-personagem = registrado para depois; consistência dupla é problema próprio).
+**Movimento.** A porta recebe um único `input-motion`. O fio alterna a lista de modelos e preserva a escolha comum. O servidor confere trecho, preço e compatibilidade. A saída para Resultado fica atrás de Continuar. Consulte o [guia de geração](guia-de-geracao.md) e as [portas](../src/lib/canvas/ports.ts).
+
+**N2 — `@` só resolve personagem congelada.** Digitar `@` no prompt abre o seletor de personagens com versão salva; `@luna` = versão ativa, `@luna@v2` = específica; rascunho nunca (regra herdada do versionamento). Mencionar anexa automaticamente: identidade e restrições conforme o plano e o visual. A [seleção de referência](../src/lib/generation/identity-image.ts) pode usar foto específica em vez da folha completa. **Uma personagem por geração na v1** (multi-personagem = registrado para depois; consistência dupla é problema próprio).
 
 **N3 — Formatos por canal.** Presets nomeados por intenção ("Stories · 9:16"), mapeados às proporções reais que a API do modelo aceita (conferidas na documentação na implementação; alvo sem suporte exato mapeia para a proporção suportada mais próxima, com o número real visível — nunca mentir a proporção).
 
@@ -564,7 +566,9 @@ Do catálogo do esboço original do projeto, os essenciais primeiro:
 
 O rótulo mostra intenção + proporção real ("Stories · 9:16"). O catálogo completo do PDF (banners, display, mastheads) entra por demanda, no mesmo mecanismo.
 
-## 8. Fora do escopo (de propósito) e registros
+## 8. Escopo histórico da primeira versão e registros
+
+O gerador atual aceita 1 a 4 imagens, Input de Prompt e Resultado separado. Esta lista descreve o corte original.
 
 Quantidade >1, listas e lote (chegam com o assíncrono em Storyboard + Vídeos); nodes de texto reutilizável / list / assistant / router (o mini-modal do Magnific — conversa própria); categorias de biblioteca na galeria (Stock, Style, Camera, Effects); `@` para objetos, cenários e roupas (hoje só a personagem é mencionável; o produto entra pelo fio, e o `handle` dele já nasce no mesmo namespace para o dia em que a expansão chegar); multi-personagem numa geração; extração de descrição de produto (botão opcional futuro — N4); edição pós-geração (upscale, remover fundo — arsenal futuro); vídeo e Motion Control (conversa dedicada já registrada).
 

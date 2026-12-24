@@ -1,5 +1,7 @@
 # Catálogo aberto — vídeo primeiro: escolher o melhor modelo e o mais barato
 
+> **Posição em 24/12/2026.** Vídeo comum com 12 modelos (§10), Muse e GPT Image 2 pela fal (§11 e plano TikTok Shop). A [E6](plano-motion-control.md) e a [M1](plano-modelos-movimento.md) acrescentaram seis rotas de movimento. A pesquisa original registra o cenário anterior. [Guia atual](guia-de-geracao.md).
+
 > **Status:** ✅ **PLANO APROVADO em 14/12/2026 — «sim para as seis», com três mudanças do dono** (§8): **nenhum
 > clipe mudo pago — os testes pagos esperam o áudio pronto**; **a fal primeiro**, para vídeo e imagem, e o «direto na
 > fonte» depois, sempre como opção; **a chave da xAI por último**. A ordem das fases mudou por isso (§8 e §9).

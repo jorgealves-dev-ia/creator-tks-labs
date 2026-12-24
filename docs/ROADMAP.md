@@ -1,6 +1,6 @@
 # ROADMAP — o mapa vivo
 
-**Interface conferida · 19/12** — [P6.5 Direção de movimento](plano-video-p65.md). [E6 · Motion Control e biblioteca do Arsenal](plano-motion-control.md) em implementação local. Trechos de 4 a 30 s e biblioteca privada. Catálogo ativo em produção. Verificação paga pendente.
+**Revisão de 24/12/2026.** [Guia de geração](guia-de-geracao.md) · [Inventário atual](MAPA.md) · [Estado e provas](ESTADO.md). As leituras de setembro e de 13/12 preservam a base de comparação. Os números nessas leituras são históricos.
 
 > **O checklist que nunca existiu.** Quanto do esboço original existe, e em que ordem
 > falta o resto. **A régua da ordem mudou em 13/12/2026:** deixou de ser o caminho até um
@@ -22,20 +22,10 @@
 
 | | |
 |---|---|
-| **Esboço inicial — 15 itens** | **6 FEITOS · 7 PARCIAIS · 2 NÃO** (§2) |
-| **A fila, reordenada pelo dono em 13/12/2026** | **agora: 2 frentes** — o catálogo aberto (vídeo primeiro) e os estilos de vídeo (§4) |
+| **Esboço inicial — 15 itens** | **6 FEITOS · 8 PARCIAIS · 1 NÃO** (§2) |
+| **Ordem de trabalho** | [Plano TikTok Shop de 16/12](plano-tiktok-shop.md) e entregas posteriores de geração. A fila de 13/12 abaixo registra a ordem anterior. |
 
-**Fechadas:** *o produto diz o que é* (11/12) e *Clientes e fluxos* (13/12). **Agora:** o
-**catálogo aberto, vídeo primeiro** — poder escolher o melhor modelo e o mais barato — e os
-**estilos de vídeo** (UGC, POV, unboxing, provador…). **Por último:** o módulo Publicação, com
-sistema próprio do TKS. **Estacionado:** o Modo Rápido, até o dono ver necessidade.
-
-**📌 Não podem ficar de lado** *(dono, 13/12)*: a **sincronia labial**, com a voz da ElevenLabs; o **Motion
-Control**; o **carrossel**; e o **MCP** — §2.1. **O plano da frente 1 foi aprovado em 14/12 — os testes pagos só com o áudio pronto; a fal primeiro:**
-[`plano-catalogo-aberto.md`](plano-catalogo-aberto.md).
-
-*De 16/09 a 13/12 a régua era o caminho até o primeiro post publicado — produto → Modo Rápido
-→ formatos IG + legenda → carrossel → Publicação.*
+**Entregas até 22/12.** Clientes e fluxos, leitura de produto, blocos T1, Muse, GPT Image 2 pela fal, estilos, provador, continuidade e [Motion Control](plano-motion-control.md). A [M1](plano-modelos-movimento.md) está em produção. Jorge fará a verificação de qualidade e cobrança dos cinco novos modelos.
 
 ---
 
@@ -44,15 +34,15 @@ Control**; o **carrossel**; e o **MCP** — §2.1. **O plano da frente 1 foi apr
 Cada linha diz onde vive. Código lido por `git grep`/`find`; banco lido pelo MCP Supabase,
 somente leitura, no mesmo dia.
 
-### 1.1 Nodes do canvas — 11 tipos
+### 1.1 Nodes do canvas — 14 tipos
 
-Registrados em `src/components/canvas/flow-canvas.tsx:50-62`.
+Registrados em `src/components/canvas/flow-canvas.tsx`.
 
 | `type` | arquivo | o que é |
 |---|---|---|
 | `character` | `src/components/nodes/character-node.tsx` | o cartão do character sheet |
 | `generator` | `src/components/nodes/generator-node.tsx` | **Gerar Imagem** — a anatomia normativa (invariante 12) |
-| `video-generator` | `src/components/nodes/video-generator-node.tsx` | **Gerar Vídeo** — fal → Kling |
+| `video-generator` | `src/components/nodes/video-generator-node.tsx` | **Gerar Vídeo** — fal, 12 modelos comuns e 6 dedicados ao movimento |
 | `storyboard` | `src/components/nodes/storyboard-node.tsx` | o **Roteiro** (Ciclo 2) |
 | `machine` | `src/components/nodes/machine-node.tsx` | a **Máquina** (Ciclo 3) |
 | `result` | `src/components/nodes/result-node.tsx` | **Resultado** |
@@ -60,9 +50,14 @@ Registrados em `src/components/canvas/flow-canvas.tsx:50-62`.
 | `input-product` | `src/components/nodes/input-product-node.tsx` | Input · Produto — Nome, até 5 fotos, Descrição e **«Ler a foto · N ⚡»** (F1, 23/11); o texto do card vira palavra no prompt (F2, 10/12) |
 | `input-pose` | `src/components/nodes/input-pose-node.tsx` | Input · Pose/Ângulo |
 | `input-sheet` | `src/components/nodes/input-sheet-node.tsx` | Input · Character Sheet |
+| `input-scene` | `src/components/nodes/input-scene-node.tsx` | Cenário |
+| `input-prompt` | `src/components/nodes/input-prompt-node.tsx` | Texto |
+| `input-motion` | `src/components/nodes/input-motion-node.tsx` | Movimento |
 | `product` | `src/components/nodes/legacy-product-node.tsx` | **lápide** do cartão Produto do Arsenal: não lê nada, só existe para um grafo salvo antes de 10/08 não perder o cartão em silêncio |
 
-Os quatro `input-*` são a prateleira de tipos da v1 ([`nodes-geracao.md`](nodes-geracao.md) §3.1).
+Os sete `input-*` são a prateleira de tipos da v1 ([`nodes-geracao.md`](nodes-geracao.md) §3.1).
+
+> **§§1.2–1.8 · Inventário histórico.** As contagens, lacunas e versões abaixo correspondem às leituras indicadas na abertura. Para a cobertura atual, consulte o [mapa gerado](MAPA.md) e o [guia de geração](guia-de-geracao.md).
 
 ### 1.2 Tipos de trabalho
 
@@ -268,7 +263,7 @@ ponto de arquitetura da Publicação (§3).*
 - **MCP server** — nenhuma rota, nenhuma dependência.
 - **Módulo Publicação** — nenhuma tabela, nenhum código de conta social, Meta Graph API ou
   calendário. *(As duas ocorrências de «publicação» em `src/lib` são a publicação do Realtime.)*
-- **Motion Control** — [plano E6](plano-motion-control.md), [mais modelos](plano-modelos-movimento.md) (✅ aprovado em 22/12; 🟡 M1 em produção, falta o clique do dono) e análise em [`notas-modo-take.md`](notas-modo-take.md).
+
 
 **Existe só como nome**, sem nada que o use:
 
@@ -290,22 +285,22 @@ repositório**. Os 15 itens são os que o pedido de 16/09 enumerou.
 | # | item | status | prova | o que falta |
 |---|---|---|---|---|
 | 1 | Imagens por canal e formato | **PARCIAL** | §1.3 · `generator` (§1.1) | o **pixel do canal** — nada sai em 1080 × 1350 —, e os formatos que o esboço lista e nenhum preset cobre: TikTok Shop, Pinterest, capas, banners, anúncios do YouTube e da Rede de Display |
-| 2 | Escolha de modelo por tarefa | **PARCIAL** | §1.4 | 3 dos 9 nomes produzem; GPT Image 2 e Grok Imagine precisam de adapter **e** de preço por tamanho; Sora, Seedance 2.0 e Dreamina nem estão cadastrados. **→ é a frente 1 da fila de 13/12** (§4) |
+| 2 | Escolha de modelo por tarefa | **PARCIAL** | [Catálogo](plano-catalogo-aberto.md) e [movimento](plano-modelos-movimento.md) | Falta estender a configuração de vídeo à Máquina e ampliar os caminhos diretos |
 | 3 | Saldo e uma unidade com nome próprio | **FEITO** | Spark ⚡ — `wallets` + `ledger_transactions` (append-only, com trava no banco); `CENTS_PER_SPARK` em `src/lib/sparks/index.ts:6` | — |
-| 4 | Vídeos lifestyle | **PARCIAL** | `video-generator` (§1.1) · Kling 2.1 (§1.4) | a geração de vídeo é genérica — 1 modelo, 5 s, 720p. Nada de receita ou preset *lifestyle*, nem o "react, comparação, ranking" que o esboço dá como objetivo. **→ frente 2 da fila de 13/12** (estilos de vídeo, §4) |
-| 5 | Motion Control 📌 | **NÃO** | §1.8 | tudo. **📌 «Não pode ficar de lado»** — dono, 13/12 (§2.1) |
+| 4 | Vídeos lifestyle | **PARCIAL** | [Estilos, Diretor e biblioteca](plano-estilos-video.md) | Ampliar exemplos e levar estilos ao Roteiro e à Máquina |
+| 5 | Motion Control 📌 | **PARCIAL** | [E6](plano-motion-control.md) e [M1](plano-modelos-movimento.md) entregues | Validação real dos cinco novos modelos. M2 e M3 futuras |
 | 6 | Lipsync (sincronia labial) 📌 — e a voz que ele pressupõe | **NÃO** | §1.8 | tudo: fornecedor de voz, identidade de voz na ficha, fala, sincronia labial. *A configuração de voz que o esboço pede no setup da influencer conta aqui, e não no item 7* |
 | 7 | Influencer de IA com character sheet | **FEITO** | [`character-sheet.md`](character-sheet.md); as três camadas em `schema.ts` — DNA visual, padrões variáveis, narrativa (com relações, objetivos, medos, personalidade); extração por foto ou texto; versões congeladas em `entity_versions`; os **8 slots canônicos com receita** em `src/lib/prompt/canonical.ts:86-145` — folha completa (×2), turnaround (×4), expressões, paleta de cores | — *(a voz está no item 6)* |
 | 8 | Storyboard cena a cena, com roteiro e narrativa | **FEITO** | Ciclo 2 — `storyboard` (§1.1), `storyboards` + `storyboard_scenes`; Ciclo 3 — a Máquina | — |
-| 9 | Inputs de cena, produto, roupa e acessório | **PARCIAL** | §1.1 — Imagem, Produto, Pose/Ângulo, Character Sheet | os inputs que o esboço nomeia um a um: **Cena**, **roupa** (provador), **colar**, **anel** e **produto na mão**. Hoje tudo isso cai em «Produto» ou «Imagem» genéricos, e `scene`/`outfit`/`accessory` existem só como enum (§1.8). *(A **leitura da descrição do produto a partir da foto** existe desde 23/11/2026 — «Ler a foto · N ⚡» — e a descrição **vira palavra no prompt** desde a F2, 10/12; a Frente 1 fechou em 11/12.)* |
+| 9 | Inputs de cena, produto, roupa e acessório | **PARCIAL** | Cenário, Produto com vistas, leitura da foto e provador | Acessórios específicos ainda usam entradas gerais |
 | 10 | `@` nos prompts | **PARCIAL** | invariantes 9 e 13 · `src/components/nodes/prompt-field.tsx` | o `@` resolve **personagem** com versão congelada. O esboço pedia mais: o `@` abrindo *"o que foi inserido no upload de referências e inputs antes, no mesmo fluxo"* — imagem, cenário, objeto, roupa. Isso não existe |
 | 11 | Criativos de anúncio | **PARCIAL** | a imagem estática sai do `generator` | UGC ultra-realista e UGC + Motion Control não têm caminho próprio; nenhum formato de anúncio (item 1). **→ o estilo UGC entra pela frente 2 da fila de 13/12** (§4) |
-| 12 | Comerciais de produto e de empresa | **PARCIAL** | Roteiro → Máquina → clipes → **um filme montado** (Ciclo 3 + mini-ciclo «O vídeo final») | não há um caminho próprio de "comercial": é montar Roteiro + Máquina à mão — e o produto ainda não diz o que é (frente 1) |
+| 12 | Comerciais de produto e de empresa | **PARCIAL** | Roteiro → Máquina → clipes → **um filme montado** (Ciclo 3 + mini-ciclo «O vídeo final») | não há um caminho próprio de "comercial": é montar Roteiro + Máquina à mão |
 | 13 | Continuar o vídeo pelo último quadro | **FEITO** | Ciclo 1 da Frente Storyboard — `addContinuation` (§1.5), `src/lib/assets/last-frame.ts` | ⚠️ o **veredito humano do elo** segue não medido, com gatilho (ESTADO, «O que está PROVADO») |
 | 14 | Canvas infinito com abas de projeto | **FEITO** — e **revisto em 10/12/2026** | `studio.tsx` + `project-tab.tsx` — a bolinha pisca nos 4 estados de `project_status` (`idle` · `generating` · `generated` · `error`) | decisão do dono: o nível de cima vira **Cliente** e as abas, os **Fluxos** dele — [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md). A C1 tira os outros clientes da barra (10/12); **a C2 traz vários fluxos — ✅ 11/12**; **a C3, o «+» que pergunta (em branco ou Storyboard) — ✅ 13/12**. O plano fechou |
 | 15 | Sidebar recolhível com o arsenal | **FEITO** | `src/components/canvas/node-sidebar.tsx` — trilho recolhido que alarga com o ponteiro (`hover:w-64`) | — |
 
-**6 FEITOS · 7 PARCIAIS · 2 NÃO.**
+**6 FEITOS · 8 PARCIAIS · 1 NÃO.**
 
 ### 2.1 O catálogo a estabelecer — pedido do dono, 13/12/2026
 
@@ -323,7 +318,7 @@ diferentes *(leitura registrada em [`decisoes.md`](decisoes.md), 13/12 — a con
 |---|---|---|---|
 | **Formato** — 9 | POV · Selfie · Review · Comercial · Demonstração · Provador · React · Rotina · **Unboxing** | 8 são rótulo no Roteiro (§1.4); **o Unboxing não existe** | frente 2 — receita de prompt, como dado |
 | **Estilo** — 4 | UGC · Editorial · Cinematográfico · Publicitário | rótulo no Roteiro; **desde 15/12, o ajuste «Acabamento» nos blocos Gerar Imagem e Gerar Vídeo** | frente 2 (E7, o Roteiro) |
-| **Capacidade** 📌 | **Sincronia labial** — com a voz da **ElevenLabs**, que ele vai usar bastante · **Motion Control** | não existem (§1.8) | frentes próprias (§4) |
+| **Capacidade** 📌 | **Sincronia labial** — com a voz da **ElevenLabs**, que ele vai usar bastante · **Motion Control** | sincronia pendente, movimento em produção | frentes próprias (§4) |
 | **Tipo de peça** 📌 | **Carrossel** | não existe | frente própria (§4) |
 | **Porta** 📌 | **MCP** — tudo o que está acima, guiado por uma IA de fora | não existe | frente própria; **o princípio já vale** (§3) |
 
@@ -336,7 +331,7 @@ anuncia e o que pede do nosso lado está no §1.4; a escolha dos primeiros é do
 | **vídeo** | Kling 2.1 | — | **Kling** 2.6 · 3.0 · O3 · 4.0 · **Veo** 3.1 · **Wan** 2.2 · 2.5 · Seedance · Sora 2 · LTX · Vidu |
 | **imagem** | Nano Banana 2 · Nano Banana Pro | GPT Image 2 · Grok Imagine | GPT Image 2.5 · FLUX · Seedream · Ideogram · Recraft · Krea · Qwen Image |
 | **sincronia labial e avatar** 📌 | — | — | Kling LipSync · Sync · VEED · LatentSync · Kling AI Avatar · OmniHuman |
-| **Motion Control** 📌 | — | — | Kling Motion Control |
+| **Motion Control** 📌 | Input de Movimento | Gerar Vídeo | Kling, DreamActor 2 e Wan Motion |
 | **provador** | — | — | FASHN · Kling Kolors |
 | **voz** 📌 | — | — | **ElevenLabs** |
 | **texto** | Gemini 3.7 Flash · Claude Sonnet, Opus e Haiku | GPT-5 · GPT-5 mini · Grok 4 | — |
@@ -429,6 +424,8 @@ implementação.
 
 ## 4 · A fila — o sistema pronto para o dia a dia
 
+> Histórico da priorização de 13/12. Em 16/12, o dono adotou a [ordem T0 a T7](plano-tiktok-shop.md). O [estado atual](ESTADO.md) registra a entrega mais recente.
+
 > **16/12/2026 — o dono adotou uma ordem nova: do produto à venda** ([`plano-tiktok-shop.md`](plano-tiktok-shop.md)).
 > As fases **T0 a T7** passam na frente do que está abaixo: os cadastros no TikTok (T0, do dono, correndo junto), os
 > **blocos enxutos** (T1, a primeira obra, começando por um desenho para ele aprovar), o Muse de imagem (T2), o
@@ -472,7 +469,7 @@ frente fecha com prova estrutural + validação de tela.
 | ✅ | **Clientes e fluxos** — pedido do dono em 10/12, fora da fila de 16/09: na tela, o nível de cima é o **Cliente** e as abas são os **Fluxos** dele. **FECHADA em 13/12/2026** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)): C1 (10/12) · C2 (11/12) · C3 (13/12) | três fases, quatro dias | a C2 tocou as duas funções que gravam geração e foi provada com o clique da F3 — os 75 ⚡ já contados na linha de cima |
 | 🟡 | **Mapa do sistema** — pedido do dono em 14/12, com prioridade, fora da fila: o mapa de *o que se liga a quê*, do que falta e do que vem, para ele e para os agentes ([`plano-mapa-sistema.md`](plano-mapa-sistema.md), texto em [`MAPA.md`](MAPA.md)). **M0 e M1 fechadas em 14/12** — o `docs/mapa/mapa.json`, a trava `npm run mapa:conferir` (no fechamento da regra 8) e a tela `/mapa`, só do dono. Abertas: M2 (o «ligado agora») e M3 (a fila no «O que falta») | um dia para M0 + M1 | não — 0 ⚡ |
 | **1** | **Catálogo aberto — vídeo primeiro** *(era a 8)*. Mais modelos de vídeo da fal, escolhidos no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e, onde o modelo tiver, som. Depois, os modelos de imagem e de texto dos outros fornecedores e **o painel de modelos** — pedido do dono de 21/11: uma tela onde ele escolhe o fornecedor e o modelo de **cada tarefa** (Roteiro, leitura de produto, imagem…), OpenAI inclusive; **nenhum fornecedor é regra da casa** ([`decisoes.md`](decisoes.md), 21/11/2026). O que existe e o que falta: §1.4, «O vídeo, medido em 13/12». ✅ **Plano aprovado em 14/12, com mudanças do dono:** [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) — **nenhum clipe mudo pago: os testes esperam o áudio**; a fal primeiro, o «direto na fonte» depois, sempre como opção; a xAI por último | um ciclo — talvez dois, se imagem e painel ficarem para um segundo | ⚠️ sim — *"modelo novo = linha no catálogo + adaptador"* ([`produto.md`](produto.md) §7.1), e **cada modelo só se prova gerando nele**: um clipe pago por modelo novo, com o pior caso (R1) escrito antes do clique e o preço lido da página do modelo |
-| **2** | **Estilos de vídeo — formato × estilo como receita.** UGC, POV, unboxing, provador… A base existe e é só rótulo (§1.4, «Os estilos de vídeo»): o Roteiro grava `formato` e `estilo`, mas quem escolhe é o modelo que escreve, e nenhum dos dois muda o pedido da imagem nem o do clipe. A decisão de 13/08 já dizia como: **receita de prompt, como dado de catálogo — não código**. Cobre os itens 4 e 11 do esboço (§2), e o **Provador** é onde a pergunta da blusa vestida se mede. **O catálogo que o dono mandou estabelecer está no §2.1** — 9 formatos × 4 estilos. **Puxada pelo dono em 14/12, à frente da Voz** — com o **provador** e a **biblioteca de estilos com vídeo de exemplo**. **Plano reescrito em 14/12, à noite, depois dos ajustes do dono e de 30 capturas de um sistema de mercado — ✅ aprovado em 15/12:** [`plano-estilos-video.md`](plano-estilos-video.md), fases E0 a E8. **✅ E0, E1, E2 e E3 prontas em 15/12 — o Estilo já se escolhe no Gerar Imagem e no Gerar Vídeo, muda o pedido dos dois e viaja no fio; e o Diretor escreve o movimento a partir do produto (medido com o modelo de verdade: 9 de 12 passaram, ~15 s, ~1 ¢). ✅ E4 pronta no mesmo dia — a biblioteca, com «Usar», «Salvar como estilo» e «Publicar para todos». 🟡 E5 em 15/12: o primeiro vídeo do dono saiu e ele aprovou; falta publicá-lo como exemplo. ✅ E5b (o que a E5 pediu: frente e costas do produto, espelho, enquadramento, Input de Cenário, Input de Prompt, tempos) publicada em 15/12. 🟡 E5c (frente e costas no mesmo vídeo, pelo Kling 3.0) publicada em 15/12, provada por dentro e na tela; falta o primeiro uso, do dono, 465 ⚡ no pior caso.** **O desenho mudou: um «Estilo» que se escolhe (11 na estreia, com *sem rosto* e *sem rosto, de cima*), poucos ajustes de marcar com «o motor escolhe», nenhum pedido à vista, um Diretor que escreve o movimento a partir do produto, o estilo viajando no fio da imagem ao vídeo, e o Input de Movimento — o Motion Control 📌 entra por aqui (E6)** | um ciclo | **0 ⚡ por prova interna** (decisão do dono, 14/12), menos duas: ⚠️ a E5 é o primeiro vídeo para valer, dele; ⚠️ a E6 (cópia de movimento) cobra por segundo — até 530 ⚡ por clique com o teto de 10 s |
+| **2** | [Estilos](plano-estilos-video.md) — E0–E4 entregues, primeiro vídeo E5 aprovado e E6 implementada. E7 e E8 futuras. | por etapa | Custo de movimento por modelo e duração de 4 a 30 s |
 | 📌 | **Voz e sincronia labial** *(era a 7)* — **«não pode ficar de lado»** (dono, 13/12); a voz vem pela **ElevenLabs**, que ele vai usar bastante. [`notas-voz.md`](notas-voz.md). **✅ Plano aprovado em 14/12, com ajustes do dono:** [`plano-voz.md`](plano-voz.md) — a voz se escolhe no bloco de vídeo (qualquer voz ou a da personagem), ElevenLabs pela fal primeiro, **clonagem como funcionalidade**; V0 a V6, ~225 ⚡ até a V4, as provas pagas sobre clipes que já existem. ⚠️ **Encosta na frente 1:** vários modelos de vídeo da fal já **falam**, e *voz é identidade* — a regra do `voice_id` vem antes do primeiro clipe falado | um ciclo | ⚠️ sim — capacidade nova; o esboço e a Fase 3 do [`produto.md`](produto.md) citam a ElevenLabs |
 | 📌 | **Motion Control e Modo Take** *(era a 9)* — **«não pode ficar de lado»** (dono, 13/12). [`notas-modo-take.md`](notas-modo-take.md) | um ciclo | ⚠️ sim — é vídeo |
 | — | **Formatos IG 4:5 e 1:1 + node de legenda e hashtags** *(era a 3)*. **As proporções já existem** (§1.3); o que falta é o **pixel do canal** — `sharp` já está em casa — e o banco saber o pixel. A `cta_library` está pronta (§1.7) | um ciclo | ⚠️ sim, se a legenda sair do Gemini (§1.4) |

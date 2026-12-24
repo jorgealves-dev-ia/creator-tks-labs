@@ -1,5 +1,7 @@
 # P6.1 — Identidade do produto
 
+> Implementada em `0a77ea6` com P6 a P6.4. Veja a [sequência de uso](guia-de-geracao.md).
+
 Aprovada em 19/12/2026. Continuação da [P6](plano-provador-p6.md). Prioridade do provador para o GPT Image 2 via fal. Sem troca automática de modelo, leitura automática, nova tarifa ou alteração de banco. Testes pagos exclusivamente pelo dono.
 
 ## Evidência anterior à mudança

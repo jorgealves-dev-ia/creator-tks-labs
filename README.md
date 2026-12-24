@@ -10,6 +10,10 @@ de Storyboard* —, nunca de implementação.
 
 ---
 
+## Documentação atual
+
+Comece pelo [estado do projeto](docs/ESTADO.md). Para criar imagens, manter a identidade, usar o provador, animar ou copiar movimentos, consulte o [guia de geração](docs/guia-de-geracao.md). Para localizar implementações e planos, use o [mapa do sistema](docs/MAPA.md). O [roadmap](docs/ROADMAP.md) distingue entregas e propostas.
+
 ## Como subir
 
 ```bash
@@ -33,6 +37,8 @@ que arma sozinha. Já custou quatro vezes; as quatro estão contadas no
 [`CLAUDE.md`](CLAUDE.md).
 
 ```bash
+npm run mapa:conferir  # cobertura e sincronização do mapa
+node --test scripts/teste-motion-e6.mjs scripts/teste-provador-p6.mjs
 npm run lint           # eslint
 npm run typecheck      # next typegen && tsc --noEmit
 npm run build          # NUNCA com o dev no ar: os dois escrevem no mesmo .next/
@@ -77,9 +83,16 @@ docs/                       a documentação (abaixo)
 | 4 | `docs/plano-*.md` | o que falta em cada frente, e o que prova cada fase |
 | 5 | [`docs/decisoes.md`](docs/decisoes.md) | **por que** as coisas são como são — diário cronológico |
 
-As especificações fechadas vivem ao lado: character sheet, versionamento de entidades,
-motor de extração, geração canônica e a anatomia dos nodes. O índice completo está no
-[`CLAUDE.md`](CLAUDE.md).
+### Índice por assunto
+
+| Área | Documentos |
+|---|---|
+| Operação e projeto | [ESTADO](docs/ESTADO.md) · [guia de geracao](docs/guia-de-geracao.md) · [MAPA](docs/MAPA.md) · [ROADMAP](docs/ROADMAP.md) · [pendencias do projeto](docs/pendencias-do-projeto.md) · [produto](docs/produto.md) · [arquitetura](docs/arquitetura.md) · [decisoes](docs/decisoes.md) |
+| Personagem e referências | [character sheet](docs/character-sheet.md) · [tela character sheet](docs/tela-character-sheet.md) · [versionamento entidades](docs/versionamento-entidades.md) · [motor extracao](docs/motor-extracao.md) · [geracao canonica](docs/geracao-canonica.md) · [fix produto](docs/plano-fix-produto.md) · [produto diz](docs/plano-produto-diz.md) |
+| Canvas e geração | [nodes geracao](docs/nodes-geracao.md) · [clientes fluxos](docs/plano-clientes-fluxos.md) · [mapa sistema](docs/plano-mapa-sistema.md) · [catalogo aberto](docs/plano-catalogo-aberto.md) · [estilos video](docs/plano-estilos-video.md) · [tiktok shop](docs/plano-tiktok-shop.md) |
+| Provador e continuidade | [provador virtual](docs/plano-provador-virtual.md) · [provador p6](docs/plano-provador-p6.md) · [produto p61](docs/plano-produto-p61.md) · [provador p62](docs/plano-provador-p62.md) · [provador p63](docs/plano-provador-p63.md) · [video p64](docs/plano-video-p64.md) · [video p65](docs/plano-video-p65.md) |
+| Movimento, roteiro e montagem | [motion control](docs/plano-motion-control.md) · [modelos movimento](docs/plano-modelos-movimento.md) · [notas modo take](docs/notas-modo-take.md) · [storyboard c2](docs/plano-storyboard-c2.md) · [storyboard c3](docs/plano-storyboard-c3.md) · [video final](docs/plano-video-final.md) |
+| Voz e operação técnica | [voz](docs/plano-voz.md) · [notas voz](docs/notas-voz.md) · [egress](docs/plano-egress.md) · [runbook conta fal](docs/runbook-conta-fal.md) |
 
 **Se você é um agente de IA**, comece por [`AGENTS.md`](AGENTS.md) e
 [`CLAUDE.md`](CLAUDE.md): eles trazem as invariantes que o código não pode violar e os

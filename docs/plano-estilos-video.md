@@ -1,6 +1,6 @@
 # Plano — Estilos de vídeo e direção de movimento
 
-> **Status: ✅ APROVADO pelo dono em 15/12/2026, com as seis recomendações do §8.** Abertas em sequência: E0, E1 e E2.
+> **Status: ✅ APROVADO pelo dono em 15/12/2026, com as seis recomendações do §8.** E0 a E4 entregues. Primeiro vídeo E5 aprovado. E6 e M1 implementadas. Ver §9.
 > A primeira versão, da mesma noite, foi lida por ele e voltou com seis ajustes (§1.1) e 30 capturas de tela de um
 > sistema de mercado (§1.2). Esta versão troca o desenho: **um estilo que se escolhe, um motor que dirige.**
 > Frente 2 da fila de 13/12 ([`ROADMAP.md`](ROADMAP.md) §4), **puxada pelo dono em 14/12**, à frente da Voz.
@@ -195,7 +195,7 @@ Uma grade de cartões — abre pelo seletor «Estilo» de qualquer bloco e pelo 
   para servir de vitrine** — o primeiro vídeo para valer de cada estilo é o exemplo dele.
 - É a lista que o MCP vai oferecer.
 
-Detalhamento vigente em [E6 · Motion Control](plano-motion-control.md). A troca de modelo pede confirmação e a biblioteca permite salvar o trecho antes da geração.
+Detalhamento vigente em [E6 · Motion Control](plano-motion-control.md). A M1 mostra o preço no botão e a biblioteca permite salvar o trecho antes da geração.
 
 ### 3.6 O Input de Movimento — «copie o movimento deste vídeo»
 
@@ -274,7 +274,7 @@ caminhada, provador de corpo inteiro. O primeiro vídeo para valer é que mede.
 | **E3** | **o Diretor** — a linha do tempo escrita para o produto, as travas por detalhe, o teto de tempo e a queda para a linha da casa | o caminho inteiro com rede falsa (resposta boa, ruim, lenta, vazia — sempre **uma** submissão); **e a qualidade medida com o modelo de texto de verdade**, sobre imagens que já estão na galeria — centavos na conta do modelo de texto, **0 ⚡ na carteira, 0 na fal**, com o pior caso dito antes (§6) |
 | **E4** | **a biblioteca** — a grade com vídeo de exemplo e antes → depois; «Usar» (marca no bloco ou põe o fluxo pronto no canvas); «Salvar como estilo» no Resultado; «Publicar para todos» para a conta dona. **Migration** (a tabela da biblioteca), pelo ritual do `db:push` | 0 ⚡ — o banco de ensaio: cada um lê os seus e os da casa, só a dona publica, apagar a geração não leva o exemplo; a tela com os 11 cartões sem exemplo e com um exemplo de ensaio (um clipe que já existe na galeria) |
 | **E5** | ⚠️ **o primeiro vídeo para valer — do dono.** Uma peça do fluxo do dia a dia, com estilo | **pior caso escrito antes de cada clique (R1)**, com o número do botão; conferência por id no painel da fal ([`runbook-conta-fal.md`](runbook-conta-fal.md)); **e ele vira o primeiro exemplo da biblioteca** |
-| **E6** | ⚠️ **o Input de Movimento** — o card de vídeo, o modo «copiar o movimento» no Gerar Vídeo, o modelo de cópia no catálogo (**migration**, desligado), o adaptador, o preço por segundo no portão, o teto de duração do card, e «Salvar como estilo» guardando o movimento | por dentro: rede falsa, o portão cobrando **segundos × preço do catálogo**, vídeo acima do teto recusado **antes** do provedor, uma submissão; banco de ensaio para o que tocar a função de cobrança. **Fica aberta e não commitada até a metade do dono** (regra 8) — um vídeo para valer, com R1 |
+| **E6** | Input de Movimento, biblioteca privada e porta Movimento disponíveis. Preço por trecho. | Provas locais e primeiro vídeo no Kling 2.6 Standard. A [M1](plano-modelos-movimento.md) tem validação própria. |
 | **E7** | **o Roteiro e a Máquina** — a pessoa escolhe o estilo; cada cena leva a escolha para a imagem e o clipe | 0 ⚡ — a receita do Roteiro com a escolha imposta; **as simulações da R2 antes de qualquer commit que toque a Máquina**; tela |
 | **E8** | **o padrão na personagem** — estilo e ajustes na ficha, sem obrigar | 0 ⚡ — versão congelada lida; bloco nasce com o padrão; trocar não mexe na ficha |
 
@@ -308,7 +308,7 @@ lados. Cada fase fechada vai para produção no mesmo dia, com a prova no resumo
 **A régua desta frente, decidida pelo dono em 14/12:** as fases sem dinheiro fecham por **prova interna** e vão
 para produção. O que torna isso seguro, e é condição: **estilo, ajuste e Diretor só mudam o texto do pedido** — o
 preço vem do catálogo, a função que grava a geração é a mesma, e o número de submissões é provado igual com rede
-falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é cobrado —, e por isso espera o dono.
+falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é cobrado —, e por isso teve prova própria no Kling 2.6 Standard.
 
 ---
 
@@ -352,7 +352,7 @@ falsa (decisão 11 do §4). A E6 não cabe nessa régua — ela muda o que é co
 | E5 | 🟡 **15/12** — o primeiro vídeo do dono saiu e ele aprovou («ficou top»); abertos: o que a E5 ensinou (abaixo), a conferência por id no painel da fal e publicar o exemplo |
 | E5b | ✅ **15/12** — frente e costas, espelho, enquadramento, Cenário, Prompt e tempos; publicada |
 | E5c | 🟡 **publicada em 15/12, provada por dentro e na tela (0 ⚡)** — duas imagens no mesmo vídeo, frente e costas; falta o primeiro uso para valer, do dono |
-| E6 | — metade do dono |
+| E6 | [Biblioteca, entrada e comparador](plano-motion-control.md) implementados. Primeiro teste pago no Kling 2.6 Standard. [M1](plano-modelos-movimento.md) em produção, qualidade e custo real dos novos modelos pendentes. |
 | E7 | — |
 | E8 | — |
 

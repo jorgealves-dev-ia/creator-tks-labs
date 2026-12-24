@@ -1,5 +1,7 @@
 # P6.2 — Direção fotográfica do provador
 
+> Implementada em `0a77ea6`. A [P6.3](plano-provador-p63.md) acrescentou a preparação da traseira a partir da frente.
+
 Aprovada em 19/12/2026. [P6](plano-provador-p6.md) e [P6.1](plano-produto-p61.md) continuam no mesmo trabalho local. Provas pagas exclusivas do Jorge.
 
 ## Evidência e decisão

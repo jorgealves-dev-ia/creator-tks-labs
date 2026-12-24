@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-16** · 68 peças · 109 ligações · 4 jornadas.
+**Atualizado em 2026-12-24** · 68 peças · 109 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -13,9 +13,9 @@
 | camada | o que mostra | peças |
 |---|---|---|
 | **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 28 |
-| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 37 |
-| **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 25 |
-| **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 9 |
+| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 38 |
+| **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 26 |
+| **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 10 |
 | **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 13 |
 
 ## O que falta
@@ -28,14 +28,14 @@
 | [Gerar Vídeo](#gerar-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
 | [Máquina](#maquina) | 🟡 parcial | Escolher o modelo de vídeo na Máquina (A1) · A pergunta 0.3 — a aba escondida |
 | [Modelos de imagem](#modelos-imagem) | 🟡 parcial | A primeira imagem do Muse, do dono (T2) · Os outros geradores de imagem da fal (A4) · O GPT Image 2 direto na OpenAI — o motor já serve; falta o adaptador e a linha da OpenAI com preço por tamanho (ok do dono) · Grok por último (chave da xAI) |
-| [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan e outros (A3) |
+| [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan para vídeo comum e outros (A3) |
 | [Famílias de modelo](#familias) | 🟡 parcial | A escolha do caminho na tela (A5) |
 | [Formatos por canal](#presets) | 🟡 parcial | O pixel do canal (nada sai em 1080 × 1350) · TikTok Shop, Pinterest, capas, banners, anúncios |
 | [Voz](#voz) | ⏳ na fila | A fala vira áudio, com a lista de vozes (V1) · A seção «Voz» na ficha (V2) · Clonar uma voz (V5) · A ElevenLabs direto, com a chave do dono (V6) |
 | [Sincronia labial 📌](#sincronia-labial) | ⏳ na fila | «Voz e fala» no Gerar Vídeo e «Dar voz» no Resultado (V3) · A etapa na Máquina (V4) · A montagem junta cena com som e cena sem som — hoje recusa (V4) |
 | [Avatar falante](#avatar) | ◌ projeção | — |
-| [Input de Movimento · Motion Control](#motion-control) | 🟡 parcial | Conferir comparador no Canvas autenticado e validar orientação de olhar em teste futuro do dono · Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos |
-| [Estilos de vídeo](#estilos-video) | 🟡 parcial | E5: o primeiro vídeo para valer — e ele vira o primeiro exemplo da biblioteca · A varredura de órfãos ainda não varre o balde style-library · E6: o Input de Movimento · E7: Roteiro e Máquina · E8: o padrão na personagem |
+| [Input de Movimento · Motion Control](#motion-control) | 🟡 parcial | Jorge vai validar qualidade e cobrança real dos cinco novos modelos (M1). O efeito do olhar segue sem prova de campo. · Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos · Modelos por referência (M2) e seleção pelos resultados (M3) |
+| [Estilos de vídeo](#estilos-video) | 🟡 parcial | E5 — conferir a segunda vista em vídeo e os exemplos da biblioteca · A varredura de órfãos ainda não varre o balde style-library · E7: Roteiro e Máquina · E8: o padrão na personagem |
 | [Agentes de venda](#agentes-venda) | ◌ projeção | — |
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
@@ -44,7 +44,7 @@
 | [Modo Take](#modo-take) | ◌ projeção | — |
 | [Painel de modelos](#painel-modelos) | ◌ projeção | — |
 | [Direto na fonte](#direto-na-fonte) | ◌ projeção | — |
-| [Do produto à venda](#produto-a-venda) | ⏳ na fila | T0: os cadastros nos dois portais do TikTok, do dono · T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público · T1: construir os blocos enxutos, com o resultado indo para o canvas |
+| [Do produto à venda](#produto-a-venda) | ⏳ na fila | T0: os cadastros nos dois portais do TikTok, do dono · T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público |
 
 ## Entrar e acompanhar
 
@@ -231,7 +231,7 @@
 
 **Como usar.** Criar pela prateleira, pôr as fotos (Frente, Costas e Lado à vista), escrever a descrição no «?» ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.
 
-- P6.1 local. O provador combina Nome e Descrição visual quando se complementam. A revisão dos termos é opcional.
+- P6.1. O provador combina Nome e Descrição visual quando se complementam. A revisão dos termos é opcional.
 - O nome do arquivo nunca preenche o Nome nem entra no prompt.
 - Desde a T1d (16/12/2026), a descrição mora atrás do «?» e o aviso de público é um ponto amarelo nele.
 
@@ -255,7 +255,7 @@
 
 **Como usar.** No card de Produto, escolher o modelo e clicar «Ler a foto · N ⚡».
 
-- P6.1 local · contrato v3. A leitura usa apenas a primeira foto e preserva campos preenchidos.
+- P6.1 · contrato v3. A leitura usa apenas a primeira foto e preserva campos preenchidos.
 - Cobra por `record_product_reading`, com o preço do catálogo. Falha não cobra.
 
 **Ligações:** ← **Input de Produto** (a primeira foto) · → **Input de Produto** (Nome e Descrição) · → **record_product_reading** (cobra) · → **Camada de adapters** (lê a foto)
@@ -343,6 +343,7 @@
 
 - `@` só resolve versão congelada; rascunho não se menciona.
 - Personagens 100% sintéticos: nada de rosto de pessoa real.
+- Criação por foto ou ficha completa. Os visuais congelados guardam referências de rosto, corpo e costas para a escolha por plano.
 
 **Falta:**
 - A voz da personagem (identidade de voz na ficha) — frente de Voz
@@ -396,24 +397,29 @@
 <a id="motion-control"></a>
 ### Input de Movimento · Motion Control — 🟡 parcial
 
-*O Input de Movimento: copiar o movimento de um vídeo* · camadas: Uso · frente: [`docs/plano-motion-control.md`](plano-motion-control.md)
+*O Input de Movimento: copiar o movimento de um vídeo* · camadas: Uso, Por dentro, Dinheiro, Catálogo · frente: [`docs/plano-motion-control.md`](plano-motion-control.md)
 
 **O que é.** Um trecho mudo de 4 a 30 s dirige o movimento no Gerar Vídeo. Fichas privadas reutilizáveis com gancho, ângulo, sequência e 11 categorias.
 
 **Como usar.** Arsenal → Input de Movimento → escolher vídeo → Usar trecho → Salvar como modelo. Meus movimentos abre a galeria. Ligar à porta Movimento com uma imagem de partida.
 
-- Kling 2.6 Standard orientado pelo vídeo. 5 s · 265 ⚡, 30 s · 1.560 ⚡. Modelo ativo em produção. 8 s · 420 ⚡.
+- Kling 2.6 e 3.0, ambos Standard e Pro, DreamActor 2 e Wan Motion. Kling 2.6 Standard já gerou 8 s por 420 ⚡. O preço depende do modelo e da duração.
 - POV, No Face e Unboxing podem não transferir bem sem tronco e cabeça visíveis. A ficha é manual.
 - Uma conexão pausa Ação do provador e Diretor. A foto de costas não viaja com o movimento.
-- Selfie permite orientar o olhar para a tela do celular. No Resultado, Comparar e recortar mostra a geração anterior do fluxo ou o movimento original. Corte de selfie e seleção de trecho exportam uma cópia local.
+- Nos modelos com texto, Selfie permite orientar o olhar para a tela do celular. No Resultado, Comparar e recortar mostra a geração anterior do fluxo ou o movimento original. Corte de selfie e seleção de trecho exportam uma cópia local.
+- DreamActor 2 exige lado menor de 480 px e JPEG até 4,5 MB. Sem texto ou direção de olhar. Demais rotas exigem 340 px.
+- Comparador conferido no Canvas autenticado em 22/12, incluindo exportação local de 2 s.
 
 **Falta:**
-- Conferir comparador no Canvas autenticado e validar orientação de olhar em teste futuro do dono
+- Jorge vai validar qualidade e cobrança real dos cinco novos modelos (M1). O efeito do olhar segue sem prova de campo.
 - Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos
+- Modelos por referência (M2) e seleção pelos resultados (M3)
 
 **Ligações:** ← **Prateleira de tipos** (Meus movimentos) · → **Gerar Vídeo** (o movimento)
 
 **Código:** `src/components/nodes/input-motion-node.tsx` · `src/components/styles/motion-library-dialog.tsx` · `src/lib/video/motion-control-model.ts` · `src/lib/video/motion-models.ts` · `src/lib/video/motion-image.ts` · `src/lib/video/motion-delivery-url.ts` · `src/lib/video/motion-library-actions.ts` · `src/lib/video/prepare-motion-clip.ts` · `src/components/nodes/compare-video-dialog.tsx` · `src/lib/video/compare-video-player.ts` · `src/lib/video/compare-video-source.ts` · `src/lib/providers/fal.ts` · `src/lib/generation/video-generate.ts`
+
+**Banco:** `ai_models` · `ai_model_video_prices` · `submit_video_generation` · `complete_video_generation`
 
 **Docs:** [`docs/plano-motion-control.md`](plano-motion-control.md) § Ordem de entrega e critérios · [`docs/plano-modelos-movimento.md`](plano-modelos-movimento.md) § 1. O que a pesquisa achou · [`docs/plano-estilos-video.md`](plano-estilos-video.md) § 3.6 O Input de Movimento · [`docs/ROADMAP.md`](ROADMAP.md) § 2.1 O catálogo a estabelecer
 
@@ -428,7 +434,7 @@
 
 **Como usar.** Ligar os Inputs e conferir o custo. Em Ajustes, selecionar o provador comercial ou o catálogo para dirigir pelas fotos, com texto opcional. Cada imagem é uma requisição e um débito.
 
-- P6.2 local. Selfie frontal por padrão, inclusive com fotos de costas. Segundo espelho opcional em Ajustes com Frente e Costas da mesma peça. P6.3 validada. No Resultado frontal, preparar a imagem de costas cria um bloco sem gasto. Confira a prévia e gere separadamente.
+- P6.2. Selfie frontal por padrão, inclusive com fotos de costas. Segundo espelho opcional em Ajustes com Frente e Costas da mesma peça. P6.3 validada. No Resultado frontal, preparar a imagem de costas cria um bloco sem gasto. Confira a prévia e gere separadamente.
 - A anatomia é normativa (invariante 12).
 - Imagem cabe no request (exceção N5); vídeo nunca.
 - Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes.
@@ -451,14 +457,15 @@
 **Como usar.** Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo.
 
 - P6.3 validada. Preparar a imagem de costas reutiliza a frente do provador e o Produto. A imagem traseira segue para De costas nos modelos de vídeo compatíveis.
+- Vídeo → Comparar e recortar. Escolha a geração anterior ou o movimento original, marque o intervalo e baixe uma cópia MP4 local. O original fica intacto.
 
 **Ligações:** ← **Gerar Imagem** (a imagem) · ← **Gerar Vídeo** (o clipe) · ← **Tempo real** (aparece no canvas) · → **Gerar Vídeo** (quadro inicial) · → **Continuar pelo último quadro** (último quadro) · → **Galeria** (fica guardado)
 
-**Código:** `src/lib/canvas/fitting-source.ts` · `src/components/nodes/result-node.tsx` · `src/components/nodes/download-button.tsx` · `src/lib/assets/download-name.ts` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts`
+**Código:** `src/lib/canvas/fitting-source.ts` · `src/components/nodes/result-node.tsx` · `src/components/nodes/download-button.tsx` · `src/lib/assets/download-name.ts` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts` · `src/components/nodes/compare-video-dialog.tsx`
 
 **Banco:** `generations`
 
-**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5. O node Resultado · [`docs/plano-provador-p63.md`](plano-provador-p63.md)
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5. O node Resultado · [`docs/plano-provador-p63.md`](plano-provador-p63.md) · [`docs/plano-motion-control.md`](plano-motion-control.md) · [`docs/plano-modelos-movimento.md`](plano-modelos-movimento.md)
 
 <a id="gerar-video"></a>
 ### Gerar Vídeo — 🟡 parcial
@@ -467,14 +474,15 @@
 
 **O que é.** O bloco que anima uma imagem num clipe. Assíncrono: a rota enfileira, a fal devolve pelo webhook, o débito só acontece na entrega.
 
-**Como usar.** Ligar um Resultado como quadro inicial, acrescentar a vista De costas se o modelo aceitar, orientar o movimento por texto, conferir o custo e gerar. Continuar deste vídeo aproveita o último quadro.
+**Como usar.** Ligar um Resultado como quadro inicial, acrescentar a vista De costas se o modelo aceitar, orientar o movimento por texto, conferir o custo e gerar. Continuar deste vídeo aproveita o último quadro. Para copiar um gesto, ligue um trecho à porta Movimento, escolha o modelo e confira o preço no botão.
 
 - P6.5 · interface conferida pelo dono, teste pago adiado. Ação do provador em Ajustes, com prévia sem custo. A porta Movimento recebe o trecho da E6.
 - P6.4 validada. Conferir se a partida é a foto usada para gerar a traseira do provador. A troca do fio depende do clique.
 - Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.
 - O túnel do webhook vive no comando, nunca no arquivo.
-- Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto.
+- Quatro portas — Imagem de partida, De costas, Movimento e Texto. Com Movimento, a barra oferece seis modelos dedicados. Soltar o fio recupera o modelo comum.
 - Desde a T1g (17/12/2026): o motor é uma barra de botões com menus; a proporção é livre (a do modelo viaja no pedido, as outras recortam a imagem de partida no servidor); o tempo e o custo do último vídeo ficam no cabeçalho; «Continuar» é a saída da borda direita; Ajustes abre numa janela.
+- Saída atrás de Continuar para o fio do Resultado. Verificada em página isolada. Falta observar esse fio no Canvas do dono.
 
 **Falta:**
 - O primeiro clipe pago de um modelo novo, com som
@@ -487,7 +495,7 @@
 
 **Banco:** `generations` · `submit_video_generation` · `attach_video_job` · `ai_model_video_prices`
 
-**Docs:** [`docs/plano-video-p64.md`](plano-video-p64.md) · [`docs/plano-video-p65.md`](plano-video-p65.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/arquitetura.md`](arquitetura.md) § Decisão 1
+**Docs:** [`docs/plano-video-p64.md`](plano-video-p64.md) · [`docs/plano-video-p65.md`](plano-video-p65.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/arquitetura.md`](arquitetura.md) § Decisão 1 · [`docs/plano-motion-control.md`](plano-motion-control.md) · [`docs/plano-modelos-movimento.md`](plano-modelos-movimento.md)
 
 <a id="continuar"></a>
 ### Continuar pelo último quadro — ✅ feito
@@ -525,11 +533,11 @@
 - Frente 2 da fila de 13/12, puxada pelo dono em 14/12 à frente da Voz.
 - Reescrito em 14/12, à noite: menos campo de texto e mais motor; sem «Ver o pedido»; o estilo viaja no fio da imagem ao vídeo.
 - Sem dinheiro até a E5, por prova interna; a E5 é o primeiro vídeo para valer, do dono; a E6 é o Input de Movimento.
+- O primeiro vídeo E5 foi aprovado em 15/12. O Input de Movimento tem plano próprio e pausa o estilo enquanto conectado.
 
 **Falta:**
-- E5: o primeiro vídeo para valer — e ele vira o primeiro exemplo da biblioteca
+- E5 — conferir a segunda vista em vídeo e os exemplos da biblioteca
 - A varredura de órfãos ainda não varre o balde style-library
-- E6: o Input de Movimento
 - E7: Roteiro e Máquina
 - E8: o padrão na personagem
 
@@ -1013,7 +1021,7 @@
 
 *12 em três linhas, todos ligados* · camadas: Catálogo, Dinheiro · frente: [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
 
-**O que é.** Doze modelos em três linhas, só os mais recentes: Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0). 661 preços por duração × qualidade × som, de 90 a 40.990 ⚡. Todos ligados desde 14/12; o padrão ainda é o Kling 2.1.
+**O que é.** Vídeo comum — doze modelos em três linhas, só os mais recentes: Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0). 661 preços desse grupo por duração × qualidade × som, de 90 a 40.990 ⚡. Todos ligados desde 14/12; o padrão ainda é o Kling 2.1. Movimento — seis modelos dedicados com 162 preços. Total registrado em 22/12 para vídeo — 823 preços.
 
 **Como usar.** Ligar ou desligar um modelo é um SQL de uma linha, dito antes. Modelo novo: migration com os preços + a forma do pedido no adaptador da fal.
 
@@ -1022,15 +1030,15 @@
 **Falta:**
 - O primeiro clipe pago de um modelo novo, com som
 - Trocar o padrão — o Kling 2.1 está descontinuado na fal
-- A leva seguinte — Wan e outros (A3)
+- A leva seguinte — Wan para vídeo comum e outros (A3)
 
 **Ligações:** ← **fal** (oferece) · ← **Famílias de modelo** (agrupa os caminhos) · → **submit_video_generation** (ligado? que preço?) · → **Roteiro** (as durações)
 
-**Código:** `src/lib/ai/catalog.ts` · `src/lib/video/video-options.ts` · `src/lib/video/machine-model.ts` · `src/lib/providers/fal.ts` · `supabase/migrations/20261214132021_tres_videos_desligados.sql` · `supabase/migrations/20261214182206_catalogo_video_completo.sql`
+**Código:** `src/lib/ai/catalog.ts` · `src/lib/video/video-options.ts` · `src/lib/video/machine-model.ts` · `src/lib/providers/fal.ts` · `supabase/migrations/20261214132021_tres_videos_desligados.sql` · `supabase/migrations/20261214182206_catalogo_video_completo.sql` · `src/lib/video/motion-models.ts` · `supabase/migrations/20261219191541_motion-e6.sql` · `supabase/migrations/20261222165758_modelos_movimento.sql`
 
 **Banco:** `ai_models` · `ai_model_video_prices` · `enforce_video_price_capability`
 
-**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md)
+**Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/plano-motion-control.md`](plano-motion-control.md) · [`docs/plano-modelos-movimento.md`](plano-modelos-movimento.md)
 
 <a id="modelos-texto"></a>
 ### Modelos de texto e visão — ✅ feito
@@ -1308,11 +1316,11 @@
 - Três pontas dependem de aprovação do TikTok e de o Brasil estar liberado: mais vendidos, post com produto e pedidos.
 - As fontes pagas de produtos proíbem mostrar os dados a terceiros sem autorização por escrito.
 - A Publicação subiu na fila e o Modo Rápido saiu do estacionamento, como Estúdio.
+- Blocos T1 e Muse implementados. A integração com os portais e a publicação seguem em etapas próprias.
 
 **Falta:**
 - T0: os cadastros nos dois portais do TikTok, do dono
 - T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público
-- T1: construir os blocos enxutos, com o resultado indo para o canvas
 
 **Ligações:** ← **Site público** (o TikTok pede) · → **Publicação** (publicar e agendar) · → **Modo Rápido** (o Estúdio) · → **Input de Produto** (o produto em alta)
 

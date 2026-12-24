@@ -1,6 +1,6 @@
 # P6.5 — Direção de movimento no Gerar Vídeo
 
-19/12/2026. Implementação local após [P6.4](plano-video-p64.md), commit 0a77ea6. Testes pagos exclusivamente pelo dono.
+19/12/2026. Implementação incorporada em `ea8e013` após [P6.4](plano-video-p64.md), commit 0a77ea6. Testes pagos exclusivamente pelo dono.
 
 ## Experiência
 
@@ -29,6 +29,6 @@ O Input de Pose/Ângulo continua orientando a imagem. O Input de Movimento em v�
 
 Seletor e resumo em português implementados. As cinco ações usam a receita provador-video-1 no servidor. Duração menor que seis segundos no giro exibe sugestão. Sem ação selecionada, a chave não viaja. O estilo anterior volta ao selecionar Fluxo atual. Aplicar outro estilo da biblioteca retorna ao fluxo de estilos. O texto livre usa a tradução existente. Cada ação é registrada em movimento_provador e nos parâmetros da geração.
 
-55/55 testes com `node scripts/teste-provador-p6.mjs`, incluindo seleção, segunda vista, gesto por texto e limite do prompt. Typecheck, lint dos arquivos e mapa verdes. Sem validação interativa autenticada ou envio de vídeo. Para conferir sem gastar, alternar as opções no bloco com o par já ligado, observar a prévia e testar a troca para modelo sem segunda vista. Não clicar em Gerar.
+55/55 testes com `node scripts/teste-provador-p6.mjs`, incluindo seleção, segunda vista, gesto por texto e limite do prompt. Typecheck, lint dos arquivos e mapa verdes. Na prova automatizada inicial não houve sessão autenticada nem envio. A conferência de interface pelo dono está registrada abaixo. Para conferir sem gastar, alternar as opções no bloco com o par já ligado, observar a prévia e testar a troca para modelo sem segunda vista. Não clicar em Gerar.
 
 O dono conferiu a interface e autorizou commit e push. O teste pago de movimento fica para depois, a cargo do dono.

@@ -85,7 +85,7 @@ O comentário na tabela `generations` guarda essa regra dentro do próprio banco
 | Provedor | Papel | Forma de acesso |
 |---|---|---|
 | `google` | Nano Banana / Gemini — imagem | direto na fonte |
-| `openai` | GPT Image — imagem | direto na fonte |
+| `openai` | GPT Image — integração direta futura | GPT Image 2 disponível pela fal |
 | `fal` | Kling (vídeo/motion control), Seedance (vídeo) e demais modelos | **agregador** |
 | `elevenlabs` | voz / lipsync | direto na fonte |
 | `anthropic` | Claude — compilação de prompt e extração de descrições (**não gera mídia**) | direto na fonte |
@@ -113,18 +113,19 @@ O que **não** vai para o banco é a chave secreta (decisão E5). O catálogo gu
 
 `lib/providers/types.ts` declara as interfaces; `lib/providers/registry.ts` mapeia o slug do fornecedor para o adaptador; `lib/providers/anthropic.ts` é a primeira implementação. O produto conversa só com a interface, então fornecedor novo é arquivo novo mais uma linha no registry.
 
-São **quatro interfaces**, uma por capacidade, e não uma só com métodos opcionais — porque um fornecedor pode perfeitamente saber ler uma foto e ainda não saber desenhar uma:
+São **cinco interfaces** em [types.ts](../src/lib/providers/types.ts), com registros por finalidade em [registry.ts](../src/lib/providers/registry.ts), e não uma só com métodos opcionais — porque um fornecedor pode perfeitamente saber ler uma foto e ainda não saber desenhar uma:
 
 | Interface | Capability | Implementações |
 |---|---|---|
-| `ExtractionProvider` | `extraction` | `anthropic.ts` |
+| `ExtractionProvider` | extração | Anthropic para personagem. Produto tem registro separado com Anthropic e Google |
+| `TextGenerationProvider` | texto | Google para roteiro e direção de movimento |
 | `TranslationProvider` | `translation` | `anthropic.ts` — plumbing interna do compilador, sem preço e sem seletor |
-| `ImageGenerationProvider` | `image_gen` | `google.ts` (Nano Banana Pro / Nano Banana 2) |
-| `VideoGenerationProvider` | `video_gen` | `fal.ts` (Kling 2.1 standard image-to-video) |
+| `ImageGenerationProvider` | `image_gen` | `google.ts` (Nano Banana Pro / Nano Banana 2) e `fal-image.ts` (Muse e GPT Image 2) |
+| `VideoGenerationProvider` | `video_gen` | `fal.ts` (Kling, Veo, Seedance e seis rotas de movimento) |
 
-**A quarta é a primeira assíncrona, e por isso tem outra forma.** As três de cima devolvem **o resultado**, porque cabe no request. `VideoGenerationProvider` devolve **um número de protocolo** — `submitVideo` enfileira e volta na hora, `readWebhook` lê o retorno assinado, `checkVideo` pergunta à fila do provedor e `downloadVideo` traz o arquivo antes de o link deles expirar. A invariante 1 inteira mora nessa diferença de formato.
+**Vídeo é assíncrono.** As outras interfaces devolvem **o resultado**, porque cabe no request. `VideoGenerationProvider` devolve **um número de protocolo** — `submitVideo` enfileira e volta na hora, `readWebhook` lê o retorno assinado, `checkVideo` pergunta à fila do provedor e `downloadVideo` traz o arquivo antes de o link deles expirar. A invariante 1 inteira mora nessa diferença de formato.
 
-E ela se parte em dois arquivos, o que as outras não precisaram: `fal-queue.ts` guarda a mecânica **do fornecedor** — fila, assinatura ED25519, status, download — e não sabe o que é Kling; `fal.ts` guarda o mapeamento de entrada e o leitor de saída **do modelo**, e mesmo esses são tabela. É o que sustenta o critério declarado no ciclo: *um segundo modelo da fal é uma linha em `ai_models` mais, no máximo, uma entrada em `ENDPOINT_OVERRIDES` — nunca uma mudança no motor.* Esse mapa nasceu **vazio**, e o vazio é a afirmação de que o contrato padrão da fal cobre o Kling inteiro.
+Na fal, `fal-queue.ts` cuida da fila, assinatura, status e download. `fal.ts` adapta os campos de vídeo. `fal-image.ts` faz a chamada de imagem. A [lista de rotas dedicadas](../src/lib/video/motion-models.ts) é compartilhada entre interface, servidor e adaptador. Os preços e durações vêm do catálogo. A M1 adicionou cinco modelos e 135 preços, preservando as funções de cobrança. Veja o [fluxo completo](guia-de-geracao.md).
 
 `lib/providers/google.ts` usa o **SDK oficial** `@google/genai`, que cobre a Interactions API a partir da 2.3.0 — mesmo padrão do `@anthropic-ai/sdk`, e a fonte mais confiável dos formatos, já que os tipos do pacote são a documentação. Ele **não repete tentativa**: uma geração repetida é uma segunda imagem faturada pelo Google, que não tem como saber que a primeira pode ter dado certo do lado dele. A única retentativa do produto é o fallback de traje do §5.22, que é decisão de uma camada acima, registrada no histórico e visível na tela.
 
@@ -501,7 +502,7 @@ GEMINI_API_KEY=                # em uso: geração de imagem (Nano Banana Pro / 
 OPENAI_API_KEY=
 ANTHROPIC_API_KEY=             # em uso: motor de extração e tradução
 XAI_API_KEY=
-FAL_KEY=                       # em uso: geração de vídeo (Kling, via fila)
+FAL_KEY=                       # em uso: imagem direta e vídeo via fila
 ELEVENLABS_API_KEY=
 
 # Webhooks
@@ -533,4 +534,8 @@ Bucket privado assets, com RLS pelo primeiro segmento (usuário). Em movimentos 
 
 ### E6 · Correção do 422 · 19/12/2026
 
-A fila aceitou a submissão e o resultado detalhado da fal informou Video URL is invalid. Falha sem débito. O servidor agora envia em video_url uma URL HTTPS assinada por uma hora de uma cópia privada por geração, fora do prefixo editável. A conclusão tenta remover a cópia em sucesso ou falha. Resíduos ficam sujeitos à varredura geral. A referência da biblioteca permanece. Teste sintético via Range retornou 206 video/mp4, amostra removida. Falta validação paga pelo dono.
+A fila aceitou a submissão e o resultado detalhado da fal informou Video URL is invalid. Falha sem débito. O servidor agora envia em video_url uma URL HTTPS assinada por uma hora de uma cópia privada por geração, fora do prefixo editável. A conclusão tenta remover a cópia em sucesso ou falha. Resíduos ficam sujeitos à varredura geral. A referência da biblioteca permanece. Teste sintético via Range retornou 206 video/mp4, amostra removida. A entrega foi confirmada pelo dono com o Kling 2.6 Standard. Ver [prova da E6](plano-motion-control.md).
+
+### M1 · Catálogo de movimento em 22/12/2026
+
+A migration [20261222165758](../supabase/migrations/20261222165758_modelos_movimento.sql) acrescentou cinco rotas às da E6. Cada rota tem 27 durações inteiras de 4 a 30 segundos. As seis rotas somam 162 preços, além dos 661 de vídeo comum. O servidor compara `expectedSparks` com o catálogo e valida a compatibilidade do trecho com o modelo. A [prova real dos cinco novos modelos](plano-modelos-movimento.md) ficou para Jorge.

@@ -1,7 +1,7 @@
 {
   "$comment": "Mapa do sistema — a FONTE. docs/MAPA.md e a tela /mapa saem daqui. Editou? Rode `npm run mapa:conferir -- --escrever`. Plano: docs/plano-mapa-sistema.md.",
   "version": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-24",
   "layers": [
     { "id": "uso", "title": "Uso", "description": "As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria." },
     { "id": "dentro", "title": "Por dentro", "description": "O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça." },
@@ -172,7 +172,7 @@
       "front": "docs/plano-produto-diz.md",
       "what": "O produto como uma unidade: as fotos entram juntas no gerador, e a descrição vira palavra no prompt.",
       "howToUse": "Criar pela prateleira, pôr as fotos (Frente, Costas e Lado à vista), escrever a descrição no «?» ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.",
-      "notes": ["P6.1 local. O provador combina Nome e Descrição visual quando se complementam. A revisão dos termos é opcional.", "O nome do arquivo nunca preenche o Nome nem entra no prompt.", "Desde a T1d (16/12/2026), a descrição mora atrás do «?» e o aviso de público é um ponto amarelo nele."],
+      "notes": ["P6.1. O provador combina Nome e Descrição visual quando se complementam. A revisão dos termos é opcional.", "O nome do arquivo nunca preenche o Nome nem entra no prompt.", "Desde a T1d (16/12/2026), a descrição mora atrás do «?» e o aviso de público é um ponto amarelo nele."],
       "code": ["src/components/nodes/input-product-node.tsx", "src/components/nodes/legacy-product-node.tsx", "src/lib/generation/product-text.ts", "src/lib/product-reading/product-context.ts"],
       "db": ["assets"],
       "docs": [{ "file": "docs/plano-produto-diz.md" }, { "file": "docs/plano-fix-produto.md" }, { "file": "docs/plano-produto-p61.md" }],
@@ -188,7 +188,7 @@
       "front": "docs/plano-produto-diz.md",
       "what": "A IA lê a primeira foto do produto e escreve Nome e Descrição — só no campo vazio —, com o preço no botão. O aviso de público destaca palavras de gênero, idade ou tamanho.",
       "howToUse": "No card de Produto, escolher o modelo e clicar «Ler a foto · N ⚡».",
-      "notes": ["P6.1 local · contrato v3. A leitura usa apenas a primeira foto e preserva campos preenchidos.", "Cobra por `record_product_reading`, com o preço do catálogo. Falha não cobra."],
+      "notes": ["P6.1 · contrato v3. A leitura usa apenas a primeira foto e preserva campos preenchidos.", "Cobra por `record_product_reading`, com o preço do catálogo. Falha não cobra."],
       "code": ["src/lib/product-reading/actions.ts", "src/lib/product-reading/read-card.ts", "src/lib/product-reading/contract.ts", "src/lib/product-reading/audience-terms.ts", "src/lib/product-reading/gate.ts", "src/components/nodes/use-product-reading-catalog.ts"],
       "db": ["extractions", "record_product_reading", "assert_product_reading_catalog"],
       "docs": [{ "file": "docs/motor-extracao.md" }, { "file": "docs/plano-produto-diz.md" }]
@@ -260,7 +260,7 @@
       "status": "done",
       "what": "A influencer de IA: ficha em três camadas (DNA visual, padrões, narrativa), versões congeladas e a menção `@` que a põe numa cena.",
       "howToUse": "Criar pelo assistente, preencher (à mão ou por extração), salvar uma versão e mencionar com `@` no prompt.",
-      "notes": ["`@` só resolve versão congelada; rascunho não se menciona.", "Personagens 100% sintéticos: nada de rosto de pessoa real."],
+      "notes": ["`@` só resolve versão congelada; rascunho não se menciona.", "Personagens 100% sintéticos: nada de rosto de pessoa real.", "Criação por foto ou ficha completa. Os visuais congelados guardam referências de rosto, corpo e costas para a escolha por plano."],
       "code": ["src/components/nodes/character-node.tsx", "src/components/character-sheet/sheet-editor.tsx", "src/components/character-sheet/character-wizard.tsx", "src/components/character-sheet/photo-identity-step.tsx", "src/lib/entities/upload-character-image.ts", "src/components/character-sheet/version-controls.tsx", "src/lib/character-sheet/schema.ts", "src/lib/character-sheet/dictionary.ts", "src/lib/entities/actions.ts", "src/lib/entities/queries.ts"],
       "db": ["entities", "entity_versions", "entity_images", "project_entities", "save_entity_version", "assign_entity_version_number", "reject_entity_version_update", "reject_entity_version_delete", "reject_canonical_entity_image_delete"],
       "docs": [{ "file": "docs/character-sheet.md" }, { "file": "docs/versionamento-entidades.md" }, { "file": "docs/tela-character-sheet.md" }],
@@ -303,7 +303,7 @@
       "status": "done",
       "what": "O bloco gerador de imagem: modelo, formato, qualidade e quantidade; a chave de inputs; o prompt em português com `@`; o custo multiplicado antes do clique.",
       "howToUse": "Ligar os Inputs e conferir o custo. Em Ajustes, selecionar o provador comercial ou o catálogo para dirigir pelas fotos, com texto opcional. Cada imagem é uma requisição e um débito.",
-      "notes": ["P6.2 local. Selfie frontal por padrão, inclusive com fotos de costas. Segundo espelho opcional em Ajustes com Frente e Costas da mesma peça. P6.3 validada. No Resultado frontal, preparar a imagem de costas cria um bloco sem gasto. Confira a prévia e gere separadamente.", "A anatomia é normativa (invariante 12).", "Imagem cabe no request (exceção N5); vídeo nunca.", "Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes."],
+      "notes": ["P6.2. Selfie frontal por padrão, inclusive com fotos de costas. Segundo espelho opcional em Ajustes com Frente e Costas da mesma peça. P6.3 validada. No Resultado frontal, preparar a imagem de costas cria um bloco sem gasto. Confira a prévia e gere separadamente.", "A anatomia é normativa (invariante 12).", "Imagem cabe no request (exceção N5); vídeo nunca.", "Desde a T1e (16/12/2026): 7 portas com nome e cor — Personagem, Cena, Produto, Cenário, Pose, Referência, Texto. A porta é desenho: o fio guardado e o pedido são os de antes."],
       "code": ["src/components/nodes/generator-node.tsx", "src/components/nodes/commercial-image-preview.tsx", "src/lib/styles/commercial-mode.ts", "src/lib/styles/compose-commercial.ts", "src/lib/generation/identity-image.ts", "src/components/nodes/use-commercial-anchor.ts", "src/lib/canvas/back-view.ts", "scripts/teste-provador-p6.mjs", "src/app/studio/preview-commercial-prompt.ts", "src/lib/generation/image-failure-reason.ts", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/prompt-field.tsx", "src/components/nodes/reference-strip.tsx", "src/components/nodes/reference-picker.tsx", "src/components/nodes/use-image-catalog.ts", "src/lib/generation/canvas-generate.ts", "src/lib/generation/canvas-contract.ts", "src/lib/generation/references.ts", "src/app/api/generations/canvas/route.ts"],
       "db": ["generations", "record_generation", "ai_model_image_prices"],
       "docs": [{ "file": "docs/nodes-geracao.md", "section": "3. O node Gerar Imagem" }, { "file": "docs/plano-provador-virtual.md" }, { "file": "docs/plano-provador-p6.md" }, { "file": "docs/plano-provador-p62.md" }, { "file": "docs/plano-provador-p63.md" }, { "file": "docs/plano-produto-p61.md" }]
@@ -317,10 +317,10 @@
       "status": "done",
       "what": "O node que recebe o que foi gerado, com a grade, o lightbox, o estilo com que nasceu e — só para a conta dona — o inspetor do prompt.",
       "howToUse": "Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo.",
-      "notes": ["P6.3 validada. Preparar a imagem de costas reutiliza a frente do provador e o Produto. A imagem traseira segue para De costas nos modelos de vídeo compatíveis."],
-      "code": ["src/lib/canvas/fitting-source.ts", "src/components/nodes/result-node.tsx", "src/components/nodes/download-button.tsx", "src/lib/assets/download-name.ts", "src/components/nodes/result-grid.tsx", "src/components/nodes/result-frame.tsx", "src/components/nodes/lightbox.tsx", "src/components/nodes/prompt-inspector.tsx", "src/lib/generation/history.ts"],
+      "notes": ["P6.3 validada. Preparar a imagem de costas reutiliza a frente do provador e o Produto. A imagem traseira segue para De costas nos modelos de vídeo compatíveis.", "Vídeo → Comparar e recortar. Escolha a geração anterior ou o movimento original, marque o intervalo e baixe uma cópia MP4 local. O original fica intacto."],
+      "code": ["src/lib/canvas/fitting-source.ts", "src/components/nodes/result-node.tsx", "src/components/nodes/download-button.tsx", "src/lib/assets/download-name.ts", "src/components/nodes/result-grid.tsx", "src/components/nodes/result-frame.tsx", "src/components/nodes/lightbox.tsx", "src/components/nodes/prompt-inspector.tsx", "src/lib/generation/history.ts", "src/components/nodes/compare-video-dialog.tsx"],
       "db": ["generations"],
-      "docs": [{ "file": "docs/nodes-geracao.md", "section": "5. O node Resultado" }, { "file": "docs/plano-provador-p63.md" }]
+      "docs": [{"file":"docs/nodes-geracao.md", "section":"5. O node Resultado"}, {"file":"docs/plano-provador-p63.md"}, {"file":"docs/plano-motion-control.md"}, {"file":"docs/plano-modelos-movimento.md"}]
     },
     {
       "id": "gerar-video",
@@ -331,11 +331,11 @@
       "status": "partial",
       "front": "docs/plano-catalogo-aberto.md",
       "what": "O bloco que anima uma imagem num clipe. Assíncrono: a rota enfileira, a fal devolve pelo webhook, o débito só acontece na entrega.",
-      "howToUse": "Ligar um Resultado como quadro inicial, acrescentar a vista De costas se o modelo aceitar, orientar o movimento por texto, conferir o custo e gerar. Continuar deste vídeo aproveita o último quadro.",
-      "notes": ["P6.5 · interface conferida pelo dono, teste pago adiado. Ação do provador em Ajustes, com prévia sem custo. A porta Movimento recebe o trecho da E6.", "P6.4 validada. Conferir se a partida é a foto usada para gerar a traseira do provador. A troca do fio depende do clique.", "Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.", "O túnel do webhook vive no comando, nunca no arquivo.", "Desde a T1e (16/12/2026): 3 portas com nome — Imagem de partida, De costas, Texto.", "Desde a T1g (17/12/2026): o motor é uma barra de botões com menus; a proporção é livre (a do modelo viaja no pedido, as outras recortam a imagem de partida no servidor); o tempo e o custo do último vídeo ficam no cabeçalho; «Continuar» é a saída da borda direita; Ajustes abre numa janela."],
+      "howToUse": "Ligar um Resultado como quadro inicial, acrescentar a vista De costas se o modelo aceitar, orientar o movimento por texto, conferir o custo e gerar. Continuar deste vídeo aproveita o último quadro. Para copiar um gesto, ligue um trecho à porta Movimento, escolha o modelo e confira o preço no botão.",
+      "notes": ["P6.5 · interface conferida pelo dono, teste pago adiado. Ação do provador em Ajustes, com prévia sem custo. A porta Movimento recebe o trecho da E6.", "P6.4 validada. Conferir se a partida é a foto usada para gerar a traseira do provador. A troca do fio depende do clique.", "Desde 14/12: linha → versão, qualidade, duração, proporção e som do modelo, escolhidos antes do clique — o preço no botão muda junto.", "O túnel do webhook vive no comando, nunca no arquivo.", "Quatro portas — Imagem de partida, De costas, Movimento e Texto. Com Movimento, a barra oferece seis modelos dedicados. Soltar o fio recupera o modelo comum.", "Desde a T1g (17/12/2026): o motor é uma barra de botões com menus; a proporção é livre (a do modelo viaja no pedido, as outras recortam a imagem de partida no servidor); o tempo e o custo do último vídeo ficam no cabeçalho; «Continuar» é a saída da borda direita; Ajustes abre numa janela.", "Saída atrás de Continuar para o fio do Resultado. Verificada em página isolada. Falta observar esse fio no Canvas do dono."],
       "code": ["src/lib/styles/fitting-motion.ts", "src/lib/styles/compose-fitting-motion.ts", "src/lib/canvas/video-view-pair.ts", "src/components/nodes/video-generator-node.tsx", "src/components/nodes/block-ports.tsx", "src/lib/canvas/ports.ts", "src/components/nodes/use-video-catalog.ts", "src/components/nodes/video-config.tsx", "src/components/nodes/pop-menu.tsx", "src/lib/video/framing.ts", "src/lib/video/reframe.ts", "src/lib/video/video-options.ts", "src/lib/generation/video-generate.ts", "src/lib/generation/video-contract.ts", "src/app/api/generations/video/route.ts"],
       "db": ["generations", "submit_video_generation", "attach_video_job", "ai_model_video_prices"],
-      "docs": [{ "file": "docs/plano-video-p64.md" }, { "file": "docs/plano-video-p65.md" }, { "file": "docs/plano-catalogo-aberto.md" }, { "file": "docs/arquitetura.md", "section": "Decisão 1" }],
+      "docs": [{"file":"docs/plano-video-p64.md"}, {"file":"docs/plano-video-p65.md"}, {"file":"docs/plano-catalogo-aberto.md"}, {"file":"docs/arquitetura.md", "section":"Decisão 1"}, {"file":"docs/plano-motion-control.md"}, {"file":"docs/plano-modelos-movimento.md"}],
       "missing": ["O primeiro clipe pago de um modelo novo, com som", "A mesma configuração na Máquina (A1)", "«Voz e fala»: a voz escolhida no bloco (V3)"]
     },
     {
@@ -730,13 +730,13 @@
       "short": "12 em três linhas, todos ligados",
       "status": "partial",
       "front": "docs/plano-catalogo-aberto.md",
-      "what": "Doze modelos em três linhas, só os mais recentes: Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0). 661 preços por duração × qualidade × som, de 90 a 40.990 ⚡. Todos ligados desde 14/12; o padrão ainda é o Kling 2.1.",
+      "what": "Vídeo comum — doze modelos em três linhas, só os mais recentes: Kling (4.5 Preview, 4.0, 4.0 Flash, 3.0 Pro, 3.0 Standard, 2.1), Veo (3.1, 3.1 Fast, 3.1 Lite) e Seedance (2.5, 2.5 Flash, 2.0). 661 preços desse grupo por duração × qualidade × som, de 90 a 40.990 ⚡. Todos ligados desde 14/12; o padrão ainda é o Kling 2.1. Movimento — seis modelos dedicados com 162 preços. Total registrado em 22/12 para vídeo — 823 preços.",
       "howToUse": "Ligar ou desligar um modelo é um SQL de uma linha, dito antes. Modelo novo: migration com os preços + a forma do pedido no adaptador da fal.",
       "notes": ["Desligado: não aparece na tela e o banco recusa (VD003)."],
-      "code": ["src/lib/ai/catalog.ts", "src/lib/video/video-options.ts", "src/lib/video/machine-model.ts", "src/lib/providers/fal.ts", "supabase/migrations/20261214132021_tres_videos_desligados.sql", "supabase/migrations/20261214182206_catalogo_video_completo.sql"],
+      "code": ["src/lib/ai/catalog.ts", "src/lib/video/video-options.ts", "src/lib/video/machine-model.ts", "src/lib/providers/fal.ts", "supabase/migrations/20261214132021_tres_videos_desligados.sql", "supabase/migrations/20261214182206_catalogo_video_completo.sql", "src/lib/video/motion-models.ts", "supabase/migrations/20261219191541_motion-e6.sql", "supabase/migrations/20261222165758_modelos_movimento.sql"],
       "db": ["ai_models", "ai_model_video_prices", "enforce_video_price_capability"],
-      "docs": [{ "file": "docs/plano-catalogo-aberto.md" }],
-      "missing": ["O primeiro clipe pago de um modelo novo, com som", "Trocar o padrão — o Kling 2.1 está descontinuado na fal", "A leva seguinte — Wan e outros (A3)"]
+      "docs": [{"file":"docs/plano-catalogo-aberto.md"}, {"file":"docs/plano-motion-control.md"}, {"file":"docs/plano-modelos-movimento.md"}],
+      "missing": ["O primeiro clipe pago de um modelo novo, com som", "Trocar o padrão — o Kling 2.1 está descontinuado na fal", "A leva seguinte — Wan para vídeo comum e outros (A3)"]
     },
     {
       "id": "modelos-texto",
@@ -860,21 +860,14 @@
     {
       "id": "motion-control",
       "zone": "entradas",
-      "layers": [
-        "uso"
-      ],
+      "layers": ["uso", "dentro", "dinheiro", "catalogo"],
       "title": "Input de Movimento · Motion Control",
       "short": "O Input de Movimento: copiar o movimento de um vídeo",
       "status": "partial",
       "front": "docs/plano-motion-control.md",
       "what": "Um trecho mudo de 4 a 30 s dirige o movimento no Gerar Vídeo. Fichas privadas reutilizáveis com gancho, ângulo, sequência e 11 categorias.",
       "howToUse": "Arsenal → Input de Movimento → escolher vídeo → Usar trecho → Salvar como modelo. Meus movimentos abre a galeria. Ligar à porta Movimento com uma imagem de partida.",
-      "notes": [
-        "Kling 2.6 Standard orientado pelo vídeo. 5 s · 265 ⚡, 30 s · 1.560 ⚡. Modelo ativo em produção. 8 s · 420 ⚡.",
-        "POV, No Face e Unboxing podem não transferir bem sem tronco e cabeça visíveis. A ficha é manual.",
-        "Uma conexão pausa Ação do provador e Diretor. A foto de costas não viaja com o movimento.",
-        "Selfie permite orientar o olhar para a tela do celular. No Resultado, Comparar e recortar mostra a geração anterior do fluxo ou o movimento original. Corte de selfie e seleção de trecho exportam uma cópia local."
-      ],
+      "notes": ["Kling 2.6 e 3.0, ambos Standard e Pro, DreamActor 2 e Wan Motion. Kling 2.6 Standard já gerou 8 s por 420 ⚡. O preço depende do modelo e da duração.", "POV, No Face e Unboxing podem não transferir bem sem tronco e cabeça visíveis. A ficha é manual.", "Uma conexão pausa Ação do provador e Diretor. A foto de costas não viaja com o movimento.", "Nos modelos com texto, Selfie permite orientar o olhar para a tela do celular. No Resultado, Comparar e recortar mostra a geração anterior do fluxo ou o movimento original. Corte de selfie e seleção de trecho exportam uma cópia local.", "DreamActor 2 exige lado menor de 480 px e JPEG até 4,5 MB. Sem texto ou direção de olhar. Demais rotas exigem 340 px.", "Comparador conferido no Canvas autenticado em 22/12, incluindo exportação local de 2 s."],
       "code": [
         "src/components/nodes/input-motion-node.tsx",
         "src/components/styles/motion-library-dialog.tsx",
@@ -890,7 +883,7 @@
         "src/lib/providers/fal.ts",
         "src/lib/generation/video-generate.ts"
       ],
-      "db": [],
+      "db": ["ai_models", "ai_model_video_prices", "submit_video_generation", "complete_video_generation"],
       "docs": [
         {
           "file": "docs/plano-motion-control.md",
@@ -909,10 +902,7 @@
           "section": "2.1 O catálogo a estabelecer"
         }
       ],
-      "missing": [
-        "Conferir comparador no Canvas autenticado e validar orientação de olhar em teste futuro do dono",
-        "Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos"
-      ]
+      "missing": ["Jorge vai validar qualidade e cobrança real dos cinco novos modelos (M1). O efeito do olhar segue sem prova de campo.", "Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos", "Modelos por referência (M2) e seleção pelos resultados (M3)"]
     },
     {
       "id": "estilos-video",
@@ -924,11 +914,11 @@
       "front": "docs/plano-estilos-video.md",
       "what": "A pessoa solta a foto do produto, escolhe um Estilo e clica em Gerar. Onze estilos na estreia (POV, Sem rosto, Sem rosto de cima, Provador, Selfie, Unboxing, Demonstração, Review, React, Rotina, Comercial), cada um com o quadro de partida (imagem) e o movimento (vídeo). Poucos ajustes de marcar, todos com «o motor escolhe». O pedido é montado por trás dos panos — receita com travas e linha do tempo —, e o Diretor escreve o movimento a partir do produto. Uma biblioteca mostra cada estilo com vídeo de exemplo, e o que der certo se salva nela.",
       "howToUse": "No Gerar Imagem, escolher um Estilo, ligar o produto e gerar; ligar o Resultado a um Gerar Vídeo — o estilo vai junto.",
-      "notes": ["E0 a E4 prontas em 15/12: o Estilo nos dois blocos, o provador, o estilo no fio, o Diretor e a biblioteca. Sem estilo, o pedido é o de antes, byte a byte.", "E5c, 15/12: o Gerar Vídeo recebe também a imagem de costas, opcional, e só o Kling 3.0 a usa. Publicada; falta o primeiro uso do dono.", "A biblioteca (E4): os 11 da casa e os salvos; «Usar» marca no bloco ou põe o fluxo pronto; «Salvar como estilo» no Resultado de vídeo copia o vídeo para o balde style-library; só a conta dona publica, e o último publicado de cada estilo é o exemplo do cartão da casa.", "O Diretor (E3): no Gerar Vídeo com estilo, o modelo de texto do catálogo lê a imagem e o texto do produto e escreve os gestos; nunca portão, nunca cobra; o clique espera até 30 s por ele.", "A tela conhece só as chaves (menu.ts); as frases em inglês (style-recipes.json) só o servidor lê. Melhorar uma receita = editar o JSON e subir a versão.", "Frente 2 da fila de 13/12, puxada pelo dono em 14/12 à frente da Voz.", "Reescrito em 14/12, à noite: menos campo de texto e mais motor; sem «Ver o pedido»; o estilo viaja no fio da imagem ao vídeo.", "Sem dinheiro até a E5, por prova interna; a E5 é o primeiro vídeo para valer, do dono; a E6 é o Input de Movimento."],
+      "notes": ["E0 a E4 prontas em 15/12: o Estilo nos dois blocos, o provador, o estilo no fio, o Diretor e a biblioteca. Sem estilo, o pedido é o de antes, byte a byte.", "E5c, 15/12: o Gerar Vídeo recebe também a imagem de costas, opcional, e só o Kling 3.0 a usa. Publicada; falta o primeiro uso do dono.", "A biblioteca (E4): os 11 da casa e os salvos; «Usar» marca no bloco ou põe o fluxo pronto; «Salvar como estilo» no Resultado de vídeo copia o vídeo para o balde style-library; só a conta dona publica, e o último publicado de cada estilo é o exemplo do cartão da casa.", "O Diretor (E3): no Gerar Vídeo com estilo, o modelo de texto do catálogo lê a imagem e o texto do produto e escreve os gestos; nunca portão, nunca cobra; o clique espera até 30 s por ele.", "A tela conhece só as chaves (menu.ts); as frases em inglês (style-recipes.json) só o servidor lê. Melhorar uma receita = editar o JSON e subir a versão.", "Frente 2 da fila de 13/12, puxada pelo dono em 14/12 à frente da Voz.", "Reescrito em 14/12, à noite: menos campo de texto e mais motor; sem «Ver o pedido»; o estilo viaja no fio da imagem ao vídeo.", "Sem dinheiro até a E5, por prova interna; a E5 é o primeiro vídeo para valer, do dono; a E6 é o Input de Movimento.", "O primeiro vídeo E5 foi aprovado em 15/12. O Input de Movimento tem plano próprio e pausa o estilo enquanto conectado."],
       "code": ["src/lib/styles/menu.ts", "src/config/style-recipes.json", "src/lib/styles/recipes.ts", "src/lib/styles/compose-image.ts", "src/lib/styles/compose-video.ts", "src/lib/styles/director.ts", "src/components/nodes/style-picker.tsx", "src/components/nodes/choice-controls.tsx", "src/lib/styles/library.ts", "src/lib/styles/library-actions.ts", "src/components/styles/style-library.tsx", "src/components/styles/save-as-style.tsx"],
       "db": ["saved_styles", "set_style_published"],
       "docs": [{ "file": "docs/plano-estilos-video.md" }, { "file": "docs/ROADMAP.md", "section": "2.1 O catálogo a estabelecer" }, { "file": "docs/ROADMAP.md", "section": "4 · A fila" }],
-      "missing": ["E5: o primeiro vídeo para valer — e ele vira o primeiro exemplo da biblioteca", "A varredura de órfãos ainda não varre o balde style-library", "E6: o Input de Movimento", "E7: Roteiro e Máquina", "E8: o padrão na personagem"]
+      "missing": ["E5 — conferir a segunda vista em vídeo e os exemplos da biblioteca", "A varredura de órfãos ainda não varre o balde style-library", "E7: Roteiro e Máquina", "E8: o padrão na personagem"]
     },
     {
       "id": "agentes-venda",
@@ -1056,19 +1046,11 @@
       "front": "docs/plano-tiktok-shop.md",
       "what": "Ordem adotada pelo dono em 16/12, na frente da fila: blocos enxutos, o Muse de imagem, o Estúdio (a tela amigável, também no celular), contas do TikTok com publicação e agenda, produtos em alta, e o produto no post com aviso de venda.",
       "howToUse": "—",
-      "notes": [
-        "Três pontas dependem de aprovação do TikTok e de o Brasil estar liberado: mais vendidos, post com produto e pedidos.",
-        "As fontes pagas de produtos proíbem mostrar os dados a terceiros sem autorização por escrito.",
-        "A Publicação subiu na fila e o Modo Rápido saiu do estacionamento, como Estúdio."
-      ],
+      "notes": ["Três pontas dependem de aprovação do TikTok e de o Brasil estar liberado: mais vendidos, post com produto e pedidos.", "As fontes pagas de produtos proíbem mostrar os dados a terceiros sem autorização por escrito.", "A Publicação subiu na fila e o Modo Rápido saiu do estacionamento, como Estúdio.", "Blocos T1 e Muse implementados. A integração com os portais e a publicação seguem em etapas próprias."],
       "code": [],
       "db": [],
       "docs": [{ "file": "docs/plano-tiktok-shop.md" }],
-      "missing": [
-        "T0: os cadastros nos dois portais do TikTok, do dono",
-        "T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público",
-        "T1: construir os blocos enxutos, com o resultado indo para o canvas"
-      ]
+      "missing": ["T0: os cadastros nos dois portais do TikTok, do dono", "T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público"]
     }
   ],
   "edges": [

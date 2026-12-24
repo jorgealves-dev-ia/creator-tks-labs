@@ -1,8 +1,8 @@
 # E6 · Motion Control no Arsenal
 
-Implementação autorizada. Usar a orientação video até 30 s. O modelo reutilizável inclui gancho, ângulo, ação e sequência editáveis, com Unboxing, POV e No Face. A leitura automática de narrativa é outra etapa, sujeita a custo e confirmação. O código atual segue na P6.5. A conferência da interface foi concluída e o teste pago da P6.5 ficou para o dono.
+**E6 implementada em `859cca7`.** O primeiro vídeo pago saiu no Kling 2.6 Standard. A [M1](plano-modelos-movimento.md) ampliou a escolha para seis rotas em 22/12. O [guia](guia-de-geracao.md) descreve o uso atual. A proposta e as estimativas abaixo registram o desenho original. P6.5 dirige ações sem copiar um vídeo e tem validação própria.
 
-## Experiência proposta
+## Experiência proposta na E6, antes da M1
 
 Eu me gravo dando um passo lateral e voltando. No Arsenal, escolho **Inputs → Movimento → Enviar vídeo**. Recorto cinco segundos, vejo o trecho em repetição e salvo como “Passo lateral curto”. Em Gerar Vídeo conecto a foto pronta da personagem vestindo a peça em **Imagem de partida** e o trecho em **Movimento**. Confirmo **Copiar movimento · Kling 2.6 Standard · 5 s · 265 ⚡**. Só **Gerar vídeo** dispara o pedido. Na próxima peça, reutilizo o movimento e troco a foto. A transferência é aproximada. Conferir mãos, pés, produto e enquadramento.
 
@@ -12,7 +12,7 @@ Eu me gravo dando um passo lateral e voltando. No Arsenal, escolho **Inputs → 
 - Em **Gerar Vídeo**, adicionar porta Movimento. Um fio sugere o modo e mostra modelos compatíveis, preço e duração do trecho. Exigir escolha explícita se houver troca de modelo. Pausar Ação do provador, Diretor e instruções de estilo conflitantes. Texto opcional apenas para acabamento, com prévia. Indicar que a entrada De costas não é enviada no Kling 2.6 e exigir confirmação para deixá-la inativa. Preservar fios e restaurar ajustes ao desconectar. Não converter costas em quadro final. Manter “Continuar deste vídeo” no resultado.
 - Para o primeiro teste usar câmera fixa, corpo e cabeça visíveis, pose inicial próxima da foto e uma pessoa. Preferir imagem sem celular cobrindo o rosto. Para um giro, avisar que o modelo pode inventar o verso da peça. Para fidelidade de costas, manter o fluxo atual com segunda vista compatível.
 
-## Catálogo e preço
+## Catálogo e preço na pesquisa inicial
 
 Valores projetados com tarifas públicas da fal. Cada link abre o modelo correspondente. Confirmar disponibilidade, cobrança de frações, mínimos e preço antes de habilitar. A fórmula do catálogo em [SQL](../supabase/migrations/20261214182206_catalogo_video_completo.sql#L152) usa o valor do clipe inteiro. Centavos = teto(USD × 550). Sparks = 5 × teto(centavos × 1,35 / 5). Assim, US$ 0,70 dão 385 centavos e 520 ⚡. Multiplicar 53 por 10 superestimava a conta.
 
@@ -43,13 +43,13 @@ Estrear com [Kling 2.6 Standard](https://fal.ai/models/fal-ai/kling-video/v2.6/s
 
 ## Implementação local · 19/12/2026
 
-E6.1 a E6.4 em validação. A referência pode exceder 30 s na origem. O trecho enviado tem 4 a 30 s inteiros, 50 MB no máximo, sem áudio. O navegador recodifica com WebCodecs. Uma fonte sintética de 32 s a 24 fps com áudio revelou um quadro excedente no corte fracionário. Corrigido e conferido em 4 e 30 s no Chrome. 51 migrations passaram no PGlite. Catálogo ativo em produção após autorização. 8 s custam 420 ⚡. Sem envio real. A prévia usa canvas proporcional e controles de intervalo.
+Registro da prova inicial da E6.1 à E6.4, anterior ao primeiro teste pago. A referência pode exceder 30 s na origem. O trecho enviado tem 4 a 30 s inteiros, 50 MiB no máximo, sem áudio. O navegador recodifica com WebCodecs. Uma fonte sintética de 32 s a 24 fps com áudio revelou um quadro excedente no corte fracionário. Corrigido e conferido em 4 e 30 s no Chrome. 51 migrations passaram no PGlite. Catálogo ativo em produção após autorização. 8 s custam 420 ⚡. Sem envio real nessa prova local. A prévia usa canvas proporcional e controles de intervalo.
 
 | Duração | 4 s | 5 s | 10 s | 15 s | 20 s | 30 s |
 |---|---|---|---|---|---|---|
 | Kling 2.6 Standard · Sparks | 210 | 265 | 520 | 785 | 1.040 | 1.560 |
 
-Conferir com sessão real o envio de um vídeo autorizado, salvar, reabrir, favoritar e aplicar a outro projeto. Conectar foto e movimento, verificar pausa do Diretor e desconectar para voltar. A remoção da ficha não apaga a mídia. Pendentes a gestão de trechos sem uso e a coleção licenciada. No teste do dono, validar tempo de envio e limite de payload da fal para data URI, repetição do clique e entrega duplicada. Teste pago apenas pelo dono conforme R1.
+Conferir com sessão real o envio de um vídeo autorizado, salvar, reabrir, favoritar e aplicar a outro projeto. Conectar foto e movimento, verificar pausa do Diretor e desconectar para voltar. A remoção da ficha não apaga a mídia. Pendentes a gestão de trechos sem uso e a coleção licenciada. A tentativa por data URI foi substituída pela URL assinada após o erro 422, conforme registro abaixo. Teste pago apenas pelo dono conforme R1.
 
 ### Próxima etapa · leitura de referência
 
@@ -71,7 +71,7 @@ O dono observou US$ 12,85 antes e US$ 12,29 depois na fal. Diferença estimada d
 
 ### 19/12/2026 · Saldo insuficiente no Gerar Vídeo
 
-O cabeçalho identifica saldo insuficiente mesmo antes da confirmação do movimento. O aviso exibe saldo disponível, custo, diferença e link para o extrato em outra aba. Carteira de teste conciliada manualmente pelo critério de preços de vídeo. A estimativa não acompanha alterações futuras de saldo na fal.
+O cabeçalho identifica saldo insuficiente mesmo antes da geração. O aviso exibe saldo disponível, custo, diferença e link para o extrato em outra aba. Carteira de teste conciliada manualmente pelo critério de preços de vídeo. A estimativa não acompanha alterações futuras de saldo na fal.
 
 ### 19/12/2026 · Comparação e recorte no Resultado de vídeo
 
@@ -79,6 +79,12 @@ No card de vídeo, **Comparar e recortar** abre o resultado atual à direita e a
 
 A régua acompanha os quadros do resultado. Arraste sobre as miniaturas ou use as setas para comparar o mesmo instante. A reprodução é muda, com repetição e velocidades 1×, 0,5× e 0,25×. Marque início e fim para selecionar um intervalo, incluindo o quadro final. **Corte de selfie** aplica 114% de zoom e preserva a base do quadro. Ajuste o zoom e a posição vertical conforme a cena. **Baixar cópia MP4** exporta no navegador com a resolução do resultado. O Canvas conserva o original. As escolhas de edição duram até fechar a janela.
 
-Ao copiar movimento, **Selfie · manter o olhar na tela do celular** acrescenta direção de olhar e continuidade da mão e do telefone. É opcional e exige nova confirmação do trecho se alterada. Use uma imagem de partida coerente com o gesto. O modelo pode desviar o olhar. A opção não corrige vídeos já gerados e não faz chamada extra de IA.
+Ao copiar movimento, **Selfie · manter o olhar na tela do celular** acrescenta direção de olhar e continuidade da mão e do telefone. É opcional. Desde a M1, o botão de geração mostra o preço e a caixa de confirmação separada foi removida. Use uma imagem de partida coerente com o gesto. O modelo pode desviar o olhar. A opção não corrige vídeos já gerados e não faz chamada extra de IA.
 
 No teste Cereja, o dono usou uma foto com telefone e cabelo solto. A mão chega ao cabelo no fim e o telefone se mantém visível. O rosto parcialmente coberto impede confirmar a direção exata do olhar. O trecho usado tem 8 s. O novo ajuste de olhar foi implementado depois desse teste.
+
+## Conferência no Canvas autenticado · 22/12/2026
+
+**Provado** em `localhost:5599`, no fluxo da Soraia (20 nodes, 14 fios, 0 por medir): geração anterior e movimento original abrem e andam juntos (720 × 1280, 8 s, 240 quadros); quadro a quadro, velocidade, marcação de trecho e Restaurar respondem; cópia de 2 s com Corte de selfie saiu em MP4 720 × 1280. **Corrigido:** `MotionPreview` e `MotionDetails` tinham a mesma chave no Input de Movimento; o aviso do React sumiu.
+
+A orientação do olhar exige modelo com texto. A biblioteca usa arquivos privados no bucket `assets`. Leitura automática de cenas, coleção da plataforma e gestão de mídias sem uso continuam futuras.

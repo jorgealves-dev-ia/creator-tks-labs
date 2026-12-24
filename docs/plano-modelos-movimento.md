@@ -1,13 +1,13 @@
 # Copiar movimento com mais modelos
 
 > **Status: ✅ aprovado pelo dono em 22/12/2026 («Pode começar»). 🟡 M1 em produção, com o catálogo
-> ligado; falta o primeiro clique do dono.** Pedido dele: todos os modelos que copiam movimento de
+> ligado; Jorge validará qualidade e cobrança por modelo.** Pedido dele: todos os modelos que copiam movimento de
 > verdade, no mesmo desenho de escolha do Gerar Vídeo comum. Continuação da [E6](plano-motion-control.md).
 
 ## 1. O que a pesquisa achou
 
 Lido em 22/12/2026 na ficha de cada modelo na fal (`https://fal.ai/models/<rota>/llms.txt`) e nos guias dos fabricantes.
-**O dono tinha razão:** copiar movimento não é exclusivo do Motion Control. A limitação a um modelo é do nosso código
+**O dono tinha razão:** copiar movimento não é exclusivo do Motion Control. Antes da M1, o código limitava a escolha a um modelo
 (`MOTION_ROUTE`). São dois caminhos:
 
 - **Dedicado** — recebe foto e vídeo, sem precisar de texto. Feito para isso.
@@ -73,11 +73,11 @@ na janela, qualidade, proporção. Muda só o que precisa mudar:
 | Fase | Entrega | Prova | Status |
 |---|---|---|---|
 | **M0** | o fio do Resultado de vídeo volta a aparecer | tipos e lint; na tela | 🟡 visto na página de teste com o bloco real; falta o canvas do dono |
-| **M1** | a barra de escolha + os 5 dedicados novos | pedido de cada modelo sem rede, banco de ensaio, tela a 0 ⚡; depois um clique do dono | 🟡 em produção desde 22/12, migration aplicada; falta o clique |
+| **M1** | a barra de escolha + os 5 dedicados novos | pedido de cada modelo sem rede, banco de ensaio, tela a 0 ⚡; depois um clique do dono | 🟡 em produção desde 22/12, migration aplicada; falta a prova real por modelo |
 | **M2** | os 8 por referência, com a frase de cópia escrita por nós | igual à M1 | ⬜ |
 | **M3** | comparar resultados e tirar da lista o que não prestar | os vídeos do dono | ⬜ |
 
-**Por dentro.** `MOTION_ROUTE` vira uma lista de rotas, cada uma com o formato do pedido, os limites do trecho e a frase.
+**Por dentro.** `MOTION_ROUTE` virou uma lista de rotas, cada uma com o formato do pedido, os limites do trecho e a frase.
 Migration que só insere modelos e preços (`ai_models`, `ai_model_video_prices`), um preço por duração e qualidade.
 Nenhuma função de cobrança muda: `submit_video_generation` e `complete_video_generation` já leem o catálogo.
 
@@ -99,3 +99,19 @@ Nenhuma função de cobrança muda: `submit_video_generation` e `complete_video_
 - O primeiro clique é do dono, num vídeo para valer. **Pior caso: o preço do botão, uma submissão.** Sugestão: o mesmo
   trecho do vestido no **Kling 3.0 Pro, 1.000 ⚡**, para comparar as pernas com o 2.6.
 - Conferir na fal o valor de cada modelo no primeiro uso, sobretudo nos que cobram a referência e no Seedance.
+
+## 5. Validação real da M1 · reservada a Jorge
+
+O ensaio do banco passou em 34/34 verificações. O catálogo passou de 29 para 34 modelos e de 688 para 823 preços de vídeo. O registro de ativação preservou os preços antigos, 147 lançamentos, 8.240 ⚡ e 781 gerações. A prova local dos pedidos cobriu seis rotas. O [teste anterior do Standard](plano-motion-control.md) não valida as cinco novas.
+
+| Modelo | Qualidade | Débito no Creator | Fatura fal por pedido |
+|---|---|---|---|
+| Kling 2.6 Pro | Pendente | Pendente | Pendente |
+| Kling 3.0 Standard | Pendente | Pendente | Pendente |
+| Kling 3.0 Pro | Pendente | Pendente | Pendente |
+| DreamActor 2 | Pendente | Pendente | Pendente |
+| Wan Motion | Pendente | Pendente | Pendente |
+
+1. Usar a mesma imagem e o mesmo trecho para comparar. Anotar duração, configuração e teto em Sparks antes de cada clique. Se o botão divergir, parar.
+2. Registrar o identificador do pedido, a entrega e o débito único no extrato. Conferir o custo em USD por pedido na fal. Uma variação de saldo é apenas estimativa.
+3. Avaliar identidade, roupa, mãos, pernas, enquadramento, fidelidade ao gesto e olhar quando aplicável. Registrar falhas e manter pendente qualquer coluna sem evidência. Não repetir automaticamente.

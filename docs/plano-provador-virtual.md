@@ -7,14 +7,16 @@
 
 ## 0. Status
 
+A [P6 implementada](plano-provador-p6.md) é a direção comercial, seguida por P6.1 a P6.5. O rótulo P6 para elenco na proposta original identifica outra ideia, ainda sem código. [Fluxo atual](guia-de-geracao.md).
+
 | parte | o quê | estado |
 |---|---|---|
 | **P1** | as duas correções do pedido de sempre: a frase de adulta não some mais com a personagem ligada; o card de Character Sheet não pede o rosto quando o estilo o esconde | ✅ provada a 0 ⚡ (§4). Só texto do pedido: **em produção desde `ed4719e`** |
-| **P2** | criar personagem **por foto** (nome, @, gênero e uma imagem) como o caminho padrão do assistente; a ficha completa a um clique | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12** (o passo 1 de 2, com «Usar foto · 0 ⚡» marcado); o passo da foto não foi aberto, porque «Continuar» já cria a personagem na conta. **✅ Em produção com a P3** |
+| **P2** | criar personagem **por foto** (nome, @, gênero e uma imagem) como o caminho padrão do assistente; a ficha completa a um clique | ✅ em produção, escrita (Codex), provada fora do navegador e **na tela em 18/12** (o passo 1 de 2, com «Usar foto · 0 ⚡» marcado); o passo da foto não foi aberto, porque «Continuar» já cria a personagem na conta. **✅ Em produção com a P3** |
 | **P3** | o **Modo de criação** no Ajustes do Gerar Imagem — «Provador virtual comercial» e «Catálogo sem modelo» —, a prévia do pedido para a conta dona e o motivo técnico da recusa | 🟡 escrita (Codex), provada fora do navegador e **na tela em 18/12**, no fluxo da Soraia: Produto 1 · Personagem 2, a prévia a 0 ⚡ sem nenhum «face» pedido, e a volta ao Padrão restaurando o estilo. **Mexe na rota que manda a imagem ao provedor pago** (`canvas-generate.ts`): pela regra 8, só fecha com a tela **e o clique pago do dono** (§5). **✅ Fechada em 18/12: o clique gerou, sem texto, a 75 ⚡ conferidos no banco** |
 | **P4** | as fases da personagem — cabelo, gravidez, idade — como versões | ⬜ desenho (§6), sem código |
 | **P5** | a imagem certa para cada plano: a personagem guarda rosto, corpo e costas, e o sistema escolhe qual mandar | ✅ **plano aprovado em 18/12 (§8), com os visuais dentro** — **✅ P5 FECHADA em 19/12** — P5a (os visuais na ficha e a trava) · P5b (a escolha) · P5c (as telas) · P5d (o clique do dono, no GPT Image 2: a foto de corpo da Cereja foi, a imagem saiu, −165 ⚡) |
-| **P6** | elenco: mais de uma personagem na mesma imagem | ⬜ desenho (§6), sem código |
+| **P6 original, proposta** | elenco: mais de uma personagem na mesma imagem | ⬜ desenho (§6), sem código |
 
 ## 1. O pedido, nas palavras do dono
 

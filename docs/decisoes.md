@@ -9326,3 +9326,7 @@ Na T1g o conector saiu porque «nada consome vídeo», mas os Resultados se pend
 ### 22/12/2026 · Copiar movimento deixa de ser de um modelo só
 
 O dono apontou que o mercado copia movimento com vários modelos, e a pesquisa confirmou: o limite era nosso. A rota única virou lista fechada, com o formato de cada pedido no adaptador. O que muda preço ou resultado vai sempre escrito no pedido, nunca no padrão do fornecedor. A caixa de confirmação saiu: o preço no botão é a autorização, e o servidor recusa se ele mudou. O Wan Motion é cobrado por quadro, então o preço conta 30 quadros por segundo e o servidor recusa trecho mais denso. Ver [plano](plano-modelos-movimento.md).
+
+## 24/12/2026 · Consolidação da documentação
+
+O [guia de geração](guia-de-geracao.md) reúne a operação de imagem, provador, vídeo e movimento. O [estado](ESTADO.md) resume as provas e separa as [pendências anteriores](pendencias-do-projeto.md). A fonte do mapa registra a quarta porta, seis rotas e a conferência autenticada do comparador. A revisão tomou `b99636f` como base e executou 67 testes locais. Jorge reservou para outra etapa a avaliação da qualidade e a conferência da cobrança real dos cinco modelos novos. Sem submissão paga ou mudança de preço.

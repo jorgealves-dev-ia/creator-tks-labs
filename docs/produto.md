@@ -85,7 +85,9 @@ Consequência prática para quem implementa: um controle novo sem tooltip, um es
 
 O diferencial do produto é o influencer de IA que **continua sendo a mesma pessoa** entre uma geração e outra. Isso não sai de "escrever um prompt bem escrito": sai de uma ficha estruturada com listas fechadas de opções, cada opção com uma tradução fixa em inglês, mais imagens canônicas que acompanham toda geração.
 
-### A folha completa é a âncora universal da identidade
+### Identidade por foto, visual ou folha completa
+
+A criação por foto permite começar com uma imagem. Os visuais congelados oferecem referências de rosto, corpo e costas conforme o plano. Consulte o [guia de geração](guia-de-geracao.md). O processo abaixo trata da criação de vistas canônicas pela ficha completa.
 
 O texto descreve; a imagem prova. Por isso a personagem tem uma imagem acima de todas as outras: a **folha completa** — uma grade única com frente, ¾, perfil, costas, close de rosto e estudos de expressão, tudo na mesma imagem e portanto tudo obrigatoriamente da mesma pessoa.
 
@@ -115,6 +117,8 @@ O histórico financeiro é **append-only**: nada é apagado nem editado. Uma cor
 ---
 
 ## 7. Roadmap de fases
+
+**Atualização de 24/12/2026.** Os ciclos abaixo registram a evolução do produto. O [mapa](MAPA.md) mostra o que está implementado. A geração inclui leitura do produto, direção comercial, estilos, provador, catálogo de vídeo e cópia de movimento. A validação real dos cinco modelos novos está reservada ao dono.
 
 ### Fase 0 — Fundação ✅ concluída
 
@@ -201,7 +205,7 @@ O bloco Gerar Imagem parou de travar no botão. Um clique **enfileira e volta**:
 
 **A invariante 1 deixou de ser promessa.** Fila → webhook → Realtime existe, roda em produção e foi exercitado com dinheiro real: um clipe dirigido pelo dono, do clique ao vídeo na tela em 72 segundos, com o node e a bolinha da aba andando **sozinhos**, sem F5.
 
-Um modelo só, na configuração mais barata: Kling 2.1 image-to-video, 5s, 720p, 210 ⚡.
+Na estreia, um modelo na configuração mais barata: Kling 2.1 image-to-video, 5s, 720p, 210 ⚡.
 
 - **O bloco Gerar Vídeo** no canvas, com modelo, duração e preço vindos do catálogo (`ai_model_video_prices`), still espelhado do card conectado e prompt de movimento. `@` no prompt é recusado com a frase certa — o Kling recebe **uma** imagem, e ela já é a personagem.
 - **A cobrança se parte em duas:** nada é cobrado no enfileirar; o débito acontece quando o vídeo existe, na mesma transação que o conclui. Auditado: lançamento único, com `created_at` idêntico ao `completed_at` da geração, e o asset no Storage **antes** da cobrança.
@@ -311,7 +315,7 @@ Registrada a pedido do Jorge, **depois dos nodes de geração**: storyboard cena
 
 ### Fase 3 — Vídeo e voz
 
-Image-to-video, Motion Control (Kling), lipsync, continuação a partir do último frame (extração via ffmpeg), voz com ElevenLabs e storyboard cena a cena.
+Entregues geração a partir de imagem, continuação pelo último quadro, storyboard e [Motion Control](plano-modelos-movimento.md) com seis rotas. [Voz e sincronia labial](plano-voz.md) permanecem planejadas.
 
 ### Fase 4 — Canais e monetização
 
