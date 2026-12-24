@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-24** · 69 peças · 110 ligações · 4 jornadas.
+**Atualizado em 2026-12-24** · 70 peças · 112 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -16,7 +16,7 @@
 | **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 39 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 26 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 10 |
-| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 13 |
+| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 14 |
 
 ## O que falta
 
@@ -41,6 +41,7 @@
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
+| [Contas do TikTok](#tiktok-contas) | ⏳ na fila | Plano aprovado pelo dono em 24/12/2026. A C1a (a entrega do vídeo e os cabeçalhos do site) está aberta; o código de cada fase pede um ok novo antes de ir ao ar. |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
 | [Painel de modelos](#painel-modelos) | ◌ projeção | — |
@@ -98,7 +99,7 @@
 
 - A bolinha pisca nos quatro estados: parado, gerando, gerado, erro.
 
-**Ligações:** ← **Login** (entra) · → **Fluxos (abas)** (abre o cliente)
+**Ligações:** ← **Login** (entra) · ← **Contas do TikTok** (a conta é de um cliente) · → **Fluxos (abas)** (abre o cliente)
 
 **Código:** `src/app/(dashboard)/page.tsx` · `src/app/(dashboard)/layout.tsx` · `src/components/dashboard/project-card.tsx` · `src/components/dashboard/dashboard-header.tsx` · `src/components/dashboard/dashboard-nav.tsx` · `src/components/projects/status-dot.tsx` · `src/lib/projects/actions.ts` · `src/lib/projects/queries.ts`
 
@@ -1270,9 +1271,25 @@
 
 **Como usar.** —
 
-**Ligações:** ← **Do produto à venda** (publicar e agendar) · → **Galeria** (o que sai)
+**Ligações:** ← **Do produto à venda** (publicar e agendar) · → **Galeria** (o que sai) · → **Contas do TikTok** (a primeira fatia)
 
 **Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
+
+<a id="tiktok-contas"></a>
+### Contas do TikTok — ⏳ na fila
+
+*Ligar a conta e publicar privado* · camadas: Futuro · frente: [`docs/plano-tiktok-contas.md`](plano-tiktok-contas.md)
+
+**O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok a um cliente, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
+
+**Como usar.** —
+
+**Falta:**
+- Plano aprovado pelo dono em 24/12/2026. A C1a (a entrega do vídeo e os cabeçalhos do site) está aberta; o código de cada fase pede um ok novo antes de ir ao ar.
+
+**Ligações:** ← **Publicação** (a primeira fatia) · → **Clientes** (a conta é de um cliente)
+
+**Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) § T0 · Os cadastros
 
 <a id="modo-rapido"></a>
 ### Modo Rápido — ⏳ na fila

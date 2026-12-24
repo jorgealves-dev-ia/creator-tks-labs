@@ -9360,3 +9360,13 @@ Quatro decisões do dono sobre o que a montagem da equipe deixou aberto.
 **O checklist de blindagem do cofre** ganhou o bloco «Login em serviço de terceiros» (v1.2, N3-30 a N3-41), escrito pelo chat do aplicativo a pedido do dono.
 
 **Pausar e retomar.** O limite de uso é da conta, e o chat do aplicativo divide o mesmo com os terminais Claude. O dono vigia e diz «PAUSAR» ao Maestro antes do fim; cada agente anota onde parou, e «RETOMAR» segue dali (§5.2).
+
+## 24/12/2026 · T4a aprovada: publicar no TikTok começa pela entrega do vídeo
+
+O dono aprovou o [plano](plano-tiktok-contas.md) e as oito decisões do §10, como recomendado. O que elas mudam no que já estava escrito: publica-se **direto**, sem rascunho; «Publicar» é um **botão no vídeo pronto** que abre uma janela, e não um bloco no canvas, como dizia a T4; desligar a conta **apaga o histórico de posts dela** na hora; e um post que o TikTok não confirmou **fica bloqueado naquela conta**, porque liberar à mão pode publicar em dobro. O primeiro login de verdade é no site no ar, só para a conta dona: o TikTok não volta para um endereço local.
+
+**Por que a primeira fase não tem nada de TikTok.** O TikTok busca o vídeo num endereço do nosso domínio, sem redirecionamento, e o arquivo mora no Supabase. Se a Vercel não conseguir entregar o arquivo por esse endereço, nada do resto serve. É barato de provar sozinho, então vem antes.
+
+**Dois riscos aceitos por escrito.** O TikTok pode recusar o app, porque não aceita ferramenta feita para as contas da própria equipe; e o prazo de 30 dias para apagar dados é controle manual do dono enquanto só a conta dele usa. Abrir a função a outra pessoa sem o prazo automático e o webhook é proibido (blindagem).
+
+**Achado que vale para o banco inteiro:** tabela e função novas em `public` nascem abertas a `anon` e `authenticated`; só o RLS segura. A `platform_owners` está assim hoje. A migration da C1b fecha as quatro tabelas novas e ela.

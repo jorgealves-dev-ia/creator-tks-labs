@@ -682,7 +682,7 @@ quem usa não tomar punição.
 | 1 | **A ordem** T0 a T7 — a Publicação sobe, o Modo Rápido volta | ✅ **aprovada em 16/12** — «Adotar essa ordem» |
 | 2 | **O nome.** Hoje os documentos chamam o canvas de «Estúdio» | a tela amigável vira **Estúdio**, e o canvas passa a se chamar **Canvas** |
 | 3 | **A invariante 12** muda na T1 | ✅ **decidido em 16/12**: o resultado sai do bloco para o canvas, e os ajustes abrem no próprio bloco (§4, T1) |
-| 4 | **Onde moram as autorizações das contas.** São muitas, e não cabem em variável de ambiente | cifradas no Vault do Supabase — uma exceção às regras de Segurança, **registrada antes da primeira conta** |
+| 4 | **Onde moram as autorizações das contas.** São muitas, e não cabem em variável de ambiente | ✅ **decidido pelo dono em 24/12/2026:** cifradas pelo nosso servidor, com a chave na Vercel ([`plano-tiktok-contas.md`](plano-tiktok-contas.md) §7; antes, a recomendação era o Vault do Supabase) — uma exceção às regras de Segurança, **registrada antes da primeira conta** |
 | 5 | **A primeira publicação de verdade é dele?** Não gasta Spark, mas é pública e sem volta | sim — responde à pergunta que o ROADMAP §4 deixou aberta |
 | 6 | **A Voz** ocupa a espera da aprovação | ✅ faz parte da ordem aprovada |
 | 7 | **A fonte paga de produtos** | só se a oficial não cobrir o Brasil, e só com a autorização por escrito |

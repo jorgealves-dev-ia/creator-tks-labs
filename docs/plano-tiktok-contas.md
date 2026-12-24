@@ -1,0 +1,689 @@
+# Plano — Ligar a conta do TikTok e publicar no ambiente de teste (T4a)
+
+> **Status: ✅ aprovado pelo dono em 24/12/2026, com as 8 decisões do §10, depois da dupla e da blindagem (as 4 condições dela
+> estão no texto). 🟡 C1a aberta**, e só ela: o código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
+>
+> **O que entrega:** o dono liga a conta dele do TikTok a um Cliente, publica um vídeo do TKS como **privado**, vê o
+> andamento e desliga a conta. Com isso ele grava o vídeo de demonstração e pede a revisão do app.
+>
+> **Fora daqui:** TikTok Shop e post com produto (T6; a rota `/api/auth/tiktok-shop/callback` não é tocada), agenda,
+> música, fotos, colaboração, rascunho, outras redes, e publicar em mais de uma conta por clique.
+>
+> **Como ler as fontes.** Toda afirmação sobre o TikTok foi lida em **24/12/2026** nas páginas oficiais; os números entre
+> colchetes levam à lista do §12. O que a página não diz está escrito **«não achado»** (§11).
+
+---
+
+## 0. As três hipóteses, conferidas
+
+| hipótese do chat do aplicativo | o que a página diz | veredito |
+|---|---|---|
+| o token de acesso dura cerca de um dia | «Access token: **2 hours**» [3][4] | ❌ **desmentida** |
+| o de renovação dura cerca de um ano | «Refresh token: **180 days**» [3][4] | ❌ **desmentida** |
+| app não auditado só publica como privado | «can only post contents in SELF_ONLY viewership» [9] | ✅ **confirmada, e falta metade:** a **conta** também tem de estar privada na hora do post, e são até 5 contas em 24 h |
+| o endereço de retorno tem de ser https | na plataforma Web, «must be absolute and begin with **https**» [1] | ✅ **confirmada para a Web**; a plataforma Desktop aceita `http://localhost` com porta [2] |
+
+**O TikTok se contradiz sobre a validade.** O exemplo de resposta da renovação ainda traz `86400` e `31536000` segundos
+(um dia e um ano) [5], e as perguntas frequentes falam em «maximum of one year» [16]. **O código não fixa nenhum dos
+números:** grava o vencimento a partir de `expires_in` e `refresh_expires_in`, como a própria página manda [3].
+
+---
+
+## 1. Login
+
+| o quê | como é |
+|---|---|
+| Autorizar | `https://www.tiktok.com/v2/auth/authorize/` com `client_key`, `scope`, `redirect_uri`, `state` e `response_type=code` [1] |
+| Trocar o código | `POST https://open.tiktokapis.com/v2/oauth/token/`, `grant_type=authorization_code`; o `redirect_uri` tem de ser **idêntico** ao do pedido [4] |
+| Renovar | o mesmo endereço, `grant_type=refresh_token`, sem a pessoa. **O token de renovação troca a cada uso e o anterior morre na hora** [5] |
+| Revogar | `POST https://open.tiktokapis.com/v2/oauth/revoke/` com o token de acesso; o app some da lista de apps ligados da pessoa [6] |
+| Endereço de retorno | https, absoluto, sem parâmetros nem `#`, menos de 512 caracteres, até 10 cadastrados [1] |
+| `state` | obrigatório; a página manda gerar por pedido e conferir na volta [1] |
+| PKCE | **não se aplica à Web.** «PKCE applies to desktop, iOS, and Android but **not web**»: na Web valem o `state` e o segredo no servidor [7] |
+| Permissões | a pessoa pode conceder só parte do que foi pedido [8]; a volta traz a lista concedida, e ela é conferida |
+
+**O que isso decide sobre o teste.** O login da Web não volta para `localhost`. Cadastrar também a plataforma Desktop
+permitiria [2], mas seria outro fluxo, com PKCE só para o teste, e não provaria o que vai ao ar nem serviria ao vídeo de
+demonstração, que tem de ser no domínio do site [11]. **O login real se testa no domínio, em produção.**
+
+Até o app ser aprovado, o servidor **recusa** quem não é a conta dona, em toda ação e na volta do
+login (§6.3). Esconder o botão não basta. O que é nosso se testa antes, em `localhost`, contra um TikTok de mentira (§9).
+
+---
+
+## 2. Publicação
+
+### 2.1 Direta ou rascunho
+
+| | direta | rascunho na caixa do aplicativo |
+|---|---|---|
+| quem termina o post | o TKS | a pessoa, no aplicativo [10] |
+| permissão | `video.publish` | `video.upload` |
+| legenda e privacidade | no TKS | no aplicativo; no vídeo, a chamada só leva o arquivo [15] |
+| exigências de tela (§4.2) | todas | a consulta da conta é «not required» [10] |
+| limite | cerca de 15 posts por dia e por conta [9] | 5 rascunhos pendentes em 24 h [10] |
+| antes da auditoria | sempre privado | **não achado** com todas as letras: a visão geral fala do que o app «posts directly» [10]; a FAQ, de «all content» [16] |
+
+**Escolha: só a direta.** É o que o dono pediu («poder já publicar»). E a revisão exige que **toda** permissão pedida
+apareça no vídeo de demonstração [11]: pedir as duas dobraria a obra e a gravação. A T4 previa o rascunho primeiro; isso
+muda aqui, e é a decisão 2 do §10. Permissões pedidas: **`user.info.basic`** (vem com o login [8]) e **`video.publish`**.
+
+### 2.2 Como o vídeo chega ao TikTok
+
+**Só por endereço nosso (`PULL_FROM_URL`).** A diretriz que vale na auditoria manda: «If video resources are already on API
+Clients' servers, **do not use FILE_UPLOAD**; use PULL_FROM_URL instead» [9]. O guia de início diz o contrário [12]; vale a
+diretriz. **Se a entrega não passar na prova, nada é publicado:** não há segundo caminho.
+
+As condições [13]: https, domínio verificado, **sem redirecionamento**, e no ar durante toda a transferência (até 1 hora).
+O arquivo mora no Supabase, que é outro domínio. O menor caminho é configuração, sem rota nova: uma regra no `vercel.json`
+faz `https://creatortkslabs.shop/midia/…` entregar o objeto assinado do Storage
+([rewrites da Vercel](https://vercel.com/docs/routing/rewrites)).
+
+- **Só a cópia de entrega sai por ali.** A regra fixa o prefixo `tiktok-entrega/`, onde só o servidor escreve (§6.5). O
+  resto do balde não passa pelo nosso domínio, nem com assinatura.
+- `/midia` sai do *matcher* de `src/proxy.ts:19`, senão o TikTok cai no login.
+- **Cache desligado** (`x-vercel-enable-rewrite-caching: 0`), porque a Vercel guarda por padrão a resposta de rewrite
+  externo em projeto criado desde 06/04/2026.
+- Dois cabeçalhos, `Content-Security-Policy: sandbox` e `X-Content-Type-Options: nosniff`: o arquivo sai pelo mesmo domínio
+  do login e nunca pode rodar como página.
+- **Os cabeçalhos do site todo entram junto** *(condição 4 da blindagem)*. Medido em 24/12/2026: `/` e `/login` só têm HSTS, e a
+  tela de Publicar poderia ser aberta dentro da página de outra pessoa. Em tudo, **menos** na `/midia`, que mantém os seus:
+  `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff` e `Referrer-Policy:
+  strict-origin-when-cross-origin`. No endereço da volta do login, `no-referrer` e `Cache-Control: no-store`. A CSP completa
+  de scripts é outra fatia.
+- **Tempo:** a Vercel espera até 120 s pelo primeiro byte e entre um dado e outro
+  ([aviso oficial](https://vercel.com/changelog/cdn-origin-timeout-increased-to-two-minutes)). O maior vídeo do acervo tem
+  18,5 MB.
+
+**É a primeira coisa a ser provada (C1a)**, porque não depende do TikTok nem das tabelas, e tudo depois dela conta com isso.
+
+### 2.3 O caminho de um post
+
+1. **Consultar a conta** (`creator_info/query`): apelido, @, opções de privacidade, interações bloqueadas e duração
+   máxima. É obrigatório antes de cada post; 20 por minuto [17].
+2. **Iniciar** (`video/init`): legenda de até 2.200 caracteres, privacidade, interações, conteúdo comercial, selo de IA
+   (`is_aigc`) e o endereço do vídeo. Devolve o `publish_id`; 6 por minuto [18].
+3. **Acompanhar** (`status/fetch`): `PROCESSING_DOWNLOAD` → `PUBLISH_COMPLETE` ou `FAILED`, com o motivo; 30 por
+   minuto [19]. Há avisos por webhook [20]; nesta fatia, **só consulta** (§6.6).
+
+**Antes da auditoria** [9]: só `SELF_ONLY`; a conta tem de estar **privada** na hora (senão,
+`unaudited_client_can_only_post_to_private_accounts` [18]); até 5 contas em 24 h. Quem enxerga é só a própria conta. Para
+abrir um desses posts depois, a pessoa abre a conta e muda a privacidade do post, à mão.
+
+---
+
+## 3. O ambiente de teste (Sandbox)
+
+Da página do Sandbox [21], salvo indicação:
+
+- **Criar:** na página do app, virar a chave ao lado do nome para *Sandbox* → *Create Sandbox* → nome. Até 5 por app; dá
+  para copiar a configuração de outro. **Só vale depois de *Apply changes*.**
+- **Contas de teste:** *Sandbox settings* → *Target users* → *Add account*; a conta entra com o próprio login. Até 10;
+  pode levar **até uma hora** para aparecer.
+- **O que não deixa fazer:** publicar vídeo **público** («does not offer access to Content Posting API for public
+  videos») e usar a Data Portability API.
+- **Domínio:** no Sandbox, só a Content Posting API exige a verificação [22]. O `creatortkslabs.shop` já está verificado
+  no app; se o Sandbox herda isso, **não achado**. O dono confere (§10, passo 6).
+
+---
+
+## 4. A revisão
+
+São **duas portas, em ordem**: a **revisão do app**, que libera as permissões, e a **auditoria da Content Posting API**,
+que tira a trava do privado.
+
+### 4.1 A revisão do app
+
+- **Vídeo de demonstração** [11]: o fluxo inteiro, feito no Sandbox, com a tela e os cliques visíveis e no mesmo domínio
+  do site cadastrado. **Cada produto e cada permissão tem de aparecer.** Até 5 vídeos de 50 MB. Mais a explicação escrita
+  de cada permissão.
+- **Site:** público e completo, com Termos e Privacidade à vista. ✅ Já está no ar (T0).
+- **Prazo:** «several days to two weeks» [16]; as diretrizes não garantem prazo nem aprovação [23].
+
+**Roteiro do vídeo:** abrir o site → entrar → abrir um Cliente → **Ligar conta** → a tela do TikTok com as duas
+permissões → a volta com o nome da conta → **Publicar**, com cada opção escolhida à mão → o andamento → o post privado no
+perfil → **Desligar**.
+
+**⚠️ O risco.** A diretriz recusa «a utility tool to help upload contents to the account(s) **you or your team manages**» e
+apps «limited to internal groups/private use» [9]. **O uso real hoje:** o TKS é operado pelo dono, nos perfis dele e nos de
+clientes que ele atende; o cadastro no site é aberto, e esta função nasce fechada à conta dona. A aprovação, portanto, não é
+certa. É a decisão 7 do §10.
+
+### 4.2 As exigências de tela
+
+Todas de [9]. O servidor repete as marcadas com 🔒: a tela ajuda, e o servidor recusa.
+
+| # | a exigência |
+|---|---|
+| 1 | mostrar o **apelido** da conta de destino, consultado na hora 🔒 |
+| 2 | parar, e pedir para tentar mais tarde, quando a conta não pode postar 🔒 |
+| 3 | conferir a duração do vídeo contra o máximo **daquela** conta 🔒 |
+| 4 | legenda editável, inclusive o texto que nós sugerirmos; até 2.200 em UTF-16 [18], a conta do `.length` 🔒 |
+| 5 | privacidade escolhida **à mão, sem padrão**, só com as opções que o TikTok devolver 🔒 |
+| 6 | comentário, dueto e costura **desligados por padrão**, e apagados quando a conta não permite 🔒 |
+| 7 | chave de conteúdo comercial, **desligada por padrão**; ligada sem marcar nada, o botão trava e diz por quê 🔒 |
+| 8 | «Sua marca» avisa que o vídeo sai com o rótulo **conteúdo promocional**; «Conteúdo de marca», ou as duas, **parceria paga** |
+| 9 | «Conteúdo de marca» não pode ser privado 🔒. Enquanto só publicarmos privado, a opção aparece apagada, com o motivo |
+| 10 | antes do botão, a frase de consentimento do uso de música; com «Conteúdo de marca», também a política dele |
+| 11 | prévia do vídeo, e nada é enviado antes do clique |
+| 12 | nenhuma marca d'água nossa no vídeo |
+| 13 | avisar que pode levar alguns minutos, e mostrar o andamento |
+
+O selo **«conteúdo gerado por IA»** não está nessa lista, mas a API o aceita [18], e o §5 do plano do TikTok já decidiu
+que vem marcado.
+
+---
+
+## 5. O vídeo: o que o TikTok aceita × o que o motor entrega
+
+Ficha da **Claquete** (24/12/2026): requisitos lidos em [25], código lido, e **6 arquivos nossos medidos** com `ffprobe`
+(cinco clipes e um filme montado).
+
+| a exigência | o que entregamos | bate? | do nosso lado |
+|---|---|---|---|
+| MP4 (recomendado), WebM ou MOV | os 6 são MP4; a fal pode devolver WebM | ✅ | conferir no arquivo |
+| H.264 (recomendado), H.265, VP8 ou VP9 | os 6 são H.264; o montador copia o codec dos clipes | ✅ nas amostras | conferir no arquivo |
+| até 10 minutos, e até o máximo **da conta** [17]; mínimo: não achado | clipes de 5,04 s e filme de 15,125 s; o catálogo vai de 3 a 45 s | ✅ | barrar acima do **menor** entre 600 s e o máximo da conta |
+| até 4 GB | teto nosso de 50 MB; o maior do acervo tem 18,5 MB | ✅ | nada |
+| 360 a 4096 pixels em **cada** lado | 960 × 960 e 716 × 1284; o catálogo vai de 480p a 4K | ✅ nas amostras | conferir os dois lados |
+| 23 a 60 quadros por segundo | 24 nos 6 | ✅ nas amostras | conferir no arquivo |
+| proporção: não achado | quadrado e vertical | sem regra | nada: não recortar |
+| áudio: não achado se é obrigatório | os 6 **não têm som** | **só o primeiro post responde** | mostrar na janela se o vídeo tem som |
+
+**Nada precisa ser recodificado.** Mas a conferência lê **o arquivo, nunca o banco**: o `duration_ms` de um clipe guarda a
+duração **pedida** (`src/lib/generation/video-complete.ts:186`: 5 s no banco, 5,04 s no arquivo), e **40 dos 42** vídeos do
+acervo não têm largura nem altura gravadas. `lerClipe` (`src/lib/video/montagem.ts:241`) já devolve codec, lados, quadros por
+segundo e som; ganha dois campos que a biblioteca já oferece, o **contêiner real** e a **duração total**. O servidor mede
+**uma vez, no clique**. Ao abrir a janela, os números vêm do próprio vídeo da prévia.
+
+**Vídeo que não serve é recusado, com os números.** Converter ou cortar fica fora desta fatia: nenhuma amostra precisou.
+Os outros modelos do catálogo ainda não têm arquivo medido, e é por isso que a conferência é por vídeo.
+
+---
+
+## 6. O desenho
+
+### 6.1 O que se reaproveita
+
+| precisa de | já existe |
+|---|---|
+| saber quem está logado | `createSupabaseServerClient` + `getClaims` (`src/lib/projects/actions.ts:18`) |
+| provar a posse antes de usar a chave de servidor | a leitura sob RLS primeiro (`src/lib/generation/video-reconcile.ts:58`) |
+| gravar o que a pessoa não pode gravar | `createSupabaseAdminClient` (`src/lib/supabase/admin.ts:50`) |
+| o banco impedir o cruzamento de donos | as chaves compostas `(id, user_id)`, que já existem em `projects` e em `assets` |
+| criar a linha **antes** de chamar o provedor | o padrão de `submit_video_generation` ([`arquitetura.md`](arquitetura.md) §4) |
+| cópia de entrega que a pessoa não troca | o molde de `src/lib/video/motion-delivery-url.ts:5`, em arquivo próprio: o dele serve a um caminho pago |
+| chamada com teto de tempo | `AbortSignal.timeout` (`src/lib/providers/fal-queue.ts:133`) |
+| ler chave do ambiente sem expor | `readProviderKey` (`src/lib/providers/keys.ts:39`) |
+| recusar quem não é o dono | `isPlatformOwner` (`src/lib/system-map/owner.ts:14`) |
+| medir o vídeo de verdade | `lerClipe` (`src/lib/video/montagem.ts:241`) |
+| saber de que Cliente é o vídeo | `assets.project_id`, preenchido nos 42 vídeos |
+| **limite de tentativas** | **não existe no repositório.** É a única peça genérica nova, e serve também ao uso único da volta |
+
+**Dependência nova: nenhuma.**
+
+### 6.2 As tabelas
+
+Quatro, com RLS ligado. A pessoa logada só **lê**; quem grava é o servidor, depois de provar a posse.
+
+| tabela | guarda | a pessoa logada |
+|---|---|---|
+| `social_accounts` | dono, Cliente, rede, `open_id`, nome, @, permissões concedidas, **ambiente** (`live` ou `simulated`), situação (`active`, `needs_login`, `revoking`), a última conferência com o TikTok e o **«apagar até»** | lê as próprias |
+| `social_account_tokens` | 1 para 1 com a conta: os dois tokens **cifrados** (§7), os vencimentos e a trava de renovação, com o dono dela | **nada: zero políticas e zero concessões** |
+| `social_posts` | dono, conta, vídeo, o que foi escolhido na tela, a hora do consentimento, `publish_id`, situação e motivo | lê os próprios |
+| `action_attempts` | contador por pessoa, **ambiente**, chave e janela. Cada chamada apaga só os vencidos da pessoa **naquele ambiente** | nada |
+
+**Situações de um post:** `sending`, `processing`, `published`, `failed` (pode tentar de novo), `blocked` (não pode) e
+`unknown`. Toda gravação exige a situação anterior esperada, então uma resposta atrasada não muda um estado final.
+
+As travas que moram no banco:
+
+- **Fechado por ordem, não por sorte** *(condição 1 da blindagem)*. Neste banco, toda tabela e toda função nova de `public`
+  nasce aberta a `anon` e `authenticated`. A migration faz `REVOKE ALL` dos dois nas 4 tabelas e devolve só a leitura de
+  `social_accounts` e `social_posts` a quem está logado. Nas funções, tira a execução de `public`, `anon` e `authenticated`,
+  e fixa o `search_path`. E tira de `platform_owners` tudo que não é a leitura da própria linha: a T4a inteira se apoia nela.
+- **O ambiente é `CHECK`:** só `live` ou `simulated`.
+- **Nunca publicar duas vezes:** índice único em `(conta, vídeo)` para tudo que não seja `failed`. Dois cliques simultâneos
+  disputam a mesma linha, e só um ganha.
+- **Reservar e desligar não se cruzam:** as duas operações travam a linha da conta. Reservar exige a conta `active` e o vídeo
+  **do mesmo Cliente**; desligar é recusado enquanto houver envio de menos de 2 minutos.
+- **A conta é do Cliente certo:** chave composta `(project_id, user_id)`. Um `open_id` só se liga a **um** Cliente de cada
+  pessoa, por ambiente.
+- **Excluir um Cliente com conta ligada é recusado** (`ON DELETE NO ACTION`). `deleteProject` hoje ignora o erro do banco
+  (`src/lib/projects/actions.ts:158`); passa a lê-lo e a dizer «desligue a conta do TikTok antes». Excluir a **pessoa** leva
+  tudo em cascata. Ensaiado num Postgres descartável em 24/12/2026: Cliente recusado, pessoa excluída, 0 linhas restantes.
+
+### 6.3 As rotas e as ações
+
+**Uma rota nova e cinco ações de servidor.** Todas começam pela **mesma** função de entrada, nesta ordem: zod, sessão,
+**conta dona** (`isPlatformOwner`), limite de tentativas, e a posse do Cliente lida sob RLS. **Quem não é o dono sai com 0
+gravações e 0 chamadas ao TikTok**, porque ação de servidor é endereço público e o cadastro é aberto.
+
+| peça | faz |
+|---|---|
+| ação `startTikTokLink` | confere também o Fluxo, sorteia o `state`, grava o cookie e manda ao TikTok |
+| **`GET /api/auth/tiktok/callback`** | §6.4 |
+| ação `readPublishPanel` | consulta a conta, prepara a prévia e devolve o que a tela precisa, **sem token** |
+| ação `publishVideo` | §6.5 |
+| ação `readPostStatus` | consulta o andamento de um post em `processing`, com a janela aberta |
+| ação `unlinkAccount` | §8, inclusive «Já cortei o acesso no TikTok» |
+
+**Limites, por pessoa:** ligar e desligar, 10 por hora; a volta do login, 10 por hora; publicar, 5 a cada 10 minutos; abrir a
+janela, 20 por hora; andamento, 20 por minuto. Todos abaixo dos do TikTok.
+
+### 6.4 A volta do login, passo a passo
+
+O cookie é `__Host-`, `HttpOnly`, `Secure` e `SameSite=Lax`. Guarda, selado com a cifra do §7, o `state` (32 bytes
+aleatórios), a pessoa, a **sessão** (o `session_id` que o Supabase põe em
+[todo token](https://supabase.com/docs/guides/auth/sessions)), o Cliente, o Fluxo e o vencimento, fixo em 10 minutos.
+
+1. **Sem sessão:** vai para o login, **sem código nem `state` no endereço**. Hoje o proxy responderia JSON cru
+   (`src/lib/supabase/proxy.ts:89`); a rota passa a ser exceção dele.
+2. Confere a conta dona e o limite. **Abre o cookie**, confere o vencimento e compara o `state` em tempo constante.
+3. Confere que a pessoa **e a sessão** são as de quem começou e, só então, que o Cliente e o Fluxo do cookie são dela.
+4. **Consome o pedido no banco**, em `action_attempts`: a chave é o resumo da sessão com o `state`, e o limite é 1. Apagar o
+   cookie não bastaria, porque duas voltas simultâneas levam o mesmo.
+5. Só então troca o código por token, com o endereço de retorno fixo.
+6. Confere as permissões concedidas e o `open_id`. Conta **já ligada**, com permissão a menos ou pedida por outro Cliente: **não
+   revoga nem grava**; a ligação boa fica, e a tela explica. Conta em `revoking` **não religa**: termina de desligar primeiro.
+7. **Grava o vínculo e os tokens cifrados**, antes de qualquer outra consulta. Conta nova sem `video.publish` é gravada já em
+   `revoking` e segue o Desligar (§8). Assim, nada do que falhe daqui em diante deixa uma autorização que não se possa revogar.
+8. Lê o nome (`user/info`) e o @ (`creator_username` [17], porque o `user/info` pede outra permissão para isso [8]). Se
+   falharem, a conta fica ligada sem nome, e nada publica até a janela conferir o destino.
+9. Volta para um caminho **fixo** da tela do Cliente. O destino nunca vem do endereço.
+
+Nenhum passo escreve em log o endereço completo, o código, a resposta do token ou o endereço assinado; só o `error` e o
+`log_id` do TikTok.
+
+### 6.5 O clique em Publicar
+
+**Ao abrir a janela**, o Storage copia o vídeo, por dentro, para `tiktok-entrega/<ambiente>/<pessoa>/`, onde só o servidor
+escreve. **A prévia toca essa cópia, e é ela que vai ao TikTok.** A prévia usa o endereço assinado do Supabase, nunca a
+`/midia`: assim o cookie de sessão não vai junto. Copiar no clique pouparia cópias, mas não provaria que o navegador mostrou
+a versão atual: os vídeos ficam um ano no cache dele.
+
+- **O vínculo é o próprio nome do arquivo:** Cliente, vídeo e um número sorteado, que vira o número do post. O servidor monta o
+  caminho com a sessão, o ambiente e a posse que ele mesmo conferiu. Cópia de outro vídeo, Cliente, pessoa ou ambiente
+  simplesmente não existe naquele caminho: **0** `init`.
+- **O tipo é de vídeo, ou a cópia não fica.** A cópia interna herda o `Content-Type` do original e não aceita outro. O servidor
+  o lê na cópia: fora de MP4, WebM e MOV, apaga e recusa. Depois disso ninguém mais o muda, porque só o servidor escreve ali.
+- **A prévia vale 1 hora.** Depois disso, ou para tentar de novo, é preciso abrir uma nova.
+- **A limpeza** roda ao abrir a janela e ao desligar, só na pasta da pessoa e do ambiente, e apaga o que tem **mais de 4
+  horas**. Como ninguém envia depois da primeira, toda cópia enviada fica de pé por **mais de 2 horas desde o envio**, inclusive
+  a de um `unknown`. O fim confirmado de um post apaga a dele na hora.
+- **Abandono:** a cópia fica privada, sem endereço válido, até a próxima abertura. Se não houver outra, a `sweep:orphans` a
+  acusa depois de 24 horas.
+
+1. A entrada do §6.3; a posse da conta e do vídeo, **do mesmo Cliente e do mesmo ambiente**; e a cópia, com menos de 1 hora.
+2. Consulta a conta de novo e compara o @ com o que estava na tela. **Mudou: para.**
+3. Repete as conferências 🔒 do §4.2 e mede a cópia (§5). Enquanto a constante «app auditado» for falsa, **recusa tudo que não
+   seja `SELF_ONLY`**.
+4. Reserva a linha `sending` **antes da rede** (§6.2).
+5. Assina o endereço da cópia por 2 horas e chama `video/init` **uma vez**, com teto de 20 s e **sem nenhuma repetição**.
+6. O desfecho:
+   - `publish_id` → `processing`;
+   - recusa clara do TikTok → `failed`, **só** se a página manda corrigir ou tentar de novo [18][19]; «Don't retry» e qualquer
+     motivo fora da lista → `blocked`;
+   - silêncio, erro 5xx ou queda no meio → **`unknown`**.
+
+**`unknown` nunca se libera sozinho, e não há botão que o libere.** Um perfil vazio não prova que o post não vai aparecer, e
+sem o `publish_id` não há a quem perguntar. Uma linha `sending` com mais de 2 minutos é lida como `unknown`, mesmo que a queda
+tenha sido antes do envio. O custo disso é a decisão 6 do §10. De um `failed`, **quem tenta de novo é o clique, nunca o
+código**.
+
+**A renovação do token** acontece no uso, quando faltam menos de 5 minutos. O token velho morre na hora [5], então só um
+pedido pode renovar:
+
+- quem renova toma uma trava de **30 s** na linha; a chamada tem teto de **10 s**;
+- a gravação **só vale se a trava ainda for de quem chamou**. Resposta atrasada não apaga nem marca nada;
+- `needs_login` só nasce de um `invalid_grant` recebido por quem tem a trava. Silêncio do TikTok não muda a situação;
+- queda entre receber e gravar: o uso seguinte recebe `invalid_grant`, e a pessoa autoriza de novo. A linha da conta é a
+  mesma, e as travas de não repetir continuam.
+
+**O ensaio não encosta na conta real.** O dev usa o banco de produção, então toda leitura e gravação filtra pelo **ambiente**
+do servidor que roda (§6.7). Isso vale para as linhas, os contadores e a pasta das cópias, na escrita e na limpeza. E **token
+que não abre faz parar, sem gravar nem apagar nada**; só o clique em Desligar marca a conta como `revoking`.
+
+### 6.6 Webhook: fora desta fatia
+
+A consulta basta com a janela aberta, e poupa uma porta pública. Fora dela, o cartão mostra o último estado conhecido e a
+hora dele. **O que se perde:** se a pessoa cortar o acesso **dentro do TikTok**, só sabemos no próximo uso. O aviso
+`authorization.removed` existe, assinado com HMAC-SHA256 [24], e é **obrigatório antes de abrir a função a outra pessoa**
+(§8), pelo molde de `src/app/api/webhooks/fal/route.ts`.
+
+### 6.7 As variáveis de ambiente, pelo nome
+
+| nome | o que é | onde |
+|---|---|---|
+| `TIKTOK_CLIENT_KEY` | identificador do app | Vercel, Production |
+| `TIKTOK_CLIENT_SECRET` | segredo do app | Vercel, Production, *Sensitive* **obrigatório** |
+| `SOCIAL_TOKEN_KEY` | a chave que cifra os tokens (§7) | Vercel, Production, *Sensitive* **obrigatório** |
+| `TIKTOK_SIMULATOR_URL` | o TikTok de mentira do teste; só vale nas condições abaixo | só no comando que sobe o dev, nunca em arquivo |
+
+**Uma função só decide o endereço e o ambiente, juntos** *(condição 2 da blindagem)*, porque é ela que diz para onde vai o
+segredo do app:
+
+- **simulado:** só com `NODE_ENV=development` **e** endereço cujo servidor é exatamente `localhost` ou `127.0.0.1`;
+- **real:** só com `VERCEL_ENV=production`;
+- **qualquer outro caso**, inclusive o *Preview* da Vercel: recusa tudo.
+
+**O `.env.local` não precisa de nenhuma:** o login real só volta para o domínio (§1), e a simulação usa valores inventados.
+*Sensitive* é obrigatório porque há agentes com ferramentas da Vercel, e essa marca impede a leitura do valor.
+
+### 6.8 As telas
+
+Desenho da **Vitrine** (24/12/2026), conferido contra o código. Caminhos a partir de `src/`.
+
+**Publicar é uma janela, aberta por um botão no Resultado de vídeo** — não um bloco do canvas. O custo é um componente, um
+botão ao lado do comparador (`components/nodes/result-node.tsx:386`) e os textos. Um bloco pediria tipo novo, portas, menu,
+ícone e grafo salvo (`components/canvas/flow-canvas.tsx:66`), e ainda poderia ser duplicado. A mesma janela serve depois à
+Galeria e ao Estúdio. **A T4 aprovada fala em «um bloco Publicar no canvas»: a troca é a decisão 5 do §10.**
+
+- **Fechada:** o botão e, depois de uma tentativa, uma linha: «TikTok @conta · processando / publicado / falhou / sem
+  confirmação».
+- **Aberta, nesta ordem:** conta de destino, prévia, legenda, privacidade, interações, conteúdo comercial, selo de IA,
+  aviso dos minutos, consentimento e botão. Botão travado diz a razão embaixo.
+
+**Contas do TikTok é outra janela**, aberta por um botão ao lado do nome do Cliente (`components/canvas/studio-header.tsx:97`)
+ou de dentro do Publicar, quando falta conta. Cada linha: apelido, @, situação, «Ligar de novo» e «Desligar», com a
+confirmação que diz o que se perde e o que fica (o molde é `components/dashboard/project-card.tsx:202`). **Antes de sair
+para o TikTok, o canvas é salvo e a tela espera** (`lib/canvas/use-autosave.ts:51`). A volta reabre a janela no mesmo
+Cliente e Fluxo.
+
+| precisa de | peça que já existe |
+|---|---|
+| janela | `BlockDialog` (`components/nodes/pop-menu.tsx:117`) |
+| privacidade sem padrão | o seletor nativo com «—» (`components/styles/save-as-style.tsx:70`) |
+| comentário, dueto, costura | a caixa nativa (`components/nodes/commercial-image-preview.tsx:35`) |
+| chave de conteúdo comercial | `InputsSwitch` (`components/nodes/reference-strip.tsx:531`), que hoje é privada e seria movida, não copiada |
+| textos ao passar o mouse | `HoverTip` (`components/nodes/pop-menu.tsx:179`), com a frase também visível no celular |
+| prévia | o vídeo com controles do Resultado (`components/nodes/result-node.tsx:223`) |
+| novo | a legenda com contador e o parágrafo de consentimento |
+
+**Os estados:** conferindo a conta · não consegui conferir · sem conta · autorização vencida · prévia vencida · a conta não
+pode postar agora · o vídeo não serve (com os números) · formulário · enviando · processando · publicado · falhou (o motivo
+em português, com ou sem «tentar de novo») · sem confirmação (com o porquê do bloqueio). Publicado **não traz link** no
+teste: o TikTok só devolve o número do post público [19].
+
+**O que o servidor entrega à janela:** apelido, @, foto (vence em 2 horas [17]: mostra, nunca guarda), opções de
+privacidade, as três interações bloqueadas ou não, duração máxima, se pode publicar e por quê, e se o app está auditado; a
+prévia e o número da cópia; e as publicações anteriores. **O que a janela envia:** conta, vídeo, número da cópia, legenda,
+privacidade, três permissões, **a chave comercial** e as duas marcas, selo de IA e o @ que estava na tela.
+
+**Três escolhas onde a página é ambígua.** (1) As frases obrigatórias só existem em inglês: a tela sai em português, com
+«Music Usage Confirmation» e «Branded Content Policy» em inglês, nos links oficiais. (2) Privado com «conteúdo de marca»:
+a marca fica apagada, com explicação; a tela **nunca** troca a privacidade sozinha. (3) No teste, aparecem todas as opções
+que o TikTok devolver, com o aviso de que só «Somente eu» publica.
+
+---
+
+## 7. Onde ficam os tokens — **✅ decidido pelo dono: opção B**
+
+**Decisão do dono, 24/12/2026:** cifrados pelo nosso servidor, «o lugar mais seguro que pudermos». A comparação que a sustenta
+fica abaixo. Lido no banco em 24/12/2026, só leitura: o Vault **está instalado** (`supabase_vault` 0.3.1).
+
+| | **A · Vault do Supabase** | **B · cifrado pelo nosso servidor** |
+|---|---|---|
+| como é | o banco cifra e decifra; a chave fica com o Supabase ([documentação](https://supabase.com/docs/guides/database/vault)) | o servidor cifra com AES-256-GCM (`node:crypto`, já no Node) antes de gravar; a chave fica na Vercel |
+| quem lê o token | **quem roda SQL como administrador**: uma consulta em `vault.decrypted_secrets` mostra tudo aberto, inclusive a um agente de IA | só quem tem **as duas coisas**: o banco e a chave |
+| vazou a chave de servidor do Supabase | lê os tokens, pelas funções que teríamos de criar | não lê |
+| código | funções no banco para gravar, ler e apagar, fechadas a todos menos o servidor, e um gatilho para não sobrar segredo quando a conta é excluída | um arquivo pequeno com cifrar e decifrar; a exclusão em cascata já leva tudo |
+| se a chave se perder | o Supabase a guarda | as contas têm de ser ligadas de novo |
+
+**Por que a B:** hoje agentes de IA rodam SQL neste projeto, e a regra pedida é «nunca para IA». Com ela, o banco sozinho não
+abre nada.
+
+A tabela não tem política nem concessão, e o token só é decifrado na memória do servidor, durante o pedido: nunca em
+resposta, log ou texto enviado a modelo.
+
+**Cada texto cifrado só abre no lugar dele** *(condição 3 da blindagem)*. A mesma chave sela o cookie da volta e os tokens,
+então o texto autenticado do AES-GCM diz a finalidade: **cookie**, ou **token + ambiente + conta + qual dos dois**. O nonce é
+sorteado a cada cifra, e um byte de versão vai na frente, para a cifra poder mudar um dia.
+
+**Antes da primeira conta, dois textos têm de acompanhar a decisão.** A regra 1 de Segurança do `CLAUDE.md` diz que
+segredo vive só em variável de ambiente, e a página pública `/seguranca` diz o mesmo dos tokens de loja
+(`src/lib/site/legal.ts:184`). Token de conta passa a ser a exceção registrada, e a página ganha a frase verdadeira **no
+mesmo commit**.
+
+---
+
+## 8. Os compromissos
+
+O TKS assumiu, no questionário do TikTok **Shop** (T0) e na página `/seguranca`: revogar na hora, apagar em até 30 dias,
+avisar em até 72 h. Foram escritos para **lojas**; este plano os estende às **contas**. A página `/privacidade` já promete
+que as chaves são apagadas ao desligar.
+
+**Desligar, na ordem:** marca `revoking` (nada mais publica) → renova o token, se venceu → **revoga no TikTok** → apaga conta,
+tokens e histórico de posts. No caso normal, zero dia em vez de 30.
+
+**Só duas coisas autorizam apagar:** o TikTok **confirmar** a revogação, ou a **pessoa confirmar** que cortou o acesso no
+aplicativo dele. Fora disso nada é apagado, e a conta fica em `revoking`, com o «apagar até», **«Tentar de novo»** e **«Já
+cortei o acesso no TikTok»**. Vale para silêncio, erro, token que não abre e `invalid_grant`, que também aparece quando o token
+só venceu [14] e por isso **não prova** que a autorização acabou. Repetir o Desligar **não muda** o «apagar até».
+
+- **Excluir um Cliente ou uma pessoa:** desligar as contas **antes**. No Cliente, o banco obriga; na pessoa, que hoje se exclui
+  no painel do Supabase, é procedimento.
+- **Trocar as chaves do Sandbox pelas de Produção:** também só depois de desligar.
+
+**O prazo de 30 dias, na T4a, é controle manual do Jorge, toda semana** (§10). O «apagar até» fica gravado na conta: 30 dias
+desde o clique em Desligar ou, se o acesso foi cortado no TikTok sem sabermos, desde a **última conferência boa**. Com a
+conferência semanal, sobram pelo menos 23 dias para agir. **Abrir a função a outra pessoa sem o
+prazo automático e o webhook, provados, é proibido** (blindagem, 24/12/2026).
+
+**Vazamento, suspeito ou confirmado, nesta ordem:** bloquear o uso (todas as contas em `revoking`) → **revogar todas com as
+chaves atuais**, ou cortar no aplicativo as que não confirmarem → só então trocar a `SOCIAL_TOKEN_KEY` e o segredo do app.
+Trocar antes tornaria os tokens ilegíveis, e as autorizações vazadas ficariam vivas. **Aviso em até 72 h** às pessoas afetadas,
+por e-mail; à ANPD, quando a lei exigir; e, se houver dado de loja, ao TikTok Shop pelo Partner Center
+(`src/lib/site/legal.ts:208`). E o registro por escrito. A `/seguranca` passa a citar contas, além de lojas.
+
+## 9. As fases
+
+| fase | entrega | quem prova |
+|---|---|---|
+| **C0** | o portal (8 passos) e as decisões (§10) | Jorge |
+| **C1a · a entrega** | a regra `/midia`, a exceção do proxy e os cabeçalhos do site, no ar | nós, sem TikTok e sem conta |
+| **C1b · o cofre e as tabelas** | a migration, a cifra, o limite de tentativas | simulação, no banco de ensaio |
+| **C2 · ligar e desligar** | login, volta, tela de contas, desligar, a recusa ao excluir Cliente | simulação, com o TikTok de mentira |
+| **C3 · publicar** | a janela, a cópia, o envio, o andamento | simulação, e a tela em `localhost:5599` pelo chat do aplicativo |
+| **C4 · no ar, só para o dono** | as chaves na Vercel, **o primeiro login e o primeiro post** | **só o Jorge** clica |
+| **C5 · o pedido** | o vídeo de demonstração, os textos e o envio da revisão | Jorge grava e envia; nós escrevemos |
+
+A C1a pode sair antes de tudo. **Se ela falhar, as outras não começam.** A decisão 1, de que a C1b e a C2
+dependiam, está tomada.
+
+### As provas, em número
+
+**C1a.** Resposta 200 com **0** redirecionamentos; resumo do arquivo **igual** ao do Storage, com o maior vídeo do acervo; o
+tempo medido contra os 120 s; assinatura vencida e assinatura alterada recusadas, **2 de 2**; endereço fora de
+`tiktok-entrega/`, **0** bytes; **fuga do prefixo** com `..`, `%2e%2e`, `%2f` e barra dupla, **0** bytes em **4 de 4**; segunda
+leitura **sem** vir do cache. Cabeçalhos, com `curl -sI` em `/`, `/login`, na volta e na `/midia`: **4 de 4** com os valores do
+§2.2, e a `/midia` ainda com a `sandbox`.
+
+**C1b.** RLS em **4 de 4** tabelas; **12 de 12** escritas da pessoa logada recusadas; **0** linhas lidas de outra pessoa; na
+tabela de tokens, **0** políticas; `has_table_privilege` e `has_function_privilege` nas 4 tabelas, nas funções e em
+`platform_owners`, **0** concessões indevidas; ambiente fora dos dois valores, recusado; cifra: ida e volta **1 de 1**,
+adulterações recusadas **4 de 4** (texto, etiqueta, conta trocada, chave errada), e texto no lugar errado, **3 de 3** não
+abrem (cookie como token, acesso como renovação, `simulated` como `live`); duas cifras do mesmo texto, **2** resultados
+diferentes; a tentativa além do limite recusada, e **0** contadores vencidos restantes; Cliente com conta: exclusão recusada;
+pessoa excluída: **0** linhas nas 4 tabelas; reserva com vídeo de outro Cliente ou conta não `active`: recusada. Reservar ×
+desligar, nas 2 ordens: **0** reservas em conta desligada. Esta pede **duas conexões de verdade**, que o banco de ensaio não
+tem: roda depois da migration aplicada, só em linhas `simulated`.
+
+**C2.**
+- Para onde vai o segredo: *Preview*, endereço externo e produção com a variável do simulador posta → **3 de 3** sem chamada ao
+  simulador.
+- Logado que não é o dono: ligar, desligar e a volta, **3 de 3** recusadas, com **0** gravações e **0** chamadas ao TikTok.
+- Voltas ruins: **10 de 10** recusadas com **0** chamadas ao TikTok (sem sessão, sem cookie, cookie adulterado, `state` errado,
+  `state` repetido, vencido, outra pessoa, **nova sessão da mesma pessoa**, Cliente alheio, erro vindo do TikTok).
+- Duas voltas simultâneas → **1** troca de código.
+- Permissão a menos ou outro Cliente, com conta ativa → **0** revogações, e os tokens antigos intactos. Conta nova sem
+  `video.publish` → **1** revogação e **0** linhas; com o TikTok fora do ar, **1** linha em `revoking`.
+- As duas consultas de perfil falham → **1** conta ligada, revogável, e **0** `init`.
+- Renovação: 2 simultâneas → **1** chamada; resposta depois dos 30 s → **0** gravações dela; queda entre receber e gravar →
+  `needs_login`, com a conta e o histórico no lugar.
+- Desligar → **1** revogação e **0** linhas. Silêncio, erro 5xx, `invalid_grant` e token que não abre → **0** exclusões em
+  **4 de 4**, com o «apagar até» gravado; repetir o Desligar → a **mesma** data; tentar religar em `revoking` → recusado;
+  depois do corte confirmado pela pessoa → **0** linhas.
+
+**C3.**
+- Logado que não é o dono: as outras **3 de 3** ações recusadas, com **0** e **0**.
+- 2 cliques simultâneos → **1** `init`.
+- Silêncio, 5xx, queda antes e queda depois do envio → `unknown` **4 de 4**; depois de 10 consultas e de um segundo clique,
+  **ainda 1** `init` (ou 0, na queda antes).
+- Motivo que permite tentar → o clique seguinte passa; «Don't retry» e motivo desconhecido → **0** `init`.
+- Resposta atrasada sobre estado final → **0** mudanças. Desligar durante o envio → recusado. Religar uma conta em
+  `needs_login` → a trava do vídeo continua.
+- Cópia: original trocado depois de aberta a janela → o enviado é **igual ao da prévia**; a mesma cópia com outro vídeo,
+  outro Cliente, outra pessoa ou outro ambiente → **0** `init`, **4 de 4**; **abertura tardia**, clique com 61 minutos →
+  **0** `init` e pedido de nova prévia; aberta às 10h, enviada às 10h59 e limpeza às 12h58 → a cópia **continua**;
+  **abandono**: com 3 h 59 min fica, com 4 h 01 min a abertura seguinte a apaga.
+- Original com tipo que não é de vídeo → **0** cópias restantes e **0** `init`. Prévia: **0** pedidos à `/midia`.
+- Conta trocada, vídeo longo, lado menor que 360, 20 quadros por segundo, legenda de 2.201, chave comercial sem marca e
+  privacidade diferente de `SELF_ONLY` → **0** `init`, **7 de 7**.
+- As 13 exigências do §4.2, **13 de 13** na tela.
+
+**C2 e C3, juntas.** Token, código, segredo e chave **inventados e únicos**: **0** ocorrências no pacote do navegador, nas
+respostas, nos endereços e nos logs. A única exceção é o **código** no endereço de entrada da volta, que o OAuth obriga. E a
+conta real: **contagem** e conteúdo das linhas `live` das 4 tabelas, contadores incluídos, e objetos de
+`tiktok-entrega/live/` **iguais** antes e depois, com **0** linhas, contadores e cópias `simulated` no fim. Limpeza que
+precise apagar à mão espera o ok do Jorge.
+
+**C4.** 1 conta ligada, **1** post, 1 `publish_id`; desligar → **0** linhas. **0** ocorrências do formato dos tokens (`act.` e
+`rft.` [4]) e dos nomes das variáveis no pacote e nos logs. Essa busca não vê valores nem prova ausência sozinha: quem prova é
+a C2 e a C3, com os valores inventados.
+
+**C5.** As **2** permissões aparecem no vídeo; arquivo de até 50 MB; situação *In review*.
+
+**Cada trava ganha um mutante:** tirada a trava, a prova dela tem de ficar vermelha. São estas: as 4 condições da
+blindagem (concessões, destino do segredo, finalidade da cifra, cabeçalhos); prefixo, fuga e cache da `/midia`; tipo da cópia;
+conta dona; uso único da volta; sessão no cookie; dono da trava de renovação; apagar só com confirmação; token que não abre;
+ambiente (linhas, contadores e cópias); índice único; reserva × desligamento; lista de motivos que liberam; vínculo, validade e
+limpeza da cópia; `SELF_ONLY`.
+
+**A blindagem volta na C1b, na C2 e na C3**, sobre o código.
+
+**No commit deste plano:** a peça no mapa do sistema e a linha no índice do `CLAUDE.md`. **No commit do código:** as quatro
+tabelas no [`arquitetura.md`](arquitetura.md) (de 23 para 27), a exceção à regra 1 de Segurança e o texto da `/seguranca`.
+
+**Depois do app aprovado, noutra fatia:** as chaves de Produção, o webhook (§6.6), o prazo automático (§8), abrir para as
+outras contas do TKS, e o pedido de auditoria, que libera o público.
+
+### O pior caso da publicação
+
+> **Se tudo der errado, um clique põe no máximo 1 vídeo, em 1 conta, visível só para o dono dela.** Custa **0 ⚡** no TKS. O
+> que se perde é o incômodo de apagar o post à mão no aplicativo. Preço da API do TikTok: **não achado** (§11).
+
+- **Por que não passa de 1:** uma chamada por clique, sem repetição, e o índice único no banco.
+- **Por que não sai público:** o Sandbox não publica público [21], o TikTok prende o app sem auditoria no privado [9], e o
+  nosso servidor recusa o resto. São três travas, e uma é nossa.
+- **O que sobra:** o vídeo **errado**, escolhido por quem clicou. Por isso a prévia e o nome da conta ficam ao lado do
+  botão.
+- **O limite da garantia:** ela vale enquanto o histórico existe. Desligar apaga o histórico; ligada de novo, a mesma conta
+  aceita o mesmo vídeo outra vez.
+- **Depois da auditoria, este parágrafo deixa de valer:** o post será público, e o TKS não terá como apagá-lo, porque isso
+  pede a permissão `video.manage` [8], que não pedimos. O pior caso é reescrito antes de a constante mudar.
+
+---
+
+## 10. Do Jorge
+
+### As decisões
+
+**✅ As oito foram tomadas pelo dono em 24/12/2026, como recomendado** («Sim para todas»).
+
+| # | a pergunta | recomendação | o custo de aceitar | o custo de recusar |
+|---|---|---|---|---|
+| 1 | **Onde guardar as autorizações das contas** (§7) | embaralhadas pelo nosso servidor, com a chave na Vercel | você gera e cola uma chave, uma vez; se ela se perder, as contas são ligadas de novo | no cofre do Supabase, quem tem acesso de administrador ao banco lê tudo, inclusive agentes de IA |
+| 2 | **Publicar direto, sem passar pelo rascunho** (§2.1) | sim | a janela precisa cumprir 13 exigências de tela do TikTok | com rascunho, você termina cada post no celular, e ficam mais uma permissão e mais uma gravação para a revisão |
+| 3 | **Desligar a conta apaga o histórico de posts dela, na hora** (§8) | sim. Os vídeos ficam no TKS e os posts ficam no TikTok | o TKS esquece o que já publicou: se você ligar a mesma conta de novo, ele deixa publicar o mesmo vídeo outra vez | guardar por até 30 dias mantém a lembrança nesse prazo, mas guarda dado de quem pediu para sair |
+| 4 | **O primeiro teste real é no site no ar, liberado só para a sua conta** (§1) | sim | o código vai ao ar antes do primeiro teste de verdade; quem não é você é recusado | não há outro jeito que teste o login de verdade: o TikTok não volta para o computador local |
+| 5 | **«Publicar» é um botão no vídeo pronto, que abre uma janela**, em vez de um bloco no canvas (§6.8) | sim | muda o que a T4 aprovada dizia | o bloco dá mais trabalho e pode ser duplicado sem querer |
+| 6 | **Se o TikTok não confirmar que recebeu, o vídeo fica bloqueado naquela conta** (§6.5) | sim | às vezes um vídeo que não saiu fica preso. Para usá-lo ali, só publicando pelo aplicativo do TikTok | um botão «não saiu, liberar» pode publicar em dobro, porque o post às vezes aparece depois |
+| 7 | **Seguir sabendo que o TikTok pode recusar** (§4.1): ele não aceita ferramenta feita para as contas da própria equipe, e hoje quem usa o TKS é você, nos seus perfis e nos de clientes | seguir com o teste privado, que já vale por si; decidir sobre o público depois da resposta | o trabalho pode terminar em publicação só privada | parar agora evita o risco, mas nem o teste nem o vídeo de demonstração acontecem |
+| 8 | **Nesta fase, é você quem controla o prazo de 30 dias para apagar os dados de uma conta desligada** (§8) | sim, enquanto só a sua conta usar | uma vez por semana, abrir o Publicar em cada conta ligada. Se a tela avisar que o acesso acabou, clicar em Desligar. Ela mostra a data limite, «apagar até», e às vezes pede que você corte o acesso no aplicativo do TikTok e confirme | automatizar agora aumenta a obra antes de haver outra pessoa usando |
+
+### O passo a passo no TikTok for Developers
+
+Só você faz, na C0. São 8 passos, e nenhum depende do código. Nunca cole chave em conversa, nota ou print.
+
+1. Escolha a **conta do TikTok de teste** e, no aplicativo, deixe-a **privada**. Sem isso o TikTok recusa o post.
+2. Entre em developers.tiktok.com → *Manage apps* → abra o app **Creator TKS Labs**.
+3. Ao lado do nome do app, vire a chave de *Production* para **Sandbox** e clique em **Create Sandbox**. Nome: `teste`.
+4. Em *Products*, adicione **Login Kit** e **Content Posting API**. Nesta, ligue **Direct Post**.
+5. No Login Kit, plataforma **Web**, cadastre o endereço de retorno, exatamente assim:
+   `https://creatortkslabs.shop/api/auth/tiktok/callback`
+6. Em *Scopes*, deixe só `user.info.basic` e `video.publish`. Em *URL properties*, veja se `creatortkslabs.shop` aparece
+   como verificado e me diga.
+7. Clique em **Apply changes**. Sem isso nada passa a valer.
+8. Em *Sandbox settings* → *Target users* → **Add account**, entre com a conta de teste. Pode levar até uma hora para
+   aparecer.
+
+### As chaves, na C4
+
+Só quando avisarmos que o código está no ar. Na Vercel (projeto `creator-tks-labs` → *Settings* → *Environment Variables*),
+só em **Production**:
+
+- `TIKTOK_CLIENT_KEY`: a *Client key* que aparece no portal com a chave em **Sandbox**;
+- `TIKTOK_CLIENT_SECRET`: o *Client secret* do mesmo lugar, **obrigatoriamente** marcado como *Sensitive*;
+- `SOCIAL_TOKEN_KEY`, a chave que embaralha as autorizações: gere num terminal **seu**, fora dos agentes, com
+  `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`, e cole direto na Vercel, também
+  **obrigatoriamente** *Sensitive*.
+
+### Os cliques que são só seus
+
+- **Na C4:** o primeiro login, a primeira publicação, conferir no aplicativo se o post ficou privado, e desligar a conta.
+- **Na C5:** separar **3 ou 4 vídeos** antes de gravar, porque a demonstração pode pedir mais de uma tomada e o mesmo vídeo não
+  sai duas vezes na mesma conta; gravar; e enviar o app para revisão.
+
+---
+
+## 11. O que não foi achado
+
+1. Se um post de **rascunho** também fica preso no privado antes da auditoria (§2.1).
+2. Se o Sandbox **herda** o domínio já verificado, e se tem **chaves próprias**. A página do Sandbox não diz.
+3. **Por quanto tempo vale o código** da volta do login.
+4. Se a renovação **recomeça** os 180 dias: a página diz «180 days after the initial issuance» [5]. A conta mostra a data
+   que o TikTok devolver.
+5. Se ligar a mesma conta do TikTok duas vezes **derruba** a autorização anterior. Pesa quando duas pessoas do TKS usarem a
+   mesma conta: revogar por uma pode desligar a outra.
+6. O que a **auditoria** pergunta: o formulário pede login (respondeu 401 sem conta). O dono abre quando chegar a hora.
+7. Se o **webhook** funciona no Sandbox.
+8. Se a frase de consentimento, que a página traz em inglês, pode aparecer **traduzida**.
+9. Se todo tipo de conta do TikTok pode ficar **privada**.
+10. Se o TikTok aceita vídeo **sem som**, e se há duração mínima ou proporção obrigatória (§5).
+11. **Preço ou cobrança** da API: nenhuma das páginas lidas menciona.
+12. Se o TikTok for Developers exige aviso de vazamento, e em que prazo: as páginas lidas não trazem número (§8).
+
+---
+
+## 12. Fontes
+
+Páginas oficiais do TikTok for Developers, todas lidas em **24/12/2026**:
+
+[1] [Login na Web](https://developers.tiktok.com/docs/en/login-kit-web) ·
+[2] [Login no Desktop](https://developers.tiktok.com/docs/en/login-kit-desktop) ·
+[3] [Ciclo de vida dos tokens](https://developers.tiktok.com/docs/en/oauth-user-access-token-management) ·
+[4] [Obter o token](https://developers.tiktok.com/docs/en/oauth-get-a-user-access-token) ·
+[5] [Renovar](https://developers.tiktok.com/docs/en/oauth-refresh-a-user-access-token) ·
+[6] [Revogar](https://developers.tiktok.com/docs/en/oauth-revoke-a-user-access-token) ·
+[7] [Login Kit, visão geral](https://developers.tiktok.com/docs/en/login-kit-overview) ·
+[8] Permissões: [visão geral](https://developers.tiktok.com/docs/en/scopes-overview) e
+[lista](https://developers.tiktok.com/docs/en/tiktok-api-scopes) ·
+[9] [Diretrizes de compartilhamento](https://developers.tiktok.com/docs/en/content-sharing-guidelines) ·
+[10] [Content Posting API, visão geral](https://developers.tiktok.com/docs/en/content-posting-api-overview) ·
+[11] [Diretrizes da revisão](https://developers.tiktok.com/docs/en/app-review-guidelines) ·
+[12] [Publicar direto, início](https://developers.tiktok.com/docs/en/content-posting-api-get-started) ·
+[13] [Transferência de arquivos](https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide) ·
+[14] [Erros do OAuth](https://developers.tiktok.com/docs/en/oauth-error-handling) ·
+[15] [Enviar como rascunho](https://developers.tiktok.com/docs/en/content-posting-api-reference-upload-video) ·
+[16] [Perguntas frequentes da revisão](https://developers.tiktok.com/docs/en/getting-started-faq) ·
+[17] [Consultar a conta](https://developers.tiktok.com/docs/en/content-posting-api-reference-query-creator-info) ·
+[18] [Publicar um vídeo](https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post) ·
+[19] [Situação do post](https://developers.tiktok.com/docs/en/content-posting-api-reference-get-video-status) ·
+[20] [Acompanhar o post](https://developers.tiktok.com/docs/en/content-posting-api-track-post-status) ·
+[21] [Sandbox](https://developers.tiktok.com/docs/en/add-a-sandbox) ·
+[22] [Registrar o app](https://developers.tiktok.com/docs/en/getting-started-create-an-app) ·
+[23] [Diretrizes do desenvolvedor](https://developers.tiktok.com/docs/en/our-guidelines-developer-guidelines) ·
+[24] Webhooks: [eventos](https://developers.tiktok.com/docs/en/webhooks-events) e
+[assinatura](https://developers.tiktok.com/docs/en/webhooks-verification) ·
+[25] [Requisitos de mídia](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements)

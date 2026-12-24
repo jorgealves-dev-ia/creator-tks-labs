@@ -994,6 +994,22 @@
       "docs": [{ "file": "docs/ROADMAP.md", "section": "4 · A fila" }]
     },
     {
+      "id": "tiktok-contas",
+      "zone": "futuro",
+      "layers": ["futuro"],
+      "title": "Contas do TikTok",
+      "short": "Ligar a conta e publicar privado",
+      "status": "queued",
+      "front": "docs/plano-tiktok-contas.md",
+      "what": "A primeira fatia da T4 (T4a): ligar a conta do TikTok a um cliente, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.",
+      "howToUse": "—",
+      "notes": [],
+      "code": [],
+      "db": [],
+      "docs": [{ "file": "docs/plano-tiktok-shop.md", "section": "T0 · Os cadastros" }],
+      "missing": ["Plano aprovado pelo dono em 24/12/2026. A C1a (a entrega do vídeo e os cabeçalhos do site) está aberta; o código de cada fase pede um ok novo antes de ir ao ar."]
+    },
+    {
       "id": "modo-rapido",
       "zone": "futuro",
       "layers": ["futuro"],
@@ -1174,6 +1190,8 @@
     { "from": "mcp", "to": "mapa", "label": "a primeira ferramenta" },
     { "from": "equipe", "to": "mapa", "label": "os agentes leem antes de trabalhar" },
     { "from": "publicacao", "to": "galeria", "label": "o que sai" },
+    { "from": "publicacao", "to": "tiktok-contas", "label": "a primeira fatia" },
+    { "from": "tiktok-contas", "to": "clientes", "label": "a conta é de um cliente" },
     { "from": "painel-modelos", "to": "familias", "label": "escolhe o caminho" },
     { "from": "direto-na-fonte", "to": "familias", "label": "o segundo caminho" },
     { "from": "modo-take", "to": "gerar-video", "label": "as tomadas" },

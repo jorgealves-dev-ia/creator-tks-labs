@@ -416,8 +416,9 @@ publicar, e não no de agendar? — e *quanto tempo* ela vive.
 **Contas sociais por projeto são N tokens, e N tokens não cabem em variável de ambiente.** A
 regra 1 de Segurança do `CLAUDE.md` põe segredo em `.env.local` e na Vercel; a invariante 11
 proíbe chave em coluna. Um token da Meta por conta conectada vai precisar morar no banco,
-cifrado — o Vault do Supabase é o candidato natural, *a confirmar*. **É uma exceção às regras
-de Segurança, e exceção se registra antes do primeiro token**, não se descobre na
+cifrado **pelo nosso servidor, com a chave na Vercel** — decisão do dono de 24/12/2026, no lugar
+do Vault do Supabase ([`plano-tiktok-contas.md`](plano-tiktok-contas.md) §7). **É uma exceção às
+regras de Segurança, e exceção se registra antes do primeiro token**, não se descobre na
 implementação.
 
 ---
