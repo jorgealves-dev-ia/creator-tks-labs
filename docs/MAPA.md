@@ -41,7 +41,7 @@
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
-| [Contas do TikTok](#tiktok-contas) | ⏳ na fila | Plano aprovado pelo dono em 24/12/2026. A C1a (a entrega do vídeo e os cabeçalhos do site) está aberta; o código de cada fase pede um ok novo antes de ir ao ar. |
+| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | Ligar a conta (C2), publicar (C3) e o primeiro uso real (C4). |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
 | [Painel de modelos](#painel-modelos) | ◌ projeção | — |
@@ -1142,7 +1142,7 @@
 
 **Banco:** `generations` · `generations_carimbar_projeto_do_asset` · `workflow_stays_in_project`
 
-**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 23 tabelas
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 27 tabelas
 
 <a id="seguranca-banco"></a>
 ### RLS e travas do banco — ✅ feito
@@ -1276,7 +1276,7 @@
 **Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 4 · A fila
 
 <a id="tiktok-contas"></a>
-### Contas do TikTok — ⏳ na fila
+### Contas do TikTok — 🟡 parcial
 
 *Ligar a conta e publicar privado* · camadas: Futuro · frente: [`docs/plano-tiktok-contas.md`](plano-tiktok-contas.md)
 
@@ -1284,10 +1284,17 @@
 
 **Como usar.** —
 
+- A C1a está no ar desde 24/12/2026: a entrega do vídeo pela /midia e os cabeçalhos do site, provadas em produção.
+- A C1b está no banco de produção desde 24/12/2026: as quatro tabelas, a cifra dos tokens e o limite de tentativas, provados lá. Nenhuma tela usa ainda.
+
 **Falta:**
-- Plano aprovado pelo dono em 24/12/2026. A C1a (a entrega do vídeo e os cabeçalhos do site) está aberta; o código de cada fase pede um ok novo antes de ir ao ar.
+- Ligar a conta (C2), publicar (C3) e o primeiro uso real (C4).
 
 **Ligações:** ← **Publicação** (a primeira fatia) · → **Clientes** (a conta é de um cliente)
+
+**Código:** `next.config.ts` · `scripts/provar-entrega.mts` · `src/lib/social/seal.ts` · `src/lib/social/attempts.ts`
+
+**Banco:** `social_accounts` · `social_account_tokens` · `social_posts` · `action_attempts` · `take_action_attempt` · `save_social_account` · `reserve_social_post` · `begin_social_unlink`
 
 **Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) § T0 · Os cadastros
 

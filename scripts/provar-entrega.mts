@@ -210,7 +210,8 @@ async function proveDelivery(base: URL, supabase: URL, key: string) {
     for (const [label, path] of Object.entries(attempts)) {
       const reply = await read(base, path + outside.search);
       const leaked = reply.body.includes(bytes.subarray(0, 64)) ? reply.body.length : 0;
-      check(label, REFUSED.includes(reply.status) && leaked === 0, `resposta ${reply.status}, ${leaked} bytes do alvo`);
+      // Only here may a 403 pass: Vercel's edge answers %2e%2e with it, before our rules.
+      check(label, [...REFUSED, 403].includes(reply.status) && leaked === 0, `resposta ${reply.status}, ${leaked} bytes do alvo`);
     }
 
     await new Promise((resolve) => setTimeout(resolve, expiresAt + 4_000 - Date.now()));

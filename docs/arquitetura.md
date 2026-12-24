@@ -260,7 +260,7 @@ A única exceção prevista: a exclusão da conta. Durante o cascade, a linha em
 
 ## 4. Modelo de dados
 
-**Postgres no Supabase, RLS habilitado em todas as 23 tabelas, com política default-deny.**
+**Postgres no Supabase, RLS habilitado em todas as 27 tabelas, com política default-deny.**
 
 ### O que "default-deny" significa aqui
 
@@ -268,7 +268,7 @@ Com RLS ligado e nenhuma política que case, o Postgres **nega** a operação. N
 
 Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 permission denied`. A décima (`entity_versions`) segue o mesmo padrão e é verificada junto com a migration que a cria.
 
-### As 23 tabelas
+### As 27 tabelas
 
 *Conferido no banco em 10/12/2026: eram 16 nesta tabela e 21 no banco — as cinco que faltavam entraram no fim. Na tela, desde 10/12, `projects` se chama **Cliente** e `workflows`, **Fluxo** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)).*
 
@@ -295,8 +295,12 @@ Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 perm
 | `storyboard_scenes` | uma **ficha de cena**, dado estruturado e editável (rascunho de trabalho, não retrato congelado): `ordem`, `acao`, `personagem_handle`, `produto`, `cenario`, `enquadramento`, `movimento`, `fala`, `cta_id`/`cta_texto`, `duracao_segundos`, `transicao`, `status`, `imagem_aprovada_asset_id` |
 | `cta_library` | catálogo curado de **chamadas para ação** por canal (`canal`, `momento`, `texto_pt`, `hint`) — sugestão, não lista fechada, por isso `storyboard_scenes.cta_id` não tem FK para cá |
 | `saved_styles` | **a biblioteca de estilos** (15/12/2026, E4) — um estilo salvo: dono, nome, estilo de base, os ajustes de imagem e de vídeo (chaves do catálogo), o texto a mais de cada um, e os caminhos do exemplo e do «antes» no balde **`style-library`** (cópias, privado). O dono lê os seus; **todos leem os publicados**. Sem UPDATE: publicar é `set_style_published`, só para `platform_owners`. A geração de origem é `on delete set null`; o caminho tem de estar na pasta do dono (CHECK). → [`plano-estilos-video.md`](plano-estilos-video.md) |
-| `platform_owners` | **as contas donas da plataforma** — quem vê as telas de bastidor (o Mapa do sistema, `/mapa`; depois o painel de modelos). Uma linha por conta (`user_id`, `created_at`); o usuário lê **só a própria linha** (RLS) e **não há política de escrita** — virar dono é migration ou SQL do Jorge. Nasceu em 14/12/2026 cadastrando a única conta existente sem escrever o identificador no repositório; com mais de uma conta, a migration para. Cascata na exclusão de conta. → [`plano-mapa-sistema.md`](plano-mapa-sistema.md) |
+| `platform_owners` | **as contas donas da plataforma** — quem vê as telas de bastidor (o Mapa do sistema, `/mapa`; depois o painel de modelos). Uma linha por conta (`user_id`, `created_at`); o usuário lê **só a própria linha** (RLS) e **não há política nem permissão de escrita** *(a permissão saiu na migration `20261224161205`)* — virar dono é migration ou SQL do Jorge. Nasceu em 14/12/2026 cadastrando a única conta existente sem escrever o identificador no repositório; com mais de uma conta, a migration para. Cascata na exclusão de conta. → [`plano-mapa-sistema.md`](plano-mapa-sistema.md) |
 | `asset_montage_parts` | de quais clipes um **filme montado** foi feito, e em que ordem (`montage_asset_id`, `ordem`, `part_asset_id`). Somente-leitura para o usuário: só `record_montage` escreve. Montar não é geração e não custa Spark |
+| `social_accounts` | **as contas de rede social de um Cliente** (T4a, 24/12/2026; as quatro na migration `20261224161205`): `open_id`, nome, permissões concedidas, **`environment`** (`live` ou `simulated`), situação e o «apagar até» (`delete_by`). A pessoa lê as próprias; só o servidor grava. FK do Cliente **sem cascata**: excluir um Cliente com conta ligada é recusado. → [`plano-tiktok-contas.md`](plano-tiktok-contas.md) §6.2 |
+| `social_account_tokens` | os dois tokens de cada conta, **cifrados pelo servidor** (`src/lib/social/seal.ts`), os vencimentos e a trava de renovação. **Zero políticas e zero permissões** à pessoa logada |
+| `social_posts` | o que foi enviado a cada conta: vídeo (só o número, sem FK), escolhas da tela, `publish_id` e situação; `created_at` é a hora do consentimento. Índice único em (conta, vídeo) para tudo que não seja `failed`: **o mesmo vídeo nunca sai duas vezes** |
+| `action_attempts` | contador de tentativas por pessoa, ambiente e ação; serve também de uso único. Só `take_action_attempt` grava |
 
 O `handle` é um slug minúsculo, **único por usuário**, validado por constraint no formato `^[a-z0-9][a-z0-9_-]{0,47}$`.
 
@@ -494,6 +498,7 @@ docs/                     # esta documentação
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=     # SOMENTE servidor — ignora RLS
+SOCIAL_TOKEN_KEY=              # SOMENTE Vercel, Production, Sensitive — cifra os tokens de conta social (32 bytes em base64)
 
 # Provedores de IA — somente servidor.
 # O nome de cada uma está registrado em ai_providers.env_var_name; a existência

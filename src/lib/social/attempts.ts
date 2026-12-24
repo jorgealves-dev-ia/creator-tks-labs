@@ -1,0 +1,39 @@
+import "server-only";
+
+import { createHash } from "node:crypto";
+
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+
+import type { SocialEnvironment } from "./seal";
+
+/** The limits of docs/plano-tiktok-contas.md §6.3: how many times, in how many seconds. */
+const LIMITS = {
+  link: [10, 3600],
+  callback: [10, 3600],
+  publish: [5, 600],
+  panel: [20, 3600],
+  status: [20, 60],
+} as const;
+
+/** True while the person is within the limit. No answer from the database means no. */
+export function takeAttempt(userId: string, environment: SocialEnvironment, action: keyof typeof LIMITS) {
+  const [limit, seconds] = LIMITS[action];
+  return take(userId, environment, action, limit, seconds);
+}
+
+/** True only the first time. The secret never reaches the database, only its digest. */
+export function takeOnce(userId: string, environment: SocialEnvironment, secret: string) {
+  return take(userId, environment, `once:${createHash("sha256").update(secret).digest("hex")}`, 1, 600);
+}
+
+async function take(userId: string, environment: SocialEnvironment, action: string, limit: number, seconds: number) {
+  const { data, error } = await createSupabaseAdminClient().rpc("take_action_attempt", {
+    p_user_id: userId,
+    p_environment: environment,
+    p_action: action,
+    p_limit: limit,
+    p_window_seconds: seconds,
+  });
+
+  return !error && data === true;
+}

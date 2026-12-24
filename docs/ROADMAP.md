@@ -239,12 +239,13 @@ pessoa está — `addInputNode` (o «+» que cria um Input conectado, `store.ts:
 
 ### 1.7 Banco e armazenamento
 
-**23 tabelas, todas com RLS:** `profiles`, `wallets`, `projects`, `workflows`, `assets`,
+**27 tabelas, todas com RLS:** `profiles`, `wallets`, `projects`, `workflows`, `assets`,
 `entities`, `entity_images`, `entity_versions`, `project_entities`, `generations`,
 `ledger_transactions`, `extractions`, `ai_providers`, `ai_models`, `ai_model_image_prices`,
 `ai_model_video_prices`, `ai_model_text_prices`, `storyboards`, `storyboard_scenes`,
 `cta_library`, `asset_montage_parts`, `platform_owners` *(14/12/2026 — o dono da plataforma, para o Mapa do sistema)*,
-`saved_styles` *(15/12/2026 — a biblioteca de estilos)*.
+`saved_styles` *(15/12/2026 — a biblioteca de estilos)*, `social_accounts`, `social_account_tokens`, `social_posts`,
+`action_attempts` *(24/12/2026 — ligar a conta do TikTok e publicar; nenhuma tela usa ainda)*.
 
 📌 **`cta_library`** (17 linhas) é um catálogo curado de chamadas para ação por canal, já usado
 pela ficha de cena do Roteiro (`storyboard_scenes.cta_id`). **Peça pronta para a legenda da

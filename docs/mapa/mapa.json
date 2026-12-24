@@ -811,7 +811,7 @@
       "notes": [],
       "code": ["src/lib/generation/history.ts", "src/lib/generation/asset-payloads.ts"],
       "db": ["generations", "generations_carimbar_projeto_do_asset", "workflow_stays_in_project"],
-      "docs": [{ "file": "docs/arquitetura.md", "section": "As 23 tabelas" }]
+      "docs": [{ "file": "docs/arquitetura.md", "section": "As 27 tabelas" }]
     },
     {
       "id": "seguranca-banco",
@@ -999,15 +999,15 @@
       "layers": ["futuro"],
       "title": "Contas do TikTok",
       "short": "Ligar a conta e publicar privado",
-      "status": "queued",
+      "status": "partial",
       "front": "docs/plano-tiktok-contas.md",
       "what": "A primeira fatia da T4 (T4a): ligar a conta do TikTok a um cliente, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.",
       "howToUse": "—",
-      "notes": [],
-      "code": [],
-      "db": [],
+      "notes": ["A C1a está no ar desde 24/12/2026: a entrega do vídeo pela /midia e os cabeçalhos do site, provadas em produção.", "A C1b está no banco de produção desde 24/12/2026: as quatro tabelas, a cifra dos tokens e o limite de tentativas, provados lá. Nenhuma tela usa ainda."],
+      "code": ["next.config.ts", "scripts/provar-entrega.mts", "src/lib/social/seal.ts", "src/lib/social/attempts.ts"],
+      "db": ["social_accounts", "social_account_tokens", "social_posts", "action_attempts", "take_action_attempt", "save_social_account", "reserve_social_post", "begin_social_unlink"],
       "docs": [{ "file": "docs/plano-tiktok-shop.md", "section": "T0 · Os cadastros" }],
-      "missing": ["Plano aprovado pelo dono em 24/12/2026. A C1a (a entrega do vídeo e os cabeçalhos do site) está aberta; o código de cada fase pede um ok novo antes de ir ao ar."]
+      "missing": ["Ligar a conta (C2), publicar (C3) e o primeiro uso real (C4)."]
     },
     {
       "id": "modo-rapido",

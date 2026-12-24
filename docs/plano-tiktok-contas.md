@@ -1,7 +1,8 @@
 # Plano — Ligar a conta do TikTok e publicar no ambiente de teste (T4a)
 
 > **Status: ✅ aprovado pelo dono em 24/12/2026, com as 8 decisões do §10, depois da dupla e da blindagem (as 4 condições dela
-> estão no texto). 🟡 C1a aberta**, e só ela: o código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
+> estão no texto). ✅ C1a no ar e provada (`40c47c4`). ✅ C1b no banco de produção e
+> provada. 🟡 C2 aberta, sem começar**: o código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
 >
 > **O que entrega:** o dono liga a conta dele do TikTok a um Cliente, publica um vídeo do TKS como **privado**, vê o
 > andamento e desliga a conta. Com isso ele grava o vídeo de demonstração e pede a revisão do app.
@@ -230,8 +231,13 @@ Quatro, com RLS ligado. A pessoa logada só **lê**; quem grava é o servidor, d
 |---|---|---|
 | `social_accounts` | dono, Cliente, rede, `open_id`, nome, @, permissões concedidas, **ambiente** (`live` ou `simulated`), situação (`active`, `needs_login`, `revoking`), a última conferência com o TikTok e o **«apagar até»** | lê as próprias |
 | `social_account_tokens` | 1 para 1 com a conta: os dois tokens **cifrados** (§7), os vencimentos e a trava de renovação, com o dono dela | **nada: zero políticas e zero concessões** |
-| `social_posts` | dono, conta, vídeo, o que foi escolhido na tela, a hora do consentimento, `publish_id`, situação e motivo | lê os próprios |
+| `social_posts` | dono, conta, vídeo, o que foi escolhido na tela, `publish_id`, situação e motivo. A hora em que a linha nasce é a do consentimento | lê os próprios |
 | `action_attempts` | contador por pessoa, **ambiente**, chave e janela. Cada chamada apaga só os vencidos da pessoa **naquele ambiente** | nada |
+
+**Quatro funções gravam**, executadas só pelo servidor (`supabase/migrations/20261224161205_contas_tiktok.sql`): o limite de
+tentativas, gravar a conta, reservar o post e começar a desligar. **Gravar a conta é uma função** porque a conta e os tokens
+precisam entrar juntos: uma queda entre as duas gravações deixaria uma autorização que não se consegue revogar. As quatro
+rodam com o poder de quem chama, **sem `security definer`**: se uma ficasse aberta por engano, a pessoa logada ainda não gravaria.
 
 **Situações de um post:** `sending`, `processing`, `published`, `failed` (pode tentar de novo), `blocked` (não pode) e
 `unknown`. Toda gravação exige a situação anterior esperada, então uma resposta atrasada não muda um estado final.
@@ -241,10 +247,11 @@ As travas que moram no banco:
 - **Fechado por ordem, não por sorte** *(condição 1 da blindagem)*. Neste banco, toda tabela e toda função nova de `public`
   nasce aberta a `anon` e `authenticated`. A migration faz `REVOKE ALL` dos dois nas 4 tabelas e devolve só a leitura de
   `social_accounts` e `social_posts` a quem está logado. Nas funções, tira a execução de `public`, `anon` e `authenticated`,
-  e fixa o `search_path`. E tira de `platform_owners` tudo que não é a leitura da própria linha: a T4a inteira se apoia nela.
+  devolve só ao servidor, e fixa o `search_path`. E tira de `platform_owners` tudo que não é a leitura da própria linha: a T4a inteira se apoia nela.
 - **O ambiente é `CHECK`:** só `live` ou `simulated`.
 - **Nunca publicar duas vezes:** índice único em `(conta, vídeo)` para tudo que não seja `failed`. Dois cliques simultâneos
-  disputam a mesma linha, e só um ganha.
+  disputam a mesma linha, e só um ganha. O número do vídeo não é chave estrangeira: apagar e recriar o vídeo com o mesmo número
+  não libera outra publicação.
 - **Reservar e desligar não se cruzam:** as duas operações travam a linha da conta. Reservar exige a conta `active` e o vídeo
   **do mesmo Cliente**; desligar é recusado enquanto houver envio de menos de 2 minutos.
 - **A conta é do Cliente certo:** chave composta `(project_id, user_id)`. Um `open_id` só se liga a **um** Cliente de cada
@@ -279,7 +286,9 @@ aleatórios), a pessoa, a **sessão** (o `session_id` que o Supabase põe em
 
 1. **Sem sessão:** vai para o login, **sem código nem `state` no endereço**. Hoje o proxy responderia JSON cru
    (`src/lib/supabase/proxy.ts:89`); a rota passa a ser exceção dele.
-2. Confere a conta dona e o limite. **Abre o cookie**, confere o vencimento e compara o `state` em tempo constante.
+2. Confere a conta dona e o limite. **Abre o cookie**, confere o vencimento e compara o `state` em tempo constante. O
+   vencimento vem **sempre antes** do uso único (passo 4): o registro do uso some depois de 600 s, e sem essa conferência uma
+   volta velha, já usada, passaria de novo.
 3. Confere que a pessoa **e a sessão** são as de quem começou e, só então, que o Cliente e o Fluxo do cookie são dela.
 4. **Consome o pedido no banco**, em `action_attempts`: a chave é o resumo da sessão com o `state`, e o limite é 1. Apagar o
    cookie não bastaria, porque duas voltas simultâneas levam o mesmo.
@@ -463,10 +472,13 @@ só venceu [14] e por isso **não prova** que a autorização acabou. Repetir o 
 
 - **Excluir um Cliente ou uma pessoa:** desligar as contas **antes**. No Cliente, o banco obriga; na pessoa, que hoje se exclui
   no painel do Supabase, é procedimento.
+- **Para o SaaS:** excluir a pessoa apaga a conta e os tokens em cascata, mas **não revoga nada no TikTok**: a autorização ficaria
+  viva, e já sem o token para cortá-la. A exclusão de conta pelo próprio usuário terá de revogar **antes** de apagar, e só apagar
+  com a revogação confirmada, pela mesma regra acima.
 - **Trocar as chaves do Sandbox pelas de Produção:** também só depois de desligar.
 
 **O prazo de 30 dias, na T4a, é controle manual do Jorge, toda semana** (§10). O «apagar até» fica gravado na conta: 30 dias
-desde o clique em Desligar ou, se o acesso foi cortado no TikTok sem sabermos, desde a **última conferência boa**. Com a
+desde a **última conferência boa** com o TikTok, sempre, porque o acesso pode ter sido cortado lá depois dela sem sabermos. Com a
 conferência semanal, sobram pelo menos 23 dias para agir. **Abrir a função a outra pessoa sem o
 prazo automático e o webhook, provados, é proibido** (blindagem, 24/12/2026).
 
@@ -499,6 +511,10 @@ tempo medido contra os 120 s; assinatura vencida e assinatura alterada recusadas
 leitura **sem** vir do cache. Cabeçalhos, com `curl -sI` em `/`, `/login`, na volta e na `/midia`: **4 de 4** com os valores do
 §2.2, e a `/midia` ainda com a `sandbox`.
 
+**Resultado, no ar em 24/12/2026 (`40c47c4`):** 23 de 24 verdes; o maior vídeo, igual ao do Storage, em 1,1 s, com a maior
+espera em 0,4 s; a `sandbox` sai sobre o arquivo; 0 bytes fora do prefixo; sobra 0. O vermelho era falso: a borda da Vercel
+barra o `%2e%2e` com 403, resposta que a prova passou a aceitar.
+
 **C1b.** RLS em **4 de 4** tabelas; **12 de 12** escritas da pessoa logada recusadas; **0** linhas lidas de outra pessoa; na
 tabela de tokens, **0** políticas; `has_table_privilege` e `has_function_privilege` nas 4 tabelas, nas funções e em
 `platform_owners`, **0** concessões indevidas; ambiente fora dos dois valores, recusado; cifra: ida e volta **1 de 1**,
@@ -509,7 +525,26 @@ pessoa excluída: **0** linhas nas 4 tabelas; reserva com vídeo de outro Client
 desligar, nas 2 ordens: **0** reservas em conta desligada. Esta pede **duas conexões de verdade**, que o banco de ensaio não
 tem: roda depois da migration aplicada, só em linhas `simulated`.
 
-**C2.**
+**Resultado no banco de ensaio, 24/12/2026:** a trava `supabase/travas/contas-tiktok.sql`, **27 de 27**, com **42 de 42**
+mutantes pegos e 0 linhas de sobra, com duas pessoas ligadas à mesma conta do TikTok sem uma ler nem mudar nada da outra; a cifra (`src/lib/social/seal.ts`), **7 de 7**, com **7 de 7** mutantes;
+`escritores-do-ledger.sql`, **12 de 12**.
+
+**Resultado em produção, 24/12/2026:** migration `20261224161205` aplicada, só ela; **27** tabelas, todas com RLS; as duas travas
+repetidas lá com `ROLLBACK`, **27 de 27** e **12 de 12**; reservar × desligar com duas conexões, **4 de 4**: quem chega depois
+espera, nas duas ordens, e sem o `FOR UPDATE` sobra um envio em conta sendo desligada. A pessoa de teste foi apagada, sobra **0**,
+e nenhuma contagem que já existia mudou.
+
+**C2.** Quatro cuidados que a dupla deixou:
+- **O que a gravação da conta respondeu decide a revogação.** `false`: já havia ligação, não revogar. Erro definitivo do banco sem
+  ligação anterior: nada foi gravado, revogar com o token em memória. Resultado incerto, por queda de rede: reler antes de
+  decidir, nunca revogar às cegas.
+- **Renovação:** gravar o sucesso **e** o `needs_login` só se a trava ainda for de quem chamou, na mesma transação.
+- **Volta antiga, depois de a conta ser excluída**, recriaria o vínculo: o cookie guarda qual conta se esperava, e a volta que não
+  a encontra é recusada.
+- **Antes da primeira conta:** o `deleteProject` lendo o erro do banco, a regra 1 de Segurança do `CLAUDE.md` e a página
+  `/seguranca`.
+
+As provas:
 - A rota da volta manda o próprio `no-store` e **sempre** responde com redirecionamento; a prova da C1a, que hoje espera 401 ali,
   muda junto.
 - Para onde vai o segredo: *Preview*, endereço externo e produção com a variável do simulador posta → **3 de 3** sem chamada ao
@@ -517,7 +552,8 @@ tem: roda depois da migration aplicada, só em linhas `simulated`.
 - Logado que não é o dono: ligar, desligar e a volta, **3 de 3** recusadas, com **0** gravações e **0** chamadas ao TikTok.
 - Voltas ruins: **10 de 10** recusadas com **0** chamadas ao TikTok (sem sessão, sem cookie, cookie adulterado, `state` errado,
   `state` repetido, vencido, outra pessoa, **nova sessão da mesma pessoa**, Cliente alheio, erro vindo do TikTok).
-- Duas voltas simultâneas → **1** troca de código.
+- Duas voltas simultâneas → **1** troca de código. A mesma volta, repetida depois de o registro do uso sumir (mais de 600 s) →
+  **0** trocas; mutante: sem conferir o vencimento, **1**.
 - Permissão a menos ou outro Cliente, com conta ativa → **0** revogações, e os tokens antigos intactos. Conta nova sem
   `video.publish` → **1** revogação e **0** linhas; com o TikTok fora do ar, **1** linha em `revoking`.
 - As duas consultas de perfil falham → **1** conta ligada, revogável, e **0** `init`.

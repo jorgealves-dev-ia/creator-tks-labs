@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      action_attempts: {
+        Row: {
+          action: string
+          environment: string
+          expires_at: string
+          used: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          environment: string
+          expires_at: string
+          used?: number
+          user_id: string
+        }
+        Update: {
+          action?: string
+          environment?: string
+          expires_at?: string
+          used?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_model_image_prices: {
         Row: {
           created_at: string
@@ -997,6 +1022,150 @@ export type Database = {
           },
         ]
       }
+      social_account_tokens: {
+        Row: {
+          access_expires_at: string
+          access_token: string
+          account_id: string
+          refresh_expires_at: string
+          refresh_token: string
+          renewal_owner: string | null
+          renewal_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          access_expires_at: string
+          access_token: string
+          account_id: string
+          refresh_expires_at: string
+          refresh_token: string
+          renewal_owner?: string | null
+          renewal_until?: string | null
+        }
+        Update: {
+          access_expires_at?: string
+          access_token?: string
+          account_id?: string
+          refresh_expires_at?: string
+          refresh_token?: string
+          renewal_owner?: string | null
+          renewal_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_account_tokens_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: true
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_accounts: {
+        Row: {
+          checked_at: string
+          created_at: string
+          delete_by: string | null
+          display_name: string | null
+          environment: string
+          id: string
+          open_id: string
+          platform: string
+          project_id: string
+          scopes: string[]
+          status: string
+          user_id: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          created_at?: string
+          delete_by?: string | null
+          display_name?: string | null
+          environment: string
+          id: string
+          open_id: string
+          platform?: string
+          project_id: string
+          scopes: string[]
+          status: string
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          checked_at?: string
+          created_at?: string
+          delete_by?: string | null
+          display_name?: string | null
+          environment?: string
+          id?: string
+          open_id?: string
+          platform?: string
+          project_id?: string
+          scopes?: string[]
+          status?: string
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_accounts_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      social_posts: {
+        Row: {
+          account_id: string
+          asset_id: string
+          choices: NonNullable<Json>
+          created_at: string
+          id: string
+          publish_id: string | null
+          reason: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          asset_id: string
+          choices: NonNullable<Json>
+          created_at?: string
+          id: string
+          publish_id?: string | null
+          reason?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          asset_id?: string
+          choices?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          publish_id?: string | null
+          reason?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_posts_account_id_user_id_fkey"
+            columns: ["account_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       storyboard_scenes: {
         Row: {
           acao: string
@@ -1273,6 +1442,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      begin_social_unlink: {
+        Args: { p_account_id: string; p_environment: string; p_user_id: string }
+        Returns: boolean
+      }
       cents_per_spark: { Args: Record<PropertyKey, never>; Returns: number }
       complete_video_generation: {
         Args: {
@@ -1511,6 +1684,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      reserve_social_post: {
+        Args: {
+          p_account_id: string
+          p_asset_id: string
+          p_choices: Json
+          p_environment: string
+          p_post_id: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       save_entity_version: {
         Args: { p_entity_id: string; p_label?: string }
         Returns: {
@@ -1528,6 +1712,21 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      save_social_account: {
+        Args: {
+          p_access_expires_at: string
+          p_access_token: string
+          p_account_id: string
+          p_environment: string
+          p_open_id: string
+          p_project_id: string
+          p_refresh_expires_at: string
+          p_refresh_token: string
+          p_scopes: string[]
+          p_user_id: string
+        }
+        Returns: boolean
       }
       set_style_published: {
         Args: { p_published: boolean; p_style_id: string }
@@ -1586,6 +1785,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      take_action_attempt: {
+        Args: {
+          p_action: string
+          p_environment: string
+          p_limit: number
+          p_user_id: string
+          p_window_seconds: number
+        }
+        Returns: boolean
       }
       workflow_status_now: {
         Args: { p_workflow: string }

@@ -9374,3 +9374,14 @@ O dono aprovou o [plano](plano-tiktok-contas.md) e as oito decisões do §10, co
 ## 24/12/2026 · A entrega de vídeo mora no `next.config.ts`, e a prova só fala com a produção
 
 A regra da `/midia` ia para o `vercel.json` e foi para o `next.config.ts`, com os cabeçalhos do site: ali a ordem é documentada (a última regra vence, e a `sandbox` depende disso) e quase tudo se testa sem publicar (os cabeçalhos sobre o arquivo e o cache, só no ar). No `vercel.json` ficou só o cache desligado, o único lugar onde a Vercel o documenta. **A prova (`scripts/provar-entrega.mts`) assina arquivo privado, e por isso só aceita o endereço exato da produção:** a dupla achou que um domínio digitado errado receberia o acesso.
+
+## 24/12/2026 · O cofre das contas do TikTok: quatro tabelas que nascem fechadas
+
+A C1b da T4a. O dono autorizou, e a migration `20261224161205` foi aplicada e provada em produção no mesmo dia, inclusive reservar e desligar ao mesmo tempo, com duas conexões. O que não é óbvio no código:
+
+- **A conta e os tokens entram por uma função só.** Se o sistema caísse entre duas gravações, sobraria no TikTok uma autorização que não saberíamos revogar.
+- **As funções não usam `security definer`**, ao contrário das que cobram. Só o servidor as chama; sem ele, uma função aberta por engano continua sem gravar nada.
+- **Religar com permissão a menos não troca o token bom.** A ligação que havia fica como estava.
+- **O «apagar até» conta da última conferência boa com o TikTok**, e não do clique em Desligar: o acesso pode ter sido cortado lá antes, sem sabermos.
+- **O vídeo de um post é só um número, sem chave estrangeira.** A dupla divergiu, e o Maestro decidiu pelo menor código: apagar e recriar o vídeo com o mesmo número não libera uma segunda publicação.
+- **Nasce para vários usuários**, por decisão do dono no mesmo dia: o TKS vai abrir como SaaS. A trava liga a mesma conta do TikTok a duas pessoas e prova que uma não lê nem muda nada da outra.
