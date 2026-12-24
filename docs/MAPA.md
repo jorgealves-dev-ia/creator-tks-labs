@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-24** · 68 peças · 109 ligações · 4 jornadas.
+**Atualizado em 2026-12-24** · 69 peças · 110 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -13,7 +13,7 @@
 | camada | o que mostra | peças |
 |---|---|---|
 | **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 28 |
-| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 38 |
+| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 39 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 26 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 10 |
 | **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 13 |
@@ -23,6 +23,7 @@
 | peça | status | o que falta |
 |---|---|---|
 | [Mapa do sistema](#mapa) | 🟡 parcial | O ponto «ligado agora», lido do banco (M2) · «O que falta» ligado à ordem da fila do ROADMAP (M3) · A lista «O que falta» aberta cobre os primeiros cartões de um caminho aceso |
+| [Equipe de agentes](#equipe) | 🟡 parcial | A primeira fatia de verdade pelo piloto de três, do contrato ao fechamento (fecha a O1) · Vitrine, Claquete e Lupa, a primeira revisão cruzada e o primeiro andar (O2) · A partitura salva e o Curador no cofre (O3) |
 | [Input de Produto](#input-produto) | ✅ feito | A blusa VESTIDA pela personagem — aberta, sem clique marcado |
 | [Personagem (@)](#personagem) | ✅ feito | A voz da personagem (identidade de voz na ficha) — frente de Voz |
 | [Gerar Vídeo](#gerar-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
@@ -157,13 +158,36 @@
 - «O que falta» ligado à ordem da fila do ROADMAP (M3)
 - A lista «O que falta» aberta cobre os primeiros cartões de um caminho aceso
 
-**Ligações:** ← **MCP do TKS 📌** (a primeira ferramenta)
+**Ligações:** ← **MCP do TKS 📌** (a primeira ferramenta) · ← **Equipe de agentes** (os agentes leem antes de trabalhar)
 
 **Código:** `docs/mapa/mapa.json` · `scripts/mapa-conferir.mts` · `src/app/mapa/page.tsx` · `src/components/system-map/system-map-screen.tsx` · `src/components/system-map/piece-node.tsx` · `src/components/system-map/piece-detail.tsx` · `src/lib/system-map/schema.ts` · `src/lib/system-map/layout.ts` · `src/lib/system-map/load.ts` · `src/lib/system-map/owner.ts`
 
 **Banco:** `platform_owners`
 
 **Docs:** [`docs/plano-mapa-sistema.md`](plano-mapa-sistema.md)
+
+<a id="equipe"></a>
+### Equipe de agentes — 🟡 parcial
+
+*Quem constrói o sistema, e quem é a única mão em quê* · camadas: Por dentro · frente: [`docs/plano-maestri.md`](plano-maestri.md)
+
+**O que é.** A equipe que desenvolve o TKS no canvas do Maestri: um Maestro regendo, o ecossistema Claude na engenharia (Alicerce, Vitrine), o Codex na direção visual e audiovisual (Iris, Claquete) e na auditoria (Lupa), e o Curador levando ao cofre o que vale guardar. Não é uma peça do produto: é como o produto é feito.
+
+**Como usar.** Dono: fala com o Maestro no Maestri; o chat do aplicativo do Claude coordena por fora e faz a verificação no navegador. Agentes: ler o próprio papel em `docs/maestri/papeis/` e a tabela «Uma mão só» do plano antes de escrever qualquer coisa.
+
+- Nenhum agente do canvas gera nada que custe crédito: clique pago é do dono.
+- Os papéis apontam para o `CLAUDE.md` e nunca copiam regra.
+
+**Falta:**
+- A primeira fatia de verdade pelo piloto de três, do contrato ao fechamento (fecha a O1)
+- Vitrine, Claquete e Lupa, a primeira revisão cruzada e o primeiro andar (O2)
+- A partitura salva e o Curador no cofre (O3)
+
+**Ligações:** → **Mapa do sistema** (os agentes leem antes de trabalhar)
+
+**Código:** `docs/maestri/montagem.md` · `docs/maestri/papeis/maestro.md` · `docs/maestri/papeis/backend.md` · `docs/maestri/papeis/frontend.md` · `docs/maestri/papeis/visual.md` · `docs/maestri/papeis/audiovisual.md` · `docs/maestri/papeis/auditor.md`
+
+**Docs:** [`docs/plano-maestri.md`](plano-maestri.md)
 
 ## O que entra no canvas
 

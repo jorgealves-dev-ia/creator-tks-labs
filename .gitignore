@@ -52,5 +52,9 @@ logs/
 # arquivos de trabalho temporários (regra global do Jorge)
 .tmp/
 
+# maestri — papéis, andares e estado local da equipe de agentes (docs/plano-maestri.md)
+.maestri/
+.maestri-dev.log
+
 /public/inicio/motor-video-local.js
 /public/inicio/motor-video-local.wasm

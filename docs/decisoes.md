@@ -9330,3 +9330,11 @@ O dono apontou que o mercado copia movimento com vários modelos, e a pesquisa c
 ## 24/12/2026 · Consolidação da documentação
 
 O [guia de geração](guia-de-geracao.md) reúne a operação de imagem, provador, vídeo e movimento. O [estado](ESTADO.md) resume as provas e separa as [pendências anteriores](pendencias-do-projeto.md). A fonte do mapa registra a quarta porta, seis rotas e a conferência autenticada do comparador. A revisão tomou `b99636f` como base e executou 67 testes locais. Jorge reservou para outra etapa a avaliação da qualidade e a conferência da cobrança real dos cinco modelos novos. Sem submissão paga ou mudança de preço.
+
+## 24/12/2026 · O desenvolvimento passa a ser feito por uma equipe de agentes no Maestri
+
+Pedido do dono: usar o Maestri para trabalhar com vários agentes, com o ecossistema Claude na engenharia e o Codex na inteligência visual e audiovisual, um Maestro regendo e o chat do aplicativo do Claude coordenando por fora. Aprovado no mesmo dia («Aprovo tudo»): sete cadeiras, cinco fixas (Maestro, Alicerce, Vitrine, Iris, Claquete) e duas sob demanda (Lupa, Curador), começando por um piloto de três. Ver [plano](plano-maestri.md).
+
+Três escolhas que parecem estranhas e têm motivo. **Uma mão só no git, no `db:push` e nos docs de fechamento (Alicerce):** o `master` é produção e a regra 8 pede o ok do dono antes de cada commit; com várias mãos, ninguém saberia de quem é o commit que foi ao ar. **Código em paralelo só em andares:** este repositório tem arquivos únicos que tudo toca (os textos da interface, os tipos do banco, o ESTADO), e dois escritores no térreo se atropelam. **Nenhum agente do canvas abre o TKS logado nem gera nada pago:** a verificação de tela continua no chat do aplicativo, com a regra do bastão, e o clique que gasta continua do dono — um portal do Maestri logado no TKS quebraria a invariante (f) da seção «Navegador».
+
+Os papéis moram em `docs/maestri/papeis/` e apontam para o `CLAUDE.md` em vez de copiá-lo: é a mesma razão do `AGENTS.md` — cópia de regra diverge em silêncio. Achado do estudo que fica registrado: o comando `maestri` só responde de dentro de um terminal do Maestri, então a montagem é um roteiro ([`maestri/montagem.md`](maestri/montagem.md)) que um terminal de lá executa. Sem dinheiro: o pior caso desta frente é 0 ⚡.

@@ -71,6 +71,15 @@ segredo vazado. Todas as outras estão no `CLAUDE.md`.
    lote é uma lista fechada (R2). *Um clique de 210 ⚡ já virou 626 submissões
    nesta base — o post-mortem está no `decisoes.md`, em 29/08/2026.*
 
+## Se você está num terminal do Maestri
+
+Você é uma cadeira de uma equipe. Antes de qualquer coisa: `maestri list`, o seu
+papel (`docs/maestri/papeis/`) e [`docs/plano-maestri.md`](docs/plano-maestri.md).
+Três coisas valem para todas as cadeiras: **tarefa só entra pelo contrato do
+Maestro** (pergunta pode ir direto a um colega); **você só escreve nos arquivos
+que o contrato lhe deu**; e **git, `db:push`, navegador e qualquer clique que
+gaste têm um dono só** — a tabela «Uma mão só» do plano diz quem.
+
 ## Convenções, em uma linha cada
 
 Identificadores e comentários em **inglês**; texto de UI em **pt-BR**,

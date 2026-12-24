@@ -1,0 +1,178 @@
+# A equipe de agentes no Maestri
+
+> **Status: ✅ aprovado pelo dono em 24/12/2026 («Aprovo tudo»). ✅ O0 escrita. 🟡 O1: o piloto de três está
+> montado no canvas e os canos estão provados (§7.2); falta a primeira fatia de verdade, que o dono escolhe.** Pedido dele: desenvolver o TKS com vários agentes no canvas
+> do Maestri — o ecossistema Claude na engenharia, o Codex na inteligência visual e audiovisual, um Maestro
+> regendo —, com o chat do aplicativo do Claude coordenando por fora e fazendo a verificação no navegador.
+
+Tudo aqui custa **0 ⚡**. Nenhum agente do canvas submete nada a provedor pago: o pior caso de dinheiro desta
+frente é zero, e o que ela consome é limite de assinatura do Claude e do Codex.
+
+## 1. O que o estudo achou (24/12/2026)
+
+| Achado | O que muda |
+|---|---|
+| O comando `maestri` só responde de dentro de um terminal do Maestri (`MAESTRI_PIPE`) | O chat do aplicativo não monta o canvas por comando. A montagem é um roteiro que um terminal de lá executa: [`maestri/montagem.md`](maestri/montagem.md) |
+| Não havia espaço de trabalho do TKS no Maestri (havia dois, de outros projetos) | Nasce do zero, apontando para a pasta deste repositório |
+| Os presets de fábrica são «Claude Code» (`claude`) e «Codex» (`codex --no-daemon`), sem modelo fixado e sem modo Maestro | A montagem cria quatro presets próprios (§2) |
+| O Codex da máquina usa `gpt-6.3-astra`, esforço médio | Na direção visual sobe para alto |
+| A máquina já tem 28 papéis de outros projetos, entre eles um Maestro e o Curador do cofre | Os papéis do TKS são novos e só deste espaço de trabalho; o Curador é o que já existe |
+| O cofre do Obsidian é `D:\OBS-JAFA-SEGUNDO-CEREBRO`, e só o Curador escreve nele | O segundo cérebro entra pelo Curador, nunca por outro agente |
+| O `CLAUDE.md` tem 68 KB | Cada terminal Claude paga isso ao nascer: é o maior custo fixo da equipe (§8) |
+| `.maestri/` não estava no `.gitignore` | Entrou nesta fase, antes do primeiro agente |
+
+## 2. As sete cadeiras
+
+Cinco fixas e duas que só acordam quando chamadas. O nome é o do terminal no canvas; o papel é o texto em
+[`maestri/papeis/`](maestri/papeis/), que a montagem registra no Maestri.
+
+| Nome | Cadeira | Onde roda | Preset | Papel | Faz |
+|---|---|---|---|---|---|
+| **Maestro** | Regência | Claude Code | `TKS Maestro` | [`maestro.md`](maestri/papeis/maestro.md) | Lê o pedido, escreve o contrato, distribui, acompanha, fecha. Não escreve código |
+| **Alicerce** | Arquitetura e Backend | Claude Code | `TKS Opus` | [`backend.md`](maestri/papeis/backend.md) | Banco, migrations, cobrança, provedores, segurança. A única mão no git, no `db:push` e nos docs de fechamento |
+| **Vitrine** | Frontend | Claude Code | `TKS Sonnet` | [`frontend.md`](maestri/papeis/frontend.md) | Telas, blocos do canvas, textos da interface |
+| **Iris** | Direção Visual | Codex | `TKS Codex` | [`visual.md`](maestri/papeis/visual.md) | Imagem: pedidos, receitas, consistência de personagem e de produto, avaliação do que foi gerado |
+| **Claquete** | Direção Audiovisual | Codex | `TKS Codex` | [`audiovisual.md`](maestri/papeis/audiovisual.md) | Vídeo, movimento, voz, leitura das fichas dos modelos |
+| **Lupa** *(sob demanda)* | Auditoria | Codex | `TKS Codex` | [`auditor.md`](maestri/papeis/auditor.md) | Revisa o que o Claude escreveu. Só lê e aponta |
+| **Curador** *(sob demanda)* | Segundo cérebro | Claude Code | `TKS Sonnet` | o papel global «Curador», que já existe | Leva ao cofre o que vale guardar, no fim de cada fase |
+
+**Os presets** (o comando que cada terminal roda):
+
+| Preset | Comando | Modo Maestro |
+|---|---|---|
+| `TKS Maestro` | `claude --model opus --effort high` | ligado |
+| `TKS Opus` | `claude --model opus --effort high` | desligado |
+| `TKS Sonnet` | `claude --model sonnet --effort high` | desligado |
+| `TKS Codex` | `codex --no-daemon -m gpt-6.3-astra -c model_reasoning_effort=high` | desligado |
+
+O Maestro fica em esforço alto, não no máximo: o trabalho dele é ler e distribuir. **Modelo e esforço são escolha
+do dono a cada momento** — a tabela é o ponto de partida, e ele troca quando quiser. Nenhum preset pula as
+permissões: os agentes rodam com as regras de `.claude/settings.json`.
+
+## 3. Como a equipe se fala
+
+- **Pergunta vai direto; tarefa só pelo contrato.** Qualquer agente pode consultar outro (`maestri ask`). O que
+  vira trabalho — escrever arquivo, rodar coisa demorada — entra pela nota `contrato`, do Maestro. É o que impede
+  dois agentes de fazerem a mesma coisa.
+- **Quem recebe tarefa avisa quando termina** (`maestri ask "Maestro" "<resultado>"`). Ninguém fica conferindo
+  ninguém.
+- **Divergência técnica tem uma rodada.** Se continuar, vai para a nota `para-o-jorge` com as duas posições e o
+  custo de cada uma, e o dono decide.
+
+**As notas do canvas** — rascunho de trabalho, nunca a verdade (§6):
+
+| Nota | O que guarda | Quem escreve |
+|---|---|---|
+| `brief` | O que o dono pediu, nas palavras dele | Maestro |
+| `contrato` | Cada fatia: dono, arquivos de posse exclusiva, critério de pronto, dependências | Maestro |
+| `workboard` | O andamento de cada fatia, e quem segura o servidor da porta 5599 | cada dono, na sua linha |
+| `achados` | O que os revisores apontaram, com evidência e gravidade | quem revisou |
+| `para-o-jorge` | Decisões que só ele toma, com recomendação | Maestro |
+| `ponte` | O texto para levar ao chat do aplicativo | Maestro |
+
+**A ponte com o chat do aplicativo.** A nota `ponte` é para copiar e colar. O espelho dela em arquivo dispensa o
+copiar: `D:\Z - Meus Projetos DevIA\Creator TKS Labs\scratchpad\ponte\do-maestro.md` (o Maestro grava, o chat lê)
+e `do-app.md` (o chat grava, o Maestro lê). Fica fora do repositório, então nunca entra em commit.
+
+## 4. Revisão cruzada
+
+| O que foi feito | Quem revisa | Como |
+|---|---|---|
+| Código escrito por Alicerce ou Vitrine | **Lupa** (Codex) | Lê o diff, escreve em `achados`. Nunca edita |
+| Proposta visual ou audiovisual de Iris ou Claquete | **Alicerce** (Claude) | Confere contra as invariantes do `CLAUDE.md` antes de ligar no código |
+| Qualquer coisa que toca dinheiro | os dois acima, **o chat do aplicativo** e **o dono** | A regra 8 não muda: fica aberta e sem commit até a metade do dono |
+| O que só se vê na tela | **o chat do aplicativo**, em `localhost:5599` | Com a regra do bastão; prova em número |
+| Geração que custa crédito | **o dono**, à mão | Com o pior caso escrito antes (R1) |
+
+Achado crítico ou alto volta ao dono do arquivo antes do commit. Silêncio não é aprovação.
+
+## 5. Uma mão só
+
+O que não se divide tem um dono, e só um:
+
+| Coisa | Dono |
+|---|---|
+| `git add`, `commit`, `push` no térreo | Alicerce — depois do ok do dono (regra 8) |
+| Junção de um andar no `master` | Só com ok do dono; `master` é produção |
+| `npm run db:push` e SQL de escrita pelo MCP | Alicerce, com o ritual do `CLAUDE.md` |
+| `docs/ESTADO.md`, `docs/decisoes.md`, `docs/mapa/mapa.json`, `CLAUDE.md`, `AGENTS.md` | Alicerce, no fechamento, com o que o Maestro ditar |
+| `src/lib/i18n/pt-BR.ts`, `src/lib/supabase/database.types.ts` | O dono que o contrato nomear naquela fase — um por fase |
+| O servidor em `localhost:5599` | Um por vez, anotado no `workboard`. Por padrão é do chat do aplicativo |
+| O navegador | Só o chat do aplicativo, com o bastão. Nenhum agente do canvas abre o TKS logado, nem em portal do Maestri: o TKS só fica logado no perfil «Jorge Alves - DevIA» |
+| Clique que gasta, estorno, `.env.local`, chaves | O dono |
+| O cofre do Obsidian | O Curador |
+
+**Código em paralelo só em andares.** No térreo há um escritor por vez. Duas fatias de código ao mesmo tempo vão
+cada uma para um andar do Maestri, que é uma cópia do projeto no seu próprio ramo; o agente do andar commita só
+no ramo dele e nunca dá push.
+
+## 6. O que não muda
+
+- **O `CLAUDE.md` manda.** Os papéis apontam para ele e para os docs; nenhum papel copia regra. Onde um papel e o
+  `CLAUDE.md` divergirem, vale o `CLAUDE.md`, e o defeito é do papel.
+- **A verdade mora nos docs.** As notas do canvas são rascunho: no fechamento, o que importa vai para `docs/`, e a
+  sessão seguinte começa pelo [`ESTADO.md`](ESTADO.md), não pelo canvas.
+- **Dinheiro, segredos e navegador** seguem as mesmas seções do `CLAUDE.md`, para todos os agentes, sem exceção.
+- **O ritual de fechamento** (regra 8) é o mesmo: quem o executa é Alicerce, e o ok continua sendo do dono.
+
+## 7. Fases
+
+| Fase | Entrega | Prova | Status |
+|---|---|---|---|
+| **O0 · Preparo** | Este plano, os seis papéis, o roteiro de montagem, `.maestri/` no `.gitignore`, a peça no mapa | `npm run mapa:conferir` verde; a lista de arquivos | ✅ escrita em 24/12 |
+| **O1 · Piloto de três** | Espaço de trabalho, presets, papéis registrados; Maestro, Alicerce e Iris no canvas; as seis notas; a ponte | Os números do §7.1 | 🟡 montado e provado em 24/12 (§7.2); falta a fatia de verdade |
+| **O2 · Time completo** | Vitrine, Claquete e Lupa; a primeira revisão cruzada; o primeiro andar em paralelo | Um achado real em `achados` com desfecho; um andar juntado com o ok do dono | fila |
+| **O3 · Partitura e cofre** | O desenho salvo como partitura «Creator TKS Labs»; o Curador leva o primeiro resumo de fase ao cofre | `maestri partitura list` mostra a partitura; a nota existe no cofre | fila |
+
+### 7.1 O que prova o piloto (O1)
+
+Cada linha é um número ou um sim/não, colado no resumo:
+
+1. `maestri list`, no terminal do Maestro: **3 agentes e 6 notas**.
+2. **Ida e volta com o Claude:** o Maestro pergunta a Alicerce qual é o último commit do `master`, e a resposta
+   chega por `maestri ask`, inteira.
+3. **Ida e volta com o Codex:** o Maestro pede a Iris o primeiro título do `AGENTS.md`. Registrar se a mensagem
+   chegou sozinha ou se ficou colada e precisou de `--raw "\r"`.
+4. **A ponte:** o Maestro grava `do-maestro.md`, e o chat do aplicativo lê o mesmo texto.
+5. **Uma fatia de verdade, sem dinheiro,** do contrato ao fechamento: escolhida pelo dono no primeiro pedido.
+6. `git status` **sem nada de `.maestri/`**.
+7. **Onde cai a cópia do `.env.local`** quando um andar é criado — conferido pelo caminho, sem abrir o arquivo.
+   Fica para a primeira vez que um andar existir (O2), e nenhum andar é criado antes de isso estar respondido.
+
+### 7.2 O que o piloto mediu (24/12/2026)
+
+Montado pelo chat do aplicativo na tela do Maestri (o espaço de trabalho e o terminal Maestro) e pelo próprio
+Maestro, executando o roteiro. Relatório dele em `scratchpad\ponte\do-maestro.md`.
+
+| # | Prova | Resultado |
+|---|---|---|
+| 1 | `maestri list` | **3 agentes** (Maestro, Alicerce, Iris) e **6 notas** |
+| 2 | Ida e volta com o Claude | Alicerce devolveu `12378cf`, igual ao git |
+| 3 | Ida e volta com o Codex | Iris devolveu o primeiro título do `AGENTS.md`. A mensagem foi sozinha, sem o enter extra — **era curta; mensagem longa não foi testada** |
+| 4 | A ponte | O Maestro gravou 34 linhas; o chat do aplicativo leu as mesmas 34 e respondeu em `do-app.md` |
+| 5 | Fatia de verdade | **aberta** — o dono escolhe |
+| 6 | `git status` | **0 linhas** de `.maestri/` |
+| 7 | Cópia do `.env.local` num andar | **aberta** — nenhum andar foi criado |
+
+Criados: 4 presets, 6 papéis só deste espaço de trabalho (texto idêntico aos arquivos, conferido um a um) e 6 notas.
+
+**O que diferiu do roteiro, e fica para o dono olhar:**
+
+- **Alicerce abriu em modo automático** (uma checagem automática avalia cada ação, em vez de perguntar). O preset
+  não pede isso; a origem não foi investigada.
+- **Alicerce nasceu parada perguntando se ligava os servidores Supabase e Vercel do projeto, e o Maestro aceitou**,
+  depois de conferir que o `.mcp.json` é o do repositório, sem alteração. Não foi conferido se os dois têm login
+  feito naquele terminal.
+- **O Codex avisa que `-c model_reasoning_effort` está em desuso.** Hoje ainda vale (a tela mostra «high»). Quando
+  parar, o esforço passa para um perfil do Codex.
+- **O papel do Maestro só vale sozinho depois de reiniciar o terminal dele**; até lá ele trabalha pelo arquivo.
+
+## 8. Perguntas abertas
+
+- **O Codex gera imagem pela assinatura dele?** Iris declarou que sim (ferramenta `image_gen__imagegen`). **Nada
+  foi gerado**: não se sabe se funciona nem quanto consome da assinatura. Gerar dentro do produto continua custando
+  crédito e continua do dono.
+- **Uma conta ou várias?** Cinco terminais na mesma assinatura dividem o mesmo limite. O Maestri aceita uma conta
+  por terminal (`--account`); decidir quando o limite apertar.
+- **O peso do `CLAUDE.md`.** 68 KB por terminal Claude, a cada nascimento. Emagrecê-lo (o detalhe já mora em
+  `docs/`) é uma frente à parte, que só o dono abre.
