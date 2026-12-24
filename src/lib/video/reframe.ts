@@ -1,7 +1,6 @@
 import "server-only";
 
-import sharp from "sharp";
-
+import { openImage } from "@/lib/assets/open-image";
 import type { ImagePayload } from "@/lib/providers/types";
 import { cropSize, sameRatio } from "@/lib/video/framing";
 
@@ -22,8 +21,8 @@ export async function reframeToRatio(
   ratio: string,
 ): Promise<{ image: ImagePayload; cropped: boolean; from: string; to: string } | null> {
   try {
-    const upright = await sharp(Buffer.from(image.base64, "base64")).rotate().toBuffer();
-    const meta = await sharp(upright).metadata();
+    const upright = await openImage(Buffer.from(image.base64, "base64")).rotate().toBuffer();
+    const meta = await openImage(upright).metadata();
     const width = meta.width ?? 0;
     const height = meta.height ?? 0;
     const from = `${width}x${height}`;
@@ -34,8 +33,8 @@ export async function reframeToRatio(
 
     if (!size) return null;
 
-    const bytes = await sharp(upright)
-      .resize({ width: size.width, height: size.height, fit: "cover", position: sharp.strategy.attention })
+    const bytes = await openImage(upright)
+      .resize({ width: size.width, height: size.height, fit: "cover", position: "attention" })
       .flatten({ background: "#ffffff" })
       .jpeg({ quality: 95 })
       .toBuffer();

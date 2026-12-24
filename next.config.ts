@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
   devIndicators: false,
 
   /**
+   * Off: `next dev` would write a block into AGENTS.md telling agents to follow
+   * its upgrade reminders. Here a dependency changes only when the owner asks.
+   */
+  experimental: { agentUpgrade: false },
+
+  /**
    * The last rule that matches wins, so the order is part of the protection:
    * `/midia` serves a stored file from the domain people sign in to, and its
    * `sandbox` must not be replaced by the general policy.

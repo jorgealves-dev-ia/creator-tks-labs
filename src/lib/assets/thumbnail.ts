@@ -1,7 +1,6 @@
 import "server-only";
 
-import sharp from "sharp";
-
+import { openImage } from "./open-image";
 import { IMMUTABLE_CACHE_CONTROL, thumbnailPath } from "./thumbnail-path";
 
 /**
@@ -94,7 +93,7 @@ export type DerivedThumbnail = {
  */
 export async function deriveThumbnail(bytes: Buffer): Promise<DerivedThumbnail | null> {
   try {
-    const image = sharp(bytes, { autoOrient: true, failOn: "none" });
+    const image = openImage(bytes, { autoOrient: true, failOn: "none" });
     const meta = await image.metadata();
 
     // O `?? meta` é rede de segurança para uma versão do sharp que não traga o

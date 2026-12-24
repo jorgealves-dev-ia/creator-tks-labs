@@ -1,8 +1,7 @@
 import "server-only";
 
-import sharp from "sharp";
-
 import { sniffImageType, type UploadImageType } from "@/lib/assets/image-bytes";
+import { openImage } from "@/lib/assets/open-image";
 
 /**
  * The photo as a reading provider can take it — Frente 1, F1.
@@ -78,7 +77,7 @@ export async function photoForReading(bytes: Buffer): Promise<ReadingPhoto | nul
   let side: number | null = null;
 
   try {
-    const meta = await sharp(bytes, { failOn: "none" }).metadata();
+    const meta = await openImage(bytes, { failOn: "none" }).metadata();
 
     side = Math.max(meta.width ?? 0, meta.height ?? 0);
   } catch {
@@ -97,7 +96,7 @@ export async function photoForReading(bytes: Buffer): Promise<ReadingPhoto | nul
     // `autoOrient` because a phone photo carries its rotation in EXIF, and the
     // re-encoded file would lose the tag: without this, a portrait would be
     // sent lying on its side.
-    const reduced = await sharp(bytes, { autoOrient: true, failOn: "none" })
+    const reduced = await openImage(bytes, { autoOrient: true, failOn: "none" })
       .resize({
         width: REDUCED_LONG_EDGE,
         height: REDUCED_LONG_EDGE,

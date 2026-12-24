@@ -1,7 +1,6 @@
 import "server-only";
 
-import sharp from "sharp";
-
+import { openImage } from "@/lib/assets/open-image";
 import type { ImagePayload } from "@/lib/providers/types";
 
 /**
@@ -16,7 +15,7 @@ export async function reducedCopy(
   { longEdge, quality }: { longEdge: number; quality: number },
 ): Promise<ImagePayload> {
   try {
-    const bytes = await sharp(Buffer.from(image.base64, "base64"))
+    const bytes = await openImage(Buffer.from(image.base64, "base64"))
       .rotate()
       .resize({ width: longEdge, height: longEdge, fit: "inside", withoutEnlargement: true })
       .flatten({ background: "#ffffff" })
