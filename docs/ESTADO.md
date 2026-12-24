@@ -13,7 +13,7 @@
 
 **O1 · falta a primeira fatia de verdade, sem dinheiro**, que o dono escolhe e diz ao Maestro. Do que o piloto mediu (§7.2 do plano), quatro pontos esperam o dono: Alicerce abriu em modo automático sem o preset pedir; o Maestro aceitou ligar os servidores Supabase e Vercel no terminal dela; a opção de esforço do Codex está em desuso; e Iris declarou ter ferramenta de gerar imagem, sem nada ter sido gerado. Seguem abertas: onde cai a cópia do `.env.local` quando um andar é criado (nenhum andar antes disso), mensagem longa para o Codex, e se uma conta só aguenta cinco terminais.
 
-**O2 · o time completo e a primeira fatia** (pedido do dono, 24/12). No papel, pronto e sem commit: oito cadeiras — entra **Prumo**, o revisor Claude —, a **revisão em dupla** (Lupa e Prumo debatem toda fatia: o melhor resultado com o menor código), o **portão de blindagem** (o chat do aplicativo, com o checklist do cofre, nível N3 + N-IA) e a Parte C do roteiro. No canvas, provado pelo relatório do Maestro (§7.3 do plano): **8 agentes e 6 notas**, os 7 papéis idênticos aos arquivos, e Prumo e Lupa se falando sem passar pelo Maestro. Falta o primeiro veredito da dupla sobre trabalho de verdade.
+**O2 · o time completo e a primeira fatia** (pedido do dono, 24/12). No papel (`d2ac921`): oito cadeiras — entra **Prumo**, o revisor Claude —, a **revisão em dupla** (Lupa e Prumo debatem toda fatia: o melhor resultado com o menor código), o **portão de blindagem** (o chat do aplicativo, com o checklist do cofre, nível N3 + N-IA) e a Parte C do roteiro. No canvas, provado pelo relatório do Maestro (§7.3 do plano): **8 agentes e 6 notas**, os 7 papéis idênticos aos arquivos, e Prumo e Lupa se falando sem passar pelo Maestro. Falta o primeiro veredito da dupla sobre trabalho de verdade.
 
 **T4a · ligar a conta do TikTok e publicar no ambiente de teste.** Ordem dada ao Maestro: primeiro o plano em `docs/plano-tiktok-contas.md`, lido nas páginas oficiais, com o parecer da dupla e a blindagem; depois o dono. Nenhum código antes disso. Do dono: criar o ambiente de teste no TikTok for Developers, cadastrar o endereço de retorno, pôr a conta dele como usuária de teste e gravar as chaves; o primeiro login e a primeira publicação. Decisão dele ainda aberta: os tokens das contas cifrados no Vault do Supabase (§6, item 4, do [plano do TikTok](plano-tiktok-shop.md)).
 
@@ -25,6 +25,6 @@ M2 e M3 do movimento são evolução futura. [Outras pendências](pendencias-do-
 
 ## Próximo gesto
 
-Ler `scratchpad\ponte\do-maestro.md` quando a primeira linha for «PLANO T4a»: o resumo do plano do TikTok e o veredito da dupla. O chat do aplicativo responde com o parecer de blindagem em `do-app.md`; o dono decide o plano na nota `para-o-jorge` do canvas. A documentação desta fase (plano da equipe, papéis, roteiro) espera o ok do dono para o commit.
+Ler `scratchpad\ponte\do-maestro.md` quando a primeira linha for «PLANO T4a»: o resumo do plano do TikTok e o veredito da dupla. O chat do aplicativo responde com o parecer de blindagem em `do-app.md`; o dono decide o plano na nota `para-o-jorge` do canvas.
 
 Quando Jorge decidir testar os modelos de movimento, seguir o [registro por modelo](plano-modelos-movimento.md): valor conferido antes de cada clique, e entrega, extrato e custo da fal comparados um a um.
