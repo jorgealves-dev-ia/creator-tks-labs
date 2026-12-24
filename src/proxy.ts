@@ -14,9 +14,10 @@ export const config = {
   /*
    * Skips static assets and provider webhooks. Webhooks arrive without a
    * session and authenticate with their own shared secret, so a session
-   * refresh (and the redirect to /login) must not apply to them.
+   * refresh (and the redirect to /login) must not apply to them. Same for
+   * `/midia/`: TikTok fetches the video there, and the signature is the key.
    */
   matcher: [
-    "/((?!api/webhooks|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/webhooks|midia/|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

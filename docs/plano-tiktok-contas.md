@@ -75,19 +75,19 @@ Clients' servers, **do not use FILE_UPLOAD**; use PULL_FROM_URL instead» [9]. O
 diretriz. **Se a entrega não passar na prova, nada é publicado:** não há segundo caminho.
 
 As condições [13]: https, domínio verificado, **sem redirecionamento**, e no ar durante toda a transferência (até 1 hora).
-O arquivo mora no Supabase, que é outro domínio. O menor caminho é configuração, sem rota nova: uma regra no `vercel.json`
-faz `https://creatortkslabs.shop/midia/…` entregar o objeto assinado do Storage
+O arquivo mora no Supabase, que é outro domínio. O menor caminho é configuração, sem rota nova: uma regra no
+`next.config.ts` faz `https://creatortkslabs.shop/midia/…` entregar o objeto assinado do Storage
 ([rewrites da Vercel](https://vercel.com/docs/routing/rewrites)).
 
 - **Só a cópia de entrega sai por ali.** A regra fixa o prefixo `tiktok-entrega/`, onde só o servidor escreve (§6.5). O
   resto do balde não passa pelo nosso domínio, nem com assinatura.
-- `/midia` sai do *matcher* de `src/proxy.ts:19`, senão o TikTok cai no login.
-- **Cache desligado** (`x-vercel-enable-rewrite-caching: 0`), porque a Vercel guarda por padrão a resposta de rewrite
-  externo em projeto criado desde 06/04/2026.
+- `/midia` sai do *matcher* de `src/proxy.ts:20`, senão o TikTok cai no login.
+- **Cache desligado** (`x-vercel-enable-rewrite-caching: 0`, no `vercel.json`, onde a Vercel o documenta), porque ela
+  guarda por padrão a resposta de rewrite externo em projeto criado desde 06/04/2026.
 - Dois cabeçalhos, `Content-Security-Policy: sandbox` e `X-Content-Type-Options: nosniff`: o arquivo sai pelo mesmo domínio
   do login e nunca pode rodar como página.
 - **Os cabeçalhos do site todo entram junto** *(condição 4 da blindagem)*. Medido em 24/12/2026: `/` e `/login` só têm HSTS, e a
-  tela de Publicar poderia ser aberta dentro da página de outra pessoa. Em tudo, **menos** na `/midia`, que mantém os seus:
+  tela de Publicar poderia ser aberta dentro da página de outra pessoa. Em tudo; na `/midia`, só a CSP muda, para a `sandbox`:
   `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff` e `Referrer-Policy:
   strict-origin-when-cross-origin`. No endereço da volta do login, `no-referrer` e `Cache-Control: no-store`. A CSP completa
   de scripts é outra fatia.
@@ -510,6 +510,8 @@ desligar, nas 2 ordens: **0** reservas em conta desligada. Esta pede **duas cone
 tem: roda depois da migration aplicada, só em linhas `simulated`.
 
 **C2.**
+- A rota da volta manda o próprio `no-store` e **sempre** responde com redirecionamento; a prova da C1a, que hoje espera 401 ali,
+  muda junto.
 - Para onde vai o segredo: *Preview*, endereço externo e produção com a variável do simulador posta → **3 de 3** sem chamada ao
   simulador.
 - Logado que não é o dono: ligar, desligar e a volta, **3 de 3** recusadas, com **0** gravações e **0** chamadas ao TikTok.

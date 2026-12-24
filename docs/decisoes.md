@@ -9370,3 +9370,7 @@ O dono aprovou o [plano](plano-tiktok-contas.md) e as oito decisões do §10, co
 **Dois riscos aceitos por escrito.** O TikTok pode recusar o app, porque não aceita ferramenta feita para as contas da própria equipe; e o prazo de 30 dias para apagar dados é controle manual do dono enquanto só a conta dele usa. Abrir a função a outra pessoa sem o prazo automático e o webhook é proibido (blindagem).
 
 **Achado que vale para o banco inteiro:** tabela e função novas em `public` nascem abertas a `anon` e `authenticated`; só o RLS segura. A `platform_owners` está assim hoje. A migration da C1b fecha as quatro tabelas novas e ela.
+
+## 24/12/2026 · A entrega de vídeo mora no `next.config.ts`, e a prova só fala com a produção
+
+A regra da `/midia` ia para o `vercel.json` e foi para o `next.config.ts`, com os cabeçalhos do site: ali a ordem é documentada (a última regra vence, e a `sandbox` depende disso) e quase tudo se testa sem publicar (os cabeçalhos sobre o arquivo e o cache, só no ar). No `vercel.json` ficou só o cache desligado, o único lugar onde a Vercel o documenta. **A prova (`scripts/provar-entrega.mts`) assina arquivo privado, e por isso só aceita o endereço exato da produção:** a dupla achou que um domínio digitado errado receberia o acesso.
