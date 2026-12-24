@@ -12,6 +12,9 @@ import { publicEnv } from "@/lib/env";
  */
 const PUBLIC_PATH_PREFIXES = ["/login", "/auth", "/inicio", "/termos", "/privacidade", "/seguranca", "/sobre"] as const;
 
+/** Under `/api/`, but opened by a person: the way back from the TikTok login. */
+const TIKTOK_CALLBACK = "/api/auth/tiktok/callback";
+
 /** What a visitor without a session sees at `/`: the public home page. */
 const PUBLIC_HOME = "/inicio";
 
@@ -86,7 +89,7 @@ export async function updateSession(request: NextRequest) {
     //
     // Matters from this cycle on, because the canvas generation became a route:
     // before it, no endpoint of ours was ever called with XHR.
-    if (pathname.startsWith("/api/")) {
+    if (pathname.startsWith("/api/") && pathname !== TIKTOK_CALLBACK) {
       return withSessionCookies(
         NextResponse.json({ ok: false, reason: "unauthenticated" }, { status: 401 }),
         supabaseResponse,

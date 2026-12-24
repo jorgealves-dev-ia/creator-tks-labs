@@ -7,6 +7,9 @@ import { z } from "zod";
 import { t } from "@/lib/i18n/pt-BR";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+/** Por que o banco não deixou excluir — `null` quando deixou. */
+export type DeleteProjectState = "linked-account" | null;
+
 const projectIdSchema = z.uuid();
 const projectNameSchema = z.string().trim().min(1).max(80);
 
@@ -145,17 +148,28 @@ export async function renameProject(formData: FormData): Promise<void> {
  * que se perde e o que fica (`docs/plano-clientes-fluxos.md`, C1). Quem exclui
  * está olhando para a lista: o cartão some, a lista continua, e não há para onde
  * ir.
+ *
+ * O banco recusa excluir um cliente com conta do TikTok ligada (T4a): a
+ * autorização ficaria viva lá, sem ninguém que soubesse revogá-la.
  */
-export async function deleteProject(formData: FormData): Promise<void> {
+export async function deleteProject(
+  _previous: DeleteProjectState,
+  formData: FormData,
+): Promise<DeleteProjectState> {
   const { supabase } = await requireSession();
 
   const id = projectIdSchema.safeParse(formData.get("projectId"));
 
   if (!id.success) {
-    return;
+    return null;
   }
 
-  await supabase.from("projects").delete().eq("id", id.data);
+  const { error } = await supabase.from("projects").delete().eq("id", id.data);
+
+  if (error?.code === "23503") {
+    return "linked-account";
+  }
 
   revalidateProjectScreens();
+  return null;
 }

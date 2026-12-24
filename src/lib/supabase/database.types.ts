@@ -1684,6 +1684,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      refuse_social_renewal: {
+        Args: { p_account_id: string; p_owner: string }
+        Returns: boolean
+      }
       reserve_social_post: {
         Args: {
           p_account_id: string
@@ -1723,10 +1727,11 @@ export type Database = {
           p_project_id: string
           p_refresh_expires_at: string
           p_refresh_token: string
+          p_relink: boolean
           p_scopes: string[]
           p_user_id: string
         }
-        Returns: boolean
+        Returns: string
       }
       set_style_published: {
         Args: { p_published: boolean; p_style_id: string }

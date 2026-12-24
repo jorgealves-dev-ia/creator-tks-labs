@@ -41,7 +41,7 @@
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
-| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | Ligar a conta (C2), publicar (C3) e o primeiro uso real (C4). |
+| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | Publicar (C3) e o primeiro uso real, com as chaves na Vercel (C4). |
 | [Blindagem para abrir como SaaS](#blindagem-saas) | ⏳ na fila | B1 (login) e B2 (um não vê o outro), depois da C2 da T4a; ninguém de fora entra antes da B7. |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
@@ -1283,19 +1283,20 @@
 
 **O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok a um cliente, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
 
-**Como usar.** —
+**Como usar.** No canvas, o botão TikTok ao lado do nome do cliente, só para a conta dona. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível.
 
 - A C1a está no ar desde 24/12/2026: a entrega do vídeo pela /midia e os cabeçalhos do site, provadas em produção.
-- A C1b está no banco de produção desde 24/12/2026: as quatro tabelas, a cifra dos tokens e o limite de tentativas, provados lá. Nenhuma tela usa ainda.
+- A C1b está no banco de produção desde 24/12/2026: as quatro tabelas, a cifra dos tokens e o limite de tentativas, provados lá.
+- A C2 (ligar, renovar e desligar, com a janela Contas do TikTok) foi provada em 24/12/2026 contra um TikTok de mentira, na tela em localhost e no banco de produção. Com o TikTok de verdade, só na C4.
 
 **Falta:**
-- Ligar a conta (C2), publicar (C3) e o primeiro uso real (C4).
+- Publicar (C3) e o primeiro uso real, com as chaves na Vercel (C4).
 
 **Ligações:** ← **Publicação** (a primeira fatia) · → **Clientes** (a conta é de um cliente)
 
-**Código:** `next.config.ts` · `scripts/provar-entrega.mts` · `src/lib/social/seal.ts` · `src/lib/social/attempts.ts`
+**Código:** `next.config.ts` · `scripts/provar-entrega.mts` · `src/lib/social/seal.ts` · `src/lib/social/attempts.ts` · `src/lib/social/entry.ts` · `src/lib/social/tiktok.ts` · `src/lib/social/accounts.ts` · `src/lib/social/actions.ts` · `src/app/api/auth/tiktok/callback/route.ts` · `src/components/social/tiktok-accounts.tsx`
 
-**Banco:** `social_accounts` · `social_account_tokens` · `social_posts` · `action_attempts` · `take_action_attempt` · `save_social_account` · `reserve_social_post` · `begin_social_unlink`
+**Banco:** `social_accounts` · `social_account_tokens` · `social_posts` · `action_attempts` · `take_action_attempt` · `save_social_account` · `refuse_social_renewal` · `reserve_social_post` · `begin_social_unlink`
 
 **Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) § T0 · Os cadastros
 

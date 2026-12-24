@@ -9395,3 +9395,16 @@ O dono decidiu que o TKS vai atender outras pessoas e pediu proteção máxima a
 - **Tabela, função, rota e arquivo novos já nascem para vários usuários**, com prova de que A não lê nem altera o que é de B.
 - **Falha ainda aberta não entra no repositório**, que é público: nem em documento, nem em commit, nem em issue. Só se cita depois de corrigida.
 - **Assinatura e checkout ganham plano próprio**, antes do portão.
+
+## 24/12/2026 · Ligar e desligar o TikTok: na dúvida, o sistema avisa e não revoga
+
+A C2 da T4a. Provada contra um TikTok de mentira, na tela em localhost e no banco de produção, onde a migration `20261224181204` entrou antes do código, porque o código chama as funções novas. A ligação na Vercel e com o TikTok de verdade só se prova na C4, com as chaves. O que não é óbvio no código:
+
+- **A volta do login nunca revoga sozinha.** Saber que ninguém mais tem aquela conta e revogar são dois passos, e outra pessoa poderia ligá-la no meio e perdê-la. Quando o TikTok pode ter autorizado e nada ficou gravado aqui, a tela pede à pessoa que confira a lista e, se a conta não estiver lá, ligue de novo ou retire o acesso no TikTok.
+- **Religar exige, na própria gravação, que a conta ainda exista.** Sem isso, um login começado antes do Desligar traria de volta uma conta apagada. Daí a migration `20261224181204`, que troca a função em vez de editar a que já está aplicada.
+- **Marcar «precisa entrar de novo» e soltar a trava de renovação são uma gravação só.** Em duas, uma queda no meio deixaria a conta livre com um token ruim.
+- **Só a resposta vazia do TikTok confirma a revogação**, porque é a única que a página dele descreve. Qualquer outra mantém a conta em desligamento, e nada é apagado.
+- **Desligar tem limite próprio.** Dividindo a conta com o Ligar, dez tentativas de entrar travariam a saída por uma hora.
+- **A regra 1 de Segurança do `CLAUDE.md` ganhou a exceção dos tokens de conta social**, junto com a frase verdadeira na `/seguranca`: cifrados no banco, com a chave fora dele.
+
+**Fica aberto para o SaaS:** se duas pessoas ligarem a mesma conta do TikTok, o Desligar de uma pode cortar o acesso da outra.

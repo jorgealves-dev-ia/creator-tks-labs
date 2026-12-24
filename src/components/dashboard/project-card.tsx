@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 
 import { StatusDot } from "@/components/projects/status-dot";
 import { formatDay } from "@/lib/format/date";
@@ -206,7 +206,7 @@ function ConfirmDelete({
   project: ProjectCardData;
   onCancel: () => void;
 }) {
-  const [busy, setBusy] = useState(false);
+  const [refusal, action, busy] = useActionState(deleteProject, null);
   const remove = copy.remove;
 
   return (
@@ -236,9 +236,14 @@ function ConfirmDelete({
         {remove.irreversible}
       </p>
 
+      {refusal ? (
+        <p role="alert" className="mt-1.5 text-[11px] leading-relaxed text-negative">
+          {remove.linkedAccount}
+        </p>
+      ) : null}
+
       <form
-        action={deleteProject}
-        onSubmit={() => setBusy(true)}
+        action={action}
         className="mt-auto flex items-center justify-end gap-2 pt-2.5"
       >
         <input type="hidden" name="projectId" value={project.id} />

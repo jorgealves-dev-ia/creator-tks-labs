@@ -9,10 +9,13 @@ import type { SocialEnvironment } from "./seal";
 /** The limits of docs/plano-tiktok-contas.md §6.3: how many times, in how many seconds. */
 const LIMITS = {
   link: [10, 3600],
+  // Its own count: linking must never lock the way out.
+  unlink: [10, 3600],
   callback: [10, 3600],
   publish: [5, 600],
   panel: [20, 3600],
   status: [20, 60],
+  accounts: [30, 60],
 } as const;
 
 /** True while the person is within the limit. No answer from the database means no. */

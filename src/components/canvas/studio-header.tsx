@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { BrandIcon } from "@/components/brand/brand";
+import { TikTokAccounts } from "@/components/social/tiktok-accounts";
 import { signOut } from "@/lib/auth/actions";
 import { t } from "@/lib/i18n/pt-BR";
 import { useProjectStatusFeed, useSeedFlowStatus } from "@/lib/projects/status-feed";
@@ -24,6 +25,8 @@ type StudioHeaderProps = {
   balanceCents: number;
   /** De quem é o cliente — o filtro do canal que mantém o ponto ao vivo. */
   userId: string;
+  /** Só a conta dona liga o TikTok; quem recusa os outros é o servidor. */
+  isOwner: boolean;
 };
 
 /**
@@ -36,6 +39,7 @@ export function StudioHeader({
   activeFlowId,
   balanceCents,
   userId,
+  isOwner,
 }: StudioHeaderProps) {
   /**
    * A barra é a leitora de `projects` nesta tela, então é ela quem abre o canal.
@@ -96,6 +100,8 @@ export function StudioHeader({
         <nav aria-label={t.studio.clientNav} className="flex shrink-0 items-center">
           <ProjectTab project={project} />
         </nav>
+
+        {isOwner ? <TikTokAccounts key={activeFlowId} projectId={project.id} flowId={activeFlowId} /> : null}
 
         <span aria-hidden className="shrink-0 text-ink-faint">
           /

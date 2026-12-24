@@ -63,6 +63,9 @@ import { t } from "@/lib/i18n/pt-BR";
 // T1j: todo fio é desenhado pelo FlowEdge — o pulso que caminha e chega à bolinha.
 const edgeTypes: EdgeTypes = { default: FlowEdge };
 
+/** A window owns the keyboard while it is open: nothing behind it is deleted or undone. */
+const windowOpen = () => document.querySelector("dialog[open]") !== null;
+
 const nodeTypes: NodeTypes = {
   character: CharacterNode,
   product: LegacyProductNode,
@@ -269,7 +272,7 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
     }
 
     function onKey(event: KeyboardEvent) {
-      if (isTypingTarget(event.target)) return;
+      if (isTypingTarget(event.target) || windowOpen()) return;
 
       const key = historyKeyOf(event);
 
@@ -339,6 +342,7 @@ export function FlowCanvas({ projectId, workflowId, graph, version }: FlowCanvas
         // A assinatura do React Flow sai da tela (decisão do dono, 18/12/2026; a licença MIT permite).
         proOptions={{ hideAttribution: true }}
         deleteKeyCode={["Backspace", "Delete"]}
+        onBeforeDelete={async () => !windowOpen()}
         onPaneContextMenu={(event) => {
           event.preventDefault();
           setAddAt({ x: event.clientX, y: event.clientY });

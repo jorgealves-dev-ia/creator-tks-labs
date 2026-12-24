@@ -90,6 +90,7 @@ export function Studio({
           activeFlowId={workflowId}
           balanceCents={balanceCents}
           userId={userId}
+          isOwner={isOwner}
         />
 
         {/* Rendered once, above everything: both the card and the sidebar open it. */}

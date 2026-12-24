@@ -291,6 +291,7 @@ export const t = {
         keptTitle: "O que continua existindo",
         kept: "As imagens já geradas e o extrato de Sparks. As personagens são suas e continuam disponíveis para os outros clientes.",
         irreversible: "Não dá para desfazer pela interface.",
+        linkedAccount: "Desligue a conta do TikTok deste cliente antes de excluir.",
         confirm: "Excluir",
         working: "Excluindo…",
         cancel: "Cancelar",
@@ -455,6 +456,95 @@ export const t = {
     },
     sparksLabel: "Sparks",
     sparksTooltip: "Seus créditos para gerar",
+  },
+
+  /**
+   * A janela «Contas do TikTok» (T4a, C2b). `returns` e `refusals` têm uma frase
+   * para cada código de `src/lib/social/types.ts` — a janela não compila sem.
+   */
+  tiktokAccounts: {
+    button: "TikTok",
+    buttonHint: "Contas do TikTok deste cliente",
+    title: "Contas do TikTok",
+    note: "As contas deste cliente. Ligar não publica nada.",
+    loading: "Carregando as contas…",
+    empty: "Nenhuma conta do TikTok ligada a este cliente.",
+    linkFirst: "Ligar conta do TikTok",
+    linkAnother: "Ligar outra conta",
+    linkHint: "Você vai para o TikTok autorizar e depois volta para cá.",
+    unnamed: "Conta do TikTok",
+    linkedAt: (day: string) => `Ligada em ${day}`,
+    saving: "Salvando o seu trabalho…",
+    leaving: "Abrindo o TikTok…",
+    rendering: "Há imagens sendo geradas. Espere terminar e tente de novo.",
+    saveFailed:
+      "Não deu para salvar o seu trabalho, então não saímos daqui. Veja o aviso no alto da tela e tente de novo.",
+    retryRead: "Tentar de novo",
+    signIn: "Entrar",
+    status: {
+      active: "Ligada",
+      needs_login: "Precisa ligar de novo",
+      revoking: "Desligamento não concluído",
+    },
+    needsLoginHint: "O TikTok não aceita mais a autorização desta conta. Ligue de novo para voltar a publicar.",
+    revokingHint:
+      "Nada é publicado nesta conta. Os dados dela continuam guardados até o desligamento ser concluído.",
+    deleteBy: (day: string) => `Prazo para apagar: ${day}.`,
+    relink: "Ligar de novo",
+    unlink: "Desligar",
+    retryUnlink: "Tentar desligar de novo",
+    accessCut: "Já cortei o acesso no TikTok",
+    unlinking: "Desligando…",
+    confirmUnlink: {
+      title: "Desligar esta conta?",
+      lostTitle: "O que você perde",
+      lost: "Este cliente deixa de poder publicar nela, e o histórico de publicações desta conta é apagado daqui.",
+      keptTitle: "O que continua",
+      kept: "Os vídeos já publicados ficam no TikTok, e os seus vídeos ficam aqui.",
+      footnote: "Se o desligamento não for concluído, os dados continuam guardados.",
+      confirm: "Desligar",
+      cancel: "Cancelar",
+    },
+    confirmCut: {
+      title: "Você já cortou o acesso lá?",
+      body: "Só confirme se você já removeu o Creator TKS Labs nas configurações da sua conta, no aplicativo do TikTok. Vamos apagar os dados desta conta daqui.",
+      confirm: "Sim, já cortei",
+      cancel: "Voltar",
+    },
+    unlinked: "Conta desligada.",
+    pending:
+      "Não deu para concluir o desligamento, e os dados continuam guardados. Nada é publicado nesta conta. Tente desligar de novo ou, se você já removeu o app no TikTok, toque em «Já cortei o acesso no TikTok».",
+    pendingAfterCut: "Não deu para concluir agora. Tente de novo em instantes.",
+    refusals: {
+      "signed-out": "A sua sessão terminou. Entre de novo.",
+      "not-allowed": "Por enquanto, só a conta dona do estúdio pode ligar o TikTok.",
+      unavailable: "A ligação com o TikTok ainda não está disponível aqui.",
+      "too-many": "Foram muitas tentativas. Espere até uma hora e tente de novo.",
+      "not-found": "Não achamos este cliente ou esta conta. Recarregue a página.",
+      failed: "Não deu certo agora. Tente de novo em instantes.",
+      revoking: "Termine de desligar esta conta antes de ligar de novo.",
+      sending: "Um vídeo está sendo enviado para esta conta. Espere dois minutos e tente de novo.",
+    },
+    /** As duas recusas que, ao ABRIR a janela, pedem outra frase. */
+    readRefusals: {
+      "too-many": "Muitos pedidos seguidos. Espere um minuto.",
+      failed: "Não deu para carregar as contas.",
+    },
+    returns: {
+      linked: "Confira na lista se a conta foi ligada.",
+      denied: "A autorização não foi dada no TikTok. Nada mudou.",
+      expired: "Passou tempo demais, ou esta volta já tinha sido usada. Se a conta não estiver na lista, ligue de novo.",
+      "too-many": "Foram muitas tentativas, e nada foi ligado. Tente de novo mais tarde.",
+      "missing-permission":
+        "Faltou uma permissão no TikTok. Ligue de novo e deixe todas marcadas. Se a conta aparecer na lista como «Desligamento não concluído», toque antes em «Tentar desligar de novo».",
+      "other-account":
+        "O TikTok devolveu uma conta diferente desta, e nada foi gravado aqui. Para renovar esta, entre com a mesma conta. O TikTok ficou com o acesso da outra: se ela não estiver em nenhum cliente seu, ligue-a ou retire o acesso do Creator TKS Labs nas configurações da sua conta, no aplicativo do TikTok.",
+      "other-client": "Essa conta do TikTok já está ligada a outro cliente. Desligue lá primeiro.",
+      revoking: "Essa conta ainda está sendo desligada. Termine o desligamento antes de ligar de novo.",
+      unconfirmed:
+        "Não deu para confirmar se a conta foi ligada. Confira a lista. Se ela não estiver lá, ligue de novo ou retire o acesso do Creator TKS Labs nas configurações da sua conta, no aplicativo do TikTok.",
+      failed: "Não deu para ligar, e nada mudou. Tente de novo.",
+    },
   },
 
   /** The header every block on the canvas wears — the same two actions, everywhere. */

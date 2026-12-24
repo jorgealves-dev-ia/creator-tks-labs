@@ -90,7 +90,7 @@ export const PRIVACY: LegalDocument = {
         "Conta: o seu e-mail e os dados de acesso.",
         "Conteúdo: as fotos, os textos e as referências que você envia, as fichas de personagem que você cria e as imagens e os vídeos gerados.",
         "Uso e créditos: as gerações feitas, o custo de cada uma e o extrato dos seus Sparks.",
-        "Contas ligadas: quando você ligar uma conta do TikTok, recebemos do TikTok o identificador da conta, o nome de exibição e a foto do perfil, e as chaves de acesso que o TikTok emite para publicar em seu nome. Não recebemos a sua senha do TikTok.",
+        "Contas ligadas: quando você ligar uma conta do TikTok, recebemos do TikTok o identificador da conta, o nome de exibição, o @ e a foto do perfil, e as chaves de acesso que o TikTok emite para publicar em seu nome. A foto nunca é guardada: hoje o servidor a recebe e descarta. Não recebemos a sua senha do TikTok.",
       ],
     },
     {
@@ -112,7 +112,7 @@ export const PRIVACY: LegalDocument = {
       title: "4. Por quanto tempo",
       paragraphs: [
         "Guardamos os dados enquanto a sua conta existir. Ao excluir a conta, os seus dados e arquivos são apagados, exceto o que a lei mande guardar por mais tempo.",
-        "As chaves de acesso de uma conta ligada são apagadas quando você desliga a conta.",
+        "As chaves de acesso de uma conta ligada são apagadas quando o desligamento é confirmado, pelo TikTok ou por você, e a exclusão é concluída.",
       ],
     },
     {
@@ -123,7 +123,7 @@ export const PRIVACY: LegalDocument = {
     },
     {
       title: "6. Cookies",
-      paragraphs: ["Usamos apenas os cookies necessários para manter você conectado. Não usamos cookies de publicidade nem de rastreamento."],
+      paragraphs: ["Usamos apenas os cookies necessários: os que mantêm você conectado e um temporário, usado só enquanto você liga uma conta. Ele vale por 10 minutos, é apagado quando é lido na volta do TikTok e, de qualquer forma, some do navegador em até 1 hora. Não usamos cookies de publicidade nem de rastreamento."],
     },
     {
       title: "7. Os seus direitos",
@@ -155,7 +155,7 @@ export const PRIVACY: LegalDocument = {
 export const SECURITY: LegalDocument = {
   title: "Segurança da informação",
   intro:
-    "Esta política diz como o Creator TKS Labs protege os dados de quem usa o estúdio e das lojas do TikTok Shop ligadas a ele: onde os dados ficam, quem pode acessá-los e o que fazemos se algo der errado.",
+    "Esta política diz como o Creator TKS Labs protege os dados de quem usa o estúdio e das contas e lojas do TikTok ligadas a ele: onde os dados ficam, quem pode acessá-los e o que fazemos se algo der errado.",
   sections: [
     {
       title: "1. O programa de segurança",
@@ -168,7 +168,7 @@ export const SECURITY: LegalDocument = {
       title: "2. Onde os dados ficam",
       paragraphs: [
         "O banco de dados e os arquivos ficam no Brasil, em São Paulo (Supabase, sobre a AWS). O site roda em servidores da Vercel, também em São Paulo.",
-        "Para gerar imagens e vídeos, o texto do pedido e as imagens de referência são enviados a fornecedores de inteligência artificial, que podem estar nos Estados Unidos. Dados de lojas do TikTok Shop (pedidos, vendas, autorizações) não são enviados a esses fornecedores.",
+        "Para gerar imagens e vídeos, o texto do pedido e as imagens de referência são enviados a fornecedores de inteligência artificial, que podem estar nos Estados Unidos. Dados de contas e de lojas do TikTok (autorizações, chaves de acesso, pedidos, vendas) não são enviados a esses fornecedores.",
       ],
     },
     {
@@ -181,7 +181,8 @@ export const SECURITY: LegalDocument = {
     {
       title: "4. Classificação e criptografia dos dados",
       paragraphs: [
-        "Segredos (chaves de API, tokens de acesso a lojas): só em variáveis de ambiente do servidor; nunca no código, em logs ou em respostas.",
+        "Segredos do sistema (chaves dos fornecedores, segredo do app, chave que cifra as autorizações e tokens de acesso a lojas): só em variáveis de ambiente do servidor; nunca no código, em logs ou em respostas.",
+        "Autorizações de contas do TikTok (tokens de acesso): guardadas no banco cifradas pelo nosso servidor (AES-256-GCM), com a chave fora do banco. São abertas só no servidor, na hora do uso, e nunca vão para o navegador nem para os logs.",
         "Dados pessoais e de lojas (conta, e-mail, conteúdo criado, dados de pedidos): acessíveis só ao dono da conta, pelas regras do banco.",
         "Dados públicos: as páginas do site.",
         "Em trânsito, tudo viaja por HTTPS (TLS). Em repouso, o banco e os arquivos são criptografados pelo provedor de infraestrutura (AES-256).",
@@ -205,7 +206,7 @@ export const SECURITY: LegalDocument = {
       title: "7. Resposta a incidentes",
       paragraphs: [
         "O operador é o responsável por conter o incidente, investigar a causa e comunicar quem foi afetado. Qualquer pessoa pode relatar um problema pelo contato abaixo.",
-        "Se suspeitarmos ou confirmarmos um vazamento que envolva dados de lojas do TikTok Shop, avisamos o TikTok Shop (pelo Partner Center) e os vendedores afetados (por e-mail) sem demora e em até 72 horas, e a Autoridade Nacional de Proteção de Dados (ANPD) quando a lei exigir.",
+        "Se suspeitarmos ou confirmarmos um vazamento que envolva dados de contas ou de lojas do TikTok, avisamos as pessoas afetadas (por e-mail) sem demora e em até 72 horas, o TikTok Shop (pelo Partner Center) quando houver dado de loja, e a Autoridade Nacional de Proteção de Dados (ANPD) quando a lei exigir.",
         "Todo incidente ganha um registro por escrito: o que aconteceu, a causa e o que mudou para não se repetir.",
       ],
     },
@@ -213,14 +214,15 @@ export const SECURITY: LegalDocument = {
       title: "8. Fim da relação",
       paragraphs: [
         "Quando uma loja desliga o app, ou a relação termina, revogamos os tokens de acesso na hora e apagamos os dados daquela loja em até 30 dias, exceto o que a lei mandar guardar.",
+        "Quando você desliga uma conta do TikTok, a publicação nela para e tentamos revogar a autorização no TikTok. A conta, as chaves de acesso e o histórico de publicações são apagados quando a revogação é confirmada, pelo TikTok ou por você (dizendo que cortou o acesso no aplicativo dele), e a exclusão é concluída. Até lá nada é publicado, os dados ficam guardados e dá para tentar de novo.",
         "Quem apaga a conta tem os seus dados apagados junto, em cascata.",
       ],
     },
     {
       title: "Summary in English",
       paragraphs: [
-        "Creator TKS Labs stores data in Brazil (Supabase on AWS São Paulo; Vercel, São Paulo region). Every database table is default-deny with Row Level Security, so each user only reads their own data; API keys and shop tokens live only in server-side environment variables. Data is encrypted in transit (TLS) and at rest (AES-256, by the infrastructure provider). Accounts use multi-factor authentication; endpoints run real-time antivirus.",
-        "Vulnerability management: GitHub secret scanning and push protection, locked dependencies audited on entry, database security advisors, immediate rotation of any leaked key. Incident response: the operator owns containment, investigation and communication; TikTok Shop and affected sellers are notified without undue delay and within 72 hours, and the ANPD when required. When a shop disconnects, its tokens are revoked immediately and its data is deleted within 30 days, unless the law requires retention.",
+        "Creator TKS Labs stores data in Brazil (Supabase on AWS São Paulo; Vercel, São Paulo region). Every database table is default-deny with Row Level Security, so each user only reads their own data; API keys, app secrets and shop tokens live only in server-side environment variables. TikTok account tokens are stored encrypted (AES-256-GCM) by our server, with the key kept outside the database. Data is encrypted in transit (TLS) and at rest (AES-256, by the infrastructure provider). Accounts use multi-factor authentication; endpoints run real-time antivirus.",
+        "Vulnerability management: GitHub secret scanning and push protection, locked dependencies audited on entry, database security advisors, immediate rotation of any leaked key. Incident response: the operator owns containment, investigation and communication; TikTok Shop and affected sellers are notified without undue delay and within 72 hours, and the ANPD when required. When a shop disconnects, its tokens are revoked immediately and its data is deleted within 30 days, unless the law requires retention. When a TikTok account is disconnected, publishing stops and we try to revoke the authorization with TikTok. The account, its tokens and its post history are deleted once the revocation is confirmed, by TikTok or by the user, and the deletion completes; until then nothing is published and the data is kept.",
       ],
     },
   ],

@@ -107,11 +107,15 @@ async function proveSite(base: URL) {
   for (const method of ["GET", "HEAD"]) {
     checkPage(`${method} /`, await read(base, "/", method), 200, SITE);
     checkPage(`${method} /login`, await read(base, "/login", method), 200, SITE);
-    checkPage(`${method} volta do login`, await read(base, "/api/auth/tiktok/callback", method), 401, {
+    const back = await read(base, "/api/auth/tiktok/callback?code=x&state=y", method);
+    checkPage(`${method} volta do login`, back, 307, {
       ...SITE,
       "referrer-policy": "no-referrer",
       "cache-control": "no-store",
     });
+    // Without a session: to the login page, and the one-time code stays behind.
+    const clean = new URL(String(back.headers.location), base).href === new URL("/login", base).href;
+    check(`${method} volta do login, sem o código`, clean, clean ? "vai para /login" : "endereço diferente de /login");
     checkPage(`${method} /midia, sem ir ao login`, await read(base, "/midia/nada", method), 404, MEDIA);
   }
   const inside = await read(base, "/midia/../studio");
