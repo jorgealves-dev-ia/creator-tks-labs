@@ -11,13 +11,13 @@
 
 ## O que está aberto
 
-**O1 · falta a primeira fatia de verdade, sem dinheiro**, que o dono escolhe e diz ao Maestro. Do que o piloto mediu (§7.2 do plano), quatro pontos esperam o dono: Alicerce abriu em modo automático sem o preset pedir; o Maestro aceitou ligar os servidores Supabase e Vercel no terminal dela; a opção de esforço do Codex está em desuso; e Iris declarou ter ferramenta de gerar imagem, sem nada ter sido gerado. Seguem abertas: onde cai a cópia do `.env.local` quando um andar é criado (nenhum andar antes disso), mensagem longa para o Codex, e se uma conta só aguenta cinco terminais.
+**O1 · falta a primeira fatia de verdade, sem dinheiro**, que o dono escolhe e diz ao Maestro. Do que o piloto mediu (§7.2 do plano), dois pontos esperam o dono: a opção de esforço do Codex está em desuso; e Iris declarou ter ferramenta de gerar imagem, sem nada ter sido gerado. Seguem abertas: onde cai a cópia do `.env.local` quando um andar é criado (nenhum andar antes disso), mensagem longa para o Codex, e se uma conta só aguenta cinco terminais.
 
 **O2 · o time completo e a primeira fatia** (pedido do dono, 24/12). No papel (`d2ac921`): oito cadeiras — entra **Prumo**, o revisor Claude —, a **revisão em dupla** (Lupa e Prumo debatem toda fatia: o melhor resultado com o menor código), o **portão de blindagem** (o chat do aplicativo, com o checklist do cofre, nível N3 + N-IA) e a Parte C do roteiro. No canvas, provado pelo relatório do Maestro (§7.3 do plano): **8 agentes e 6 notas**, os 7 papéis idênticos aos arquivos, e Prumo e Lupa se falando sem passar pelo Maestro. Falta o primeiro veredito da dupla sobre trabalho de verdade.
 
-**T4a · ligar a conta do TikTok e publicar no ambiente de teste.** Ordem dada ao Maestro: primeiro o plano em `docs/plano-tiktok-contas.md`, lido nas páginas oficiais, com o parecer da dupla e a blindagem; depois o dono. Nenhum código antes disso. Do dono: criar o ambiente de teste no TikTok for Developers, cadastrar o endereço de retorno, pôr a conta dele como usuária de teste e gravar as chaves; o primeiro login e a primeira publicação. Decisão dele ainda aberta: os tokens das contas cifrados no Vault do Supabase (§6, item 4, do [plano do TikTok](plano-tiktok-shop.md)).
+**T4a · ligar a conta do TikTok e publicar no ambiente de teste.** Ordem dada ao Maestro: primeiro o plano em `docs/plano-tiktok-contas.md`, lido nas páginas oficiais, com o parecer da dupla e a blindagem; depois o dono. Nenhum código antes disso. Do dono: criar o ambiente de teste no TikTok for Developers, cadastrar o endereço de retorno, pôr a conta dele como usuária de teste e gravar as chaves; o primeiro login e a primeira publicação. Os tokens das contas: o dono pediu «o lugar mais seguro». Pelo §7 do plano da T4a, é o token cifrado no banco com a chave fora dele, na Vercel, e não o Vault. As outras sete decisões do §10 esperam por ele.
 
-Para o dono olhar (§7.2 e §7.3 do plano da equipe): **os quatro terminais Claude recrutados têm o Supabase ligado, e ele escreve** — só Alicerce deveria, e hoje isso é regra escrita, não trava; os quatro abriram em modo automático sem o preset pedir; a opção de esforço do Codex em desuso; a ferramenta de imagem de Iris, nunca usada. Sem resposta: onde cai a cópia do `.env.local` num andar (nenhum andar antes disso) e se uma conta aguenta oito terminais.
+**Travas e pausa da equipe** (decisão do dono, 24/12; §5.1 e §5.2 do plano da equipe): só Alicerce com o Supabase e o `db:push`, pelo `scripts/maestri-travas.mjs`; «PAUSAR» e «RETOMAR» no papel do Maestro. Para o dono olhar: a opção de esforço do Codex em desuso; a ferramenta de imagem de Iris, nunca usada. Sem resposta: onde cai a cópia do `.env.local` num andar (nenhum andar antes disso) e se uma conta aguenta oito terminais.
 
 **Jorge fará a validação real de qualidade e cobrança dos cinco novos modelos de movimento.** A conferência isolada da saída atrás de Continuar ainda não prova a aparência do fio no Canvas dele. O efeito da direção do olhar continua sem prova visual conclusiva.
 
@@ -25,6 +25,6 @@ M2 e M3 do movimento são evolução futura. [Outras pendências](pendencias-do-
 
 ## Próximo gesto
 
-Ler `scratchpad\ponte\do-maestro.md` quando a primeira linha for «PLANO T4a»: o resumo do plano do TikTok e o veredito da dupla. O chat do aplicativo responde com o parecer de blindagem em `do-app.md`; o dono decide o plano na nota `para-o-jorge` do canvas.
+O plano da T4a foi aprovado pela dupla e pela blindagem, esta com **quatro condições** (`scratchpad\ponte\do-app.md`, 24/12, 11:39): Alicerce as põe no texto, Prumo confere, e o dono decide na nota `para-o-jorge` do canvas. Nenhum código antes do ok dele.
 
 Quando Jorge decidir testar os modelos de movimento, seguir o [registro por modelo](plano-modelos-movimento.md): valor conferido antes de cada clique, e entrega, extrato e custo da fal comparados um a um.

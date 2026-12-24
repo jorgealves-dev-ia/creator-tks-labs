@@ -9348,3 +9348,15 @@ Pedido do dono, no mesmo dia do piloto: o time inteiro de pé, e **toda tarefa i
 **Quem valida o quê.** O visual (tela, imagem, vídeo) é do Codex — Iris ou Claquete —, com a supervisão de Prumo. O teste que dá para simular é do chat do aplicativo, no navegador, em `localhost:5599`. O teste real — o que gasta, publica ou pede a conta dele — é do dono. **A blindagem de segurança é do chat do aplicativo**, com o checklist do cofre (`Conhecimento/Segurança/blindagem.md`), lido nesta data: o TKS se classifica em **N3 + N-IA** (login, carteira, vários clientes, integrações, IA), e a fatia que toca dinheiro, identidade, segredo, integração externa ou superfície pública não fecha sem o parecer. Não é regra nova de restrição: é a seção «Segurança» do `CLAUDE.md` ganhando um revisor e uma régua.
 
 **A primeira fatia de verdade é a T4a do [plano do TikTok](plano-tiktok-shop.md):** ligar a conta e publicar no ambiente de teste do TikTok for Developers, que é o que destrava o vídeo de demonstração e a revisão do app. O detalhe vai para `docs/plano-tiktok-contas.md`, escrito pela equipe e levado ao dono antes do primeiro código (regra 9). Lacuna anotada: o checklist do cofre não tem um bloco para «o TKS como cliente de login de terceiros» (`state`, PKCE, endereço de retorno exato, escopo mínimo, renovação e revogação de token); a blindagem da T4a confere esses pontos, e levar o bloco ao cofre é do Curador, com o ok do dono.
+
+## 24/12/2026 · Só uma mão no banco, o token no lugar mais seguro, e a equipe que sabe pausar
+
+Quatro decisões do dono sobre o que a montagem da equipe deixou aberto.
+
+**Só Alicerce escreve no banco, por trava.** Os quatro terminais Claude nasciam com o Supabase ligado. Ao fechar isso apareceu um buraco maior: **as proibições do `.claude/settings.json` do repositório não valiam nos terminais do Maestri**, porque eles abrem em `.maestri/roles/<id>`. Medido com o mesmo comando inofensivo: negado na raiz, aceito na pasta de Alicerce. O `scripts/maestri-travas.mjs` copia as proibições para cada papel e desliga o Supabase em todos os outros. É a lição de sempre desta casa: regra escrita não é trava ([`plano-maestri.md`](plano-maestri.md) §5.1).
+
+**O token das contas do TikTok fica «no lugar mais seguro que pudermos»**, nas palavras do dono, que citou o Supabase e uma variável de ambiente. O plano da T4a comparou os dois caminhos e o mais seguro usa ambos: **o token cifrado no banco, a chave na variável de ambiente da Vercel**. Com o Vault, uma consulta de administrador mostra o token aberto, e agentes de IA rodam SQL neste projeto; com a chave fora, o banco sozinho não abre nada. Substitui a recomendação do §6, item 4, do [plano do TikTok](plano-tiktok-shop.md).
+
+**O checklist de blindagem do cofre** ganhou o bloco «Login em serviço de terceiros» (v1.2, N3-30 a N3-41), escrito pelo chat do aplicativo a pedido do dono.
+
+**Pausar e retomar.** O limite de uso é da conta, e o chat do aplicativo divide o mesmo com os terminais Claude. O dono vigia e diz «PAUSAR» ao Maestro antes do fim; cada agente anota onde parou, e «RETOMAR» segue dali (§5.2).

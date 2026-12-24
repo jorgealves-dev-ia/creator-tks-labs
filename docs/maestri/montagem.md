@@ -85,6 +85,16 @@ maestri role assign me "TKS Maestro"
 O papel passa a valer sozinho a partir do próximo reinício deste terminal; até lá, vale o arquivo que você leu.
 Siga para a Parte B sem parar.
 
+### A5 · As travas
+
+```bash
+node scripts/maestri-travas.mjs
+```
+
+Um terminal com papel abre em `.maestri/roles/<id>` e **não herda** as proibições do `.claude/settings.json` do
+repositório. O script as copia para cada papel e deixa o Supabase e o `npm run db:push` só com o «TKS Backend».
+**Rode de novo sempre que um papel for criado**, antes de recrutar.
+
 ---
 
 ## Parte B — o Maestro (piloto de três)
@@ -169,6 +179,8 @@ maestri role write  "TKS Frontend" "$(cat $P/frontend.md)"
 
 O seu próprio papel mudou: **releia `docs/maestri/papeis/maestro.md`** agora. Alicerce já está de pé com o texto
 antigo: diga a ela, por `maestri ask`, para reler `docs/maestri/papeis/backend.md` — sem reiniciar o terminal.
+
+Papel novo pede as travas: rode o A5 de novo antes de recrutar.
 
 ### C2 · Recrutar os cinco que faltam
 

@@ -117,11 +117,40 @@ O que não se divide tem um dono, e só um:
 | O servidor em `localhost:5599` | Um por vez, anotado no `workboard`. Por padrão é do chat do aplicativo |
 | O navegador | Só o chat do aplicativo, com o bastão. Nenhum agente do canvas abre o TKS logado, nem em portal do Maestri: o TKS só fica logado no perfil «Jorge Alves - DevIA» |
 | Clique que gasta, estorno, `.env.local`, chaves | O dono |
-| O cofre do Obsidian | O Curador |
+| O cofre do Obsidian | O Curador; o chat do aplicativo, quando o dono pedir a ele |
 
 **Código em paralelo só em andares.** No térreo há um escritor por vez. Duas fatias de código ao mesmo tempo vão
 cada uma para um andar do Maestri, que é uma cópia do projeto no seu próprio ramo; o agente do andar commita só
 no ramo dele e nunca dá push.
+
+### 5.1 As travas dos terminais
+
+Decisão do dono em 24/12/2026: **só Alicerce escreve no banco**, e por trava, não só por regra escrita. O
+[`scripts/maestri-travas.mjs`](../scripts/maestri-travas.mjs) grava, na pasta de cada papel:
+
+- **o Supabase desligado e o `npm run db:push` proibido** em todos, menos no «TKS Backend»;
+- **as proibições do `.claude/settings.json` do repositório** (forçar push, apagar repositório, resetar o banco,
+  ler segredo). Elas **não valiam** nos terminais do Maestri: o Claude Code não lê o arquivo do repositório a partir
+  de `.maestri/roles/<id>`. O mesmo comando foi negado na raiz e passou na pasta de Alicerce.
+
+**Provado em 24/12/2026.** Em terminal novo, o Supabase tem 29 ferramentas em Alicerce e **0** nos outros quatro Claude.
+Nos já abertos, a trava valeu sem reiniciar: Vitrine, Prumo e o Curador perderam o Supabase no meio da sessão, e o
+comando proibido foi negado aos três e a Alicerce. O Maestro só a pega ao reiniciar. Efeito colateral: a ferramenta
+PowerShell sai desses terminais; o Bash fica.
+
+**O limite:** a trava é das ferramentas do Claude Code. Os três terminais Codex não a leem; não têm o servidor do
+Supabase, e neles o `db:push` continua proibido só pelo papel.
+
+### 5.2 Pausar e retomar
+
+O limite de cada assinatura vale para a conta inteira: cinco terminais Claude **e o chat do aplicativo** dividem o
+mesmo. O dono vigia e diz **«PAUSAR»** ao Maestro; ele para todos num ponto seguro, anota onde cada um ficou no
+`workboard` e em `do-maestro.md`, e **«RETOMAR»** segue dali (o passo a passo está no papel do Maestro).
+
+- **A ordem tem de chegar antes do fim do limite do Claude**: sem ele, o Maestro não responde. Acabando só o do
+  Codex, o Maestro ainda pausa os outros.
+- **Se acabar de surpresa**, perde-se no máximo o passo em curso: cada agente atualiza a sua linha do `workboard`
+  ao fim de cada passo, e o arquivo salvo continua no disco.
 
 ## 6. O que não muda
 
@@ -199,12 +228,15 @@ O Maestro executou a Parte C do roteiro. Relatório dele em `scratchpad\ponte\do
 **Ainda sem prova:** um veredito da dupla sobre trabalho de verdade e um parecer de blindagem — os dois nascem com
 o plano da T4a. **Para o dono olhar:**
 
-- **Vitrine, Prumo e o Curador também abriram em modo automático**, como Alicerce. Os presets não pedem isso.
-- **Os quatro terminais Claude recrutados têm o Supabase ligado, e ele escreve.** Pelo papel, só Alicerce escreve
-  no banco: hoje isso é regra escrita, não trava. O Maestro sugere desligar nos outros três; a decisão é do dono.
+- **Os quatro terminais Claude abrem em modo automático** porque esse é o modo padrão das configurações do dono
+  nesta máquina, para todo Claude Code. Não vem dos presets.
+- **O Supabase, que escreve, vinha ligado nos quatro.** Decidido pelo dono no mesmo dia: só Alicerce (§5.1).
 - Alicerce não tem fio direto com Lupa nem com Prumo: a conversa com a autora passa por `achados` ou pelo Maestro.
 - Não conferido: o login do Supabase e da Vercel nos terminais novos; mensagem longa para o Codex; se uma conta
   aguenta os oito trabalhando juntos.
+
+O checklist de blindagem do cofre ganhou, a pedido do dono, o bloco que faltava: «Login em serviço de terceiros», 12
+itens, N3-30 a N3-41 (v1.2). A blindagem da T4a usa esse bloco.
 
 ## 8. Perguntas abertas
 
@@ -213,9 +245,5 @@ o plano da T4a. **Para o dono olhar:**
   crédito e continua do dono.
 - **Uma conta ou várias?** Oito terminais — cinco Claude e três Codex — dividem o limite de cada assinatura. O Maestri aceita uma conta
   por terminal (`--account`); decidir quando o limite apertar.
-- **O checklist de blindagem não tem um bloco para «o TKS como cliente de login de terceiros»** (o caso do TikTok):
-  `state` contra falsificação de pedido, PKCE, endereço de retorno exato, escopo mínimo, renovação e revogação de
-  token, apagar os dados ao desligar a conta. A blindagem da T4a confere esses pontos mesmo assim; levar o bloco ao
-  cofre é trabalho do Curador, com o ok do dono.
 - **O peso do `CLAUDE.md`.** 68 KB por terminal Claude, a cada nascimento. Emagrecê-lo (o detalhe já mora em
   `docs/`) é uma frente à parte, que só o dono abre.
