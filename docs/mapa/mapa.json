@@ -1010,6 +1010,22 @@
       "missing": ["Ligar a conta (C2), publicar (C3) e o primeiro uso real (C4)."]
     },
     {
+      "id": "blindagem-saas",
+      "zone": "futuro",
+      "layers": ["futuro"],
+      "title": "Blindagem para abrir como SaaS",
+      "short": "Proteger antes de abrir a outros",
+      "status": "queued",
+      "front": "docs/plano-blindagem-saas.md",
+      "what": "O que precisa estar pronto antes de outras pessoas usarem o TKS: login, separação entre usuários, limites de gasto e de abuso, prompt injection e a operação de um SaaS.",
+      "howToUse": "—",
+      "notes": [],
+      "code": [],
+      "db": [],
+      "docs": [{ "file": "docs/plano-blindagem-saas.md", "section": "2. As fases" }],
+      "missing": ["B1 (login) e B2 (um não vê o outro), depois da C2 da T4a; ninguém de fora entra antes da B7."]
+    },
+    {
       "id": "modo-rapido",
       "zone": "futuro",
       "layers": ["futuro"],
@@ -1192,6 +1208,7 @@
     { "from": "publicacao", "to": "galeria", "label": "o que sai" },
     { "from": "publicacao", "to": "tiktok-contas", "label": "a primeira fatia" },
     { "from": "tiktok-contas", "to": "clientes", "label": "a conta é de um cliente" },
+    { "from": "blindagem-saas", "to": "clientes", "label": "um usuário nunca vê o do outro" },
     { "from": "painel-modelos", "to": "familias", "label": "escolhe o caminho" },
     { "from": "direto-na-fonte", "to": "familias", "label": "o segundo caminho" },
     { "from": "modo-take", "to": "gerar-video", "label": "as tomadas" },

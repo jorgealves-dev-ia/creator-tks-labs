@@ -20,6 +20,8 @@
 
 **T4a · ligar a conta do TikTok e publicar no ambiente de teste.** O [plano](plano-tiktok-contas.md) foi aprovado em 24/12 pela dupla, pela blindagem (quatro condições, já no texto) e pelo dono, com as oito decisões do §10. **A C1a está no ar e a C1b, no banco de produção; nada do app usa a C1b ainda.** A C2 e a C3 não começaram. Do dono: a C0, os 8 passos no TikTok for Developers, e dizer se o domínio aparece como verificado no ambiente de teste; na C4, as chaves na Vercel, o primeiro login e a primeira publicação.
 
+- **Blindagem para abrir como SaaS**: o [plano](plano-blindagem-saas.md) foi aprovado pelo dono em 24/12. B0 feita; B1 (login) e B2 (um não vê o outro) começam depois da C2 da T4a. O cadastro novo fica desligado.
+
 **Travas e pausa da equipe** (decisão do dono, 24/12; §5.1 e §5.2 do plano da equipe): só Alicerce com o Supabase e o `db:push`, pelo `scripts/maestri-travas.mjs`; «PAUSAR» e «RETOMAR» no papel do Maestro. Para o dono olhar: a opção de esforço do Codex em desuso; a ferramenta de imagem de Iris, nunca usada. Sem resposta: onde cai a cópia do `.env.local` num andar (nenhum andar antes disso) e se uma conta aguenta oito terminais.
 
 **Jorge fará a validação real de qualidade e cobrança dos cinco novos modelos de movimento.** A conferência isolada da saída atrás de Continuar ainda não prova a aparência do fio no Canvas dele. O efeito da direção do olhar continua sem prova visual conclusiva.

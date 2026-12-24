@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-24** · 70 peças · 112 ligações · 4 jornadas.
+**Atualizado em 2026-12-24** · 71 peças · 113 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -16,7 +16,7 @@
 | **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 39 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 26 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 10 |
-| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 14 |
+| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 15 |
 
 ## O que falta
 
@@ -42,6 +42,7 @@
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
 | [Contas do TikTok](#tiktok-contas) | 🟡 parcial | Ligar a conta (C2), publicar (C3) e o primeiro uso real (C4). |
+| [Blindagem para abrir como SaaS](#blindagem-saas) | ⏳ na fila | B1 (login) e B2 (um não vê o outro), depois da C2 da T4a; ninguém de fora entra antes da B7. |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
 | [Painel de modelos](#painel-modelos) | ◌ projeção | — |
@@ -99,7 +100,7 @@
 
 - A bolinha pisca nos quatro estados: parado, gerando, gerado, erro.
 
-**Ligações:** ← **Login** (entra) · ← **Contas do TikTok** (a conta é de um cliente) · → **Fluxos (abas)** (abre o cliente)
+**Ligações:** ← **Login** (entra) · ← **Contas do TikTok** (a conta é de um cliente) · ← **Blindagem para abrir como SaaS** (um usuário nunca vê o do outro) · → **Fluxos (abas)** (abre o cliente)
 
 **Código:** `src/app/(dashboard)/page.tsx` · `src/app/(dashboard)/layout.tsx` · `src/components/dashboard/project-card.tsx` · `src/components/dashboard/dashboard-header.tsx` · `src/components/dashboard/dashboard-nav.tsx` · `src/components/projects/status-dot.tsx` · `src/lib/projects/actions.ts` · `src/lib/projects/queries.ts`
 
@@ -1297,6 +1298,22 @@
 **Banco:** `social_accounts` · `social_account_tokens` · `social_posts` · `action_attempts` · `take_action_attempt` · `save_social_account` · `reserve_social_post` · `begin_social_unlink`
 
 **Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) § T0 · Os cadastros
+
+<a id="blindagem-saas"></a>
+### Blindagem para abrir como SaaS — ⏳ na fila
+
+*Proteger antes de abrir a outros* · camadas: Futuro · frente: [`docs/plano-blindagem-saas.md`](plano-blindagem-saas.md)
+
+**O que é.** O que precisa estar pronto antes de outras pessoas usarem o TKS: login, separação entre usuários, limites de gasto e de abuso, prompt injection e a operação de um SaaS.
+
+**Como usar.** —
+
+**Falta:**
+- B1 (login) e B2 (um não vê o outro), depois da C2 da T4a; ninguém de fora entra antes da B7.
+
+**Ligações:** → **Clientes** (um usuário nunca vê o do outro)
+
+**Docs:** [`docs/plano-blindagem-saas.md`](plano-blindagem-saas.md) § 2. As fases
 
 <a id="modo-rapido"></a>
 ### Modo Rápido — ⏳ na fila

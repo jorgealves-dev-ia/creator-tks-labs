@@ -9385,3 +9385,13 @@ A C1b da T4a. O dono autorizou, e a migration `20261224161205` foi aplicada e pr
 - **O «apagar até» conta da última conferência boa com o TikTok**, e não do clique em Desligar: o acesso pode ter sido cortado lá antes, sem sabermos.
 - **O vídeo de um post é só um número, sem chave estrangeira.** A dupla divergiu, e o Maestro decidiu pelo menor código: apagar e recriar o vídeo com o mesmo número não libera uma segunda publicação.
 - **Nasce para vários usuários**, por decisão do dono no mesmo dia: o TKS vai abrir como SaaS. A trava liga a mesma conta do TikTok a duas pessoas e prova que uma não lê nem muda nada da outra.
+
+## 24/12/2026 · O TKS vai abrir como SaaS, e ninguém de fora entra antes do portão
+
+O dono decidiu que o TKS vai atender outras pessoas e pediu proteção máxima antes disso. O plano é o [`plano-blindagem-saas.md`](plano-blindagem-saas.md), aprovado por ele no mesmo dia.
+
+- **Não existe cadastro solto.** A pessoa assina, paga no checkout, e só com o pagamento confirmado o servidor cria a conta. O cadastro do serviço de login foi desligado pelo dono e fica desligado.
+- **Uma pessoa, uma conta.** Os «Clientes» continuam sendo pastas de trabalho de quem é dono da conta. Equipe dentro de uma conta muda o modelo e fica para outro plano.
+- **Tabela, função, rota e arquivo novos já nascem para vários usuários**, com prova de que A não lê nem altera o que é de B.
+- **Falha ainda aberta não entra no repositório**, que é público: nem em documento, nem em commit, nem em issue. Só se cita depois de corrigida.
+- **Assinatura e checkout ganham plano próprio**, antes do portão.
