@@ -165,7 +165,7 @@ export async function loadProjectCards(userId: string): Promise<ProjectCard[]> {
 
   const coverUrls = await signCovers(supabase, [...coverAssetId.values()]);
 
-  return projects.map((project) => {
+  const cards = projects.map((project) => {
     const assetId = coverAssetId.get(project.id);
 
     return {
@@ -183,6 +183,10 @@ export async function loadProjectCards(userId: string): Promise<ProjectCard[]> {
       }),
     };
   });
+
+  // O usado por último vem primeiro (pedido do dono, 25/12/2026), pela mesma data
+  // que o cartão escreve. No empate, fica a ordem em que o banco trouxe.
+  return cards.sort((a, b) => Date.parse(b.lastActivityAt) - Date.parse(a.lastActivityAt));
 }
 
 /**

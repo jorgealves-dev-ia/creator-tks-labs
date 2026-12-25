@@ -1,4 +1,4 @@
-# Creator TKS Labs · 24/12/2026
+# Creator TKS Labs · 25/12/2026
 
 [Guia de geração](guia-de-geracao.md) · [Mapa do sistema](MAPA.md) · [Roadmap](ROADMAP.md) · [Decisões](decisoes.md) · [Equipe de agentes](plano-maestri.md)
 
@@ -11,6 +11,7 @@
 - **T4a, C1b: o cofre das contas do TikTok, no banco de produção** (24/12, migration `20261224161205`). Quatro tabelas, quatro funções, a cifra dos tokens e o limite de tentativas. No ensaio, trava 27 de 27, cifra 7 de 7 e 49 mutantes pegos. Em produção, trava 27 de 27, ledger 12 de 12, e reservar contra desligar com duas conexões, 4 de 4; sobra 0, e nenhuma contagem anterior mudou.
 - **T4a, C2: ligar e desligar a conta, no ar** (`9a4bb7b`, 24/12). Conferida no site por fora, sem login: páginas públicas em 200, telas privadas e a volta do TikTok mandando para `/login`, banco igual ao de antes. Contra um TikTok de mentira, 116 de 116, com 71 mutantes pegos. Banco de produção com a migration `20261224181204` (só funções): trava 31 de 31, ledger 12 de 12, religar e reservar contra desligar com duas conexões 7 de 7, sobra 0. Na tela, em localhost, os dois blocos do roteiro com 0 defeitos; os 390 px foram simulados, não vistos num aparelho, e o endereço limpo depois de mover um bloco foi visto de passagem, sem passo próprio.
 - **Bibliotecas em dia** (24/12). Next 16.5.3, sharp 0.35.6 e zod 4.6.7. Toda imagem é aberta por um ponto só, `src/lib/assets/open-image.ts`, que aceita JPEG, PNG e WebP. Lint, tipos, build e as provas que já existiam, verdes. As telas com login estão normais no ar, conferidas pelo dono depois de `b19702b` e `e810348`: imagens, vídeos e o envio de uma imagem de cenário. Segue sem prova só o sharp novo no servidor da Vercel, que aparece na próxima geração.
+- **Tela inicial: o usado por último vem primeiro** (25/12, pedido do dono). Vale a mesma data do cartão: criar, gerar ou salvar o canvas. Com o código real e as datas de produção, 9 de 9 na ordem e o recém-criado em primeiro; a versão anterior falha nas duas. Falta ver na tela, com login.
 - **Equipe de agentes: O0 e O1.** O [plano](plano-maestri.md) aprovado em 24/12, os papéis em `docs/maestri/papeis/`, o [roteiro de montagem](maestri/montagem.md) e a peça no mapa (`616c0ba`). No Maestri, o piloto de três provado: ida e volta com o Claude e com o Codex, a ponte lida nos dois sentidos, `git status` sem `.maestri/`. 0 ⚡.
 
 ## O que está aberto
@@ -33,12 +34,17 @@ M2 e M3 do movimento são evolução futura. Na barra do canvas, em 390 px, o «
 
 **Pausado em 24/12/2026, 19:48, a pedido do dono.** As sete cadeiras confirmaram: ninguém no meio de nada, nenhum código sem commit. O detalhe por cadeira está na ponte, em `do-maestro.md`, fora do repositório.
 
-**Para retomar:** abrir o Maestri; o dono diz «RETOMAR» ao Maestro ou no chat do aplicativo, que passa pela ponte. Antes de código novo, três respostas do dono:
+**Em 25/12 o dono pediu para fechar o desenho antes de a equipe voltar.** O [desenho](https://claude.ai/artifact/XjDugXTkZ35pjr4WFEjgNf) (privado, só o dono abre) tem quatro telas clicáveis: novo projeto, vídeo pronto no canvas, publicar e agenda. **Espera a aprovação dele.** O que ele traz:
 
-1. **A ordem:** C3 (publicar um vídeo como privado, ainda com o TikTok de mentira) ou B1 e B2 da blindagem. O Maestro e o chat recomendam a C3, porque a revisão do TikTok pode demorar.
-2. **O botão «TikTok» no site, com login:** ele aparece ao lado do nome do Cliente, e a janela diz que a ligação ainda não está disponível?
-3. **A página de segurança:** prometer ou não apagar em até 30 dias a conta cujo desligamento o TikTok não confirmou. Recomendação da equipe: sim.
+- na tela, «Cliente» vira **«Projeto»** (pedido do dono, 25/12); as abas continuam «Fluxos» e o banco não muda de nome;
+- a conta do TikTok passa a ser **da pessoa**, e cada projeto escolhe qual usa. Hoje o banco prende a conta a um projeto só (`social_accounts`, na migration `20261224161205`); em 25/12 havia 0 contas ligadas, então mudar agora não mexe em dado de ninguém;
+- «Publicar» segue como botão no vídeo pronto, com o produto vindo do card pelo fio; agendar e a agenda são obra nossa, depois da C3;
+- o produto no carrinho depende da ligação com o TikTok Shop, sem prova no Brasil: a recomendação é provar cedo.
 
-**Se for a C3**, o [plano](plano-tiktok-contas.md) (§6.5 e a C3 do §9) diz o que entra e o que prova cada parte. Entram junto: mensagem própria para conta pública, a data da última conferência boa e apagar a cópia do vídeo ao desligar. O código vai ao ar com um ok novo do dono. **Antes da C4**, a conta de teste precisa estar privada.
+**Ordem recomendada:** aprovar o desenho → «Projeto» e a conta da pessoa → C3. Depois da aprovação, isso entra no plano da T4a e no diário, antes do código, e o dono diz «RETOMAR». Os três terminais do Codex abriram com um texto solto na caixa de digitação: apagar antes de escrever neles.
+
+**Seguem esperando o dono:** olhar o botão «TikTok» no site, com login; e a página de segurança prometer ou não apagar em até 30 dias a conta cujo desligamento o TikTok não confirmou (recomendação: sim).
+
+**Na C3**, o [plano](plano-tiktok-contas.md) (§6.5 e a C3 do §9) diz o que entra e o que prova cada parte. Entram junto: mensagem própria para conta pública, a data da última conferência boa e apagar a cópia do vídeo ao desligar. O código vai ao ar com um ok novo do dono. **Antes da C4**, a conta de teste precisa estar privada.
 
 Quando Jorge decidir testar os modelos de movimento, seguir o [registro por modelo](plano-modelos-movimento.md): valor conferido antes de cada clique, e entrega, extrato e custo da fal comparados um a um.

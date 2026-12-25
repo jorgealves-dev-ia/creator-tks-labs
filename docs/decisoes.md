@@ -9408,3 +9408,7 @@ A C2 da T4a. Provada contra um TikTok de mentira, na tela em localhost e no banc
 - **A regra 1 de Segurança do `CLAUDE.md` ganhou a exceção dos tokens de conta social**, junto com a frase verdadeira na `/seguranca`: cifrados no banco, com a chave fora dele.
 
 **Fica aberto para o SaaS:** se duas pessoas ligarem a mesma conta do TikTok, o Desligar de uma pode cortar o acesso da outra.
+
+## 25/12/2026 · Na tela inicial, o usado por último vem primeiro
+
+Pedido do dono. Até aqui os cartões vinham na ordem em que nasceram, e o que ele mais usa ficava no fim. A ordem passa a ser a da «última atividade», a mesma data que o cartão já escreve: o maior entre criar, gerar e salvar o canvas. Abrir um cartão sem mexer em nada não é, por si só, atividade. O `sort_order` do banco ficou, e só desempata.
