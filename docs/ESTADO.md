@@ -32,16 +32,13 @@ M2 e M3 do movimento são evolução futura. Na barra do canvas, em 390 px, o «
 
 ## Próximo gesto
 
-**Pausado em 24/12/2026, 19:48, a pedido do dono.** As sete cadeiras confirmaram: ninguém no meio de nada, nenhum código sem commit. O detalhe por cadeira está na ponte, em `do-maestro.md`, fora do repositório.
+**Retomada em 25/12/2026.** O dono aprovou o [desenho das telas](https://claude.ai/artifact/XjDugXTkZ35pjr4WFEjgNf) (privado) e mandou chamar a equipe, começando pelo nome «Projeto». O que ele muda está no [plano da T4a](plano-tiktok-contas.md), §13. **A ordem:**
 
-**Em 25/12 o dono pediu para fechar o desenho antes de a equipe voltar.** O [desenho](https://claude.ai/artifact/XjDugXTkZ35pjr4WFEjgNf) (privado, só o dono abre) tem quatro telas clicáveis: novo projeto, vídeo pronto no canvas, publicar e agenda. **Espera a aprovação dele.** O que ele traz:
+1. **P1 · o nome «Projeto»**: só texto de tela, sem mexer no banco. É a fatia aberta.
+2. **P2 · a conta do TikTok é da pessoa**, e cada projeto escolhe a sua. Tem migration: passa pela dupla e pela blindagem antes do código.
+3. **C3 · publicar um vídeo como privado**, ainda com o TikTok de mentira.
 
-- na tela, «Cliente» vira **«Projeto»** (pedido do dono, 25/12); as abas continuam «Fluxos» e o banco não muda de nome;
-- a conta do TikTok passa a ser **da pessoa**, e cada projeto escolhe qual usa. Hoje o banco prende a conta a um projeto só (`social_accounts`, na migration `20261224161205`); em 25/12 havia 0 contas ligadas, então mudar agora não mexe em dado de ninguém;
-- «Publicar» segue como botão no vídeo pronto, com o produto vindo do card pelo fio; agendar e a agenda são obra nossa, depois da C3;
-- o produto no carrinho depende da ligação com o TikTok Shop, sem prova no Brasil: a recomendação é provar cedo.
-
-**Ordem recomendada:** aprovar o desenho → «Projeto» e a conta da pessoa → C3. Depois da aprovação, isso entra no plano da T4a e no diário, antes do código, e o dono diz «RETOMAR». Os três terminais do Codex abriram com um texto solto na caixa de digitação: apagar antes de escrever neles.
+Agendar (T4b) e o produto no post (T6) vêm depois, no [plano do TikTok Shop](plano-tiktok-shop.md). Cada fase vai ao ar com um ok novo do dono.
 
 **Seguem esperando o dono:** olhar o botão «TikTok» no site, com login; e a página de segurança prometer ou não apagar em até 30 dias a conta cujo desligamento o TikTok não confirmou (recomendação: sim).
 

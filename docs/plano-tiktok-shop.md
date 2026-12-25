@@ -642,6 +642,12 @@ avisa quando o vídeo fica pronto.
   publicação direta, com música e agenda; (c) Instagram e Facebook, copiando da Máquina de Conteúdo; depois YouTube e
   Threads.
 - **As travas, copiadas de lá:** conferir a conta antes de enviar, nunca publicar duas vezes, e nunca reenviar sozinho.
+- **O desenho de 25/12/2026, aprovado pelo dono** ([`plano-tiktok-contas.md`](plano-tiktok-contas.md) §13): a conta é da **pessoa**
+  e cada projeto escolhe a sua; «Publicar» é um botão no vídeo pronto, não um bloco; publicar direto, sem rascunho.
+- **T4b · Agendar, depois da C3 e com plano próprio antes do código.** A escolha «agora» ou «agendar» na janela, e uma **Agenda** do
+  projeto com o que está marcado, o que saiu e o que não saiu, com o motivo, «Mudar horário» e «Cancelar». Funciona com o
+  computador desligado. O plano tem de responder: quem acorda na hora, o que acontece se a autorização vencer antes, como
+  nunca publicar duas vezes, e se as exigências de tela do TikTok aceitam post marcado (não conferido).
 - A música vem da biblioteca **comercial** do TikTok, que é a permitida para quem vende — não é o catálogo inteiro do
   aplicativo.
 
@@ -654,6 +660,10 @@ oficial primeiro.** A paga só entra com a autorização por escrito, atrás do 
 
 O card de Produto busca na **vitrine** da conta ligada; o bloco Publicar ganha o campo **Produto**; uma tela mostra vendas e
 comissões, a receber e recebidas; e o celular avisa a venda nova.
+
+**No desenho de 25/12/2026,** o produto da loja fica no card de Produto e chega à janela Publicar pelo fio. **Provar cedo se o Brasil
+aceita post com produto**, com uma conta autorizada no TikTok Shop, antes de construir a T6. Se não aceitar, o caminho a estudar é o
+rascunho, com o produto posto à mão no aplicativo.
 
 ### T7 · Volume
 

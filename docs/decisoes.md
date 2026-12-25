@@ -9412,3 +9412,12 @@ A C2 da T4a. Provada contra um TikTok de mentira, na tela em localhost e no banc
 ## 25/12/2026 · Na tela inicial, o usado por último vem primeiro
 
 Pedido do dono. Até aqui os cartões vinham na ordem em que nasceram, e o que ele mais usa ficava no fim. A ordem passa a ser a da «última atividade», a mesma data que o cartão já escreve: o maior entre criar, gerar e salvar o canvas. Abrir um cartão sem mexer em nada não é, por si só, atividade. O `sort_order` do banco ficou, e só desempata.
+
+## 25/12/2026 · «Cliente» vira «Projeto», e a conta do TikTok passa a ser da pessoa
+
+O dono aprovou o desenho das telas, do projeto novo ao post agendado. O detalhe está no [`plano-tiktok-contas.md`](plano-tiktok-contas.md) §13.
+
+- **«Projeto» no lugar de «Cliente», só na tela.** Desfaz a escolha de 10/12, feita quando só o dono usava o sistema: para quem assinar, «cliente» confunde. O banco já dizia `projects`.
+- **A conta é da pessoa, e o projeto escolhe qual usa.** A C1b prendeu a conta a um Cliente só. Quem tivesse uma conta e três projetos seria barrado no segundo. Com 0 contas ligadas, a troca não converte dado de ninguém.
+- **Por isso as contas ganham uma porta fora do projeto.** Sem ela, excluir o último projeto deixaria viva uma autorização que a pessoa não teria onde desligar.
+- **Agendar e produto não aparecem na janela antes de funcionar.** Um produto na tela que não vai no post enganaria quem publica.

@@ -5,6 +5,9 @@
 > provada. ✅ C2 provada na tela, em localhost, e no banco de produção; no ar com o
 > commit que traz esta linha, e sem as chaves até a C4. A C3 não começou**. O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
 >
+> **🟡 25/12/2026: o dono aprovou o desenho das telas, e o §13 muda parte deste plano.** Antes da C3 entram a **P1** (o nome
+> «Projeto») e a **P2** (a conta do TikTok passa a ser da pessoa, e cada projeto escolhe a sua).
+>
 > **O que entrega:** o dono liga a conta dele do TikTok a um Cliente, publica um vídeo do TKS como **privado**, vê o
 > andamento e desliga a conta. Com isso ele grava o vídeo de demonstração e pede a revisão do app.
 >
@@ -770,3 +773,65 @@ Páginas oficiais do TikTok for Developers, todas lidas em **24/12/2026**:
 [24] Webhooks: [eventos](https://developers.tiktok.com/docs/en/webhooks-events) e
 [assinatura](https://developers.tiktok.com/docs/en/webhooks-verification) ·
 [25] [Requisitos de mídia](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements)
+
+---
+
+## 13. O desenho aprovado em 25/12/2026: «Projeto», a conta da pessoa e o caminho até o post
+
+O dono aprovou em 25/12/2026 o [desenho de quatro telas](https://claude.ai/artifact/XjDugXTkZ35pjr4WFEjgNf) (privado): novo
+projeto, vídeo pronto no canvas, publicar e agenda. **Onde esta seção diverge das anteriores, vale esta.** Ordem: **P1 → P2 →
+C3**. Tudo 0 ⚡, e cada fase vai ao ar com um ok novo dele.
+
+### O que muda
+
+| era | passa a ser | por quê |
+|---|---|---|
+| na tela, «Cliente» | **«Projeto»**. As abas continuam «Fluxos», e no banco nada muda de nome | o TKS vai abrir a outras pessoas, e «cliente» as confunde |
+| a conta do TikTok é de **um** Cliente (§6.2) | a conta é **da pessoa**, e cada projeto escolhe **uma** ou nenhuma. A mesma conta serve a vários projetos | quem tem uma conta e três projetos seria barrado no segundo |
+| projeto novo nasce com um clique | uma janela pede o **nome** e a **conta**, com «Escolher depois» | a conta do projeto já vem marcada na hora de publicar |
+
+**Não muda:** «Publicar» é um botão no vídeo pronto (decisão 5 do §10); os tokens, a cifra, a volta do login, a regra de nunca
+revogar na dúvida e o índice que impede publicar duas vezes.
+
+### P1 · O nome «Projeto» — só texto, sem migration
+
+- Todo texto de tela que diz «cliente» no sentido de pasta de trabalho, quase todos em `src/lib/i18n/pt-BR.ts`. Cada um relido:
+  onde «cliente» for a pessoa que compra, fica.
+- A linha sob «Seus projetos» passa a dizer que os usados por último aparecem primeiro.
+- **O nome automático** volta a ser «Projeto sem título N». Já existem dois assim em produção, e o próximo tem de ser o 3
+  (`nextUntitledName`, `src/lib/projects/actions.ts`). Projeto que já existe não muda de nome.
+- Os códigos internos (`other-client`, `ownsClient`) ficam. O glossário do `CLAUDE.md`, o mapa e o
+  [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md) acompanham.
+
+**Prova:** a varredura de «cliente» nos textos de tela, com a lista do que sobrou e o motivo; o próximo nome automático; lint,
+tipos e build; e a tela inicial, o canvas, a galeria e a janela do TikTok em `localhost:5599`, pelo chat do aplicativo.
+
+### P2 · A conta é da pessoa — ⚠️ migration, com a dupla e a blindagem antes do código
+
+O banco tinha **0** contas e **0** posts em 25/12/2026, lido em produção: nenhum dado precisa ser convertido. Conferir de novo antes de
+aplicar. A forma da migration é de Alicerce; estas regras são do plano:
+
+1. **O banco prova que o projeto e a conta são da mesma pessoa.** Um projeto nunca aponta para a conta de outra.
+2. **O ensaio nunca aparece no site.** O dev usa o banco de produção, então a escolha do projeto também respeita o ambiente
+   (§6.7): conta `simulated` não é mostrada nem usada em produção, e um teste não troca a conta escolhida de verdade.
+3. **Tem de haver uma porta fora do projeto.** Hoje a janela das contas só abre dentro do canvas. Com a conta sendo da pessoa,
+   quem excluísse o último projeto ficaria sem onde desligá-la. A janela passa a abrir também na tela **Conta** (`/conta`).
+4. **Excluir um projeto deixa de exigir o desligamento:** a conta continua na lista da pessoa. **Excluir a pessoa** segue como no §8.
+5. **Desligar vale para a conta inteira** e diz antes quais projetos a usam. Depois, eles ficam sem conta, com o resto intacto.
+6. **Reservar um post** confere que a conta e o vídeo são da mesma pessoa. Sai a exigência de serem do mesmo Cliente; no lugar dela,
+   a janela mostra a conta de destino, e usar outra pede o clique em «Trocar».
+7. **Ligar uma conta a partir de «Novo projeto» não perde o nome digitado.** A volta do login continua num caminho fixo do site.
+8. **Quem não é a conta dona** vê a janela só com o nome, até o app ser aprovado (§6.3).
+
+**Prova:** a trava `supabase/travas/contas-tiktok.sql` refeita para as regras 1, 2, 4, 5 e 6, com um mutante para cada; duas pessoas
+com a mesma conta, sem uma ler nem mudar nada da outra; um projeto excluído, com a conta ainda desligável; duas conexões em religar e
+reservar contra desligar; `escritores-do-ledger.sql` verde; e, na tela, a mesma conta em dois projetos.
+
+### C3 · o que o desenho acrescenta
+
+A janela segue o §6.8, com a conta do projeto marcada e «Trocar». Três partes do desenho **não entram na C3**, e não aparecem
+antes de funcionar:
+
+- **«Agendar» e a tela Agenda** → T4b do [`plano-tiktok-shop.md`](plano-tiktok-shop.md), com plano próprio.
+- **«Produto do vídeo»** → T6. Mostrar o produto sem que ele vá no post enganaria quem publica.
+- **Legenda escrita pela IA**, porque gasta. Na C3 a sugestão usa só o que o projeto já tem, a 0 ⚡.
