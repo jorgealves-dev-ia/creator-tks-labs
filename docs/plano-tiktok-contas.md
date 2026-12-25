@@ -8,7 +8,7 @@
 > **🟡 25/12/2026: o dono aprovou o desenho das telas, e o §13 muda parte deste plano.** Antes da C3 entram a **P1** (o nome
 > «Projeto») e a **P2** (a conta do TikTok passa a ser da pessoa, e cada projeto escolhe a sua). O estado de cada uma está no §13.
 >
-> **O que entrega:** o dono liga a conta dele do TikTok a um Cliente, publica um vídeo do TKS como **privado**, vê o
+> **O que entrega:** o dono liga a conta dele do TikTok, escolhe qual cada projeto usa, publica um vídeo do TKS como **privado**, vê o
 > andamento e desliga a conta. Com isso ele grava o vídeo de demonstração e pede a revisão do app.
 >
 > **Fora daqui:** TikTok Shop e post com produto (T6; a rota `/api/auth/tiktok-shop/callback` não é tocada), agenda,
@@ -145,7 +145,7 @@ que tira a trava do privado.
 - **Site:** público e completo, com Termos e Privacidade à vista. ✅ Já está no ar (T0).
 - **Prazo:** «several days to two weeks» [16]; as diretrizes não garantem prazo nem aprovação [23].
 
-**Roteiro do vídeo:** abrir o site → entrar → abrir um Cliente → **Ligar conta** → a tela do TikTok com as duas
+**Roteiro do vídeo:** abrir o site → entrar → abrir um projeto → **Ligar conta** → a tela do TikTok com as duas
 permissões → a volta com o nome da conta → **Publicar**, com cada opção escolhida à mão → o andamento → o post privado no
 perfil → **Desligar**.
 
@@ -222,24 +222,26 @@ Os outros modelos do catálogo ainda não têm arquivo medido, e é por isso que
 | ler chave do ambiente sem expor | `readProviderKey` (`src/lib/providers/keys.ts:39`) |
 | recusar quem não é o dono | `isPlatformOwner` (`src/lib/system-map/owner.ts:14`) |
 | medir o vídeo de verdade | `lerClipe` (`src/lib/video/montagem.ts:241`) |
-| saber de que Cliente é o vídeo | `assets.project_id`, preenchido nos 42 vídeos |
+| saber de que projeto é o vídeo | `assets.project_id`, preenchido nos 42 vídeos |
 | **limite de tentativas** | **não existe no repositório.** É a única peça genérica nova, e serve também ao uso único da volta |
 
 **Dependência nova: nenhuma.**
 
 ### 6.2 As tabelas
 
-Quatro, com RLS ligado. A pessoa logada só **lê**; quem grava é o servidor, depois de provar a posse.
+Cinco, com RLS ligado: quatro da C1b e, desde a P2 (§13), a escolha de cada projeto. A pessoa logada só **lê**; quem grava é o
+servidor, depois de provar a posse.
 
 | tabela | guarda | a pessoa logada |
 |---|---|---|
-| `social_accounts` | dono, Cliente, rede, `open_id`, nome, @, permissões concedidas, **ambiente** (`live` ou `simulated`), situação (`active`, `needs_login`, `revoking`), a última conferência com o TikTok e o **«apagar até»** | lê as próprias |
+| `social_accounts` | dono, rede, `open_id`, nome, @, permissões concedidas, **ambiente** (`live` ou `simulated`), situação (`active`, `needs_login`, `revoking`), a última conferência com o TikTok e o **«apagar até»** | lê as próprias |
+| `project_social_accounts` | a conta que cada projeto escolheu, **uma por ambiente**. Sem linha, o projeto não tem conta | lê as próprias |
 | `social_account_tokens` | 1 para 1 com a conta: os dois tokens **cifrados** (§7), os vencimentos e a trava de renovação, com o dono dela | **nada: zero políticas e zero concessões** |
 | `social_posts` | dono, conta, vídeo, o que foi escolhido na tela, `publish_id`, situação e motivo. A hora em que a linha nasce é a do consentimento | lê os próprios |
 | `action_attempts` | contador por pessoa, **ambiente**, chave e janela. Cada chamada apaga só os vencidos da pessoa **naquele ambiente** | nada |
 
-**Cinco funções gravam**, executadas só pelo servidor (`supabase/migrations/20261224161205_contas_tiktok.sql` e
-`20261224181204_religar_contas_tiktok.sql`, as duas em produção): o limite de tentativas, gravar a conta, a renovação recusada, reservar o
+**Cinco funções gravam**, executadas só pelo servidor (`supabase/migrations/20261224161205_contas_tiktok.sql`,
+`20261224181204_religar_contas_tiktok.sql` e `20261225172724_conta_tiktok_da_pessoa.sql`, as três em produção): o limite de tentativas, gravar a conta, a renovação recusada, reservar o
 post e começar a desligar. **Gravar a conta é uma função** porque a conta e os tokens
 precisam entrar juntos: uma queda entre as duas gravações deixaria uma autorização que não se consegue revogar. As cinco
 rodam com o poder de quem chama, **sem `security definer`**: se uma ficasse aberta por engano, a pessoa logada ainda não gravaria.
@@ -250,33 +252,33 @@ rodam com o poder de quem chama, **sem `security definer`**: se uma ficasse aber
 As travas que moram no banco:
 
 - **Fechado por ordem, não por sorte** *(condição 1 da blindagem)*. Neste banco, toda tabela e toda função nova de `public`
-  nasce aberta a `anon` e `authenticated`. A migration faz `REVOKE ALL` dos dois nas 4 tabelas e devolve só a leitura de
-  `social_accounts` e `social_posts` a quem está logado. Nas funções, tira a execução de `public`, `anon` e `authenticated`,
+  nasce aberta a `anon` e `authenticated`. A migration faz `REVOKE ALL` dos dois em cada tabela e devolve só a leitura de
+  `social_accounts`, `social_posts` e `project_social_accounts` a quem está logado. Nas funções, tira a execução de `public`, `anon` e `authenticated`,
   devolve só ao servidor, e fixa o `search_path`. E tira de `platform_owners` tudo que não é a leitura da própria linha: a T4a inteira se apoia nela.
 - **O ambiente é `CHECK`:** só `live` ou `simulated`.
 - **Nunca publicar duas vezes:** índice único em `(conta, vídeo)` para tudo que não seja `failed`. Dois cliques simultâneos
   disputam a mesma linha, e só um ganha. O número do vídeo não é chave estrangeira: apagar e recriar o vídeo com o mesmo número
   não libera outra publicação.
 - **Religar e desligar também não:** gravar a conta trava a linha antes de decidir, e religar exige que ela **ainda exista**. A
-  resposta diz o que houve: gravou, mudou no meio, em `revoking`, de outro Cliente ou permissão a menos.
+  resposta diz o que houve: gravou, mudou no meio, em `revoking` ou permissão a menos.
 - **Reservar e desligar não se cruzam:** as duas operações travam a linha da conta. Reservar exige a conta `active` e o vídeo
-  **do mesmo Cliente**; desligar é recusado enquanto houver envio de menos de 2 minutos.
-- **A conta é do Cliente certo:** chave composta `(project_id, user_id)`. Um `open_id` só se liga a **um** Cliente de cada
-  pessoa, por ambiente.
-- **Excluir um Cliente com conta ligada é recusado** (`ON DELETE NO ACTION`). `deleteProject` hoje ignora o erro do banco
-  (`src/lib/projects/actions.ts:158`); passa a lê-lo e a dizer «desligue a conta do TikTok antes». Excluir a **pessoa** leva
-  tudo em cascata. Ensaiado num Postgres descartável em 24/12/2026: Cliente recusado, pessoa excluída, 0 linhas restantes.
+  **da mesma pessoa**, qualquer que seja o projeto dele; desligar é recusado enquanto houver envio de menos de 2 minutos.
+- **A escolha é da mesma pessoa e do mesmo ambiente:** as duas chaves compostas de `project_social_accounts` dividem o dono, e a da
+  conta leva também o ambiente. Um `open_id` é **uma** conta de cada pessoa, por ambiente, e serve a vários projetos dela.
+- **Excluir um projeto leva só a escolha dele:** a conta continua ligada, e se desliga em **Conta** (`/conta`). Desligar a conta leva
+  a escolha de todos os projetos. Excluir a **pessoa** leva tudo em cascata.
 
 ### 6.3 As rotas e as ações
 
-**Uma rota nova e seis ações de servidor.** Todas começam pela **mesma** função de entrada, nesta ordem: zod, sessão,
-**conta dona** (`isPlatformOwner`), limite de tentativas, e a posse do Cliente lida sob RLS. **Quem não é o dono sai com 0
+**Uma rota nova e sete ações de servidor.** Todas começam pela **mesma** função de entrada, nesta ordem: zod, sessão,
+**conta dona** (`isPlatformOwner`), limite de tentativas, e a posse do projeto ou da conta. **Quem não é o dono sai com 0
 gravações e 0 chamadas ao TikTok**, porque ação de servidor é endereço público e o cadastro é aberto.
 
 | peça | faz |
 |---|---|
-| ação `readTikTokAccounts` | lê as contas do Cliente, no ambiente certo, **sem token** e sem ir ao TikTok |
-| ação `startTikTokLink` | confere também o Fluxo, sorteia o `state`, grava o cookie e manda ao TikTok |
+| ação `readTikTokAccounts` | lê as contas da pessoa, e os projetos que usam cada uma, no ambiente certo, **sem token** e sem ir ao TikTok |
+| ação `startTikTokLink` | recebe a tela de origem (canvas, «Novo projeto» ou Conta); no canvas, confere o projeto e o Fluxo; sorteia o `state`, grava o cookie e manda ao TikTok |
+| ação `chooseTikTokAccount` | grava a conta que o projeto usa, ou nenhuma; a posse, quem prova é o banco |
 | **`GET /api/auth/tiktok/callback`** | §6.4 |
 | ação `readPublishPanel` | consulta a conta, prepara a prévia e devolve o que a tela precisa, **sem token** |
 | ação `publishVideo` | §6.5 |
@@ -284,24 +286,26 @@ gravações e 0 chamadas ao TikTok**, porque ação de servidor é endereço pú
 | ação `unlinkAccount` | §8, inclusive «Já cortei o acesso no TikTok» |
 
 **Limites, por pessoa:** ligar, 10 por hora; desligar, 10 por hora, em conta separada, para ligar nunca travar a saída; a volta do login, 10 por hora; publicar, 5 a cada 10 minutos; abrir a
-janela, 20 por hora; andamento, 20 por minuto; ler a lista de contas, 30 por minuto. Todos abaixo dos do TikTok.
+janela, 20 por hora; andamento, 20 por minuto; ler a lista de contas, 30 por minuto; escolher a conta de um projeto, 30 a cada 10 minutos. Todos abaixo dos do TikTok.
 
 ### 6.4 A volta do login, passo a passo
 
 O cookie é `__Host-`, `HttpOnly`, `Secure` e `SameSite=Lax`. Guarda, selado com a cifra do §7, o `state` (32 bytes
 aleatórios), a pessoa, a **sessão** (o `session_id` que o Supabase põe em
-[todo token](https://supabase.com/docs/guides/auth/sessions)), o Cliente, o Fluxo e o vencimento, fixo em 10 minutos.
+[todo token](https://supabase.com/docs/guides/auth/sessions)), a **tela de origem** (com o projeto e o Fluxo, quando é o canvas) e o vencimento,
+fixo em 10 minutos.
 
 1. **Sem sessão:** vai para o login, **sem código nem `state` no endereço**. Hoje o proxy responderia JSON cru
    (`src/lib/supabase/proxy.ts:89`); a rota passa a ser exceção dele.
-2. Confere a conta dona e o limite. **Abre o cookie**, confere o vencimento e compara o `state` em tempo constante. O
+2. Confere a conta dona e o limite. No limite, só a pessoa e a sessão que começaram voltam à tela de origem; sem essa certeza, a
+   volta é `/conta`, sem nenhum número do cookie. **Abre o cookie**, confere o vencimento e compara o `state` em tempo constante. O
    vencimento vem **sempre antes** do uso único (passo 4): o registro do uso some depois de 600 s, e sem essa conferência uma
    volta velha, já usada, passaria de novo.
-3. Confere que a pessoa **e a sessão** são as de quem começou e, só então, que o Cliente e o Fluxo do cookie são dela.
+3. Confere que a pessoa **e a sessão** são as de quem começou e, só então, se veio do canvas, que o projeto e o Fluxo do cookie são dela.
 4. **Consome o pedido no banco**, em `action_attempts`: a chave é o resumo da sessão com o `state`, e o limite é 1. Apagar o
    cookie não bastaria, porque duas voltas simultâneas levam o mesmo.
 5. Só então troca o código por token, com o endereço de retorno fixo.
-6. Confere as permissões concedidas e o `open_id`. Conta **já ligada**, com permissão a menos ou pedida por outro Cliente: **não
+6. Confere as permissões concedidas e o `open_id`. Conta **já ligada**, com permissão a menos: **não
    revoga nem grava**; a ligação boa fica, e a tela explica. Conta em `revoking` **não religa**: termina de desligar primeiro.
 7. **Grava o vínculo e os tokens cifrados**, antes de qualquer outra consulta. Conta nova sem `video.publish` é gravada já em
    `revoking`, e a pessoa termina de desligar pela lista (§8). Assim, nada do que falhe daqui em diante deixa uma autorização
@@ -310,9 +314,12 @@ aleatórios), a pessoa, a **sessão** (o `session_id` que o Supabase põe em
    no meio e perdê-la. Quando o TikTok pode ter autorizado e nada ficou gravado aqui (a troca silenciou, a leitura falhou duas
    vezes, a gravação falhou, ou a conta mudou no meio), a volta termina em **`unconfirmed`**, e a tela orienta: confira a
    lista; se a conta não estiver lá, ligue de novo ou retire o acesso no TikTok. Voltar com **outra conta** pede o mesmo aviso.
+   **«Ligar» dentro do canvas também escolhe a conta para aquele projeto**, só se ele ainda não tem uma. Se essa escolha falhar, o
+   login continua valendo: a lista mostra a conta sem o projeto, e o registro ganha uma frase fixa, sem dado nenhum.
 8. Lê o nome (`user/info`) e o @ (`creator_username` [17], porque o `user/info` pede outra permissão para isso [8]). Se
    falharem, a conta fica ligada sem nome, e nada publica até a janela conferir o destino.
-9. Volta para um caminho **fixo** da tela do Cliente. O destino nunca vem do endereço.
+9. Volta para um de três caminhos **fixos**: o canvas, a tela inicial (que reabre «Novo projeto» com o nome digitado) ou Conta. O
+   destino nunca vem do endereço.
 
 Nenhum passo escreve em log o endereço completo, o código, a resposta do token ou o endereço assinado; só o `error` e o
 `log_id` do TikTok.
@@ -324,8 +331,8 @@ escreve. **A prévia toca essa cópia, e é ela que vai ao TikTok.** A prévia u
 `/midia`: assim o cookie de sessão não vai junto. Copiar no clique pouparia cópias, mas não provaria que o navegador mostrou
 a versão atual: os vídeos ficam um ano no cache dele.
 
-- **O vínculo é o próprio nome do arquivo:** Cliente, vídeo e um número sorteado, que vira o número do post. O servidor monta o
-  caminho com a sessão, o ambiente e a posse que ele mesmo conferiu. Cópia de outro vídeo, Cliente, pessoa ou ambiente
+- **O vínculo é o próprio nome do arquivo:** o projeto do vídeo, o vídeo e um número sorteado, que vira o número do post. O servidor monta o
+  caminho com a sessão, o ambiente e a posse que ele mesmo conferiu. Cópia de outro vídeo, projeto, pessoa ou ambiente
   simplesmente não existe naquele caminho: **0** `init`.
 - **O tipo é de vídeo, ou a cópia não fica.** A cópia interna herda o `Content-Type` do original e não aceita outro. O servidor
   o lê na cópia: fora de MP4, WebM e MOV, apaga e recusa. Depois disso ninguém mais o muda, porque só o servidor escreve ali.
@@ -336,7 +343,7 @@ a versão atual: os vídeos ficam um ano no cache dele.
 - **Abandono:** a cópia fica privada, sem endereço válido, até a próxima abertura. Se não houver outra, a `sweep:orphans` a
   acusa depois de 24 horas.
 
-1. A entrada do §6.3; a posse da conta e do vídeo, **do mesmo Cliente e do mesmo ambiente**; e a cópia, com menos de 1 hora.
+1. A entrada do §6.3; a posse da conta e do vídeo, **da mesma pessoa**, com a conta do ambiente certo; e a cópia, com menos de 1 hora.
 2. Consulta a conta de novo e compara o @ com o que estava na tela. **Mudou: para.**
 3. Repete as conferências 🔒 do §4.2 e mede a cópia (§5). Enquanto a constante «app auditado» for falsa, **recusa tudo que não
    seja `SELF_ONLY`**.
@@ -410,11 +417,12 @@ Galeria e ao Estúdio. **A T4 aprovada fala em «um bloco Publicar no canvas»: 
 - **Aberta, nesta ordem:** conta de destino, prévia, legenda, privacidade, interações, conteúdo comercial, selo de IA,
   aviso dos minutos, consentimento e botão. Botão travado diz a razão embaixo.
 
-**Contas do TikTok é outra janela**, aberta por um botão ao lado do nome do Cliente (`components/canvas/studio-header.tsx:97`)
-ou de dentro do Publicar, quando falta conta. Cada linha: apelido, @, situação, «Ligar de novo» e «Desligar», com a
+**Contas do TikTok é outra janela**, aberta por um botão ao lado do nome do projeto (`components/canvas/studio-header.tsx`), na
+tela **Conta** (`/conta`), que não depende de haver projeto, ou de dentro do Publicar, quando falta conta. Cada linha: apelido, @,
+situação, os projetos que a usam, «Usar neste projeto» (no canvas), «Ligar de novo» e «Desligar», com a
 confirmação que diz o que se perde e o que fica (o molde é `components/dashboard/project-card.tsx:202`). **Antes de sair
-para o TikTok, o canvas é salvo e a tela espera** (`lib/canvas/use-autosave.ts:51`). A volta reabre a janela no mesmo
-Cliente e Fluxo.
+para o TikTok, o canvas é salvo e a tela espera** (`lib/canvas/use-autosave.ts:51`). A volta reabre a janela na
+tela de onde a pessoa saiu.
 
 | precisa de | peça que já existe |
 |---|---|
@@ -488,8 +496,8 @@ aplicativo dele. Fora disso nada é apagado, e a conta fica em `revoking`, com o
 cortei o acesso no TikTok»**. Vale para silêncio, erro, sucesso com qualquer coisa dentro, token que não abre e `invalid_grant`, que também aparece quando o token
 só venceu [14] e por isso **não prova** que a autorização acabou. Repetir o Desligar **não muda** o «apagar até».
 
-- **Excluir um Cliente ou uma pessoa:** desligar as contas **antes**. No Cliente, o banco obriga; na pessoa, que hoje se exclui
-  no painel do Supabase, é procedimento.
+- **Excluir um projeto** não pede desligar: a conta é da pessoa e continua na lista dela. **Excluir uma pessoa** pede desligar as
+  contas **antes**; hoje isso se faz no painel do Supabase, e é procedimento.
 - **Para o SaaS:** excluir a pessoa apaga a conta e os tokens em cascata, mas **não revoga nada no TikTok**: a autorização ficaria
   viva, e já sem o token para cortá-la. A exclusão de conta pelo próprio usuário terá de revogar **antes** de apagar, e só apagar
   com a revogação confirmada, pela mesma regra acima.
@@ -598,14 +606,14 @@ sem o código, e com sessão liga a conta, **9 de 9**; no pacote do navegador, *
 reservar contra desligar, com duas conexões, **7 de 7**, com sobra **0**. **A tela,** em localhost, com o TikTok de mentira e o banco
 de verdade: as duas partes do roteiro com **0** defeitos, do clique que leva ao TikTok ao desligar, e **0** contas no fim. Duas ressalvas: os
 390 px foram simulados, e não vistos num aparelho; e o endereço que continua limpo depois de mover um bloco foi visto de
-passagem, sem passo próprio. **Falta provar na tela:** o aviso ao excluir um Cliente com conta
-ligada, que ficou fora do roteiro (a recusa do banco está provada), e a conta que pede para ligar de novo, a que nenhum clique leva.
+passagem, sem passo próprio. **Falta provar na tela:** a conta que pede para ligar de novo, a que nenhum
+clique leva. *(O aviso ao excluir um Cliente com conta ligada também faltava; a P2 tirou essa recusa.)*
 **Só na prova de código, sem tela:** sair com imagem na fila, fechar a janela em «Abrindo o TikTok», o limite de tentativas estourado
 e quem não é dono sem ver o botão.
 **Falta provar na C4:** a ligação na Vercel e com o TikTok de verdade.
 
 **C3.** Conferência boa com o TikTok **grava `checked_at`**: é dela que conta o «apagar até» (§8), e hoje só o login a move. Depois
-dos testes, desligar toda conta `simulated`: ela também impede excluir o Cliente, e a tela de produção não a mostra.
+dos testes, desligar toda conta `simulated`: a tela de produção não a mostra.
 - Logado que não é o dono: as outras **3 de 3** ações recusadas, com **0** e **0**.
 - 2 cliques simultâneos → **1** `init`.
 - Silêncio, 5xx, queda antes e queda depois do envio → `unknown` **4 de 4**; depois de 10 consultas e de um segundo clique,
@@ -615,7 +623,7 @@ dos testes, desligar toda conta `simulated`: ela também impede excluir o Client
 - Resposta atrasada sobre estado final → **0** mudanças. Desligar durante o envio → recusado. Religar uma conta em
   `needs_login` → a trava do vídeo continua.
 - Cópia: original trocado depois de aberta a janela → o enviado é **igual ao da prévia**; a mesma cópia com outro vídeo,
-  outro Cliente, outra pessoa ou outro ambiente → **0** `init`, **4 de 4**; **abertura tardia**, clique com 61 minutos →
+  outro projeto, outra pessoa ou outro ambiente → **0** `init`, **4 de 4**; **abertura tardia**, clique com 61 minutos →
   **0** `init` e pedido de nova prévia; aberta às 10h, enviada às 10h59 e limpeza às 12h58 → a cópia **continua**;
   **abandono**: com 3 h 59 min fica, com 4 h 01 min a abertura seguinte a apaga.
 - Original com tipo que não é de vídeo → **0** cópias restantes e **0** `init`. Prévia: **0** pedidos à `/midia`.
@@ -798,7 +806,7 @@ revogar na dúvida e o índice que impede publicar duas vezes.
 **✅ Pronta em 25/12/2026 e conferida na tela, em localhost: 0 «cliente» visível em todas as telas do roteiro.** Em 390 px foi só
 simulada, no início e na galeria; o canvas e as janelas em 390 px não foram vistos. Aprovada pela dupla. De 53 textos com «cliente», sobraram 2, os que falam da
 pessoa que compra. Nome automático 3 de 3, com a função real, sem criar um na tela. O mapa trocou 22. Entraram junto três textos que já estavam errados ([`decisoes.md`](decisoes.md),
-25/12). **Fica para a P2**, que já mexe na tela inicial: esconder «Os usados por último aparecem primeiro.» quando não há nenhum projeto.
+25/12). A P2 levou junto: «Os usados por último aparecem primeiro.» some quando não há nenhum projeto.
 
 - Todo texto de tela que diz «cliente» no sentido de pasta de trabalho, quase todos em `src/lib/i18n/pt-BR.ts`. Cada um relido:
   onde «cliente» for a pessoa que compra, fica.
@@ -813,8 +821,20 @@ tipos e build; e a tela inicial, o canvas, a galeria e a janela do TikTok em `lo
 
 ### P2 · A conta é da pessoa — ⚠️ migration, com a dupla e a blindagem antes do código
 
-**🟡 A forma da migration foi aprovada pela dupla e pela blindagem em 25/12/2026**, com cinco condições para o código. O código não
-começou, e nada foi aplicado.
+**✅ Pronta em 25/12/2026, aprovada pela dupla e pela blindagem.** O código vai ao ar com o commit que traz esta linha; o deploy se
+confere depois do envio.
+
+- **No banco de produção desde 25/12, às 16:07:** a migration `20261225172724`, aplicada uma vez, com 0 contas e 0 posts conferidos
+  antes e nenhum dado mudado. A trava deu **44 de 44**, a dos escritores do ledger **12 de 12**, e as duas conexões ao mesmo tempo
+  **7 de 7**, com sobra **0**.
+- **O código:** servidor **180 de 180**, com **109 de 109** mutantes pegos; telas **60 de 60**, com **53 de 53**.
+- **A tela, em localhost,** com a conta do dono, o banco de verdade e o TikTok de mentira: **17 de 17**, 0 defeito. Passou pelas três
+  portas de ligar (Conta, «Novo projeto» e o canvas), pela recusa e pelo prazo vencido com o nome de volta, pela mesma conta em dois
+  projetos, por excluir um projeto sem perder a conta, e por desligar com e sem a resposta do TikTok. No fim, o banco igual ao de antes.
+- **Sem prova ainda:** o TikTok de verdade (C4), um celular de verdade, leitor de tela, Safari e Firefox. **Só na prova de código:** a
+  conta que pede para ligar de novo, sair com imagem na fila, fechar em «Abrindo o TikTok», o limite de tentativas estourado, quem não é
+  dono e a tela sem nenhum projeto. Em 390 px, só simulado, e sem contas na lista.
+- **As chaves do TikTok só entram na Vercel com a versão nova confirmada no ar:** a antiga pede uma coluna que saiu do banco.
 
 O banco tinha **0** contas e **0** posts em 25/12/2026, lido em produção: nenhum dado precisa ser convertido. Conferir de novo antes de
 aplicar. A forma da migration é de Alicerce; estas regras são do plano:

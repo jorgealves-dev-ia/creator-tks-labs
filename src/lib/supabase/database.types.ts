@@ -919,6 +919,43 @@ export type Database = {
           },
         ]
       }
+      project_social_accounts: {
+        Row: {
+          account_id: string
+          environment: string
+          project_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          environment: string
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          environment?: string
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_social_accounts_account_id_user_id_environment_fkey"
+            columns: ["account_id", "user_id", "environment"]
+            isOneToOne: false
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id", "user_id", "environment"]
+          },
+          {
+            foreignKeyName: "project_social_accounts_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           archived_at: string | null
@@ -1071,7 +1108,6 @@ export type Database = {
           id: string
           open_id: string
           platform: string
-          project_id: string
           scopes: string[]
           status: string
           user_id: string
@@ -1087,7 +1123,6 @@ export type Database = {
           id: string
           open_id: string
           platform?: string
-          project_id: string
           scopes: string[]
           status: string
           user_id: string
@@ -1102,21 +1137,12 @@ export type Database = {
           id?: string
           open_id?: string
           platform?: string
-          project_id?: string
           scopes?: string[]
           status?: string
           user_id?: string
           username?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "social_accounts_project_id_user_id_fkey"
-            columns: ["project_id", "user_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id", "user_id"]
-          },
-        ]
+        Relationships: []
       }
       social_posts: {
         Row: {
@@ -1724,7 +1750,6 @@ export type Database = {
           p_account_id: string
           p_environment: string
           p_open_id: string
-          p_project_id: string
           p_refresh_expires_at: string
           p_refresh_token: string
           p_relink: boolean

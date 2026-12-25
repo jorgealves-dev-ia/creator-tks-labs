@@ -1,14 +1,14 @@
 -- ---------------------------------------------------------------------------
--- T4a · C1b — AS TRAVAS DAS CONTAS DO TIKTOK. Executadas, não avaliadas.
+-- T4a · C1b e P2 — AS TRAVAS DAS CONTAS DO TIKTOK. Executadas, não avaliadas.
 -- ---------------------------------------------------------------------------
 --
 -- ⚠  RODE O ARQUIVO INTEIRO. O `begin;` e o `rollback;` são o que faz isto não
---    deixar rastro. As pessoas, os Clientes, os vídeos e as contas de teste nascem
+--    deixar rastro. As pessoas, os projetos, os vídeos e as contas de teste nascem
 --    e morrem na mesma transação; nenhuma linha de gente de verdade é lida ou mudada.
 --
--- Confere as migrations `20261224161205_contas_tiktok.sql` e `20261224181204_religar_contas_tiktok.sql`: quem pode o quê (condição 1
--- da blindagem), gravar a conta, reservar, desligar, o limite de tentativas e as
--- exclusões. NÃO confere reservar × desligar AO MESMO TEMPO: isso pede duas conexões.
+-- Confere as migrations `20261224161205_contas_tiktok.sql`, `20261224181204_religar_contas_tiktok.sql`
+-- e `20261225172724_conta_tiktok_da_pessoa.sql`: quem pode o quê (condição 1 da blindagem), gravar a
+-- conta, a conta que cada projeto escolhe, reservar, desligar, o limite de tentativas e as exclusões. NÃO confere reservar × desligar AO MESMO TEMPO: isso pede duas conexões.
 -- ---------------------------------------------------------------------------
 
 begin;
@@ -36,7 +36,7 @@ $$;
 
 do $$
 declare
-  c_tabelas constant text[] := array['social_accounts', 'social_account_tokens', 'social_posts', 'action_attempts'];
+  c_tabelas constant text[] := array['social_accounts', 'social_account_tokens', 'social_posts', 'action_attempts', 'project_social_accounts'];
   c_funcoes constant text[] := array['take_action_attempt', 'save_social_account', 'reserve_social_post', 'begin_social_unlink', 'refuse_social_renewal'];
   c_poderes constant text[] := array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER', 'MAINTAIN'];
   c_escopos constant text[] := array['user.info.basic', 'video.publish'];
@@ -52,19 +52,19 @@ begin
   -- ------------------------------------------------------------------ quem pode
   select count(*)::text into v_txt from pg_class
    where relnamespace = 'public'::regnamespace and relname = any (c_tabelas) and relrowsecurity;
-  insert into resultado (trava, obtive, esperado) values ('RLS ligado', v_txt || ' de 4', '4 de 4');
+  insert into resultado (trava, obtive, esperado) values ('RLS ligado', v_txt || ' de 5', '5 de 5');
 
   select coalesce(string_agg(tablename || ':' || cmd, ' ' order by tablename), '') into v_txt from pg_policies
    where schemaname = 'public' and tablename = any (c_tabelas);
   insert into resultado (trava, obtive, esperado) values
-    ('políticas', v_txt, 'social_accounts:SELECT social_posts:SELECT');
+    ('políticas', v_txt, 'project_social_accounts:SELECT social_accounts:SELECT social_posts:SELECT');
 
   select coalesce(string_agg(r || ':' || t || ':' || p, ' ' order by t, r, p), '') into v_txt
     from unnest(array['anon', 'authenticated']) r, unnest(c_tabelas || 'platform_owners'::text) t, unnest(c_poderes) p
    where has_table_privilege(r, 'public.' || t, p);
   insert into resultado (trava, obtive, esperado) values
-    ('permissões da pessoa nas 4 tabelas e em platform_owners', v_txt,
-     'authenticated:platform_owners:SELECT authenticated:social_accounts:SELECT authenticated:social_posts:SELECT');
+    ('permissões da pessoa nas 5 tabelas e em platform_owners', v_txt,
+     'authenticated:platform_owners:SELECT authenticated:project_social_accounts:SELECT authenticated:social_accounts:SELECT authenticated:social_posts:SELECT');
 
   select count(*) filter (where not prosecdef and proconfig = array['search_path=""'])
          || ' sem definer e com search_path, ' || count(*) filter (where has_function_privilege('anon', oid, 'EXECUTE')
@@ -75,12 +75,12 @@ begin
   insert into resultado (trava, obtive, esperado) values
     ('as 5 funções', v_txt, '5 sem definer e com search_path, 0 abertas à pessoa, 5 do servidor');
 
-  select count(*) || ' de 16' into v_txt
+  select count(*) || ' de 20' into v_txt
     from unnest(c_tabelas) t, unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE']) p
    where has_table_privilege('service_role', 'public.' || t, p);
   v_txt := v_txt || ', assets ' || has_table_privilege('service_role', 'public.assets', 'SELECT');
   insert into resultado (trava, obtive, esperado) values
-    ('o servidor lê e grava nas 4 tabelas, e lê os vídeos', v_txt, '16 de 16, assets true');
+    ('o servidor lê e grava nas 5 tabelas, e lê os vídeos', v_txt, '20 de 20, assets true');
 
   -- ------------------------------------------------------------------ o cenário
   insert into auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -96,37 +96,36 @@ begin
     (v_foto, v_ana, v_p1, 'image', 'upload', 'trava-contas/' || v_foto, 'image/png');
 
   -- ------------------------------------------------------------ gravar a conta
-  v_t := public.save_social_account(v_c1, v_ana, v_p1, 'simulated', 'aberto-1', c_escopos, 'a1', 'r1', now(), now(), false);
+  v_t := public.save_social_account(v_c1, v_ana, 'simulated', 'aberto-1', c_escopos, 'a1', 'r1', now(), now(), false);
   insert into resultado (trava, obtive, esperado) values ('conta nova', v_t || ' ' ||
     (select status from public.social_accounts where id = v_c1), 'saved active');
 
   v_txt := concat_ws(' ',
-    public.save_social_account(v_c1, v_ana, v_p2, 'simulated', 'aberto-1', c_escopos, 'x', 'x', now(), now(), false),
-    public.save_social_account(v_c1, v_ana, v_p1, 'simulated', 'aberto-1', array['user.info.basic'], 'x', 'x', now(), now(), false),
-    public.save_social_account(v_c1, v_ana, v_p1, 'simulated', 'aberto-1', array['video.publish'], 'x', 'x', now(), now(), false),
-    public.save_social_account(gen_random_uuid(), v_ana, v_p1, 'simulated', 'aberto-1', c_escopos, 'x', 'x', now(), now(), false));
+    public.save_social_account(v_c1, v_ana, 'simulated', 'aberto-1', array['user.info.basic'], 'x', 'x', now(), now(), false),
+    public.save_social_account(v_c1, v_ana, 'simulated', 'aberto-1', array['video.publish'], 'x', 'x', now(), now(), false),
+    public.save_social_account(gen_random_uuid(), v_ana, 'simulated', 'aberto-1', c_escopos, 'x', 'x', now(), now(), false));
   -- Outro comando: no mesmo, a leitura ainda veria os tokens de antes.
   v_txt := v_txt || ' ' || (select t.access_token || t.refresh_token || ' ' || (a.scopes = c_escopos)
     from public.social_accounts a join public.social_account_tokens t on t.account_id = a.id where a.id = v_c1);
   insert into resultado (trava, obtive, esperado) values
-    ('outro Cliente, sem publicar, sem o básico e outro id não mexem na ligação boa', v_txt,
-     'other-client missing-permission missing-permission changed a1r1 true');
+    ('sem publicar, sem o básico e outro id não mexem na ligação boa', v_txt,
+     'missing-permission missing-permission changed a1r1 true');
 
   update public.social_accounts set status = 'needs_login' where id = v_c1;
   update public.social_account_tokens set renewal_owner = v_ana, renewal_until = now() where account_id = v_c1;
-  v_t := public.save_social_account(v_c1, v_ana, v_p1, 'simulated', 'aberto-1', c_escopos, 'a2', 'r2', now(), now(), true);
+  v_t := public.save_social_account(v_c1, v_ana, 'simulated', 'aberto-1', c_escopos, 'a2', 'r2', now(), now(), true);
   insert into resultado (trava, obtive, esperado) values ('ligar de novo', v_t || ' ' ||
     (select a.status || ' ' || t.access_token || t.refresh_token || ' ' || (t.renewal_owner is null)
        from public.social_accounts a join public.social_account_tokens t on t.account_id = a.id where a.id = v_c1),
     'saved active a2r2 true');
 
   -- A mesma conta do TikTok também em «live». Religa uma e depois a outra: cada uma acha só a dela.
-  v_txt := public.save_social_account(v_cr, v_ana, v_p1, 'live', 'aberto-1', c_escopos, 'l1', 'l1', now(), now(), false);
+  v_txt := public.save_social_account(v_cr, v_ana, 'live', 'aberto-1', c_escopos, 'l1', 'l1', now(), now(), false);
   update public.social_accounts set checked_at = now() - interval '10 days' where id in (v_c1, v_cr);
-  v_txt := v_txt || ' ' || public.save_social_account(v_c1, v_ana, v_p1, 'simulated', 'aberto-1', c_escopos || 'video.list'::text, 'a2', 'r2', now() + interval '1 day', now() + interval '9 days', true);
+  v_txt := v_txt || ' ' || public.save_social_account(v_c1, v_ana, 'simulated', 'aberto-1', c_escopos || 'video.list'::text, 'a2', 'r2', now() + interval '1 day', now() + interval '9 days', true);
   v_txt := v_txt || ' ' || (select t.access_token || ' ' || (a.checked_at < now()) from public.social_accounts a
     join public.social_account_tokens t on t.account_id = a.id where a.id = v_cr);
-  v_txt := v_txt || ' ' || public.save_social_account(v_cr, v_ana, v_p1, 'live', 'aberto-1', c_escopos, 'l2', 'l2', now(), now(), true);
+  v_txt := v_txt || ' ' || public.save_social_account(v_cr, v_ana, 'live', 'aberto-1', c_escopos, 'l2', 'l2', now(), now(), true);
   v_txt := v_txt || ' ' || (select concat_ws(' ', a.scopes = c_escopos || 'video.list'::text, a.checked_at = now(),
       t.access_expires_at = now() + interval '1 day', t.refresh_expires_at = now() + interval '9 days', t.access_token)
     from public.social_accounts a join public.social_account_tokens t on t.account_id = a.id where a.id = v_c1);
@@ -135,8 +134,8 @@ begin
   delete from public.social_accounts where id = v_cr;
 
   -- A conta foi apagada no meio do login: religar não a traz de volta. Nem sem dizer se é religar.
-  v_txt := public.save_social_account(gen_random_uuid(), v_ana, v_p1, 'simulated', 'aberto-8', c_escopos, 'x', 'x', now(), now(), true)
-    || ' ' || public.save_social_account(gen_random_uuid(), v_ana, v_p1, 'simulated', 'aberto-8', c_escopos, 'x', 'x', now(), now(), null);
+  v_txt := public.save_social_account(gen_random_uuid(), v_ana, 'simulated', 'aberto-8', c_escopos, 'x', 'x', now(), now(), true)
+    || ' ' || public.save_social_account(gen_random_uuid(), v_ana, 'simulated', 'aberto-8', c_escopos, 'x', 'x', now(), now(), null);
   insert into resultado (trava, obtive, esperado) values ('religar uma conta que já não existe não a recria', v_txt || ' ' ||
     (select count(*) from public.social_accounts where open_id = 'aberto-8' and user_id = v_ana), 'changed changed 0');
 
@@ -155,8 +154,8 @@ begin
     ('renovação recusada: só quem tem a trava, e dentro do prazo, pede novo login', v_txt, 'false false active true true needs_login true a2');
   update public.social_accounts set status = 'active' where id = v_c1;
 
-  perform public.save_social_account(v_c2, v_ana, v_p1, 'simulated', 'aberto-2', array['user.info.basic'], 'a', 'r', now(), now(), false);
-  v_t := public.save_social_account(v_c2, v_ana, v_p1, 'simulated', 'aberto-2', c_escopos, 'x', 'x', now(), now(), false);
+  perform public.save_social_account(v_c2, v_ana, 'simulated', 'aberto-2', array['user.info.basic'], 'a', 'r', now(), now(), false);
+  v_t := public.save_social_account(v_c2, v_ana, 'simulated', 'aberto-2', c_escopos, 'x', 'x', now(), now(), false);
   insert into resultado (trava, obtive, esperado) values ('sem a permissão nasce em revoking, e revoking não religa',
     (select status || ' ' || (delete_by = now() + interval '30 days') from public.social_accounts where id = v_c2) || ' ' || v_t,
     'revoking true revoking');
@@ -167,51 +166,45 @@ begin
     (select status || ' ' || (delete_by is not null) from public.social_accounts where id = v_c2), 'true revoking true');
 
   v_t := pg_temp.tenta('service_role', v_ana, format(
-    'select public.save_social_account(%L, %L, %L, ''simulated'', ''aberto-3'', %L, null, ''r'', now(), now(), false)',
-    v_c3, v_ana, v_p1, c_escopos));
+    'select public.save_social_account(%L, %L, ''simulated'', ''aberto-3'', %L, null, ''r'', now(), now(), false)',
+    v_c3, v_ana, c_escopos));
   insert into resultado (trava, obtive, esperado) values ('token que falta: a conta também não entra', v_t || ' ' ||
     (select count(*) from public.social_accounts where id = v_c3), '23502 0');
 
-  v_t := pg_temp.tenta('service_role', v_ana, format(
-    'select public.save_social_account(%L, %L, %L, ''simulated'', ''aberto-4'', %L, ''a'', ''r'', now(), now(), false)',
-    gen_random_uuid(), v_ana, v_pb, c_escopos));
-  insert into resultado (trava, obtive, esperado) values ('Cliente de outra pessoa', v_t, '23503');
-
-  -- Bia liga a MESMA conta do TikTok no Cliente dela: é outra linha. Com o id da conta
+  -- Bia liga a MESMA conta do TikTok: é outra linha. Com o id da conta
   -- de Ana, é recusada, e a de Ana não muda.
-  v_txt := public.save_social_account(v_cb, v_bia, v_pb, 'simulated', 'aberto-1', c_escopos, 'b', 'b', now(), now(), false) || ' ' ||
+  v_txt := public.save_social_account(v_cb, v_bia, 'simulated', 'aberto-1', c_escopos, 'b', 'b', now(), now(), false) || ' ' ||
     pg_temp.tenta('service_role', v_bia, format(
-      'select public.save_social_account(%L, %L, %L, ''simulated'', ''aberto-7'', %L, ''b'', ''b'', now(), now(), false)',
-      v_c1, v_bia, v_pb, c_escopos));
+      'select public.save_social_account(%L, %L, ''simulated'', ''aberto-7'', %L, ''b'', ''b'', now(), now(), false)',
+      v_c1, v_bia, c_escopos));
   v_txt := v_txt || ' ' || (select (a.user_id = v_ana) || ' ' || t.access_token || t.refresh_token
     from public.social_accounts a join public.social_account_tokens t on t.account_id = a.id where a.id = v_c1);
   insert into resultado (trava, obtive, esperado) values
     ('outra pessoa liga a mesma conta à parte, e não toma a da primeira', v_txt, 'saved 23505 true a2r2');
 
   v_txt := pg_temp.tenta('service_role', v_ana, format(
-      'select public.save_social_account(%L, %L, %L, ''teste'', ''aberto-5'', %L, ''a'', ''r'', now(), now(), false)',
-      gen_random_uuid(), v_ana, v_p1, c_escopos)) || ' ' ||
+      'select public.save_social_account(%L, %L, ''teste'', ''aberto-5'', %L, ''a'', ''r'', now(), now(), false)',
+      gen_random_uuid(), v_ana, c_escopos)) || ' ' ||
     pg_temp.tenta('service_role', v_ana, format('select public.take_action_attempt(%L, ''teste'', ''x'', 1, 60)', v_ana));
   insert into resultado (trava, obtive, esperado) values ('ambiente fora dos dois valores', v_txt, '23514 23514');
 
   -- ----------------------------------------------------------------- reservar
-  perform public.save_social_account(v_c3, v_ana, v_p1, 'live', 'aberto-3', c_escopos, 'a', 'r', now(), now(), false);
+  perform public.save_social_account(v_c3, v_ana, 'live', 'aberto-3', c_escopos, 'a', 'r', now(), now(), false);
   update public.social_accounts set status = 'needs_login', checked_at = now() - interval '10 days' where id = v_c3;
   v_txt := concat_ws(' ',
-    public.reserve_social_post(gen_random_uuid(), v_ana, 'simulated', v_c1, v_v2, '{}'),
     public.reserve_social_post(gen_random_uuid(), v_ana, 'simulated', v_c1, v_foto, '{}'),
     public.reserve_social_post(gen_random_uuid(), v_ana, 'live', v_c1, v_v1, '{}'),
     public.reserve_social_post(gen_random_uuid(), v_bia, 'simulated', v_c1, v_v1, '{}'),
     public.reserve_social_post(gen_random_uuid(), v_bia, 'simulated', v_c1, v_vb, '{}'),
     public.reserve_social_post(gen_random_uuid(), v_ana, 'simulated', v_c1, v_vb, '{}'),
     public.reserve_social_post(gen_random_uuid(), v_bia, 'simulated', v_cb, v_v1, '{}'),
-    -- Um vídeo de Bia gravado com o Cliente de Ana: o Cliente confere, a pessoa não.
+    -- Um vídeo de Bia gravado com o projeto de Ana: a pessoa é que não confere.
     public.reserve_social_post(gen_random_uuid(), v_ana, 'simulated', v_c1, v_vx, '{}'),
     public.reserve_social_post(gen_random_uuid(), v_ana, 'simulated', v_c2, v_v1, '{}'),
     public.reserve_social_post(gen_random_uuid(), v_ana, 'live', v_c3, v_v1, '{}'));
   insert into resultado (trava, obtive, esperado) values
-    ('recusas: vídeo de outro Cliente, foto, outro ambiente, conta alheia (2), vídeo alheio (3), revoking, needs_login', v_txt,
-     'video video account account account video video video account account');
+    ('recusas: foto, outro ambiente, conta alheia (2), vídeo alheio (3), revoking, needs_login', v_txt,
+     'video account account account video video video account account');
 
   v_txt := public.reserve_social_post(v_post, v_ana, 'simulated', v_c1, v_v1, '{}');
   foreach v_t in array array['sending', 'processing', 'published', 'blocked', 'unknown', 'failed'] loop
@@ -240,7 +233,7 @@ begin
       + (pg_temp.tenta('authenticated', v_ana, format('update public.%I set %I = %2$I', v_t,
           (select attname from pg_attribute where attrelid = ('public.' || v_t)::regclass and attnum = 1))) = '42501')::integer;
   end loop;
-  insert into resultado (trava, obtive, esperado) values ('escritas da pessoa logada recusadas', v_n || ' de 12', '12 de 12');
+  insert into resultado (trava, obtive, esperado) values ('escritas da pessoa logada recusadas', v_n || ' de 15', '15 de 15');
 
   v_txt := concat_ws(' · ',
     pg_temp.tenta('authenticated', v_ana, 'select 1 from public.social_accounts'),
@@ -276,7 +269,7 @@ begin
   update public.social_accounts set delete_by = now() + interval '5 days' where id = v_c1 returning delete_by into v_quando;
   perform public.begin_social_unlink(v_ana, 'simulated', v_c1);
   perform public.begin_social_unlink(v_ana, 'live', v_c3);
-  perform public.save_social_account(v_c4, v_ana, v_p1, 'simulated', 'aberto-6', c_escopos, 'a', 'r', now(), now(), false);
+  perform public.save_social_account(v_c4, v_ana, 'simulated', 'aberto-6', c_escopos, 'a', 'r', now(), now(), false);
   update public.social_accounts set checked_at = now() - interval '8 days' where id = v_c4;
   perform public.begin_social_unlink(v_ana, 'simulated', v_c4);
   insert into resultado (trava, obtive, esperado) values
@@ -313,10 +306,10 @@ begin
   v_t := pg_temp.tenta('authenticated', v_ana, format('delete from public.projects where id = %L', v_p1));
   v_txt := v_t || ' ' || pg_temp.tenta('authenticated', v_ana, format('delete from public.projects where id = %L', v_p2));
   insert into resultado (trava, obtive, esperado) values
-    ('excluir o Cliente: recusado com conta ligada, livre sem', v_txt, '23503 ok 1');
+    ('excluir o projeto: livre, mesmo com conta ligada', v_txt, 'ok 1 ok 1');
 
   delete from auth.users where id = v_ana;
-  insert into resultado (trava, obtive, esperado) values ('excluir a pessoa: o que sobra dela nas 4 tabelas, e a conta da outra', (
+  insert into resultado (trava, obtive, esperado) values ('excluir a pessoa: o que sobra dela, e a conta da outra', (
     (select count(*) from public.social_accounts where user_id = v_ana) || ' ' ||
     (select count(*) from public.social_account_tokens where account_id in (v_c1, v_c2, v_c3, v_c4)) || ' ' ||
     (select count(*) from public.social_posts where user_id = v_ana) || ' ' ||
@@ -324,6 +317,109 @@ begin
     (select count(*) from public.social_accounts where id = v_cb)), '0 0 0 0 1');
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- P2 — a conta é da pessoa, e cada projeto escolhe uma. As regras são as do §13 do plano.
+-- ---------------------------------------------------------------------------
+
+-- O que o servidor faz para escolher: um upsert, como o PostgREST o escreve.
+create function pg_temp.escolhe(p_projeto uuid, p_pessoa uuid, p_amb text, p_conta uuid) returns text language sql as $$
+  select pg_temp.tenta('service_role', p_pessoa, format('insert into public.project_social_accounts (project_id, user_id, environment, account_id) values (%L,%L,%L,%L)
+    on conflict (project_id, environment) do update set project_id = excluded.project_id, user_id = excluded.user_id, environment = excluded.environment, account_id = excluded.account_id', p_projeto, p_pessoa, p_amb, p_conta)) $$;
+-- Ligar de dentro de um projeto: escolhe só se ele ainda não tem conta.
+create function pg_temp.liga(p_projeto uuid, p_pessoa uuid, p_amb text, p_conta uuid) returns text language sql as $$
+  select pg_temp.tenta('service_role', p_pessoa, format('insert into public.project_social_accounts (project_id, user_id, environment, account_id) values (%L,%L,%L,%L)
+    on conflict (project_id, environment) do nothing', p_projeto, p_pessoa, p_amb, p_conta)) $$;
+-- «Escolher depois»: nenhuma chave protege um DELETE, só estes três filtros.
+create function pg_temp.limpa(p_projeto uuid, p_pessoa uuid, p_amb text) returns text language sql as $$
+  select pg_temp.tenta('service_role', p_pessoa, format('delete from public.project_social_accounts
+    where project_id = %1$L and user_id = %2$L and environment = %3$L', p_projeto, p_pessoa, p_amb)) $$;
+create function pg_temp.reserva(p_pessoa uuid, p_amb text, p_conta uuid, p_video uuid) returns text language plpgsql as $$
+begin return public.reserve_social_post(gen_random_uuid(), p_pessoa, p_amb, p_conta, p_video, '{}');
+exception when others then return sqlstate; end; $$;
+create function pg_temp.escolhas(p_pessoa uuid) returns text language sql as $$
+  select coalesce(string_agg(p.name || ':' || e.environment || ':' || a.open_id, ' ' order by p.name, e.environment), 'nenhuma')
+    from public.project_social_accounts e join public.projects p on p.id = e.project_id join public.social_accounts a on a.id = e.account_id where e.user_id = p_pessoa $$;
+do $$
+declare
+  ana uuid := gen_random_uuid(); bia uuid := gen_random_uuid();
+  p1 uuid := gen_random_uuid(); p2 uuid := gen_random_uuid(); p3 uuid := gen_random_uuid(); pb uuid := gen_random_uuid();
+  c1 uuid := gen_random_uuid(); c2 uuid := gen_random_uuid(); cl uuid := gen_random_uuid(); cb uuid := gen_random_uuid(); cbl uuid := gen_random_uuid();
+  v1 uuid := gen_random_uuid(); v2 uuid := gen_random_uuid(); vx uuid := gen_random_uuid(); vb uuid := gen_random_uuid(); foto uuid := gen_random_uuid();
+  esc text[] := array['user.info.basic', 'video.publish']; x text;
+begin
+  insert into auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  select u, 'authenticated', 'authenticated', u || '@trava.invalid', '{}', '{}', now(), now()
+    from unnest(array[ana, bia]) u;
+  insert into public.projects (id, user_id, name) values (p1, ana, 'P1'), (p2, ana, 'P2'), (p3, ana, 'P3'), (pb, bia, 'PB');
+  insert into public.assets (id, user_id, project_id, kind, source, storage_path, mime_type) values
+    (v1, ana, p1, 'video', 'upload', 't/' || v1, 'video/mp4'), (v2, ana, null, 'video', 'upload', 't/' || v2, 'video/mp4'),
+    (vx, bia, p1, 'video', 'upload', 't/' || vx, 'video/mp4'), (vb, bia, pb, 'video', 'upload', 't/' || vb, 'video/mp4'),
+    (foto, ana, p1, 'image', 'upload', 't/' || foto, 'image/png');
+  x := concat_ws(' ', public.save_social_account(c1, ana, 'simulated', 'loja', esc, 'a', 'r', now(), now(), false),
+    public.save_social_account(c2, ana, 'simulated', 'perfil', esc, 'a', 'r', now(), now(), false),
+    public.save_social_account(cl, ana, 'live', 'loja', esc, 'a', 'r', now(), now(), false),
+    public.save_social_account(cb, bia, 'simulated', 'loja', esc, 'b', 'b', now(), now(), false));
+  insert into resultado (trava, obtive, esperado) values ('regra 1 · quatro contas, duas pessoas com a mesma', x, 'saved saved saved saved');
+
+  x := concat_ws(' ', pg_temp.escolhe(p1, ana, 'simulated', c2), pg_temp.escolhe(p2, ana, 'simulated', c1), pg_temp.escolhe(p3, ana, 'simulated', c2), pg_temp.escolhe(pb, bia, 'simulated', cb));
+  insert into resultado (trava, obtive, esperado) values ('regra 1 · a mesma conta em dois projetos', x || ' | ' || pg_temp.escolhas(ana), 'ok 1 ok 1 ok 1 ok 1 | P1:simulated:perfil P2:simulated:loja P3:simulated:perfil');
+  x := concat_ws(' ', pg_temp.escolhe(p1, ana, 'simulated', cb), pg_temp.escolhe(p1, bia, 'simulated', cb), pg_temp.escolhe(pb, ana, 'simulated', c1), pg_temp.escolhe(pb, bia, 'simulated', c1));
+  insert into resultado (trava, obtive, esperado) values ('regra 1 · conta de outra, projeto de outra, e a escolha de Bia não muda', x || ' | ' || pg_temp.escolhas(bia), '23503 23503 23503 23503 | PB:simulated:loja');
+  x := concat_ws(' ', pg_temp.tenta('authenticated', ana, format('insert into public.project_social_accounts values (%L,%L,''live'',%L)', p1, ana, cl)),
+    pg_temp.tenta('authenticated', ana, format('update public.project_social_accounts set account_id = account_id where user_id = %L', ana)), pg_temp.tenta('authenticated', ana, format('delete from public.project_social_accounts where user_id = %L', ana)),
+    pg_temp.tenta('authenticated', ana, 'select 1 from public.project_social_accounts'), pg_temp.tenta('authenticated', bia, 'select 1 from public.project_social_accounts'), pg_temp.tenta('anon', null, 'select 1 from public.project_social_accounts'));
+  insert into resultado (trava, obtive, esperado) values ('regra 1 · a pessoa só lê, e só a dela', x, '42501 42501 42501 ok 3 ok 1 42501');
+
+  x := pg_temp.escolhe(p1, ana, 'live', cl) || ' | ' || pg_temp.escolhas(ana);
+  x := x || ' | ' || pg_temp.escolhe(p1, ana, 'simulated', c1);
+  x := x || ' | ' || pg_temp.escolhas(ana);
+  insert into resultado (trava, obtive, esperado) values ('regra 2 · o ensaio troca só a escolha dele', x,
+    'ok 1 | P1:live:loja P1:simulated:perfil P2:simulated:loja P3:simulated:perfil | ok 1 | P1:live:loja P1:simulated:loja P2:simulated:loja P3:simulated:perfil');
+  x := pg_temp.escolhe(p2, ana, 'live', c1) || ' ' || pg_temp.escolhe(p1, ana, 'simulated', cl);
+  insert into resultado (trava, obtive, esperado) values ('regra 2 · conta de ensaio nunca na escolha real, nem o contrário', x, '23503 23503');
+
+  -- Ana e Bia com escolha real e de ensaio; Ana, com a real em dois projetos. Ana pede também o projeto de Bia.
+  x := concat_ws(' ', public.save_social_account(cbl, bia, 'live', 'loja', esc, 'b', 'b', now(), now(), false), pg_temp.escolhe(pb, bia, 'live', cbl), pg_temp.escolhe(p2, ana, 'live', cl));
+  x := x || ' | ' || pg_temp.limpa(pb, ana, 'simulated') || ' ' || pg_temp.limpa(p1, ana, 'simulated');
+  x := x || ' | ' || pg_temp.escolhas(ana) || ' | ' || pg_temp.escolhas(bia) || ' | ' || (select count(*) from public.social_accounts where user_id = ana) || ' contas';
+  insert into resultado (trava, obtive, esperado) values ('limpar · o ensaio: a real, os outros projetos e os de Bia ficam', x,
+    'saved ok 1 ok 1 | ok 0 ok 1 | P1:live:loja P2:live:loja P2:simulated:loja P3:simulated:perfil | PB:live:loja PB:simulated:loja | 3 contas');
+  x := pg_temp.escolhe(p1, ana, 'simulated', c1) || ' | ' || pg_temp.limpa(pb, ana, 'live') || ' ' || pg_temp.limpa(p1, ana, 'live');
+  x := x || ' | ' || pg_temp.escolhas(ana) || ' | ' || pg_temp.escolhas(bia) || ' | ' || (select count(*) from public.social_accounts where user_id = ana) || ' contas';
+  insert into resultado (trava, obtive, esperado) values ('limpar · a real: o ensaio, os outros projetos e os de Bia ficam', x,
+    'ok 1 | ok 0 ok 1 | P1:simulated:loja P2:live:loja P2:simulated:loja P3:simulated:perfil | PB:live:loja PB:simulated:loja | 3 contas');
+  x := pg_temp.limpa(p2, ana, 'live') || ' ' || pg_temp.limpa(pb, bia, 'live');
+  x := x || ' | ' || pg_temp.liga(p1, ana, 'simulated', c2) || ' ' || pg_temp.liga(p2, ana, 'live', cbl) || ' ' || pg_temp.liga(p1, ana, 'live', cl);
+  x := x || ' | ' || pg_temp.escolhas(ana) || ' | ' || pg_temp.escolhas(bia);
+  insert into resultado (trava, obtive, esperado) values ('ligar · com escolha não troca; conta alheia, não; sem escolha, escolhe', x,
+    'ok 1 ok 1 | ok 0 23503 ok 1 | P1:live:loja P1:simulated:loja P2:simulated:loja P3:simulated:perfil | PB:simulated:loja');
+
+  x := concat_ws(' ', pg_temp.reserva(ana, 'simulated', c2, v1), pg_temp.reserva(ana, 'simulated', c1, v2), pg_temp.reserva(ana, 'simulated', c1, v2));
+  insert into resultado (trava, obtive, esperado) values ('regra 6 · vídeo de outro projeto e vídeo sem projeto; o segundo clique não', x, 'reserved reserved duplicate');
+  x := concat_ws(' ', pg_temp.reserva(ana, 'simulated', c1, vb), pg_temp.reserva(ana, 'simulated', c1, vx), pg_temp.reserva(ana, 'simulated', c1, foto),
+    pg_temp.reserva(bia, 'simulated', c1, vb), pg_temp.reserva(ana, 'simulated', cb, v1), pg_temp.reserva(ana, 'live', c1, v1));
+  insert into resultado (trava, obtive, esperado) values ('regra 6 · vídeo alheio (2), foto, conta alheia (2), outro ambiente', x, 'video video video account account account');
+
+  -- c1 está em P1 e P2 (ensaio); cl em P1 (real); c2 em P3.
+  update public.social_posts set created_at = now() - interval '3 minutes' where account_id in (c1, c2) and user_id = ana;
+  x := public.begin_social_unlink(ana, 'simulated', c1) || ' ' || public.reserve_social_post(gen_random_uuid(), ana, 'simulated', c1, v1, '{}')
+    || ' ' || pg_temp.tenta('service_role', ana, format('delete from public.social_accounts where id = %L and status = ''revoking''', c1));
+  x := x || ' | ' || pg_temp.escolhas(ana) || ' | ' || (select count(*) from public.projects where user_id = ana) || ' projetos ' || (select count(*) from public.assets where user_id = ana) || ' arquivos | ' || pg_temp.escolhas(bia);
+  insert into resultado (trava, obtive, esperado) values ('regra 5 · desligar esvazia só a escolha daquela conta', x, 'true account ok 1 | P1:live:loja P3:simulated:perfil | 3 projetos 3 arquivos | PB:simulated:loja');
+
+  x := concat_ws(' ', pg_temp.tenta('authenticated', ana, format('delete from public.projects where id = %L', p1)), pg_temp.tenta('authenticated', ana, format('delete from public.projects where id = %L', p2)), pg_temp.tenta('authenticated', ana, format('delete from public.projects where id = %L', p3)));
+  x := x || ' | ' || pg_temp.escolhas(ana) || ' | ' || (select string_agg(open_id || ':' || environment, ' ' order by open_id) from public.social_accounts where user_id = ana);
+  x := x || ' | ' || public.begin_social_unlink(ana, 'simulated', c2) || ' ' || pg_temp.tenta('service_role', ana, format('delete from public.social_accounts where id = %L and status = ''revoking''', c2));
+  insert into resultado (trava, obtive, esperado) values ('regra 4 · sem projeto nenhum, as contas ficam e ainda se desligam', x, 'ok 1 ok 1 ok 1 | nenhuma | loja:live perfil:simulated | true ok 1');
+
+  -- A contagem vem em outro comando: no mesmo, ela ainda veria as linhas de antes.
+  x := pg_temp.tenta('none', null, format('delete from auth.users where id = %L', ana));
+  x := x || ' ' || (select count(*) from public.social_accounts where user_id = ana) || ' ' || (select count(*) from public.social_posts where user_id = ana) || ' ' || pg_temp.escolhas(bia);
+  x := x || ' | ' || pg_temp.tenta('none', null, format('delete from auth.users where id = %L', bia));
+  x := x || ' ' || (select count(*) from public.project_social_accounts where user_id = bia) || ' ' || (select count(*) from public.social_accounts where user_id = bia);
+  insert into resultado (trava, obtive, esperado) values ('regra 4 · excluir a pessoa, uma sem escolha e outra com', x, 'ok 1 0 0 PB:simulated:loja | ok 1 0 0');
+end; $$;
 
 -- O relatório é uma exceção: é ela que desfaz tudo, mesmo sem o `rollback;`.
 do $$
@@ -337,7 +433,7 @@ begin
            E'\n' order by n)
     into v_total, v_ok, v_rel from resultado;
 
-  raise exception E'\n\n RELATORIO DAS TRAVAS — T4a C1b (contas do TikTok)\n Este "erro" E o relatorio. Nada foi gravado: ele tambem e o rollback.\n\n%\n\n TOTAL %  ·  OK %  ·  FALHA %\n',
+  raise exception E'\n\n RELATORIO DAS TRAVAS — T4a C1b e P2 (contas do TikTok)\n Este "erro" E o relatorio. Nada foi gravado: ele tambem e o rollback.\n\n%\n\n TOTAL %  ·  OK %  ·  FALHA %\n',
     v_rel, v_total, v_ok, v_total - v_ok;
 end;
 $$;

@@ -5,6 +5,9 @@ import Link from "next/link";
 import { BrandIcon } from "@/components/brand/brand";
 import { TikTokAccounts } from "@/components/social/tiktok-accounts";
 import { signOut } from "@/lib/auth/actions";
+import { useCanvasStore } from "@/lib/canvas/store";
+import { useSaveWorkflow } from "@/lib/canvas/use-autosave";
+import { liveCount, useQueue } from "@/lib/generation/queue";
 import { t } from "@/lib/i18n/pt-BR";
 import { useProjectStatusFeed, useSeedFlowStatus } from "@/lib/projects/status-feed";
 import { formatBRL, formatSparks, sparksToCents } from "@/lib/sparks";
@@ -72,6 +75,28 @@ export function StudioHeader({
   // única definição da taxa, e mudá-la já obriga a varrer todas as telas.
   const cents = liveSparks === null ? balanceCents : sparksToCents(liveSparks);
 
+  const save = useSaveWorkflow();
+
+  /**
+   * What the canvas does before the TikTok window leaves it. Leaving drops the image queue:
+   * what waits is lost, what runs may be charged and never reach the canvas. Then it saves;
+   * unsaved, nobody leaves.
+   */
+  async function leaveCanvas() {
+    const rendering = () => Object.values(useQueue.getState().byNode).some((slots) => liveCount(slots) > 0);
+    if (rendering()) return "rendering";
+
+    try {
+      if (useCanvasStore.getState().saveStatus !== "saved") await save();
+    } catch {
+      // The status below says it did not save.
+    }
+
+    // Asked again: an image may have been queued while the canvas was being saved.
+    if (rendering()) return "rendering";
+    return useCanvasStore.getState().saveStatus === "saved" ? null : "saveFailed";
+  }
+
   return (
     <header
       data-studio-header
@@ -101,7 +126,18 @@ export function StudioHeader({
           <ProjectTab project={project} />
         </nav>
 
-        {isOwner ? <TikTokAccounts key={activeFlowId} projectId={project.id} flowId={activeFlowId} /> : null}
+        {isOwner ? (
+          <TikTokAccounts
+            key={activeFlowId}
+            project={{ id: project.id, flowId: activeFlowId }}
+            prepare={leaveCanvas}
+            hint={t.tiktokAccounts.buttonHint}
+            // On a phone the bar has no room left: the button hangs just below it.
+            className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs text-ink-muted transition-colors
+                       hover:bg-surface-hover hover:text-ink max-md:absolute max-md:right-0 max-md:top-full
+                       max-md:mt-2 max-md:bg-surface"
+          />
+        ) : null}
 
         <span aria-hidden className="shrink-0 text-ink-faint">
           /

@@ -291,7 +291,7 @@ export const t = {
         keptTitle: "O que continua existindo",
         kept: "As imagens já geradas e o extrato de Sparks. As personagens são suas e continuam disponíveis para os outros projetos.",
         irreversible: "Não dá para desfazer pela interface.",
-        linkedAccount: "Desligue a conta do TikTok deste projeto antes de excluir.",
+        accountStays: "A conta do TikTok continua ligada. Para desligar, vá em Conta.",
         confirm: "Excluir",
         working: "Excluindo…",
         cancel: "Cancelar",
@@ -463,11 +463,23 @@ export const t = {
    */
   tiktokAccounts: {
     button: "TikTok",
-    buttonHint: "Contas do TikTok deste projeto",
+    buttonHint: "As suas contas do TikTok, e a que este projeto usa",
     title: "Contas do TikTok",
-    note: "As contas deste projeto. Ligar não publica nada.",
+    note: "As suas contas. Ligar não publica nada.",
     loading: "Carregando as contas…",
-    empty: "Nenhuma conta do TikTok ligada a este projeto.",
+    empty: "Nenhuma conta do TikTok ligada.",
+    /** Na tela Conta, a porta que não depende de ter projeto. */
+    accountHint: "Ligar, ligar de novo e desligar as suas contas.",
+    open: "Ver as contas",
+    /** Ligada e não escolhida: diz, em vez de deixar a pessoa supor. */
+    noneHere: "Este projeto ainda não usa nenhuma conta.",
+    useHere: "Usar neste projeto",
+    stopUsing: "Não usar neste projeto",
+    usedHere: (others: string) => (others ? `Usada neste projeto e em ${others}` : "Usada neste projeto"),
+    usedIn: (names: string) => (names ? `Usada em ${names}` : "Nenhum projeto usa esta conta"),
+    confirmUsedIn: (names: string) => `Esta conta é usada em ${names}.`,
+    choosing: "Guardando a escolha…",
+    chooseRevoking: "Essa conta está sendo desligada e não pode ser escolhida.",
     linkFirst: "Ligar conta do TikTok",
     linkAnother: "Ligar outra conta",
     linkHint: "Você vai para o TikTok autorizar e depois volta para cá.",
@@ -497,7 +509,7 @@ export const t = {
     confirmUnlink: {
       title: "Desligar esta conta?",
       lostTitle: "O que você perde",
-      lost: "Este projeto deixa de poder publicar nela, e o histórico de publicações desta conta é apagado daqui.",
+      lost: "Nenhum projeto seu vai poder publicar nela, e o histórico de publicações desta conta é apagado daqui.",
       keptTitle: "O que continua",
       kept: "Os vídeos já publicados ficam no TikTok, e os seus vídeos ficam aqui.",
       footnote: "Se o desligamento não for concluído, os dados continuam guardados.",
@@ -535,15 +547,33 @@ export const t = {
       expired: "Passou tempo demais, ou esta volta já tinha sido usada. Se a conta não estiver na lista, ligue de novo.",
       "too-many": "Foram muitas tentativas, e nada foi ligado. Tente de novo mais tarde.",
       "missing-permission":
-        "Faltou uma permissão no TikTok. Ligue de novo e deixe todas marcadas. Se a conta aparecer na lista como «Desligamento não concluído», toque antes em «Tentar desligar de novo».",
+        "Faltou uma permissão no TikTok. Ligue de novo e deixe todas marcadas. Se a conta aparecer como «Desligamento não concluído», termine antes o desligamento dela em Conta.",
       "other-account":
-        "O TikTok devolveu uma conta diferente desta, e nada foi gravado aqui. Para renovar esta, entre com a mesma conta. O TikTok ficou com o acesso da outra: se ela não estiver em nenhum projeto seu, ligue-a ou retire o acesso do Creator TKS Labs nas configurações da sua conta, no aplicativo do TikTok.",
-      "other-client": "Essa conta do TikTok já está ligada a outro projeto. Desligue lá primeiro.",
-      revoking: "Essa conta ainda está sendo desligada. Termine o desligamento antes de ligar de novo.",
+        "O TikTok devolveu uma conta diferente desta, e nada foi gravado aqui. Para renovar esta, entre com a mesma conta. O TikTok ficou com o acesso da outra: se ela não estiver na sua lista, ligue-a ou retire o acesso do Creator TKS Labs nas configurações da sua conta, no aplicativo do TikTok.",
+      revoking: "Essa conta ainda está sendo desligada. Termine o desligamento em Conta antes de ligar de novo.",
       unconfirmed:
         "Não deu para confirmar se a conta foi ligada. Confira a lista. Se ela não estiver lá, ligue de novo ou retire o acesso do Creator TKS Labs nas configurações da sua conta, no aplicativo do TikTok.",
       failed: "Não deu para ligar, e nada mudou. Tente de novo.",
+      "not-chosen": "O projeto foi criado, mas ficou sem a conta. Toque em «Usar neste projeto».",
     },
+  },
+
+  /** A janela «Novo projeto»: o nome e, para a conta dona, a conta do TikTok (§13). */
+  newProject: {
+    title: "Novo projeto",
+    name: "Nome do projeto",
+    namePlaceholder: "Se deixar vazio, damos um nome",
+    question: "Em qual conta do TikTok vai publicar?",
+    alsoIn: (names: string) => `também em ${names}`,
+    later: "Escolher depois",
+    laterHint: "Você cria normalmente e escolhe na hora de publicar",
+    accountsUnread: "Não deu para carregar as contas do TikTok. Você pode escolher depois.",
+    unkept: "O navegador não guardou o nome digitado. Se for ao TikTok agora, ele se perde.",
+    stay: "Ficar aqui",
+    leaveAnyway: "Ir assim mesmo",
+    cancel: "Cancelar",
+    create: "Criar projeto",
+    creating: "Criando…",
   },
 
   /** The header every block on the canvas wears — the same two actions, everywhere. */

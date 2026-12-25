@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-24** · 71 peças · 113 ligações · 4 jornadas.
+**Atualizado em 2026-12-25** · 71 peças · 113 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -96,13 +96,13 @@
 
 **O que é.** O nível de cima: cada projeto (o perfil pessoal também é projeto) é um cartão com capa e a bolinha do estado. No banco, continua sendo `projects`.
 
-**Como usar.** Criar um projeto ou abrir um existente — ele abre no Studio, com os fluxos dele.
+**Como usar.** «Novo projeto» pede o nome, que pode ficar vazio, e abre o Studio. Ou abrir um projeto que já existe, com os fluxos dele.
 
 - A bolinha pisca nos quatro estados: parado, gerando, gerado, erro.
 
-**Ligações:** ← **Login** (entra) · ← **Contas do TikTok** (a conta é de um projeto) · ← **Blindagem para abrir como SaaS** (um usuário nunca vê o do outro) · → **Fluxos (abas)** (abre o projeto)
+**Ligações:** ← **Login** (entra) · ← **Contas do TikTok** (cada projeto escolhe uma conta) · ← **Blindagem para abrir como SaaS** (um usuário nunca vê o do outro) · → **Fluxos (abas)** (abre o projeto)
 
-**Código:** `src/app/(dashboard)/page.tsx` · `src/app/(dashboard)/layout.tsx` · `src/components/dashboard/project-card.tsx` · `src/components/dashboard/dashboard-header.tsx` · `src/components/dashboard/dashboard-nav.tsx` · `src/components/projects/status-dot.tsx` · `src/lib/projects/actions.ts` · `src/lib/projects/queries.ts`
+**Código:** `src/app/(dashboard)/page.tsx` · `src/app/(dashboard)/layout.tsx` · `src/components/dashboard/project-card.tsx` · `src/components/dashboard/new-project.tsx` · `src/components/dashboard/dashboard-header.tsx` · `src/components/dashboard/dashboard-nav.tsx` · `src/components/projects/status-dot.tsx` · `src/lib/projects/actions.ts` · `src/lib/projects/queries.ts`
 
 **Banco:** `projects` · `project_status_now` · `refresh_project_status`
 
@@ -130,7 +130,7 @@
 
 *Saldo em Sparks e cada lançamento* · camadas: Uso, Dinheiro · tela: `/conta`
 
-**O que é.** O saldo da carteira e o extrato, linha a linha, lido do ledger.
+**O que é.** O saldo da carteira e o extrato, linha a linha, lido do ledger. Para a conta dona, também a janela das contas do TikTok.
 
 **Como usar.** Abrir pelo menu do topo para conferir o que cada clique custou.
 
@@ -1143,7 +1143,7 @@
 
 **Banco:** `generations` · `generations_carimbar_projeto_do_asset` · `workflow_stays_in_project`
 
-**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 27 tabelas
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 28 tabelas
 
 <a id="seguranca-banco"></a>
 ### RLS e travas do banco — ✅ feito
@@ -1281,22 +1281,24 @@
 
 *Ligar a conta e publicar privado* · camadas: Futuro · frente: [`docs/plano-tiktok-contas.md`](plano-tiktok-contas.md)
 
-**O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok a um projeto, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
+**O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok da pessoa, escolher qual delas cada projeto usa, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
 
-**Como usar.** No canvas, o botão TikTok ao lado do nome do projeto, só para a conta dona. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível.
+**Como usar.** Só para a conta dona: o botão TikTok no canvas, ao lado do nome do projeto; «Ver as contas» na tela Conta, que não depende de ter projeto; ou a escolha da conta em «Novo projeto», que tem «Escolher depois». No canvas, «Usar neste projeto» troca a conta do projeto. Excluir um projeto não desliga a conta: «Desligar», na janela, vale para todos os projetos que a usam. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível.
 
 - A C1a está no ar desde 24/12/2026: a entrega do vídeo pela /midia e os cabeçalhos do site, provadas em produção.
 - A C1b está no banco de produção desde 24/12/2026: as quatro tabelas, a cifra dos tokens e o limite de tentativas, provados lá.
 - A C2 (ligar, renovar e desligar, com a janela Contas do TikTok) foi provada em 24/12/2026 contra um TikTok de mentira, na tela em localhost e no banco de produção. Com o TikTok de verdade, só na C4.
+- A P2 (a conta é da pessoa, e cada projeto escolhe uma ou nenhuma) está no banco de produção desde 25/12/2026 e foi provada na tela, em localhost, contra um TikTok de mentira: 17 de 17. O código vai ao ar com o commit que traz esta linha. O que segue sem prova está no §13 do plano.
+- As chaves do TikTok só entram na Vercel com a versão nova confirmada no ar.
 
 **Falta:**
 - Publicar (C3) e o primeiro uso real, com as chaves na Vercel (C4).
 
-**Ligações:** ← **Publicação** (a primeira fatia) · → **Projetos** (a conta é de um projeto)
+**Ligações:** ← **Publicação** (a primeira fatia) · → **Projetos** (cada projeto escolhe uma conta)
 
 **Código:** `next.config.ts` · `scripts/provar-entrega.mts` · `src/lib/social/seal.ts` · `src/lib/social/attempts.ts` · `src/lib/social/entry.ts` · `src/lib/social/tiktok.ts` · `src/lib/social/accounts.ts` · `src/lib/social/actions.ts` · `src/app/api/auth/tiktok/callback/route.ts` · `src/components/social/tiktok-accounts.tsx`
 
-**Banco:** `social_accounts` · `social_account_tokens` · `social_posts` · `action_attempts` · `take_action_attempt` · `save_social_account` · `refuse_social_renewal` · `reserve_social_post` · `begin_social_unlink`
+**Banco:** `social_accounts` · `project_social_accounts` · `social_account_tokens` · `social_posts` · `action_attempts` · `take_action_attempt` · `save_social_account` · `refuse_social_renewal` · `reserve_social_post` · `begin_social_unlink`
 
 **Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) § T0 · Os cadastros
 

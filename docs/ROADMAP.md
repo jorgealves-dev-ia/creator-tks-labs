@@ -227,25 +227,26 @@ pessoa está — `addInputNode` (o «+» que cria um Input conectado, `store.ts:
 | rota | arquivo | o que é |
 |---|---|---|
 | `/login` | `src/app/login/page.tsx` | entrada |
-| `/` | `src/app/(dashboard)/page.tsx` | o vestíbulo — escolher o **cliente** (a palavra na tela desde 10/12; no banco, `projects`). Existe desde 12/08; antes, `/` era o canvas |
+| `/` | `src/app/(dashboard)/page.tsx` | o vestíbulo — escolher o **projeto** (chamou-se «cliente» na tela de 10 a 25/12; no banco, sempre `projects`). Existe desde 12/08; antes, `/` era o canvas |
 | `/galeria` | `src/app/(dashboard)/galeria/page.tsx` | o acervo |
-| `/conta` | `src/app/(dashboard)/conta/page.tsx` | saldo e extrato |
+| `/conta` | `src/app/(dashboard)/conta/page.tsx` | saldo e extrato; para a conta dona, também a janela das contas do TikTok |
 | `/studio` | `src/app/studio/page.tsx` | **o canvas — a única superfície que cria** |
 
-8 rotas de API (`src/app/api/**/route.ts`): `assets/thumbnails/backfill`,
+9 rotas de API (`src/app/api/**/route.ts`): `assets/thumbnails/backfill`, `auth/tiktok/callback`,
 `generations/canvas`, `generations/video`, `generations/video/reconcile`,
 `generations/video/webhook-alive`, `storyboards/generate`, `storyboards/montar` e
 `webhooks/fal`.
 
 ### 1.7 Banco e armazenamento
 
-**27 tabelas, todas com RLS:** `profiles`, `wallets`, `projects`, `workflows`, `assets`,
+**28 tabelas, todas com RLS:** `profiles`, `wallets`, `projects`, `workflows`, `assets`,
 `entities`, `entity_images`, `entity_versions`, `project_entities`, `generations`,
 `ledger_transactions`, `extractions`, `ai_providers`, `ai_models`, `ai_model_image_prices`,
 `ai_model_video_prices`, `ai_model_text_prices`, `storyboards`, `storyboard_scenes`,
 `cta_library`, `asset_montage_parts`, `platform_owners` *(14/12/2026 — o dono da plataforma, para o Mapa do sistema)*,
 `saved_styles` *(15/12/2026 — a biblioteca de estilos)*, `social_accounts`, `social_account_tokens`, `social_posts`,
-`action_attempts` *(24/12/2026 — ligar a conta do TikTok e publicar; nenhuma tela usa ainda)*.
+`action_attempts` *(24/12/2026 — ligar a conta do TikTok e publicar; a `social_posts` só entra em uso na C3)*,
+`project_social_accounts` *(25/12/2026 — a conta que cada projeto escolheu)*.
 
 📌 **`cta_library`** (17 linhas) é um catálogo curado de chamadas para ação por canal, já usado
 pela ficha de cena do Roteiro (`storyboard_scenes.cta_id`). **Peça pronta para a legenda da

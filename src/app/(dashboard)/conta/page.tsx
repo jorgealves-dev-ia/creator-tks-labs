@@ -1,17 +1,19 @@
 import { redirect } from "next/navigation";
 
 import { LedgerTable } from "@/components/dashboard/ledger-table";
+import { TikTokAccounts } from "@/components/social/tiktok-accounts";
 import { t } from "@/lib/i18n/pt-BR";
 import { formatBRL, formatSparks } from "@/lib/sparks";
 import { listLedgerEntries } from "@/lib/sparks/ledger";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isPlatformOwner } from "@/lib/system-map/owner";
 
 const copy = t.dashboard.account;
 
 /**
- * A Conta — o saldo e o extrato, e nada mais.
+ * A Conta — o saldo, o extrato e, para a conta dona, as contas do TikTok.
  *
- * **Só leitura, e a ausência é o conteúdo.** Não há recarga nem pagamento aqui
+ * **O dinheiro é só leitura, e a ausência é o conteúdo.** Não há recarga nem pagamento aqui
  * porque não existe billing no produto; uma tela que oferecesse "comprar mais"
  * sem ter para onde levar o clique seria pior do que uma que informa e cala.
  *
@@ -30,13 +32,14 @@ export default async function ContaPage() {
     redirect("/login");
   }
 
-  const [walletResult, firstPage] = await Promise.all([
+  const [walletResult, firstPage, isOwner] = await Promise.all([
     supabase
       .from("wallets")
       .select("balance_cents")
       .eq("user_id", claims.claims.sub)
       .maybeSingle(),
     listLedgerEntries({}),
+    isPlatformOwner(supabase, claims.claims.sub),
   ]);
 
   const balanceCents = walletResult.data?.balance_cents ?? 0;
@@ -72,6 +75,24 @@ export default async function ContaPage() {
           {copy.balanceInBRL} {formatBRL(balanceCents)}
         </p>
       </section>
+
+      {/* The door to the accounts that does not depend on having a project (§13). */}
+      {isOwner ? (
+        <section
+          aria-label={t.tiktokAccounts.title}
+          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-5"
+        >
+          <div>
+            <h2 className="text-sm font-medium text-ink">{t.tiktokAccounts.title}</h2>
+            <p className="mt-0.5 text-[11px] text-ink-faint">{t.tiktokAccounts.accountHint}</p>
+          </div>
+          <TikTokAccounts
+            label={t.tiktokAccounts.open}
+            className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs text-ink-muted transition-colors
+                       hover:bg-surface-hover hover:text-ink"
+          />
+        </section>
+      ) : null}
 
       <section aria-label={copy.statementTitle} className="mt-8">
         <h2 className="text-sm font-medium text-ink">{copy.statementTitle}</h2>

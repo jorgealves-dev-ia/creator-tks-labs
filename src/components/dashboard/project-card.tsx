@@ -38,7 +38,7 @@ const copy = t.dashboard.card;
  */
 type CardMode = "idle" | "renaming" | "confirming-delete";
 
-export function ProjectCard({ project }: { project: ProjectCardData }) {
+export function ProjectCard({ project, hasAccount }: { project: ProjectCardData; hasAccount: boolean }) {
   const [mode, setMode] = useState<CardMode>("idle");
 
   const body = (
@@ -144,7 +144,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
       ) : null}
 
       {mode === "confirming-delete" ? (
-        <ConfirmDelete project={project} onCancel={() => setMode("idle")} />
+        <ConfirmDelete project={project} hasAccount={hasAccount} onCancel={() => setMode("idle")} />
       ) : null}
     </div>
   );
@@ -201,22 +201,29 @@ function RenameForm({
  */
 function ConfirmDelete({
   project,
+  hasAccount,
   onCancel,
 }: {
   project: ProjectCardData;
+  hasAccount: boolean;
   onCancel: () => void;
 }) {
-  const [refusal, action, busy] = useActionState(deleteProject, null);
+  const [, action, busy] = useActionState(async (_: null, data: FormData) => {
+    await deleteProject(data);
+    return null;
+  }, null);
   const remove = copy.remove;
 
   return (
     <div
       role="alertdialog"
-      aria-label={remove.title}
+      aria-label={`${remove.title} «${project.name}»`}
       className="absolute inset-0 z-10 flex flex-col overflow-y-auto rounded-xl
                  border border-negative/40 bg-surface p-3 shadow-2xl shadow-black/50"
     >
-      <p className="text-xs font-medium text-ink">{remove.title}</p>
+      <p className="text-xs font-medium text-ink">
+        {remove.title} <span className="text-ink-muted">«{project.name}»</span>
+      </p>
 
       <div className="mt-2 rounded-lg border border-negative/40 bg-negative/5 p-2">
         <p className="text-[10px] font-medium uppercase tracking-wide text-negative">
@@ -236,11 +243,7 @@ function ConfirmDelete({
         {remove.irreversible}
       </p>
 
-      {refusal ? (
-        <p role="alert" className="mt-1.5 text-[11px] leading-relaxed text-negative">
-          {remove.linkedAccount}
-        </p>
-      ) : null}
+      {hasAccount ? <p className="mt-1.5 text-[11px] leading-relaxed text-ink-muted">{remove.accountStays}</p> : null}
 
       <form
         action={action}

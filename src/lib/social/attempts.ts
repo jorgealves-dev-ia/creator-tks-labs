@@ -16,6 +16,7 @@ const LIMITS = {
   panel: [20, 3600],
   status: [20, 60],
   accounts: [30, 60],
+  choose: [30, 600],
 } as const;
 
 /** True while the person is within the limit. No answer from the database means no. */

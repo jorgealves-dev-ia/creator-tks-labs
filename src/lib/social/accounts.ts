@@ -2,21 +2,25 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
 import type { Entry } from "./entry";
 import { seal, unseal } from "./seal";
 import {
   PUBLISH_SCOPE,
   readDisplayName,
+  readTikTok,
   readUsername,
   requestTokens,
   revokeAccess,
   type TikTok,
   type TikTokTokens,
 } from "./tiktok";
-import type { LinkOutcome, UnlinkResult } from "./types";
+import type { ChooseResult, LinkOrigin, LinkOutcome, UnlinkResult } from "./types";
 
 /**
- * Linking, renewing and unlinking a TikTok account. docs/plano-tiktok-contas.md §6.4, §6.5, §8.
+ * Linking, choosing, renewing and unlinking a TikTok account, which belongs to the person.
+ * docs/plano-tiktok-contas.md §13, and §6.4, §6.5 and §8 where §13 does not change them.
  *
  * The rule behind every branch: only an account stored here is ever revoked, and only when the
  * person asks. A good link, of this person or of another, is never lost to a doubt.
@@ -32,7 +36,7 @@ export function loadAccount({ admin, userId, tiktok }: Entry, accountId: string)
   return admin
     .from("social_accounts")
     .select(
-      "id, project_id, status, delete_by, social_account_tokens (access_token, refresh_token, access_expires_at)",
+      "id, status, delete_by, social_account_tokens (access_token, refresh_token, access_expires_at)",
     )
     .match({ id: accountId, user_id: userId, environment: tiktok.environment })
     .maybeSingle();
@@ -64,7 +68,7 @@ async function readTwice<Result extends { error: unknown }>(read: () => PromiseL
  */
 export async function completeLink(
   entry: Entry,
-  link: { projectId: string; accountId?: string },
+  link: { origin: LinkOrigin; accountId?: string },
   code: string,
 ): Promise<LinkOutcome> {
   const { admin, userId, tiktok } = entry;
@@ -95,7 +99,6 @@ export async function completeLink(
   const { data: result } = await admin.rpc("save_social_account", {
     p_account_id: accountId,
     p_user_id: userId,
-    p_project_id: link.projectId,
     p_environment: tiktok.environment,
     p_open_id: tokens.open_id,
     p_scopes: scopes,
@@ -105,7 +108,7 @@ export async function completeLink(
     p_refresh_expires_at: sealed.refresh_expires_at,
     p_relink: before !== null,
   });
-  if (result === "revoking" || result === "other-client" || result === "missing-permission") return result;
+  if (result === "revoking" || result === "missing-permission") return result;
 
   if (result !== "saved") {
     // No answer, or the link changed after it was read: what is stored decides.
@@ -116,6 +119,19 @@ export async function completeLink(
 
   // Stored as `revoking`, with its token: «Tentar de novo» in the list takes the access away.
   if (!scopes.includes(PUBLISH_SCOPE)) return "missing-permission";
+
+  // Only «Ligar» chooses, and never over a choice already made. The login is done either way:
+  // when this fails, the list shows the account without the project.
+  if (link.origin.screen === "flow" && !link.accountId) {
+    try {
+      await admin
+        .from("project_social_accounts")
+        .upsert(choiceOf(entry, link.origin.projectId, accountId), { ...ONE_PER_PROJECT, ignoreDuplicates: true })
+        .throwOnError();
+    } catch {
+      console.error("Choosing the linked account failed");
+    }
+  }
 
   const [displayName, username] = await Promise.all([
     readDisplayName(tiktok, tokens.access_token),
@@ -130,7 +146,57 @@ export async function completeLink(
   return "linked";
 }
 
-/** Tokens and posts go along, in cascade. Only an account already in `revoking` can go. */
+const ONE_PER_PROJECT = { onConflict: "project_id,environment" };
+
+/** The database refuses it unless project and account are of this person and environment. */
+const choiceOf = ({ userId, tiktok }: Entry, projectId: string, accountId: string) => ({
+  project_id: projectId,
+  user_id: userId,
+  environment: tiktok.environment,
+  account_id: accountId,
+});
+
+/** The account a project publishes to; `null` leaves it without one. */
+export async function chooseAccount(
+  entry: Entry,
+  projectId: string,
+  accountId: string | null,
+): Promise<ChooseResult> {
+  const { admin, userId, tiktok } = entry;
+  const choices = admin.from("project_social_accounts");
+
+  if (accountId === null) {
+    // No key of the database protects a DELETE: these three are what keeps it here.
+    const { error } = await choices
+      .delete()
+      .match({ project_id: projectId, user_id: userId, environment: tiktok.environment });
+    return error ? { ok: false, reason: "failed" } : { ok: true };
+  }
+
+  const { data: account, error } = await loadAccount(entry, accountId);
+  if (error) return { ok: false, reason: "failed" };
+  if (!account) return { ok: false, reason: "not-found" };
+  if (account.status === "revoking") return { ok: false, reason: "revoking" };
+
+  const { error: refused } = await choices.upsert(choiceOf(entry, projectId, accountId), ONE_PER_PROJECT);
+  if (!refused) return { ok: true };
+  // 23503: the project is not this person's, or one of the two is gone.
+  return { ok: false, reason: refused.code === "23503" ? "not-found" : "failed" };
+}
+
+/** For a page, not an action: it costs no attempt, and without keys nothing is linked. */
+export async function loadProjectsWithAccount(userId: string): Promise<string[]> {
+  const environment = readTikTok()?.environment;
+  if (!environment) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("project_social_accounts")
+    .select("project_id")
+    .match({ user_id: userId, environment });
+  return data?.map((choice) => choice.project_id) ?? [];
+}
+
+/** Tokens, posts and the projects' choices go along, in cascade. Only an account already in `revoking` can go. */
 async function deleteAccount({ admin, userId, tiktok }: Entry, accountId: string): Promise<boolean> {
   const { error } = await admin
     .from("social_accounts")
@@ -190,12 +256,12 @@ export async function openAccessToken({ admin, tiktok }: Entry, account: Account
  */
 export async function unlink(
   entry: Entry,
-  { projectId, accountId, accessCut }: { projectId: string; accountId: string; accessCut?: boolean },
+  { accountId, accessCut }: { accountId: string; accessCut?: boolean },
 ): Promise<UnlinkResult> {
   const { admin, userId, tiktok } = entry;
   const { data: before, error } = await loadAccount(entry, accountId);
   if (error) return { ok: false, reason: "failed" };
-  if (before?.project_id !== projectId) return { ok: false, reason: "not-found" };
+  if (!before) return { ok: false, reason: "not-found" };
 
   const begin = await admin.rpc("begin_social_unlink", {
     p_user_id: userId,

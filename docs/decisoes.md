@@ -9440,3 +9440,26 @@ O dono corrigiu o desenho aprovado no mesmo dia. A primeira versão punha o prod
 - **O mesmo vídeo pode ir a contas diferentes**, e a vitrine depende da conta. Por isso a escolha vem depois dela, na janela, e é opcional.
 
 Não muda a P1, a P2 nem a C3: o produto no post é da T6.
+
+## 25/12/2026 · A conta do TikTok é da pessoa, e o banco mudou antes do código
+
+A P2 da T4a. A migration `20261225172724` entrou no banco de produção em 25/12, às 16:07, uma vez, com o ok do dono: 28 tabelas, a estrutura igual à do ensaio e nenhum dado mudado. Lá, com `ROLLBACK`, a trava das contas deu 44 de 44 e a dos escritores do ledger, 12 de 12. Com duas conexões de verdade, 7 de 7, e a pessoa de teste apagada sem sobra. O que não é óbvio no código:
+
+- **A escolha tem tabela própria, com o ambiente na chave.** O dev usa o banco de produção. Assim, um teste não troca a conta de verdade de um projeto, e o banco recusa conta de outra pessoa sem depender do código.
+- **«Ligar» dentro do canvas já escolhe a conta, só se o projeto não tem uma.** «Ligar de novo» e o login pelas outras telas não gravam escolha.
+- **Falhar ao escolher não desfaz o login.** A autorização já existe no TikTok; dizer que falhou levaria a pessoa a ligar de novo à toa. A lista mostra a conta sem o projeto.
+- **Em «Novo projeto», conta recusada vira aviso dentro do projeto já criado**, nunca um segundo projeto.
+- **Reservar um post não exige mais que vídeo e conta sejam do mesmo projeto**, só da mesma pessoa. A janela da C3 mostra a conta de destino.
+- **A migration não sai mais da pasta.** Se o código precisar voltar, volta só `src/`: sem o arquivo, todo `db:push` passaria a falhar. Os tipos gerados voltam junto com o código, porque o código antigo não compila com os novos.
+- **Até a versão nova estar confirmada no ar, as chaves do TikTok não entram na Vercel.** O código antigo pediria uma coluna que saiu.
+
+**A tela, no mesmo dia, em localhost:** com o banco de verdade e um TikTok de mentira, 17 de 17 passos e 0 defeito, do ligar ao desligar. Foi também a primeira vez que a posse do projeto e do fluxo, lida numa consulta só, passou pela API de verdade do Supabase: ligar pelo canvas voltou ao mesmo projeto e fluxo. Os quatro projetos de teste saíram por id, e o banco ficou igual ao de antes. O que segue sem prova está no §13 do [plano](plano-tiktok-contas.md).
+
+## 25/12/2026 · Duas lições da tela «Novo projeto» para as próximas provas
+
+- **O foco se confere na tela, ou com um `showModal()` imitado por inteiro.** O `autoFocus` foca o campo ao montar; depois o `showModal()` leva o foco ao primeiro botão, o «×». Quem começava a digitar fechava a janela no primeiro espaço. A prova em memória não via, porque o navegador de mentira não movia o foco. Agora move, e a janela foca o campo depois de aberta.
+- **Mutante que não se aplica é inválido, e não conta como acusado.** Dois mutantes não se aplicavam mais ao código, e a contagem dizia 46 de 46 quando os válidos eram 44. A prova passa a acusar o mutante que não muda nada.
+
+«Nova personagem» tem o mesmo defeito de foco, confirmado em localhost. O conserto é à parte, e está na lista de ajustes do [`ESTADO`](ESTADO.md).
+
+**A trava do navegador**, que fica fora do repositório, recusava às vezes chamadas quase juntas (EPERM do Windows); com o ok do dono, agora tenta de novo por até cerca de 1 s: em cópia, 22 de 150 barradas antes e 0 de 150 depois, e outro projeto continua barrado.

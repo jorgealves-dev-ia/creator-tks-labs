@@ -6,21 +6,28 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 
 import { seal, unseal } from "./seal";
+import type { LinkOrigin } from "./types";
 
 /**
  * What the login must still know when TikTok sends the person back: who started it, in which
- * session, for which client. Sealed, so the browser carries it without reading or changing it.
+ * session, from which screen. Sealed, so the browser carries it without reading or changing it.
  */
 
 const NAME = "__Host-tiktok-link";
 const VALID_MS = 10 * 60_000;
 
+/** A closed list, checked on the way out and again on the way back: it decides an address. */
+export const originSchema: z.ZodType<LinkOrigin, LinkOrigin> = z.discriminatedUnion("screen", [
+  z.object({ screen: z.literal("flow"), projectId: z.uuid(), flowId: z.uuid() }),
+  z.object({ screen: z.literal("new-project") }),
+  z.object({ screen: z.literal("account") }),
+]);
+
 const linkSchema = z.object({
   state: z.string(),
   userId: z.string(),
   sessionId: z.string(),
-  projectId: z.string(),
-  flowId: z.string(),
+  origin: originSchema,
   /** «Ligar de novo»: the only account this login may come back with. */
   accountId: z.string().optional(),
   expiresAt: z.number(),

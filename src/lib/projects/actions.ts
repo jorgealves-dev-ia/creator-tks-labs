@@ -5,10 +5,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { t } from "@/lib/i18n/pt-BR";
+import { chooseAccount } from "@/lib/social/accounts";
+import { enter } from "@/lib/social/entry";
+import type { AccountsMessage } from "@/lib/social/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-/** Por que o banco não deixou excluir — `null` quando deixou. */
-export type DeleteProjectState = "linked-account" | null;
 
 const projectIdSchema = z.uuid();
 const projectNameSchema = z.string().trim().min(1).max(80);
@@ -81,8 +81,14 @@ function nextUntitledName(names: readonly string[]): string {
   return `${prefix}${highest + 1}`;
 }
 
-export async function createProject(): Promise<void> {
+/**
+ * Cria o projeto e o abre. `name` vazio é o nome automático; `accountId` vazio, projeto sem
+ * conta do TikTok — e aí nada da parte social é sequer consultado.
+ */
+export async function createProject(formData: FormData): Promise<void> {
   const { supabase, userId } = await requireSession();
+  const typedName = projectNameSchema.safeParse(formData.get("name"));
+  const accountId = formData.get("accountId");
 
   // Two different questions, and they were one before: where the tab goes, and
   // what it is called. Position is about the tabs on screen, so archived
@@ -105,7 +111,7 @@ export async function createProject(): Promise<void> {
     .from("projects")
     .insert({
       user_id: userId,
-      name: nextUntitledName((existing ?? []).map((project) => project.name)),
+      name: typedName.data ?? nextUntitledName((existing ?? []).map((project) => project.name)),
       sort_order: position,
     })
     .select("id")
@@ -115,10 +121,29 @@ export async function createProject(): Promise<void> {
     throw new Error("Não foi possível criar o projeto.");
   }
 
+  // O projeto já existe: conta recusada vira aviso dentro dele, nunca um segundo projeto.
+  const warning =
+    accountId && !(await chooseFirstAccount(data.id, accountId))
+      ? `&contas=${"not-chosen" satisfies AccountsMessage}`
+      : "";
+
   // The workflow row is created by a database trigger, so the canvas is ready
   // as soon as this redirect lands.
   revalidateProjectScreens();
-  redirect(`/studio?p=${data.id}`);
+  redirect(`/studio?p=${data.id}${warning}`);
+}
+
+/** A conta vem do navegador: só vale depois da mesma entrada de toda ação do TikTok. */
+async function chooseFirstAccount(projectId: string, value: FormDataEntryValue): Promise<boolean> {
+  const accountId = z.uuid().safeParse(value);
+  if (!accountId.success) return false;
+
+  try {
+    const entry = await enter("choose");
+    return typeof entry !== "string" && (await chooseAccount(entry, projectId, accountId.data)).ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function renameProject(formData: FormData): Promise<void> {
@@ -149,27 +174,19 @@ export async function renameProject(formData: FormData): Promise<void> {
  * está olhando para a lista: o cartão some, a lista continua, e não há para onde
  * ir.
  *
- * O banco recusa excluir um cliente com conta do TikTok ligada (T4a): a
- * autorização ficaria viva lá, sem ninguém que soubesse revogá-la.
+ * A conta do TikTok é da pessoa (T4a, §13): excluir o projeto desfaz só a escolha
+ * dele, e a conta continua ligada, com a porta de desligar em `/conta`.
  */
-export async function deleteProject(
-  _previous: DeleteProjectState,
-  formData: FormData,
-): Promise<DeleteProjectState> {
+export async function deleteProject(formData: FormData): Promise<void> {
   const { supabase } = await requireSession();
 
   const id = projectIdSchema.safeParse(formData.get("projectId"));
 
   if (!id.success) {
-    return null;
+    return;
   }
 
-  const { error } = await supabase.from("projects").delete().eq("id", id.data);
-
-  if (error?.code === "23503") {
-    return "linked-account";
-  }
+  await supabase.from("projects").delete().eq("id", id.data);
 
   revalidateProjectScreens();
-  return null;
 }

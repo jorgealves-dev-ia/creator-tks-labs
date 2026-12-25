@@ -83,9 +83,10 @@ export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
 
   if (words.length === 0) return "?";
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  // Whole characters: an emoji takes two code units, and half of one draws as a broken box.
+  if (words.length === 1) return Array.from(words[0]).slice(0, 2).join("").toUpperCase();
 
-  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  return (Array.from(words[0])[0] + Array.from(words[words.length - 1])[0]).toUpperCase();
 }
 
 /**

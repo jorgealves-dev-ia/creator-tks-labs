@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 
+import { NewProject } from "@/components/dashboard/new-project";
 import { ProjectCard } from "@/components/dashboard/project-card";
 import { ProjectStatusListener } from "@/components/projects/status-dot";
-import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n/pt-BR";
-import { createProject } from "@/lib/projects/actions";
 import { loadProjectCards } from "@/lib/projects/queries";
+import { loadProjectsWithAccount } from "@/lib/social/accounts";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isPlatformOwner } from "@/lib/system-map/owner";
 
 /**
  * O vestíbulo — a porta da frente do estúdio.
@@ -36,32 +37,32 @@ export default async function DashboardPage() {
   }
 
   const userId = claims.claims.sub;
-  const projects = await loadProjectCards(userId);
+  const [projects, isOwner] = await Promise.all([loadProjectCards(userId), isPlatformOwner(supabase, userId)]);
+  // Only the owner links accounts, so only the owner has a project that uses one.
+  const withAccount = new Set(isOwner ? await loadProjectsWithAccount(userId) : []);
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8">
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-lg font-medium text-ink">{t.dashboard.title}</h1>
-          <p className="mt-1 text-xs text-ink-muted">{t.dashboard.subtitle}</p>
+          {projects.length > 0 ? <p className="mt-1 text-xs text-ink-muted">{t.dashboard.subtitle}</p> : null}
         </div>
 
-        <form action={createProject} className="shrink-0">
-          <Button type="submit" className="h-9 px-4">
-            {t.studio.newProject}
-          </Button>
-        </form>
+        <div className="shrink-0">
+          <NewProject userId={userId} isOwner={isOwner} resumes />
+        </div>
       </div>
 
       {projects.length === 0 ? (
-        <EmptyState />
+        <EmptyState userId={userId} isOwner={isOwner} />
       ) : (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {/* A bolinha de cada cartão, ao vivo — resposta 8.1 do plano. */}
           <ProjectStatusListener userId={userId} projects={projects} />
           {projects.map((project) => (
             <li key={project.id}>
-              <ProjectCard project={project} />
+              <ProjectCard project={project} hasAccount={withAccount.has(project.id)} />
             </li>
           ))}
         </ul>
@@ -77,18 +78,16 @@ export default async function DashboardPage() {
  * duas telas, e duas cópias da mesma frase divergem na primeira vez que alguém
  * melhorar uma delas.
  */
-function EmptyState() {
+function EmptyState({ userId, isOwner }: { userId: string; isOwner: boolean }) {
   return (
     <div className="mt-6 rounded-xl border border-dashed border-line bg-surface/40 px-6 py-12 text-center">
       <p className="text-sm font-medium text-ink">{t.studio.noProjectsTitle}</p>
       <p className="mx-auto mt-1.5 max-w-xs text-xs leading-relaxed text-ink-faint">
         {t.studio.noProjectsBody}
       </p>
-      <form action={createProject} className="mt-5">
-        <Button type="submit" className="h-9 px-4">
-          {t.studio.newProject}
-        </Button>
-      </form>
+      <div className="mt-5">
+        <NewProject userId={userId} isOwner={isOwner} />
+      </div>
     </div>
   );
 }
