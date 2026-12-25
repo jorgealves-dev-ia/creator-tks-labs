@@ -157,15 +157,15 @@ export const t = {
    * tela. Repetir a frase seria criar duas que vão divergir.
    */
   dashboard: {
-    title: "Seus clientes",
-    subtitle: "Abra um cliente para trabalhar no canvas, ou comece um novo.",
+    title: "Seus projetos",
+    subtitle: "Os usados por último aparecem primeiro.",
     openHint: "Abrir no canvas",
     /** A chama do canvas, que agora é o caminho de volta. */
-    backHint: "Voltar para os seus clientes",
+    backHint: "Voltar para os seus projetos",
 
     nav: {
       label: "Seções do estúdio",
-      projects: "Clientes",
+      projects: "Projetos",
       gallery: "Galeria",
       account: "Conta",
     },
@@ -213,14 +213,14 @@ export const t = {
      */
     gallery: {
       title: "Sua galeria",
-      subtitle: "Tudo que você já gerou, de todos os clientes.",
+      subtitle: "Tudo que você já gerou, de todos os projetos.",
       openHint: "Ampliar",
       untitled: "Sem título",
       loadMore: "Carregar mais",
       loading: "Carregando…",
       emptyTitle: "Nada gerado ainda",
       emptyBody:
-        "Abra um cliente e gere a primeira imagem: tudo o que sair fica aqui para sempre.",
+        "Abra um projeto e gere a primeira imagem.",
       /**
        * "arquivos", e não "imagens" — 04/09/2026.
        *
@@ -237,16 +237,16 @@ export const t = {
       countOne: "arquivo",
 
       /**
-       * O selo do canto, nos dois casos que não são um projeto.
+       * O selo do canto, no que não tem projeto.
        *
        * "folha canônica" é a identidade de uma personagem, gerada no editor dela
-       * e sem projeto desde sempre. "projeto excluído" é trabalho de canvas que
-       * perdeu a casa — o `ON DELETE SET NULL` deixa a imagem viva e o vínculo
-       * nulo, que é exatamente o que a confirmação de exclusão promete.
+       * e sem projeto desde sempre. "sem projeto" cobre os dois outros casos, que
+       * o selo não distingue: a imagem enviada, que nasce sem um, e o trabalho de
+       * canvas cujo projeto foi excluído (`ON DELETE SET NULL`).
        */
       origin: {
         canonical: "folha canônica",
-        orphan: "cliente excluído",
+        orphan: "sem projeto",
       },
     },
 
@@ -266,7 +266,7 @@ export const t = {
       videoOne: "vídeo",
       videoMany: "vídeos",
       lastActivity: "Última atividade",
-      rename: "Renomear cliente",
+      rename: "Renomear projeto",
       renameHint: "Enter salva, Esc cancela",
 
       /**
@@ -284,14 +284,14 @@ export const t = {
        * projeto não alcança.
        */
       remove: {
-        action: "Excluir cliente",
-        title: "Excluir este cliente?",
+        action: "Excluir projeto",
+        title: "Excluir este projeto?",
         lostTitle: "O que você perde",
         lost: "Os fluxos montados no canvas — os blocos, as ligações e onde cada um estava.",
         keptTitle: "O que continua existindo",
-        kept: "As imagens já geradas e o extrato de Sparks. As personagens são suas e continuam disponíveis para os outros clientes.",
+        kept: "As imagens já geradas e o extrato de Sparks. As personagens são suas e continuam disponíveis para os outros projetos.",
         irreversible: "Não dá para desfazer pela interface.",
-        linkedAccount: "Desligue a conta do TikTok deste cliente antes de excluir.",
+        linkedAccount: "Desligue a conta do TikTok deste projeto antes de excluir.",
         confirm: "Excluir",
         working: "Excluindo…",
         cancel: "Cancelar",
@@ -351,24 +351,23 @@ export const t = {
       inputs: "Inputs",
       blocks: "Blocos",
     },
-    newProject: "Novo cliente",
+    newProject: "Novo projeto",
     /**
-     * O nome de quem nasce sem nome. Os que já nasceram «Projeto sem título N»
-     * ficam como estão — renomear dado existente não é desta troca; o número do
-     * próximo conta só os «Cliente sem título N».
+     * O nome de quem nasce sem nome: «Projeto sem título N». O número do próximo
+     * conta só os que já se chamam assim; nenhum projeto existente é renomeado.
      */
-    untitledProject: "Cliente sem título",
-    renameProject: "Renomear cliente",
+    untitledProject: "Projeto sem título",
+    renameProject: "Renomear projeto",
     /** O título da aba do cliente, no canvas: o gesto que renomeia. */
     renameHint: "dois cliques para renomear",
     /** O nome, para leitor de tela, da faixa que mostra o cliente aberto. */
-    clientNav: "Cliente aberto",
+    clientNav: "Projeto aberto",
     /**
      * As abas de cima: os fluxos do cliente aberto (C2, 10/12/2026). O nome de
      * um fluxo novo — «Fluxo N» — vem do banco, não daqui.
      */
     flows: {
-      nav: "Fluxos do cliente",
+      nav: "Fluxos do projeto",
       add: "Novo fluxo",
       /** A pergunta do «+» (C3): como o fluxo novo começa. */
       start: {
@@ -387,7 +386,7 @@ export const t = {
         lostTitle: "O que você perde",
         lost: "Este fluxo do canvas — os blocos, as ligações e onde cada um estava.",
         keptTitle: "O que continua existindo",
-        kept: "As imagens já geradas, o extrato de Sparks e os outros fluxos deste cliente.",
+        kept: "As imagens já geradas, o extrato de Sparks e os outros fluxos deste projeto.",
         irreversible: "Não dá para desfazer pela interface.",
         confirm: "Excluir",
         working: "Excluindo…",
@@ -397,8 +396,8 @@ export const t = {
     emptyStateTitle: "Comece pelo arsenal",
     emptyStateBody:
       "Abra a barra lateral e arraste um bloco para o canvas para montar seu fluxo.",
-    noProjectsTitle: "Nenhum cliente ainda",
-    noProjectsBody: "Crie seu primeiro cliente para abrir o canvas.",
+    noProjectsTitle: "Nenhum projeto ainda",
+    noProjectsBody: "Crie seu primeiro projeto para abrir o canvas.",
     sidebarTitle: "Arsenal",
     sidebarBlocks: "Blocos",
     /**
@@ -464,11 +463,11 @@ export const t = {
    */
   tiktokAccounts: {
     button: "TikTok",
-    buttonHint: "Contas do TikTok deste cliente",
+    buttonHint: "Contas do TikTok deste projeto",
     title: "Contas do TikTok",
-    note: "As contas deste cliente. Ligar não publica nada.",
+    note: "As contas deste projeto. Ligar não publica nada.",
     loading: "Carregando as contas…",
-    empty: "Nenhuma conta do TikTok ligada a este cliente.",
+    empty: "Nenhuma conta do TikTok ligada a este projeto.",
     linkFirst: "Ligar conta do TikTok",
     linkAnother: "Ligar outra conta",
     linkHint: "Você vai para o TikTok autorizar e depois volta para cá.",
@@ -498,7 +497,7 @@ export const t = {
     confirmUnlink: {
       title: "Desligar esta conta?",
       lostTitle: "O que você perde",
-      lost: "Este cliente deixa de poder publicar nela, e o histórico de publicações desta conta é apagado daqui.",
+      lost: "Este projeto deixa de poder publicar nela, e o histórico de publicações desta conta é apagado daqui.",
       keptTitle: "O que continua",
       kept: "Os vídeos já publicados ficam no TikTok, e os seus vídeos ficam aqui.",
       footnote: "Se o desligamento não for concluído, os dados continuam guardados.",
@@ -520,7 +519,7 @@ export const t = {
       "not-allowed": "Por enquanto, só a conta dona do estúdio pode ligar o TikTok.",
       unavailable: "A ligação com o TikTok ainda não está disponível aqui.",
       "too-many": "Foram muitas tentativas. Espere até uma hora e tente de novo.",
-      "not-found": "Não achamos este cliente ou esta conta. Recarregue a página.",
+      "not-found": "Não achamos este projeto ou esta conta. Recarregue a página.",
       failed: "Não deu certo agora. Tente de novo em instantes.",
       revoking: "Termine de desligar esta conta antes de ligar de novo.",
       sending: "Um vídeo está sendo enviado para esta conta. Espere dois minutos e tente de novo.",
@@ -538,8 +537,8 @@ export const t = {
       "missing-permission":
         "Faltou uma permissão no TikTok. Ligue de novo e deixe todas marcadas. Se a conta aparecer na lista como «Desligamento não concluído», toque antes em «Tentar desligar de novo».",
       "other-account":
-        "O TikTok devolveu uma conta diferente desta, e nada foi gravado aqui. Para renovar esta, entre com a mesma conta. O TikTok ficou com o acesso da outra: se ela não estiver em nenhum cliente seu, ligue-a ou retire o acesso do Creator TKS Labs nas configurações da sua conta, no aplicativo do TikTok.",
-      "other-client": "Essa conta do TikTok já está ligada a outro cliente. Desligue lá primeiro.",
+        "O TikTok devolveu uma conta diferente desta, e nada foi gravado aqui. Para renovar esta, entre com a mesma conta. O TikTok ficou com o acesso da outra: se ela não estiver em nenhum projeto seu, ligue-a ou retire o acesso do Creator TKS Labs nas configurações da sua conta, no aplicativo do TikTok.",
+      "other-client": "Essa conta do TikTok já está ligada a outro projeto. Desligue lá primeiro.",
       revoking: "Essa conta ainda está sendo desligada. Termine o desligamento antes de ligar de novo.",
       unconfirmed:
         "Não deu para confirmar se a conta foi ligada. Confira a lista. Se ela não estiver lá, ligue de novo ou retire o acesso do Creator TKS Labs nas configurações da sua conta, no aplicativo do TikTok.",
@@ -570,10 +569,10 @@ export const t = {
       missingHint: "Ela pode ter sido removida. Tire este cartão do canvas.",
       // Estado diferente do de cima, e a diferença é o conserto: "não
       // encontrada" não tem volta pela tela; "não vinculada" tem, e é um botão.
-      unlinked: "Não vinculada a este cliente",
+      unlinked: "Não vinculada a este projeto",
       unlinkedHint:
-        "Ela continua no seu arsenal e nos outros clientes. Traga-a de volta para usá-la aqui.",
-      relink: "Vincular a este cliente",
+        "Ela continua no seu arsenal e nos outros projetos. Traga-a de volta para usá-la aqui.",
+      relink: "Vincular a este projeto",
       relinking: "Vinculando…",
       relinkFailed: "Não deu para vincular. Tente de novo.",
     },
@@ -600,12 +599,12 @@ export const t = {
       // tem personagem nenhuma precisa criar; quem tem seis e abriu um projeto
       // novo precisa **trazer** — e dizer "crie a primeira" para essa pessoa é
       // a tela contradizendo o que ela sabe que tem.
-      emptyInProject: "Nenhuma personagem neste cliente.",
+      emptyInProject: "Nenhuma personagem neste projeto.",
       emptyInProjectHint: "Crie uma, ou traga uma que você já tem.",
-      openProjectFirst: "Abra um cliente para criar uma personagem.",
+      openProjectFirst: "Abra um projeto para criar uma personagem.",
       addExisting: "Adicionar existente",
-      addExistingHint: "Trazer uma personagem sua para este cliente",
-      unlink: "Tirar deste cliente",
+      addExistingHint: "Trazer uma personagem sua para este projeto",
+      unlink: "Tirar deste projeto",
     },
 
     /**
@@ -614,11 +613,11 @@ export const t = {
      * texto conta o que muda e diz, em voz alta, que se desfaz com um clique.
      */
     unlink: {
-      title: "Tirar do cliente?",
+      title: "Tirar do projeto?",
       changesTitle: "O QUE MUDA AQUI",
-      changes: "@{handle} sai desta lista, e a menção @{handle} para de funcionar neste cliente.",
+      changes: "@{handle} sai desta lista, e a menção @{handle} para de funcionar neste projeto.",
       keptTitle: "O QUE NÃO MUDA",
-      kept: "Ela continua no seu arsenal, nos outros clientes, e tudo que já foi gerado com ela segue igual.",
+      kept: "Ela continua no seu arsenal, nos outros projetos, e tudo que já foi gerado com ela segue igual.",
       /** Só aparece quando há o que contar — um número inventado ensina errado. */
       inUsePrefix: "Neste canvas:",
       inUseCards: "cartão(ões) dela",
@@ -626,7 +625,7 @@ export const t = {
       inUseSuffix: "Os cartões ficam, com estado claro e um botão para trazê-la de volta.",
       reversible: "Dá para desfazer com um clique, por “Adicionar existente”.",
       cancel: "Cancelar",
-      confirm: "Tirar do cliente",
+      confirm: "Tirar do projeto",
       working: "Tirando…",
       failed: "Não deu para tirar. Tente de novo.",
     },
@@ -634,13 +633,13 @@ export const t = {
     /** A galeria de personagens do usuário — de onde se traz uma para o projeto. */
     picker: {
       title: "Suas personagens",
-      subtitle: "Escolha quem trabalha neste cliente. Um clique vincula.",
+      subtitle: "Escolha quem trabalha neste projeto. Um clique vincula.",
       loading: "Carregando…",
       empty: "Você ainda não tem personagens.",
       emptyHint: "Crie a primeira pelo item acima, no menu lateral.",
-      allLinked: "Todas as suas personagens já estão neste cliente.",
+      allLinked: "Todas as suas personagens já estão neste projeto.",
       allLinkedHint: "Nada a trazer — o que existe já está aqui.",
-      linked: "Neste cliente",
+      linked: "Neste projeto",
       add: "Adicionar",
       adding: "Adicionando…",
       failed: "Não deu para vincular. Tente de novo.",
@@ -2393,7 +2392,7 @@ export const t = {
     cenasTetoHint: "Dez é o teto de um roteiro. Cada cena vira um clipe de 5 segundos.",
     personagemLabel: "Personagem",
     personagemNenhuma: "Sem personagem (roteiro de produto)",
-    personagemVazia: "Nenhuma personagem trabalha neste cliente ainda.",
+    personagemVazia: "Nenhuma personagem trabalha neste projeto ainda.",
     produtoLabel: "Produto",
     produtoPlaceholder: "Ex.: biquíni Aurora terracota",
     /** A ficha guarda texto; foto é assunto do Input de Produto, e a tela diz. */
@@ -2536,7 +2535,7 @@ export const t = {
        * o provedor ser chamado.
        */
       not_linked:
-        "Essa personagem ainda não trabalha neste cliente. Vincule-a no menu lateral e tente de novo.",
+        "Essa personagem ainda não trabalha neste projeto. Vincule-a no menu lateral e tente de novo.",
       no_version:
         "Essa personagem ainda não tem versão salva. Abra a ficha dela e salve uma versão antes de escrever o roteiro.",
       /** O catálogo não vende este trabalho neste modelo — e ninguém pagou por descobrir. */
@@ -2869,7 +2868,7 @@ export const t = {
     recent: {
       title: "Recentes",
       seeAll: "Ver todas",
-      seeAllHint: "Abrir a galeria deste cliente",
+      seeAllHint: "Abrir a galeria deste projeto",
       showSixteen: "Ver as 16",
       showLess: "Mostrar menos",
       promoteHint: "Ver esta imagem na moldura",
@@ -2889,11 +2888,11 @@ export const t = {
     },
 
     gallery: {
-      title: "Galeria do cliente",
-      subtitle: "Tudo que este cliente gerou, mais recente primeiro.",
+      title: "Galeria do projeto",
+      subtitle: "Tudo que este projeto gerou, mais recente primeiro.",
       sidebar: "Galeria",
-      sidebarHint: "Ver tudo que este cliente gerou",
-      empty: "Este cliente ainda não gerou nenhuma imagem.",
+      sidebarHint: "Ver tudo que este projeto gerou",
+      empty: "Este projeto ainda não gerou nenhuma imagem.",
       emptyHint:
         "As folhas das personagens não entram aqui: elas nascem no editor, não no canvas.",
       loading: "Carregando…",
@@ -3032,7 +3031,7 @@ export const t = {
       loading: "Carregando…",
       empty: "Nenhuma imagem aqui ainda.",
       emptyHint:
-        "Envie uma imagem ou gere a primeira: tudo o que você gera fica nesta galeria para sempre.",
+        "Envie uma imagem ou gere a primeira: tudo o que você gera fica nesta galeria.",
       untitled: "Sem nome",
       /**
        * O selo do quadro derivado, lido de `derivedFromAssetId` — do dado, e
@@ -3256,7 +3255,7 @@ export const t = {
       // conserto. Uma recusa que só diz não obriga a adivinhar.
       notLinkedPrefix: "A personagem",
       notLinkedSuffix:
-        "não está vinculada a este cliente. Traga-a por “Adicionar existente”, no menu lateral — ela continua nos outros clientes.",
+        "não está vinculada a este projeto. Traga-a por “Adicionar existente”, no menu lateral — ela continua nos outros projetos.",
       noVersionPrefix: "A personagem",
       noVersionSuffix: "ainda não tem versão salva. Salve a v1 para poder chamá-la.",
       unknownVersionPrefix: "A personagem",
@@ -3295,7 +3294,7 @@ export const t = {
   systemMap: {
     title: "Mapa do sistema",
     navLabel: "Mapa",
-    back: "Clientes",
+    back: "Projetos",
     layersLabel: "Leituras do mapa",
     howToRead: "Como ler este mapa",
     howToReadText:

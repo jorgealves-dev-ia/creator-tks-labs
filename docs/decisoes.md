@@ -9421,3 +9421,22 @@ O dono aprovou o desenho das telas, do projeto novo ao post agendado. O detalhe 
 - **A conta é da pessoa, e o projeto escolhe qual usa.** A C1b prendeu a conta a um Cliente só. Quem tivesse uma conta e três projetos seria barrado no segundo. Com 0 contas ligadas, a troca não converte dado de ninguém.
 - **Por isso as contas ganham uma porta fora do projeto.** Sem ela, excluir o último projeto deixaria viva uma autorização que a pessoa não teria onde desligar.
 - **Agendar e produto não aparecem na janela antes de funcionar.** Um produto na tela que não vai no post enganaria quem publica.
+
+## 25/12/2026 · Três textos da galeria que já estavam errados, corrigidos com o nome «Projeto»
+
+A dupla os achou ao reler os textos da P1. Nenhum mexe em lógica.
+
+- **O selo «cliente excluído» virou «sem projeto».** Uma imagem enviada nasce sem projeto e recebia o mesmo selo: a pessoa lia que tinha perdido algo que nunca existiu. O selo não distingue os dois casos, e a frase nova é verdadeira nos dois.
+- **«Para sempre» saiu de dois avisos de galeria vazia.** Excluir a conta apaga as imagens, e a política de privacidade diz isso.
+
+Ficou para a P2: com a lista vazia, a tela inicial ainda diz «Os usados por último aparecem primeiro.». É uma linha, na tela que a P2 já vai abrir.
+
+## 25/12/2026 · O produto da loja se escolhe ao publicar, não no card de Produto
+
+O dono corrigiu o desenho aprovado no mesmo dia. A primeira versão punha o produto da loja dentro do card de Produto, e ele chegava à janela Publicar pelo fio.
+
+- **São duas coisas.** O card guarda uma foto de qualquer lugar, até uma captura colada, e serve para gerar. O produto da loja é um item da vitrine da conta, e só importa no post.
+- **O card fica como está.** Pedir a loja ali obrigaria a pensar em venda antes de haver vídeo.
+- **O mesmo vídeo pode ir a contas diferentes**, e a vitrine depende da conta. Por isso a escolha vem depois dela, na janela, e é opcional.
+
+Não muda a P1, a P2 nem a C3: o produto no post é da T6.

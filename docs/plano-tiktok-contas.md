@@ -6,7 +6,7 @@
 > commit que traz esta linha, e sem as chaves até a C4. A C3 não começou**. O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
 >
 > **🟡 25/12/2026: o dono aprovou o desenho das telas, e o §13 muda parte deste plano.** Antes da C3 entram a **P1** (o nome
-> «Projeto») e a **P2** (a conta do TikTok passa a ser da pessoa, e cada projeto escolhe a sua).
+> «Projeto») e a **P2** (a conta do TikTok passa a ser da pessoa, e cada projeto escolhe a sua). O estado de cada uma está no §13.
 >
 > **O que entrega:** o dono liga a conta dele do TikTok a um Cliente, publica um vídeo do TKS como **privado**, vê o
 > andamento e desliga a conta. Com isso ele grava o vídeo de demonstração e pede a revisão do app.
@@ -795,6 +795,11 @@ revogar na dúvida e o índice que impede publicar duas vezes.
 
 ### P1 · O nome «Projeto» — só texto, sem migration
 
+**✅ Pronta em 25/12/2026 e conferida na tela, em localhost: 0 «cliente» visível em todas as telas do roteiro.** Em 390 px foi só
+simulada, no início e na galeria; o canvas e as janelas em 390 px não foram vistos. Aprovada pela dupla. De 53 textos com «cliente», sobraram 2, os que falam da
+pessoa que compra. Nome automático 3 de 3, com a função real, sem criar um na tela. O mapa trocou 22. Entraram junto três textos que já estavam errados ([`decisoes.md`](decisoes.md),
+25/12). **Fica para a P2**, que já mexe na tela inicial: esconder «Os usados por último aparecem primeiro.» quando não há nenhum projeto.
+
 - Todo texto de tela que diz «cliente» no sentido de pasta de trabalho, quase todos em `src/lib/i18n/pt-BR.ts`. Cada um relido:
   onde «cliente» for a pessoa que compra, fica.
 - A linha sob «Seus projetos» passa a dizer que os usados por último aparecem primeiro.
@@ -807,6 +812,9 @@ revogar na dúvida e o índice que impede publicar duas vezes.
 tipos e build; e a tela inicial, o canvas, a galeria e a janela do TikTok em `localhost:5599`, pelo chat do aplicativo.
 
 ### P2 · A conta é da pessoa — ⚠️ migration, com a dupla e a blindagem antes do código
+
+**🟡 A forma da migration foi aprovada pela dupla e pela blindagem em 25/12/2026**, com cinco condições para o código. O código não
+começou, e nada foi aplicado.
 
 O banco tinha **0** contas e **0** posts em 25/12/2026, lido em produção: nenhum dado precisa ser convertido. Conferir de novo antes de
 aplicar. A forma da migration é de Alicerce; estas regras são do plano:

@@ -88,7 +88,7 @@ enquanto ele corre, entra o que não depende de ninguém.
 | **T3 · Estúdio** | a tela amigável, pensada primeiro para o celular, com o aviso de «vídeo pronto» | T1 ajuda, não trava | ⚠️ um vídeo para valer, do dono, com o pior caso escrito antes |
 | **T4 · Contas e publicação** | ligar contas, publicar e agendar, com legenda, hashtags e música | T0 (a construção e o teste em post privado não esperam a auditoria) | 0 ⚡ — mas é **público e sem volta** |
 | **T5 · Produtos em alta** | a aba de produtos, com «Criar vídeo» já preenchido | T0 | 0 ⚡ pela fonte oficial |
-| **T6 · Produto no post e vendas** | vitrine no card de Produto, post com produto, painel de vendas e aviso de venda | T0 e T4 | 0 ⚡ |
+| **T6 · Produto no post e vendas** | vitrine na janela Publicar, post com produto, painel de vendas e aviso de venda | T0 e T4 | 0 ⚡ |
 | **T7 · Volume** | variações de verdade a partir das mesmas peças; a dança copiada; recriar um vídeo que vende | T3 | ⚠️ sim, onde gera |
 
 **A Voz** ([`plano-voz.md`](plano-voz.md), V1 a V3) entra na espera da aprovação do TikTok. Sem ela o fio já funciona com
@@ -658,12 +658,18 @@ oficial primeiro.** A paga só entra com a autorização por escrito, atrás do 
 
 ### T6 · Produto no post e vendas
 
-O card de Produto busca na **vitrine** da conta ligada; o bloco Publicar ganha o campo **Produto**; uma tela mostra vendas e
+A janela Publicar ganha o campo **Produto do vídeo**, opcional, com a **vitrine** da conta escolhida; uma tela mostra vendas e
 comissões, a receber e recebidas; e o celular avisa a venda nova.
 
-**No desenho de 25/12/2026,** o produto da loja fica no card de Produto e chega à janela Publicar pelo fio. **Provar cedo se o Brasil
+**O card de Produto do canvas não muda** (correção do dono, 25/12/2026): ele recebe uma foto, enviada ou colada, e serve para
+gerar. O produto da loja se escolhe **só na hora de publicar**, e não vem pelo fio. **Provar cedo se o Brasil
 aceita post com produto**, com uma conta autorizada no TikTok Shop, antes de construir a T6. Se não aceitar, o caminho a estudar é o
 rascunho, com o produto posto à mão no aplicativo.
+
+**Ideia opcional, a confirmar (dono, 25/12/2026):** um atalho «trazer da loja» no card de Produto, que copiaria as fotos do anúncio
+para o card. As fotos enviadas à mão continuam sendo o caminho principal, porque vestir a personagem pede frente, costas e lado. O
+teste com a loja responde duas perguntas: se o TikTok Shop entrega as fotos do produto no Brasil, e se elas dizem que lado mostram.
+Trazer as fotos não escolhe o produto do post: isso continua na janela Publicar.
 
 ### T7 · Volume
 

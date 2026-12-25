@@ -18,8 +18,9 @@
 >
 > **Gasto real:** 79 ⚡ no dia da C2 — a leitura da blusa (4) e a imagem do clique (75), as duas da Frente 1.
 >
-> **🟡 25/12/2026: a decisão D1 mudou.** Na tela, o nível de cima volta a se chamar **«Projeto»**, porque o TKS vai abrir a outras
-> pessoas. O resto deste plano continua valendo. A fase é a P1 do [`plano-tiktok-contas.md`](plano-tiktok-contas.md) §13.
+> **25/12/2026: a decisão D1 mudou.** Na tela, «Cliente» passou a **«Projeto»**, porque o TKS vai abrir a outras pessoas. Onde este
+> plano diz «cliente», leia «projeto»: o texto fica como foi escrito, porque é o histórico. O nome automático voltou a ser «Projeto sem
+> título N». O resto continua valendo. A fase é a P1 do [`plano-tiktok-contas.md`](plano-tiktok-contas.md) §13.
 >
 > **Custo:** 0 ⚡ nas fases C1 e C3. **A C2 toca duas funções do banco que gravam geração e cobrança**, então tem
 > metade do dono: **pior caso R1 de uma imagem, 75 ⚡** (§6), que pode ser o mesmo clique da F3 da Frente 1.

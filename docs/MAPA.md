@@ -62,7 +62,7 @@
 
 - O TKS só fica logado no perfil do Chrome «Jorge Alves - DevIA» (regra (f) do navegador).
 
-**Ligações:** ← **Site público** («Entrar») · → **Clientes** (entra)
+**Ligações:** ← **Site público** («Entrar») · → **Projetos** (entra)
 
 **Código:** `src/app/login/page.tsx` · `src/app/login/login-form.tsx` · `src/app/auth/callback/route.ts` · `src/lib/auth/actions.ts` · `src/lib/supabase/proxy.ts`
 
@@ -75,13 +75,13 @@
 
 *A página inicial, os Termos e a Privacidade, sem login* · camadas: Uso · tela: `/inicio`
 
-**O que é.** O que qualquer pessoa vê sem entrar: a página inicial com o canvas animado (o desenho v02 dos blocos enxutos), os Termos de uso e a Política de privacidade. Quem chega em `/` sem login vê a inicial, sem redirecionamento; logado, `/` continua sendo os clientes.
+**O que é.** O que qualquer pessoa vê sem entrar: a página inicial com o canvas animado (o desenho v02 dos blocos enxutos), os Termos de uso e a Política de privacidade. Quem chega em `/` sem login vê a inicial, sem redirecionamento; logado, `/` continua sendo os projetos.
 
 **Como usar.** Abrir creatortkslabs.shop sem estar logado. Termos e Privacidade ficam no cabeçalho e no rodapé, à vista.
 
 - Nasceu para o cadastro no TikTok (T0): o site tem de ser público, sem tela de login, com Termos e Privacidade à vista.
 - Os dados do responsável (razão social, CNPJ, e-mail) ficam em `src/lib/site/operator.ts`; enquanto nulos, a página diz que estão em atualização.
-- A marca oficial (16/12/2026) mora em `public/brand/` e entra por `src/components/brand/brand.tsx`: o ícone nos cabeçalhos (site, clientes, canvas) e na aba do navegador; o logotipo com o nome no rodapé e na tela de entrada.
+- A marca oficial (16/12/2026) mora em `public/brand/` e entra por `src/components/brand/brand.tsx`: o ícone nos cabeçalhos (site, projetos, canvas) e na aba do navegador; o logotipo com o nome no rodapé e na tela de entrada.
 
 **Ligações:** → **Login** («Entrar») · → **Do produto à venda** (o TikTok pede)
 
@@ -90,17 +90,17 @@
 **Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) § T0 · Os cadastros
 
 <a id="clientes"></a>
-### Clientes — ✅ feito
+### Projetos — ✅ feito
 
-*A tela inicial: um cartão por cliente* · camadas: Uso, Por dentro · tela: `/`
+*A tela inicial: um cartão por projeto* · camadas: Uso, Por dentro · tela: `/`
 
-**O que é.** O nível de cima: cada cliente (o perfil pessoal também é cliente) é um cartão com capa e a bolinha do estado. No banco, continua sendo `projects`.
+**O que é.** O nível de cima: cada projeto (o perfil pessoal também é projeto) é um cartão com capa e a bolinha do estado. No banco, continua sendo `projects`.
 
-**Como usar.** Criar um cliente ou abrir um existente — ele abre no Studio, com os fluxos dele.
+**Como usar.** Criar um projeto ou abrir um existente — ele abre no Studio, com os fluxos dele.
 
 - A bolinha pisca nos quatro estados: parado, gerando, gerado, erro.
 
-**Ligações:** ← **Login** (entra) · ← **Contas do TikTok** (a conta é de um cliente) · ← **Blindagem para abrir como SaaS** (um usuário nunca vê o do outro) · → **Fluxos (abas)** (abre o cliente)
+**Ligações:** ← **Login** (entra) · ← **Contas do TikTok** (a conta é de um projeto) · ← **Blindagem para abrir como SaaS** (um usuário nunca vê o do outro) · → **Fluxos (abas)** (abre o projeto)
 
 **Código:** `src/app/(dashboard)/page.tsx` · `src/app/(dashboard)/layout.tsx` · `src/components/dashboard/project-card.tsx` · `src/components/dashboard/dashboard-header.tsx` · `src/components/dashboard/dashboard-nav.tsx` · `src/components/projects/status-dot.tsx` · `src/lib/projects/actions.ts` · `src/lib/projects/queries.ts`
 
@@ -113,9 +113,9 @@
 
 *Tudo o que foi gerado ou enviado* · camadas: Uso · tela: `/galeria`
 
-**O que é.** O histórico de imagens e vídeos do usuário, por cliente. É também de onde se reaproveita uma referência sem subir de novo.
+**O que é.** O histórico de imagens e vídeos do usuário, por projeto. É também de onde se reaproveita uma referência sem subir de novo.
 
-**Como usar.** Abrir pelo menu do topo; filtrar por cliente.
+**Como usar.** Abrir pelo menu do topo; filtrar por projeto.
 
 **Ligações:** ← **Resultado** (fica guardado) · ← **Filme montado** (o filme) · ← **Publicação** (o que sai)
 
@@ -196,17 +196,17 @@
 <a id="fluxos"></a>
 ### Fluxos (abas) — ✅ feito
 
-*Vários canvas por cliente* · camadas: Uso, Por dentro · tela: `/studio` · frente: [`docs/plano-clientes-fluxos.md`](plano-clientes-fluxos.md)
+*Vários canvas por projeto* · camadas: Uso, Por dentro · tela: `/studio` · frente: [`docs/plano-clientes-fluxos.md`](plano-clientes-fluxos.md)
 
-**O que é.** Cada cliente tem um ou mais fluxos — um canvas infinito de nodes cada. O «+» pergunta como começar: em branco ou Storyboard.
+**O que é.** Cada projeto tem um ou mais fluxos — um canvas infinito de nodes cada. O «+» pergunta como começar: em branco ou Storyboard.
 
-**Como usar.** Abrir um cliente; trocar de fluxo pelas abas; o canvas salva sozinho.
+**Como usar.** Abrir um projeto; trocar de fluxo pelas abas; o canvas salva sozinho.
 
-- O cliente nunca fica sem fluxo: o banco recusa apagar o último.
+- O projeto nunca fica sem fluxo: o banco recusa apagar o último.
 - Desde a T1f (16/12/2026): Ctrl Z / Ctrl Shift Z desfazem o canvas (nunca o banco, nunca gasta); o botão direito no fundo adiciona um card ali; a barra do rodapé e o «?» listam os atalhos.
 - Desde a T1h (17/12/2026): abrir e recarregar enquadram o fluxo inteiro com teto de 60%; fluxo grande demais abre onde a pessoa estava, entre 35% e 60% (src/lib/canvas/comfort-view.ts, src/components/canvas/opening-view.tsx).
 
-**Ligações:** ← **Clientes** (abre o cliente) · → **Prateleira de tipos** (no canvas)
+**Ligações:** ← **Projetos** (abre o projeto) · → **Prateleira de tipos** (no canvas)
 
 **Código:** `src/app/studio/page.tsx` · `src/components/canvas/studio.tsx` · `src/components/canvas/studio-header.tsx` · `src/components/canvas/flow-tabs.tsx` · `src/components/canvas/canvas-shortcuts.tsx` · `src/lib/canvas/history.ts` · `src/components/canvas/project-tab.tsx` · `src/components/canvas/flow-canvas.tsx` · `src/components/canvas/save-indicator.tsx` · `src/lib/workflows/actions.ts` · `src/lib/canvas/store.ts` · `src/lib/canvas/use-autosave.ts` · `src/lib/canvas/actions.ts` · `src/lib/canvas/graph.ts`
 
@@ -801,7 +801,7 @@
 
 *O banco avisa a tela* · camadas: Por dentro
 
-**O que é.** Assinaturas do Supabase Realtime que levam ao canvas o estado das gerações, do cliente e da carteira.
+**O que é.** Assinaturas do Supabase Realtime que levam ao canvas o estado das gerações, do projeto e da carteira.
 
 **Como usar.** Automático.
 
@@ -926,7 +926,7 @@
 
 *Grava e cobra imagem e texto* · camadas: Dinheiro, Por dentro
 
-**O que é.** Grava a geração e debita numa transação, com o preço lido do catálogo (por tamanho, quando nomeado) e a carteira travada. Confere cliente e fluxo.
+**O que é.** Grava a geração e debita numa transação, com o preço lido do catálogo (por tamanho, quando nomeado) e a carteira travada. Confere projeto e fluxo.
 
 **Como usar.** Chamada pelo servidor; nunca recebe preço por argumento.
 
@@ -977,7 +977,7 @@
 
 *Enfileira o vídeo — ainda sem débito* · camadas: Dinheiro, Por dentro
 
-**O que é.** Cria a geração de vídeo como `queued`, conferindo o modelo ligado (VD003), o preço da duração, resolução e som (VD004), o cliente e o fluxo. Não debita: o débito é na entrega.
+**O que é.** Cria a geração de vídeo como `queued`, conferindo o modelo ligado (VD003), o preço da duração, resolução e som (VD004), o projeto e o fluxo. Não debita: o débito é na entrega.
 
 **Como usar.** Chamada pela rota de vídeo e pelo motorista.
 
@@ -1133,7 +1133,7 @@
 
 *Cada execução, com custo e prompt* · camadas: Por dentro
 
-**O que é.** A tabela `generations`: modelo, status, custo real e cobrado, o português e o inglês compilado, cliente, fluxo e cena. Só as funções de cobrança escrevem.
+**O que é.** A tabela `generations`: modelo, status, custo real e cobrado, o português e o inglês compilado, projeto, fluxo e cena. Só as funções de cobrança escrevem.
 
 **Como usar.** Só leitura para o usuário.
 
@@ -1281,9 +1281,9 @@
 
 *Ligar a conta e publicar privado* · camadas: Futuro · frente: [`docs/plano-tiktok-contas.md`](plano-tiktok-contas.md)
 
-**O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok a um cliente, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
+**O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok a um projeto, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
 
-**Como usar.** No canvas, o botão TikTok ao lado do nome do cliente, só para a conta dona. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível.
+**Como usar.** No canvas, o botão TikTok ao lado do nome do projeto, só para a conta dona. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível.
 
 - A C1a está no ar desde 24/12/2026: a entrega do vídeo pela /midia e os cabeçalhos do site, provadas em produção.
 - A C1b está no banco de produção desde 24/12/2026: as quatro tabelas, a cifra dos tokens e o limite de tentativas, provados lá.
@@ -1292,7 +1292,7 @@
 **Falta:**
 - Publicar (C3) e o primeiro uso real, com as chaves na Vercel (C4).
 
-**Ligações:** ← **Publicação** (a primeira fatia) · → **Clientes** (a conta é de um cliente)
+**Ligações:** ← **Publicação** (a primeira fatia) · → **Projetos** (a conta é de um projeto)
 
 **Código:** `next.config.ts` · `scripts/provar-entrega.mts` · `src/lib/social/seal.ts` · `src/lib/social/attempts.ts` · `src/lib/social/entry.ts` · `src/lib/social/tiktok.ts` · `src/lib/social/accounts.ts` · `src/lib/social/actions.ts` · `src/app/api/auth/tiktok/callback/route.ts` · `src/components/social/tiktok-accounts.tsx`
 
@@ -1312,7 +1312,7 @@
 **Falta:**
 - B1 (login) e B2 (um não vê o outro), depois da C2 da T4a; ninguém de fora entra antes da B7.
 
-**Ligações:** → **Clientes** (um usuário nunca vê o do outro)
+**Ligações:** → **Projetos** (um usuário nunca vê o do outro)
 
 **Docs:** [`docs/plano-blindagem-saas.md`](plano-blindagem-saas.md) § 2. As fases
 
@@ -1403,7 +1403,7 @@
 3. **Personagem (@)** — Revisar os amarelos e salvar uma versão.
 4. **Imagens canônicas** — Gerar a folha completa e escolher a canônica.
 
-**Depois:** Ela aparece no `@` de todo gerador do cliente.
+**Depois:** Ela aparece no `@` de todo gerador do projeto.
 
 ### Imagem com produto
 

@@ -112,7 +112,7 @@ export async function createProject(): Promise<void> {
     .single();
 
   if (error || !data) {
-    throw new Error("Não foi possível criar o cliente.");
+    throw new Error("Não foi possível criar o projeto.");
   }
 
   // The workflow row is created by a database trigger, so the canvas is ready
