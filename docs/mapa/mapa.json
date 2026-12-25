@@ -951,6 +951,20 @@
       "docs": [{ "file": "docs/ROADMAP.md", "section": "2.2 Mapeado para depois" }]
     },
     {
+      "id": "video-modelo",
+      "zone": "futuro",
+      "layers": ["futuro"],
+      "title": "Do vídeo que viralizou ao nosso 📌",
+      "short": "Primeiro quadro, editor, análise e copywriter",
+      "status": "future",
+      "what": "Ideias do dono de 25/12: tirar o primeiro quadro exato do vídeo modelo, separar Comparar de Editar, editar com texto e emoji, transcrever e analisar o vídeo, recriar a fala com um copywriter, colar o endereço em vez de enviar, e guardar só o nosso vídeo com o quadro.",
+      "howToUse": "—",
+      "notes": ["É o detalhe do «recriar um vídeo que vende», da T7. Sem fase aberta.", "A parte de servidor e armazenamento (Cloudflare, Supabase, VPS) está no §4 do plano."],
+      "code": [],
+      "db": [],
+      "docs": [{ "file": "docs/plano-video-modelo.md", "section": "1. As ideias, e o que já existe" }]
+    },
+    {
       "id": "carrossel",
       "zone": "futuro",
       "layers": ["futuro"],
@@ -1202,6 +1216,7 @@
     { "from": "estilos-video", "to": "gerar-video", "label": "o movimento" },
     { "from": "prateleira", "to": "motion-control", "label": "Meus movimentos" },
     { "from": "agentes-venda", "to": "input-produto", "label": "a estratégia" },
+    { "from": "video-modelo", "to": "motion-control", "label": "o vídeo modelo" },
     { "from": "carrossel", "to": "gerar-imagem", "label": "a sequência" },
     { "from": "mcp", "to": "mapa", "label": "a primeira ferramenta" },
     { "from": "equipe", "to": "mapa", "label": "os agentes leem antes de trabalhar" },

@@ -10,7 +10,7 @@
 - **T4a, C1a: a entrega do vídeo, no ar** (`40c47c4`, 24/12). A `/midia` entregou o maior vídeo do acervo inteiro, em 1,1 s; assinatura vencida ou alterada recusada; 0 bytes fora da pasta; 0 arquivos de teste de sobra. 23 de 24 verdes, e o vermelho era falso (um 403 da borda da Vercel); a prova `scripts/provar-entrega.mts` passou a aceitá-lo.
 - **T4a, C1b: o cofre das contas do TikTok** (24/12, migration `20261224161205`, em produção). A cifra dos tokens, o limite de tentativas e as tabelas, provados no ensaio e lá, com sobra 0.
 - **T4a, C2: ligar e desligar a conta** (`9a4bb7b`, 24/12). Contra um TikTok de mentira, 116 de 116, com 71 mutantes pegos; na tela, em localhost, 0 defeitos. No site, com a conta dona, a janela abriu em 25/12 e disse que a ligação ainda não está disponível, o esperado sem as chaves.
-- **T4a, P2: a conta do TikTok é da pessoa, e cada projeto escolhe a sua** (25/12). O código vai ao ar com o commit que traz esta página; o deploy se confere depois do envio, e esta página não o afirma.
+- **T4a, P2: a conta do TikTok é da pessoa, e cada projeto escolhe a sua** (25/12). No ar em `86d11d2`: no site, com a conta dona, a janela em **Conta** abriu e disse que a ligação ainda não está disponível, o esperado sem as chaves.
   - **Banco de produção:** migration `20261225172724` aplicada uma vez, às 16:07, sem mudar nenhum dado; 28 tabelas. Trava das contas 44 de 44, escritores do ledger 12 de 12, duas conexões ao mesmo tempo 7 de 7.
   - **Código:** servidor 180 de 180, com 109 mutantes pegos; telas 60 de 60, com 53; lint, tipos e build verdes.
   - **Tela, em localhost, com a conta do dono, o banco de verdade e um TikTok de mentira:** 17 de 17, 0 defeito. Ligar por Conta, por «Novo projeto» e pelo canvas; o nome digitado voltando depois do TikTok, também na recusa e no prazo vencido; a mesma conta em dois projetos; trocar e tirar a conta; excluir o projeto sem perder a conta; desligar, com e sem resposta do TikTok. A limpeza deixou o banco igual ao de antes, com 0 contas.
@@ -20,9 +20,9 @@
 
 ## O que está aberto
 
-**T4a · ligar a conta do TikTok e publicar no ambiente de teste.** O [plano](plano-tiktok-contas.md) está aprovado, com as oito decisões do §10; o §13 vale sobre as seções antigas. Prontas: C1a, C1b, C2, P1 e P2. A C3 não começou.
+**T4a · ligar a conta do TikTok e publicar no ambiente de teste.** O [plano](plano-tiktok-contas.md) está aprovado, com as oito decisões do §10; o §13 vale sobre as seções antigas. Prontas: C1a, C1b, C2, P1 e P2. A C3 tem a proposta aprovada pela dupla e pela blindagem, e o servidor dela (C3a) está sendo escrito, só no disco.
 
-- **As chaves do TikTok só entram na Vercel com a versão nova confirmada no ar.** Commit feito não basta: a versão antiga pede uma coluna que saiu do banco.
+- **As chaves do TikTok entram na Vercel na C4, pelo dono.** A versão que elas pedem já está confirmada no ar.
 - **Ninguém provou ainda:** o TikTok de verdade (é a C4); um celular de verdade; leitor de tela; Safari e Firefox.
 - **Ficou só na prova de código, sem tela:** a conta que pede para ligar de novo; sair com imagem na fila; fechar em «Abrindo o TikTok»; o limite de tentativas estourado; quem não é dono sem ver o botão; a tela sem nenhum projeto. Em 390 px, só simulado, e sem contas na lista.
 - **Do dono:** a C0 está feita, menos deixar a conta de teste **privada**, o que precisa acontecer antes da primeira publicação. Na C4, as chaves, o primeiro login e a primeira publicação. E uma resposta: a página de segurança promete ou não apagar em até 30 dias a conta cujo desligamento o TikTok não confirmou (recomendação: sim).
@@ -43,9 +43,10 @@
 
 ## Próximo gesto
 
-1. **Confirmar a P2 no ar:** o deploy deste commit pronto, e a janela das contas em **Conta** (`/conta`) dizendo que a ligação ainda não está disponível. Só depois disso as chaves podem entrar na Vercel, e quem as põe é o dono, na C4.
-2. **C3 · publicar um vídeo como privado**, ainda com o TikTok de mentira. O [plano](plano-tiktok-contas.md) (§6.5, a C3 do §9 e o §13) diz o que entra e o que prova cada parte. Entram junto: mensagem própria para conta pública, a data da última conferência boa e apagar a cópia do vídeo ao desligar.
-3. **Antes da C4**, a conta de teste privada.
+1. **C3 · publicar um vídeo como privado**, ainda com o TikTok de mentira. O [plano](plano-tiktok-contas.md) (§6.5, a C3 do §9 e o §13) diz o que entra e o que prova cada parte. Entram junto: mensagem própria para conta pública, a data da última conferência boa e apagar a cópia do vídeo ao desligar.
+2. **Antes da C4**, a conta de teste privada.
+
+**Ideias novas do dono, de 25/12, sem fase aberta:** do vídeo que viralizou ao nosso, com a resposta sobre Cloudflare e servidor, no [plano](plano-video-modelo.md).
 
 Agendar (T4b) e o produto no post (T6) vêm depois, no [plano do TikTok Shop](plano-tiktok-shop.md). O [desenho das telas](https://claude.ai/artifact/XjDugXTkZ35pjr4WFEjgNf) (privado) está aprovado. Cada fase vai ao ar com um ok novo do dono.
 

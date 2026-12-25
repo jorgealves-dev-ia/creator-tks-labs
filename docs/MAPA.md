@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-25** · 71 peças · 113 ligações · 4 jornadas.
+**Atualizado em 2026-12-25** · 72 peças · 114 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -16,7 +16,7 @@
 | **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 39 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 26 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 10 |
-| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 15 |
+| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 16 |
 
 ## O que falta
 
@@ -38,6 +38,7 @@
 | [Input de Movimento · Motion Control](#motion-control) | 🟡 parcial | Jorge vai validar qualidade e cobrança real dos cinco novos modelos (M1). O efeito do olhar segue sem prova de campo. · Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos · Modelos por referência (M2) e seleção pelos resultados (M3) |
 | [Estilos de vídeo](#estilos-video) | 🟡 parcial | E5 — conferir a segunda vista em vídeo e os exemplos da biblioteca · A varredura de órfãos ainda não varre o balde style-library · E7: Roteiro e Máquina · E8: o padrão na personagem |
 | [Agentes de venda](#agentes-venda) | ◌ projeção | — |
+| [Do vídeo que viralizou ao nosso 📌](#video-modelo) | ◌ projeção | — |
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
@@ -441,7 +442,7 @@
 - Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos
 - Modelos por referência (M2) e seleção pelos resultados (M3)
 
-**Ligações:** ← **Prateleira de tipos** (Meus movimentos) · → **Gerar Vídeo** (o movimento)
+**Ligações:** ← **Prateleira de tipos** (Meus movimentos) · ← **Do vídeo que viralizou ao nosso 📌** (o vídeo modelo) · → **Gerar Vídeo** (o movimento)
 
 **Código:** `src/components/nodes/input-motion-node.tsx` · `src/components/styles/motion-library-dialog.tsx` · `src/lib/video/motion-control-model.ts` · `src/lib/video/motion-models.ts` · `src/lib/video/motion-image.ts` · `src/lib/video/motion-delivery-url.ts` · `src/lib/video/motion-library-actions.ts` · `src/lib/video/prepare-motion-clip.ts` · `src/components/nodes/compare-video-dialog.tsx` · `src/lib/video/compare-video-player.ts` · `src/lib/video/compare-video-source.ts` · `src/lib/providers/fal.ts` · `src/lib/generation/video-generate.ts`
 
@@ -1232,6 +1233,22 @@
 **Ligações:** → **Input de Produto** (a estratégia)
 
 **Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § 2.2 Mapeado para depois
+
+<a id="video-modelo"></a>
+### Do vídeo que viralizou ao nosso 📌 — ◌ projeção
+
+*Primeiro quadro, editor, análise e copywriter* · camadas: Futuro
+
+**O que é.** Ideias do dono de 25/12: tirar o primeiro quadro exato do vídeo modelo, separar Comparar de Editar, editar com texto e emoji, transcrever e analisar o vídeo, recriar a fala com um copywriter, colar o endereço em vez de enviar, e guardar só o nosso vídeo com o quadro.
+
+**Como usar.** —
+
+- É o detalhe do «recriar um vídeo que vende», da T7. Sem fase aberta.
+- A parte de servidor e armazenamento (Cloudflare, Supabase, VPS) está no §4 do plano.
+
+**Ligações:** → **Input de Movimento · Motion Control** (o vídeo modelo)
+
+**Docs:** [`docs/plano-video-modelo.md`](plano-video-modelo.md) § 1. As ideias, e o que já existe
 
 <a id="carrossel"></a>
 ### Carrossel 📌 — ◌ projeção
