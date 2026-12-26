@@ -11,24 +11,24 @@
 - **T4a, C1b: o cofre das contas do TikTok** (24/12, migration `20261224161205`, em produção). A cifra dos tokens, o limite de tentativas e as tabelas, provados no ensaio e lá, com sobra 0.
 - **T4a, C2: ligar e desligar a conta** (`9a4bb7b`, 24/12). Contra um TikTok de mentira, 116 de 116, com 71 mutantes pegos; na tela, em localhost, 0 defeitos.
 - **T4a, P2: a conta do TikTok é da pessoa, e cada projeto escolhe a sua** (`86d11d2`, no ar em 25/12, migration `20261225172724`). Servidor 180 de 180, telas 60 de 60; em localhost, com o banco de verdade e um TikTok de mentira, 17 de 17. No site, com a conta dona, a janela em **Conta** abriu e disse que a ligação ainda não está disponível, o esperado sem as chaves.
-- **T4a, C3: publicar um vídeo como privado** (26/12, sem migration, 0 ⚡). No Resultado de vídeo, «Publicar no TikTok» abre a janela com a prévia, a conta e as escolhas; um clique envia no máximo um vídeo, e o cartão mostra o andamento.
+- **T4a, C3: publicar um vídeo como privado** (`553d59b`, no ar em 26/12, sem migration, 0 ⚡). No site, com a conta dona, o botão aparece nos três vídeos de «Soraia Jully» e a janela abre. No Resultado de vídeo, «Publicar no TikTok» abre a janela com a prévia, a conta e as escolhas; um clique envia no máximo um vídeo, e o cartão mostra o andamento.
   - **Em memória, contra um TikTok de mentira:** servidor 177 de 177 (165 diferentes), com 113 mutantes pegos; janela 104 de 104, com 100; o que já existia, verde de novo; lint, tipos, mapa e build verdes. Aprovada pela dupla e pela blindagem.
   - **Tela, em localhost, com o banco de verdade:** 19 de 19 passos, contra um TikTok de mentira, que recebeu 8 pedidos e aceitou 5; o clique duplo deu 1 envio. No fim, os projetos, as contagens e os totais conferidos eram os de antes, fora os contadores do ensaio, que vencem sozinhos. A tela achou 1 defeito médio e 2 baixos, já consertados; o conserto foi visto num navegador isolado, não no TKS ([§9 do plano](plano-tiktok-contas.md)).
+- **T4a, C4, a primeira parte** (26/12). As chaves do ambiente de teste estão na Vercel, e o TikTok de verdade abriu a autorização e devolveu a pessoa ao TKS. A troca do código foi recusada por um cabeçalho, e o conserto é de uma linha: contra um TikTok de mentira que recusa como o verdadeiro, o código de antes falha em 44 conferências, e o consertado passa em 171 de 171 (ligar) e 177 de 177 (publicar).
 - **Bibliotecas em dia** (24/12). Next 16.5.3, sharp 0.35.6 e zod 4.6.7. Toda imagem é aberta por um ponto só, `src/lib/assets/open-image.ts`, que aceita JPEG, PNG e WebP. As telas com login foram conferidas no ar pelo dono. Segue sem prova só o sharp novo no servidor da Vercel, que aparece na próxima geração.
 - **Tela inicial e o nome «Projeto»** (25/12). O projeto usado por último vem primeiro, 9 de 9 na ordem. «Cliente» virou «Projeto» em toda a tela (a P1, `44a9f28`), com 0 «cliente» visível em localhost; sobraram 2 textos, os que falam da pessoa que compra.
 - **Equipe de agentes** (24/12). O [plano](plano-maestri.md), os papéis em `docs/maestri/papeis/` e o [roteiro de montagem](maestri/montagem.md). No canvas, 8 agentes e 6 notas, com a dupla de revisão e o portão de blindagem. A C1a, a C1b, a C2, a P2 e a C3 passaram pelos dois. 0 ⚡.
 
 ## O que está aberto
 
-**T4a · ligar a conta do TikTok e publicar no ambiente de teste.** O [plano](plano-tiktok-contas.md) está aprovado, com as oito decisões do §10; o §13 vale sobre as seções antigas. Prontas: C1a, C1b, C2, P1, P2 e C3. O código da C3 vai ao ar com o commit que traz esta página.
+**T4a · ligar a conta do TikTok e publicar no ambiente de teste.** O [plano](plano-tiktok-contas.md) está aprovado, com as oito decisões do §10; o §13 vale sobre as seções antigas. Prontas: C1a, C1b, C2, P1, P2 e C3. **A C4 está aberta:** o conserto do login vai ao ar com o commit que traz esta página, e nenhuma conta ficou ligada ainda.
 
 - **Duas suposições, fáceis de mudar, até o dono responder:** «Trocar» a conta na janela vale só para aquele vídeo; e a legenda abre vazia.
-- **As chaves do TikTok entram na Vercel na C4, pelo dono**, com esta versão confirmada no ar.
 - **Ninguém provou ainda:** o TikTok de verdade, inclusive buscar o vídeo no nosso endereço e aceitar vídeo sem som (é a C4); um celular de verdade; leitor de tela; Safari e Firefox.
 - **Ficou só na prova de código, sem tela:** «Conferir o envio», a prévia vencida e o mesmo vídeo em duas abas; religar pela lista de Contas; fechar em «Abrindo o TikTok»; sair com imagem na fila; o limite de tentativas estourado; quem não é dono sem ver os botões; a tela sem nenhum projeto. Em 390 px, só simulado: a janela de publicar coube; os cartões foram vistos na largura do canvas; e a janela Contas, sem contas na lista.
-- **Do dono:** a C0 está feita, menos deixar a conta de teste **privada**, o que precisa acontecer antes da primeira publicação. Na C4, as chaves, o primeiro login e a primeira publicação. E uma resposta: a página de segurança promete ou não apagar em até 30 dias a conta cujo desligamento o TikTok não confirmou (recomendação: sim).
+- **Do dono:** a C0 está feita, menos deixar a conta de teste **privada**, o que precisa acontecer antes da primeira publicação. Na C4, ligar a conta de novo, com o conserto no ar, e a primeira publicação. E uma resposta: a página de segurança promete ou não apagar em até 30 dias a conta cujo desligamento o TikTok não confirmou (recomendação: sim).
 
-**Blindagem para abrir como SaaS.** O [plano](plano-blindagem-saas.md) foi aprovado em 24/12. B0 feita; B1 (login) e B2 (um não vê o outro) estão liberadas e não começaram. O cadastro novo fica desligado. Da C3, três pontos se reabrem antes de post público ou de outra pessoa usar: o espaço das cópias, o limite de aberturas e a retomada depois de recarregar ([§8](plano-tiktok-contas.md)).
+**Blindagem para abrir como SaaS.** O [plano](plano-blindagem-saas.md) foi aprovado em 24/12. B0 feita; A parte 1 da B1 (login) está em desenho, sem código; a B2 (um não vê o outro) está liberada e não começou. O cadastro novo fica desligado. Da C3, três pontos se reabrem antes de post público ou de outra pessoa usar: o espaço das cópias, o limite de aberturas e a retomada depois de recarregar ([§8](plano-tiktok-contas.md)).
 
 **Equipe.** Só Alicerce com o Supabase e o `db:push`, pelo `scripts/maestri-travas.mjs`; «PAUSAR» e «RETOMAR» no papel do Maestro. Para o dono olhar: a opção de esforço do Codex em desuso, a ferramenta de imagem de Iris, nunca usada, e se a O1 e a O2 já podem fechar. Sem resposta: onde cai a cópia do `.env.local` num andar (nenhum andar antes disso), mensagem longa para o Codex, e se uma conta aguenta oito terminais.
 
@@ -44,9 +44,9 @@
 
 ## Próximo gesto
 
-1. **Confirmar a C3 no ar**, com a conta dona: o canvas abre, e o botão do vídeo abre a janela.
-2. **C4 · no ar, só para o dono.** A conta de teste privada, as chaves na Vercel, o primeiro login e a primeira publicação. São cliques dele, com o [passo a passo](plano-tiktok-contas.md) no §10.
-3. **B1 e B2 da blindagem**, que não dependem do TikTok.
+1. **C4 · o dono liga a conta de novo**, com o conserto no ar; a conferência no banco vem antes da primeira publicação.
+2. **C4 · a primeira publicação**, com a conta de teste privada: conferir no aplicativo se ficou privada, e desligar. São cliques dele, com o [passo a passo](plano-tiktok-contas.md) no §10.
+3. **B1 e B2 da blindagem**, que não dependem do TikTok; a C4 passa na frente.
 
 **Ideias novas do dono, de 25/12, sem fase aberta:** do vídeo que viralizou ao nosso, com a resposta sobre Cloudflare e servidor, no [plano](plano-video-modelo.md).
 

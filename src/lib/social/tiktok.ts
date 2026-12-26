@@ -250,6 +250,8 @@ const bearer = (accessToken: string) => ({ Authorization: `Bearer ${accessToken}
 const postForm = (tiktok: TikTok, path: string, fields: Record<string, string>) =>
   call(tiktok, path, {
     method: "POST",
+    // Written out: left to `fetch`, it gains «;charset=UTF-8», and TikTok calls that malformed.
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_key: tiktok.clientKey, client_secret: tiktok.clientSecret, ...fields }),
   });
 

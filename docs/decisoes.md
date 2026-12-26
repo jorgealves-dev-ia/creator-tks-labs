@@ -9483,3 +9483,11 @@ A C3 da T4a. Sem migration, 0 ⚡. O desenho está no [`plano-tiktok-contas.md`]
 **Para o SaaS:** o espaço das cópias, o limite de aberturas e a retomada depois de recarregar se reabrem antes de post público ou de outra pessoa usar (§8 do plano).
 
 **A tela, em localhost:** em 26/12, 19 de 19 passos, contra um TikTok de mentira, que recebeu 8 pedidos e aceitou 5. A prova em memória não pega o que é de olhar: só a tela mostrou que o aviso de uma recusa ficava fora da vista. O resultado está no §9 do plano.
+
+## 26/12/2026 · O primeiro login de verdade no TikTok parou num cabeçalho
+
+O dono autorizou o aplicativo, o TikTok o devolveu ao TKS, e a troca do código foi recusada: `invalid_request`, «malformed». A janela disse a verdade («Não deu para confirmar se a conta foi ligada»), e nada foi salvo.
+
+- **A causa:** quando o corpo é um `URLSearchParams`, o `fetch` escreve sozinho `application/x-www-form-urlencoded;charset=UTF-8`. O TikTok só aceita o tipo sem o `charset`. Medido no endereço de verdade, com valores inventados: trocar, renovar e revogar recusam o primeiro e leem o segundo; consultar a conta e o andamento, em JSON, aceitam os dois.
+- **Por que as provas não viram:** o TikTok de mentira lia o corpo sem olhar o cabeçalho. Ele imitava o que a página oficial diz, e ela diz o tipo certo, mas não que o `charset` é recusado. Agora recusa como o de verdade: o código de antes cai, e o consertado passa.
+- **A lição:** imitação feita da documentação prova o nosso lado, não o deles. Antes do primeiro uso real de um provedor, mandar a ele o formato exato do nosso pedido, com valores inventados, custa um minuto e acha isto.

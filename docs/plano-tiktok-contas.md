@@ -41,7 +41,7 @@ números:** grava o vencimento a partir de `expires_in` e `refresh_expires_in`, 
 | o quê | como é |
 |---|---|
 | Autorizar | `https://www.tiktok.com/v2/auth/authorize/` com `client_key`, `scope`, `redirect_uri`, `state` e `response_type=code` [1] |
-| Trocar o código | `POST https://open.tiktokapis.com/v2/oauth/token/`, `grant_type=authorization_code`; o `redirect_uri` tem de ser **idêntico** ao do pedido [4] |
+| Trocar o código | `POST https://open.tiktokapis.com/v2/oauth/token/`, `grant_type=authorization_code`; o `redirect_uri` tem de ser **idêntico** ao do pedido [4]. **Medido em 26/12:** o `Content-Type` tem de ser exatamente `application/x-www-form-urlencoded`; com `;charset=UTF-8` no fim, a resposta é `invalid_request`. Vale também para renovar e revogar |
 | Renovar | o mesmo endereço, `grant_type=refresh_token`, sem a pessoa. **O token de renovação troca a cada uso e o anterior morre na hora** [5] |
 | Revogar | `POST https://open.tiktokapis.com/v2/oauth/revoke/` com o token de acesso; o app some da lista de apps ligados da pessoa [6] |
 | Endereço de retorno | https, absoluto, sem parâmetros nem `#`, menos de 512 caracteres, até 10 cadastrados [1] |
@@ -637,7 +637,7 @@ passagem, sem passo próprio. Religar pela janela de publicar foi visto na C3.
 Religar pela lista de Contas, só no código. *(O aviso ao excluir um Cliente com conta ligada também faltava; a P2 tirou essa recusa.)*
 **Só na prova de código, sem tela:** sair com imagem na fila, fechar a janela em «Abrindo o TikTok», o limite de tentativas estourado
 e quem não é dono sem ver o botão.
-**Falta provar na C4:** a ligação na Vercel e com o TikTok de verdade.
+**Falta provar na C4:** a ligação na Vercel e com o TikTok de verdade. *(26/12: a autorização e a volta funcionaram lá; a troca do código parou no cabeçalho do §1, consertado.)*
 
 **C3.** Conferência boa com o TikTok **grava `checked_at`**: é dela que conta o «apagar até» (§8). Além do login, a consulta boa da
 conta e a do andamento tentam mover `checked_at`. Depois
