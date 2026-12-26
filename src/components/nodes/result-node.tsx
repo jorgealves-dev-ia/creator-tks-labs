@@ -1,6 +1,7 @@
 "use client";
 
 import { CompareVideoButton } from "./compare-video-dialog";
+import { TikTokPublish } from "@/components/social/tiktok-publish";
 import { SaveAsStyle } from "@/components/styles/save-as-style";
 import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useEffect, useState } from "react";
@@ -384,6 +385,8 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
       )}
 
       {ehVideo && url && <CompareVideoButton assetId={assetId} />}
+      {/* Publicar é só da conta dona, até o TikTok aprovar o app. */}
+      {ehVideo && url && canInspect ? <TikTokPublish assetId={assetId} /> : null}
       {/* Um vídeo que agradou vira estilo da biblioteca (E4). */}
       {ehVideo && url ? <SaveAsStyle assetId={assetId} initialStyle={style?.key ?? null} /> : null}
 

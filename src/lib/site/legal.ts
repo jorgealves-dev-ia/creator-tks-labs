@@ -90,7 +90,7 @@ export const PRIVACY: LegalDocument = {
         "Conta: o seu e-mail e os dados de acesso.",
         "Conteúdo: as fotos, os textos e as referências que você envia, as fichas de personagem que você cria e as imagens e os vídeos gerados.",
         "Uso e créditos: as gerações feitas, o custo de cada uma e o extrato dos seus Sparks.",
-        "Contas ligadas: quando você ligar uma conta do TikTok, recebemos do TikTok o identificador da conta, o nome de exibição, o @ e a foto do perfil, e as chaves de acesso que o TikTok emite para publicar em seu nome. A foto nunca é guardada: hoje o servidor a recebe e descarta. Não recebemos a sua senha do TikTok.",
+        "Contas ligadas: quando você ligar uma conta do TikTok, recebemos do TikTok o identificador da conta, o nome de exibição, o @ e a foto do perfil, e as chaves de acesso que o TikTok emite para publicar em seu nome. A foto aparece na janela de publicar: o seu navegador a busca direto no TikTok, que recebe os dados comuns de uma visita, como o endereço IP. Nós não a guardamos. Não recebemos a sua senha do TikTok. Quando você publica, guardamos qual foi o vídeo, a conta, a legenda, as opções, a hora, a situação do envio e o número que o TikTok dá a ele, até o desligamento da conta do TikTok ser concluído.",
       ],
     },
     {
@@ -104,7 +104,7 @@ export const PRIVACY: LegalDocument = {
       title: "3. Com quem compartilhamos",
       paragraphs: [
         "Com fornecedores que operam o serviço por nós: hospedagem (Vercel), banco de dados e arquivos (Supabase) e os fornecedores dos modelos de IA que geram o que você pede (como fal.ai, Google, Anthropic, OpenAI e xAI). Eles recebem só o necessário para cada pedido.",
-        "Com o TikTok, quando você publica: o vídeo, a legenda e as opções que você escolheu, pela integração oficial do TikTok.",
+        "Com o TikTok, quando você publica: o vídeo, a legenda e as opções que você escolheu, pela integração oficial do TikTok. Para entregar o vídeo, fazemos uma cópia dele, em armazenamento privado, quando você abre a janela de publicar. Ela é apagada depois do uso; a que sobrar, como a de quem abriu e não publicou, pode ficar guardada até você abrir essa janela de novo mais tarde.",
         "Alguns desses fornecedores ficam fora do Brasil; a transferência segue o que a LGPD exige.",
       ],
     },
@@ -214,7 +214,7 @@ export const SECURITY: LegalDocument = {
       title: "8. Fim da relação",
       paragraphs: [
         "Quando uma loja desliga o app, ou a relação termina, revogamos os tokens de acesso na hora e apagamos os dados daquela loja em até 30 dias, exceto o que a lei mandar guardar.",
-        "Quando você desliga uma conta do TikTok, a publicação nela para e tentamos revogar a autorização no TikTok. A conta, as chaves de acesso e o histórico de publicações são apagados quando a revogação é confirmada, pelo TikTok ou por você (dizendo que cortou o acesso no aplicativo dele), e a exclusão é concluída. Até lá nada é publicado, os dados ficam guardados e dá para tentar de novo.",
+        "Quando você desliga uma conta do TikTok, a publicação nela para e tentamos revogar a autorização no TikTok. A conta, as chaves de acesso e o histórico de publicações são apagados quando a revogação é confirmada, pelo TikTok ou por você (dizendo que cortou o acesso no aplicativo dele), e a exclusão é concluída. Até lá nenhum envio novo sai, os dados ficam guardados e dá para tentar desligar de novo. Um vídeo que já estava a caminho quando você desligou ainda pode aparecer no TikTok.",
         "Quem apaga a conta tem os seus dados apagados junto, em cascata.",
       ],
     },
@@ -222,7 +222,7 @@ export const SECURITY: LegalDocument = {
       title: "Summary in English",
       paragraphs: [
         "Creator TKS Labs stores data in Brazil (Supabase on AWS São Paulo; Vercel, São Paulo region). Every database table is default-deny with Row Level Security, so each user only reads their own data; API keys, app secrets and shop tokens live only in server-side environment variables. TikTok account tokens are stored encrypted (AES-256-GCM) by our server, with the key kept outside the database. Data is encrypted in transit (TLS) and at rest (AES-256, by the infrastructure provider). Accounts use multi-factor authentication; endpoints run real-time antivirus.",
-        "Vulnerability management: GitHub secret scanning and push protection, locked dependencies audited on entry, database security advisors, immediate rotation of any leaked key. Incident response: the operator owns containment, investigation and communication; TikTok Shop and affected sellers are notified without undue delay and within 72 hours, and the ANPD when required. When a shop disconnects, its tokens are revoked immediately and its data is deleted within 30 days, unless the law requires retention. When a TikTok account is disconnected, publishing stops and we try to revoke the authorization with TikTok. The account, its tokens and its post history are deleted once the revocation is confirmed, by TikTok or by the user, and the deletion completes; until then nothing is published and the data is kept.",
+        "Vulnerability management: GitHub secret scanning and push protection, locked dependencies audited on entry, database security advisors, immediate rotation of any leaked key. Incident response: the operator owns containment, investigation and communication; TikTok Shop and affected sellers are notified without undue delay and within 72 hours, and the ANPD when required. When a shop disconnects, its tokens are revoked immediately and its data is deleted within 30 days, unless the law requires retention. When a TikTok account is disconnected, publishing stops and we try to revoke the authorization with TikTok. The account, its tokens and its post history are deleted once the revocation is confirmed, by TikTok or by the user, and the deletion completes; until then no new post is sent and the data is kept. A video already on its way when the account is disconnected may still appear on TikTok.",
       ],
     },
   ],

@@ -3,8 +3,8 @@ import "server-only";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 /**
- * Seals the social account tokens and the login-callback cookie — AES-256-GCM, with the key
- * only in the environment. docs/plano-tiktok-contas.md §7.
+ * Seals the social account tokens, the login-callback cookie and the ticket of a video about to
+ * be published — AES-256-GCM, with the key only in the environment. docs/plano-tiktok-contas.md §7.
  *
  * The authenticated text says what each sealed value is for: a cookie does not open as a
  * token, nor one account's token in the place of another's.
@@ -14,6 +14,7 @@ export type SocialEnvironment = "live" | "simulated";
 
 export type SealPurpose =
   | readonly ["cookie"]
+  | readonly ["copy", SocialEnvironment, userId: string, sessionId: string]
   | readonly ["token", SocialEnvironment, accountId: string, "access" | "refresh"];
 
 const ALGORITHM = "aes-256-gcm";

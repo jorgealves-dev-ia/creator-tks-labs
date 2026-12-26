@@ -245,7 +245,7 @@ pessoa está — `addInputNode` (o «+» que cria um Input conectado, `store.ts:
 `ai_model_video_prices`, `ai_model_text_prices`, `storyboards`, `storyboard_scenes`,
 `cta_library`, `asset_montage_parts`, `platform_owners` *(14/12/2026 — o dono da plataforma, para o Mapa do sistema)*,
 `saved_styles` *(15/12/2026 — a biblioteca de estilos)*, `social_accounts`, `social_account_tokens`, `social_posts`,
-`action_attempts` *(24/12/2026 — ligar a conta do TikTok e publicar; a `social_posts` só entra em uso na C3)*,
+`action_attempts` *(24/12/2026 — ligar a conta do TikTok e publicar; a `social_posts` está em uso desde a C3, 26/12)*,
 `project_social_accounts` *(25/12/2026 — a conta que cada projeto escolheu)*.
 
 📌 **`cta_library`** (17 linhas) é um catálogo curado de chamadas para ação por canal, já usado

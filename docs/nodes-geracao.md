@@ -360,6 +360,8 @@ Uma imagem usada uma vez fica na galeria para sempre — subir o produto uma vez
 
 O **node Resultado** é a imagem como peça do fluxo: título curto, a imagem, e ações (baixar · usar como referência · ver prompt usado). A saída dele conecta na entrada de imagem de outro gerador — o encadeamento que faz do canvas um fluxo, não uma pilha de tentativas. O Resultado é um `asset` como outro qualquer: aparece na galeria, obedece às regras de proteção existentes.
 
+**No Resultado de vídeo, «Publicar no TikTok»** *(26/12/2026, T4a, C3).* Fica depois de «Comparar e recortar», só para a conta dona, e abre uma janela; não é um bloco, e o grafo salvo não muda. Depois de um envio, o cartão ganha uma linha com a conta, a situação e a hora da última atualização. Essa linha vem do banco, numa leitura só para todos os cartões, nunca do grafo: duplicar ou apagar o cartão não muda o que foi enviado. Publica **só como privado**, a 0 ⚡. → [`plano-tiktok-contas.md`](plano-tiktok-contas.md) §6.5 e §6.8
+
 ## 5.2 A grade de resultados, e a inversão do cartão *(13/08/2026)*
 
 > **O gerando, à vista (T1b, 16/12/2026).** Enquanto nada do clique de agora chegou, a moldura mostra um recorte no

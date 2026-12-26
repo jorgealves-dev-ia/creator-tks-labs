@@ -5,6 +5,7 @@ import { Studio } from "@/components/canvas/studio";
 import { parseGraph, type CanvasGraph } from "@/lib/canvas/graph";
 import { openCanvas } from "@/lib/canvas/open-canvas";
 import { loadCharacters, loadProjectCharacterIds } from "@/lib/entities/queries";
+import { loadTikTokPosts } from "@/lib/social/publish";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isPlatformOwner } from "@/lib/system-map/owner";
 
@@ -96,7 +97,7 @@ export default async function StudioPage(props: PageProps<"/studio">) {
 
   // Os fluxos do cliente (C2, 10/12/2026), na ordem da barra. Só o nome: o grafo
   // é lido de UM — o aberto —, e não dos N.
-  const [flowsResult, linkedCharacterIds] = await Promise.all([
+  const [flowsResult, linkedCharacterIds, tiktokPosts] = await Promise.all([
     supabase
       .from("workflows")
       .select("id, name")
@@ -106,6 +107,8 @@ export default async function StudioPage(props: PageProps<"/studio">) {
       .order("id"),
     // Cliente novo nasce sem vínculos — canvas limpo E lista limpa.
     loadProjectCharacterIds(activeProject.id),
+    // The line of each video card, in one read.
+    isOwner ? loadTikTokPosts(userId) : [],
   ]);
 
   const flows = flowsResult.data ?? [];
@@ -149,6 +152,7 @@ export default async function StudioPage(props: PageProps<"/studio">) {
       balanceCents={walletResult.data?.balance_cents ?? 0}
       characters={characters}
       linkedCharacterIds={linkedCharacterIds}
+      tiktokPosts={tiktokPosts}
       isOwner={isOwner}
     />
   );

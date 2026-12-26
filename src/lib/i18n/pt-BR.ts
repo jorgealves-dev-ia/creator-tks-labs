@@ -457,6 +457,120 @@ export const t = {
     sparksTooltip: "Seus créditos para gerar",
   },
 
+  /** A janela «Publicar no TikTok» (docs/plano-tiktok-contas.md §4.2 e §6.8). */
+  tiktokPublish: {
+    button: "Publicar no TikTok",
+    title: "Publicar no TikTok",
+    account: "Publicar em",
+    unnamed: "conta do TikTok",
+    switchForVideo: "Trocar aqui vale só para este vídeo.",
+    switchForProject: "Trocar aqui muda a conta deste projeto.",
+    noAccount: "Você ainda não ligou uma conta do TikTok.",
+    toAccounts: "Contas do TikTok",
+    checkingAccount: "Conferindo a conta…",
+    preparing: "Preparando o vídeo…",
+    openAgain: "Abrir de novo",
+    retry: "Tentar de novo",
+    noSound: "Este vídeo não tem som.",
+    caption: "Legenda",
+    privacy: "Quem pode ver",
+    privacyOptions: {
+      PUBLIC_TO_EVERYONE: "Todos",
+      MUTUAL_FOLLOW_FRIENDS: "Amigos",
+      FOLLOWER_OF_CREATOR: "Seguidores",
+      SELF_ONLY: "Somente eu",
+    },
+    privateOnly: "Neste teste, só «Somente eu» publica.",
+    publicAccount: "Esta conta é pública no TikTok. Deixe-a privada antes de publicar.",
+    allow: "Permitir",
+    comment: "Comentar",
+    duet: "Dueto",
+    stitch: "Costurar",
+    offHere: "Desligado nesta conta, no TikTok.",
+    commercial: "Este vídeo divulga uma marca, produto ou serviço",
+    ownBrand: "Sua marca: você divulga a si mesmo ou o seu negócio",
+    otherBrand: "Conteúdo de marca: você divulga outra marca",
+    otherBrandOff: "Não pode em vídeo privado. Entra quando o TikTok aprovar o app.",
+    promotional: "O vídeo vai aparecer como «Conteúdo promocional».",
+    aiLabel: "Conteúdo gerado por IA",
+    minutes: "O TikTok pode levar alguns minutos até o vídeo aparecer no perfil.",
+    consent: "Ao publicar, você concorda com a",
+    consentEnd: "do TikTok.",
+    /** Uma razão por vez, embaixo do botão travado. */
+    lock: {
+      account: "Escolha a conta.",
+      tooLong: (video: string, max: string) => `O vídeo tem ${video}; esta conta aceita até ${max}.`,
+      noPrivate: "Esta conta não permite publicar em privado agora.",
+      privacy: "Escolha quem pode ver.",
+      onlyPrivate: "Escolha «Somente eu»: neste teste o TikTok só recebe vídeo privado.",
+      brand: "Marque se o vídeo promove você, outra marca, ou os dois.",
+    },
+    unfit: "Este vídeo não pode ir para o TikTok:",
+    problems: {
+      format: () => "O formato não é aceito: só MP4, WebM ou MOV.",
+      codec: () => "O TikTok não lê o tipo de compressão deste vídeo (aceita H.264, H.265, VP8 e VP9).",
+      size: (video: { width: number; height: number }) =>
+        `Cada lado precisa ter de 360 a 4096 pixels; este tem ${video.width} × ${video.height}.`,
+      fps: () => "Precisa ter de 23 a 60 quadros por segundo.",
+      duration: (video: { seconds: number }) => `Precisa ter até 10 minutos; este tem ${Math.ceil(video.seconds)} s.`,
+    },
+    /** As recusas que só a publicação tem; as outras são as de `tiktokAccounts`. */
+    refusals: {
+      "needs-login": "Esta conta precisa ser ligada de novo.",
+      revoking: "Esta conta está sendo desligada. Escolha outra.",
+      later: "O TikTok não deixa esta conta publicar agora. Tente mais tarde.",
+      banned: "O TikTok bloqueou as publicações desta conta. Veja os avisos no aplicativo dele.",
+      "no-answer": "O TikTok não respondeu.",
+      "not-a-video": "Só dá para publicar vídeo.",
+      "preview-expired": "A prévia venceu ou já foi usada. Confira o vídeo de novo.",
+      "account-changed": "O @ desta conta mudou no TikTok. Confira acima e publique de novo.",
+      "too-long": "O vídeo é mais longo do que esta conta aceita.",
+      "private-off": "Esta conta não permite publicar em privado agora.",
+      "already-sent": "Este vídeo já foi para esta conta.",
+    },
+    status: {
+      sending: "Enviando para o TikTok…",
+      processing: "O TikTok está processando. Pode levar alguns minutos; pode fechar esta janela.",
+      published: (who: string) => `Publicado em ${who}, visível só para você. Confira no TikTok.`,
+      // Promises no block: when the send left no record, after a reload the form is back.
+      unknown: "Não sabemos se o vídeo chegou. Antes de publicar de novo, confira no TikTok.",
+    },
+    failed: {
+      "public-account":
+        "Deixe a conta privada no TikTok e tente de novo. Nada foi publicado. Para tentar de novo, a prévia é aberta outra vez.",
+      later: "O TikTok pediu para tentar mais tarde.",
+      login: "Ligue a conta de novo e tente.",
+      video: "O TikTok não aceitou este arquivo.",
+      delivery: "O TikTok não conseguiu buscar o vídeo.",
+      other: "Não foi desta vez.",
+    },
+    blocked: {
+      spam: "O TikTok recusou: publicações demais ou suspeita de spam.",
+      banned: "O TikTok recusou: esta conta está impedida de publicar.",
+      "access-removed": "O TikTok recusou: o acesso foi retirado no TikTok.",
+      other: "O TikTok recusou este envio.",
+    },
+    neverAgain: "Este vídeo não vai de novo para esta conta enquanto ela estiver ligada.",
+    lost: "Não recebemos a resposta. O envio pode ter saído.",
+    check: "Conferir o envio",
+    checking: "Conferindo…",
+    checkWaits: "Confere quando a resposta anterior terminar.",
+    reload:
+      "Se a resposta não voltar, recarregue a página: o cartão mostra o envio, se ele tiver registro. Se o cartão não mostrar o envio, ele ainda pode aparecer depois. Confira no TikTok antes de publicar de novo. O que ainda não foi salvo no canvas se perde.",
+    unsure: "Não dá para saber se o envio saiu. Confira no TikTok.",
+    notSent: "O envio não saiu: nada foi publicado.",
+    /** A linha do cartão. */
+    card: (...parts: string[]) => ["TikTok", ...parts].join(" · "),
+    cardStatus: {
+      sending: "enviando",
+      processing: "processando",
+      published: "publicado",
+      failed: "falhou",
+      blocked: "recusado",
+      unknown: "sem confirmação",
+    },
+    cardStage: { sending: "enviando", lost: "sem confirmação", unsure: "sem confirmação", "not-sent": "não saiu" },
+  },
   /**
    * A janela «Contas do TikTok» (T4a, C2b). `returns` e `refusals` têm uma frase
    * para cada código de `src/lib/social/types.ts` — a janela não compila sem.
@@ -478,6 +592,8 @@ export const t = {
     usedHere: (others: string) => (others ? `Usada neste projeto e em ${others}` : "Usada neste projeto"),
     usedIn: (names: string) => (names ? `Usada em ${names}` : "Nenhum projeto usa esta conta"),
     confirmUsedIn: (names: string) => `Esta conta é usada em ${names}.`,
+    confirmSending:
+      "Se algum vídeo ainda estiver a caminho desta conta, ele pode falhar ou aparecer mesmo assim. Confira no TikTok.",
     choosing: "Guardando a escolha…",
     chooseRevoking: "Essa conta está sendo desligada e não pode ser escolhida.",
     linkFirst: "Ligar conta do TikTok",
@@ -499,7 +615,7 @@ export const t = {
     },
     needsLoginHint: "O TikTok não aceita mais a autorização desta conta. Ligue de novo para voltar a publicar.",
     revokingHint:
-      "Nada é publicado nesta conta. Os dados dela continuam guardados até o desligamento ser concluído.",
+      "Nenhum envio novo sai desta conta. Os dados dela continuam guardados até o desligamento ser concluído.",
     deleteBy: (day: string) => `Prazo para apagar: ${day}.`,
     relink: "Ligar de novo",
     unlink: "Desligar",
@@ -524,7 +640,7 @@ export const t = {
     },
     unlinked: "Conta desligada.",
     pending:
-      "Não deu para concluir o desligamento, e os dados continuam guardados. Nada é publicado nesta conta. Tente desligar de novo ou, se você já removeu o app no TikTok, toque em «Já cortei o acesso no TikTok».",
+      "Não deu para concluir o desligamento, e os dados continuam guardados. Nenhum envio novo sai desta conta. Tente desligar de novo ou, se você já removeu o app no TikTok, toque em «Já cortei o acesso no TikTok».",
     pendingAfterCut: "Não deu para concluir agora. Tente de novo em instantes.",
     refusals: {
       "signed-out": "A sua sessão terminou. Entre de novo.",

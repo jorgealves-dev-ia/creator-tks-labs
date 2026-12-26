@@ -257,6 +257,7 @@ export async function openAccessToken({ admin, tiktok }: Entry, account: Account
 export async function unlink(
   entry: Entry,
   { accountId, accessCut }: { accountId: string; accessCut?: boolean },
+  readCopies: () => Promise<(() => Promise<void>) | null>,
 ): Promise<UnlinkResult> {
   const { admin, userId, tiktok } = entry;
   const { data: before, error } = await loadAccount(entry, accountId);
@@ -272,13 +273,18 @@ export async function unlink(
   if (!begin.data) return { ok: false, reason: "sending" };
 
   const { data: account } = await loadAccount(entry, accountId);
-  if (!account) return { ok: false, reason: "failed" };
+  // Only now, when no other send can start: the posts go with the account, and with them the
+  // only record of which copies are theirs.
+  const removeCopies = await readCopies();
+  if (!account || !removeCopies) return { ok: false, reason: "failed" };
 
   let confirmed = accessCut === true && before.status === "revoking";
   if (!confirmed) {
     const token = await openAccessToken(entry, account);
     confirmed = token !== null && (await revokeAccess(tiktok, token));
   }
+  // Before the account: its answer may get lost, and then there would be no second chance.
+  if (confirmed) await removeCopies();
   return confirmed && (await deleteAccount(entry, accountId))
     ? { ok: true, outcome: "unlinked" }
     : { ok: true, outcome: "pending", deleteBy: account.delete_by };

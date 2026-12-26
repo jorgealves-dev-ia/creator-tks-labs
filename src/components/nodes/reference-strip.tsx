@@ -528,20 +528,24 @@ export function ReferenceSwitch({
  * it names is "these are being heard", and the thing it must never look like is
  * "delete these".
  */
-function InputsSwitch({
+export function InputsSwitch({
   on,
   onToggle,
+  label = copy.switchLabel,
+  hint = copy.switchHint,
 }: {
   on: boolean;
   onToggle: () => void;
+  label?: string;
+  hint?: string;
 }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
-      title={copy.switchHint}
-      aria-label={copy.switchLabel}
+      title={hint}
+      aria-label={label}
       onClick={onToggle}
       className={`nodrag flex h-4 w-7 shrink-0 items-center rounded-full p-0.5
                   transition-colors disabled:cursor-not-allowed disabled:opacity-50

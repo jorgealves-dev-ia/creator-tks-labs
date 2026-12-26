@@ -8,12 +8,45 @@ import { z } from "zod";
 import { chooseAccount, loadAccount, unlink } from "./accounts";
 import { enter, ownsClient } from "./entry";
 import { originSchema, writeLinkCookie } from "./link-cookie";
+import { checkTicket, consult, copiesOf, openCopy, publish, refreshPost } from "./publish";
 import { buildAuthorizeUrl } from "./tiktok";
-import type { AccountsResult, ChooseResult, StartLinkResult, UnlinkResult } from "./types";
+import type {
+  AccountsResult,
+  CheckSendResult,
+  ChooseResult,
+  CreatorResult,
+  OpenPublishResult,
+  PostStatusResult,
+  PublishInput,
+  PublishResult,
+  StartLinkResult,
+  UnlinkResult,
+} from "./types";
 
 const startSchema = z.object({ origin: originSchema, accountId: z.uuid().optional() });
 const chooseSchema = z.object({ projectId: z.uuid(), accountId: z.uuid().nullable() });
 const unlinkSchema = z.object({ accountId: z.uuid(), accessCut: z.boolean().optional() });
+
+const openSchema = z.object({ assetId: z.uuid() });
+const creatorSchema = z.object({ accountId: z.uuid() });
+const statusSchema = z.object({ postId: z.uuid() });
+const copySchema = z.string().max(1000);
+const checkSchema = z.object({ copy: copySchema });
+const publishSchema: z.ZodType<PublishInput> = z
+  .object({
+    accountId: z.uuid(),
+    copy: copySchema,
+    username: z.string(),
+    caption: z.string().max(2200),
+    privacy: z.literal("SELF_ONLY"),
+    allowComment: z.boolean(),
+    allowDuet: z.boolean(),
+    allowStitch: z.boolean(),
+    commercial: z.boolean(),
+    ownBrand: z.boolean(),
+    aiLabel: z.boolean(),
+  })
+  .refine((input) => !input.commercial || input.ownBrand);
 
 const NOT_FOUND = { ok: false, reason: "not-found" } as const;
 
@@ -83,5 +116,56 @@ export async function unlinkAccount(input: z.input<typeof unlinkSchema>): Promis
   const entry = await enter("unlink");
   if (typeof entry === "string") return { ok: false, reason: entry };
 
-  return unlink(entry, parsed.data);
+  return unlink(entry, parsed.data, () => copiesOf(entry, parsed.data.accountId));
+}
+
+/** Opens «Publicar no TikTok»: copies the video, measures the copy and shows it. Nothing is sent. */
+export async function openPublish(input: z.input<typeof openSchema>): Promise<OpenPublishResult> {
+  const parsed = openSchema.safeParse(input);
+  if (!parsed.success) return NOT_FOUND;
+  const entry = await enter("panel");
+  if (typeof entry === "string") return { ok: false, reason: entry };
+
+  return openCopy(entry, parsed.data.assetId);
+}
+
+/** What the account allows now, asked to TikTok. */
+export async function readTikTokCreator(input: z.input<typeof creatorSchema>): Promise<CreatorResult> {
+  const parsed = creatorSchema.safeParse(input);
+  if (!parsed.success) return NOT_FOUND;
+  const entry = await enter("creator");
+  if (typeof entry === "string") return { ok: false, reason: entry };
+
+  const answer = await consult(entry, parsed.data.accountId);
+  return typeof answer === "string" ? { ok: false, reason: answer } : { ok: true, creator: answer.creator };
+}
+
+/** The click. At most one post, and only visible to the account itself. */
+export async function publishVideo(input: PublishInput): Promise<PublishResult> {
+  const parsed = publishSchema.safeParse(input);
+  if (!parsed.success) return NOT_FOUND;
+  const entry = await enter("publish");
+  if (typeof entry === "string") return { ok: false, reason: entry };
+
+  return publish(entry, parsed.data);
+}
+
+export async function readPostStatus(input: z.input<typeof statusSchema>): Promise<PostStatusResult> {
+  const parsed = statusSchema.safeParse(input);
+  if (!parsed.success) return NOT_FOUND;
+  const entry = await enter("status");
+  if (typeof entry === "string") return { ok: false, reason: entry };
+
+  return refreshPost(entry, parsed.data.postId);
+}
+
+/** «Conferir o envio», when the answer to the click never came. */
+export async function checkSend(input: z.input<typeof checkSchema>): Promise<CheckSendResult> {
+  const parsed = checkSchema.safeParse(input);
+  if (!parsed.success) return { ok: true, result: "unsure" };
+  const entry = await enter("check");
+  if (entry === "too-many") return { ok: true, result: "unsure" };
+  if (typeof entry === "string") return { ok: false, reason: entry };
+
+  return checkTicket(entry, parsed.data.copy);
 }

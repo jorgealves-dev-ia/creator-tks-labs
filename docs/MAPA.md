@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-25** · 72 peças · 114 ligações · 4 jornadas.
+**Atualizado em 2026-12-26** · 72 peças · 115 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -42,7 +42,7 @@
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
-| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | Publicar (C3) e o primeiro uso real, com as chaves na Vercel (C4). |
+| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | O primeiro uso real: as chaves na Vercel, o primeiro login e a primeira publicação (C4). |
 | [Blindagem para abrir como SaaS](#blindagem-saas) | ⏳ na fila | B1 (login) e B2 (um não vê o outro), depois da C2 da T4a; ninguém de fora entra antes da B7. |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
@@ -481,18 +481,18 @@
 
 **O que é.** O node que recebe o que foi gerado, com a grade, o lightbox, o estilo com que nasceu e — só para a conta dona — o inspetor do prompt.
 
-**Como usar.** Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo.
+**Como usar.** Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo. No vídeo, a conta dona também tem «Publicar no TikTok», que abre uma janela e publica só como privado.
 
 - P6.3 validada. Preparar a imagem de costas reutiliza a frente do provador e o Produto. A imagem traseira segue para De costas nos modelos de vídeo compatíveis.
 - Vídeo → Comparar e recortar. Escolha a geração anterior ou o movimento original, marque o intervalo e baixe uma cópia MP4 local. O original fica intacto.
 
-**Ligações:** ← **Gerar Imagem** (a imagem) · ← **Gerar Vídeo** (o clipe) · ← **Tempo real** (aparece no canvas) · → **Gerar Vídeo** (quadro inicial) · → **Continuar pelo último quadro** (último quadro) · → **Galeria** (fica guardado)
+**Ligações:** ← **Gerar Imagem** (a imagem) · ← **Gerar Vídeo** (o clipe) · ← **Tempo real** (aparece no canvas) · → **Gerar Vídeo** (quadro inicial) · → **Continuar pelo último quadro** (último quadro) · → **Galeria** (fica guardado) · → **Contas do TikTok** (publicar o vídeo)
 
-**Código:** `src/lib/canvas/fitting-source.ts` · `src/components/nodes/result-node.tsx` · `src/components/nodes/download-button.tsx` · `src/lib/assets/download-name.ts` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts` · `src/components/nodes/compare-video-dialog.tsx`
+**Código:** `src/lib/canvas/fitting-source.ts` · `src/components/nodes/result-node.tsx` · `src/components/nodes/download-button.tsx` · `src/lib/assets/download-name.ts` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts` · `src/components/nodes/compare-video-dialog.tsx` · `src/components/social/tiktok-publish.tsx`
 
 **Banco:** `generations`
 
-**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5. O node Resultado · [`docs/plano-provador-p63.md`](plano-provador-p63.md) · [`docs/plano-motion-control.md`](plano-motion-control.md) · [`docs/plano-modelos-movimento.md`](plano-modelos-movimento.md)
+**Docs:** [`docs/nodes-geracao.md`](nodes-geracao.md) § 5. O node Resultado · [`docs/plano-provador-p63.md`](plano-provador-p63.md) · [`docs/plano-motion-control.md`](plano-motion-control.md) · [`docs/plano-modelos-movimento.md`](plano-modelos-movimento.md) · [`docs/plano-tiktok-contas.md`](plano-tiktok-contas.md) § 6.8 As telas
 
 <a id="gerar-video"></a>
 ### Gerar Vídeo — 🟡 parcial
@@ -1300,20 +1300,23 @@
 
 **O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok da pessoa, escolher qual delas cada projeto usa, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
 
-**Como usar.** Só para a conta dona: o botão TikTok no canvas, ao lado do nome do projeto; «Ver as contas» na tela Conta, que não depende de ter projeto; ou a escolha da conta em «Novo projeto», que tem «Escolher depois». No canvas, «Usar neste projeto» troca a conta do projeto. Excluir um projeto não desliga a conta: «Desligar», na janela, vale para todos os projetos que a usam. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível.
+**Como usar.** Só para a conta dona: o botão TikTok no canvas, ao lado do nome do projeto; «Ver as contas» na tela Conta, que não depende de ter projeto; ou a escolha da conta em «Novo projeto», que tem «Escolher depois». No canvas, «Usar neste projeto» troca a conta do projeto. Excluir um projeto não desliga a conta: «Desligar», na janela, vale para todos os projetos que a usam. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível. Para publicar: no Resultado de um vídeo, «Publicar no TikTok»; conferir a conta e a prévia, escolher «Somente eu» e clicar. Um clique envia no máximo um vídeo, e o cartão mostra o andamento.
 
 - A C1a está no ar desde 24/12/2026: a entrega do vídeo pela /midia e os cabeçalhos do site, provadas em produção.
 - A C1b está no banco de produção desde 24/12/2026: as quatro tabelas, a cifra dos tokens e o limite de tentativas, provados lá.
 - A C2 (ligar, renovar e desligar, com a janela Contas do TikTok) foi provada em 24/12/2026 contra um TikTok de mentira, na tela em localhost e no banco de produção. Com o TikTok de verdade, só na C4.
-- A P2 (a conta é da pessoa, e cada projeto escolhe uma ou nenhuma) está no banco de produção desde 25/12/2026 e foi provada na tela, em localhost, contra um TikTok de mentira: 17 de 17. O código vai ao ar com o commit que traz esta linha. O que segue sem prova está no §13 do plano.
+- A P2 (a conta é da pessoa, e cada projeto escolhe uma ou nenhuma) está no banco de produção desde 25/12/2026 e foi provada na tela, em localhost, contra um TikTok de mentira: 17 de 17. No ar desde o mesmo dia. O que segue sem prova está no §13 do plano.
+- A C3 (publicar um vídeo como privado) está pronta desde 26/12/2026, sem migration, provada em memória e na tela, em localhost, contra um TikTok de mentira: 19 de 19 passos. O código vai ao ar com o commit que traz esta linha.
+- Suposições até o dono responder: «Trocar» vale só para aquele vídeo, e a legenda abre vazia.
+- Antes de post público ou de outra pessoa usar, três pontos se reabrem: o espaço das cópias, o limite de aberturas e a retomada depois de recarregar (§8 do plano).
 - As chaves do TikTok só entram na Vercel com a versão nova confirmada no ar.
 
 **Falta:**
-- Publicar (C3) e o primeiro uso real, com as chaves na Vercel (C4).
+- O primeiro uso real: as chaves na Vercel, o primeiro login e a primeira publicação (C4).
 
-**Ligações:** ← **Publicação** (a primeira fatia) · → **Projetos** (cada projeto escolhe uma conta)
+**Ligações:** ← **Publicação** (a primeira fatia) · ← **Resultado** (publicar o vídeo) · → **Projetos** (cada projeto escolhe uma conta)
 
-**Código:** `next.config.ts` · `scripts/provar-entrega.mts` · `src/lib/social/seal.ts` · `src/lib/social/attempts.ts` · `src/lib/social/entry.ts` · `src/lib/social/tiktok.ts` · `src/lib/social/accounts.ts` · `src/lib/social/actions.ts` · `src/app/api/auth/tiktok/callback/route.ts` · `src/components/social/tiktok-accounts.tsx`
+**Código:** `next.config.ts` · `scripts/provar-entrega.mts` · `src/lib/social/seal.ts` · `src/lib/social/attempts.ts` · `src/lib/social/entry.ts` · `src/lib/social/tiktok.ts` · `src/lib/social/accounts.ts` · `src/lib/social/actions.ts` · `src/app/api/auth/tiktok/callback/route.ts` · `src/components/social/tiktok-accounts.tsx` · `src/lib/social/publish.ts` · `src/components/social/tiktok-publish.tsx`
 
 **Banco:** `social_accounts` · `project_social_accounts` · `social_account_tokens` · `social_posts` · `action_attempts` · `take_action_attempt` · `save_social_account` · `refuse_social_renewal` · `reserve_social_post` · `begin_social_unlink`
 

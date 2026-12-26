@@ -15,6 +15,10 @@ const LIMITS = {
   publish: [5, 600],
   panel: [20, 3600],
   status: [20, 60],
+  // Below TikTok's own 20 a minute, because publishing asks it too.
+  creator: [15, 60],
+  // Its own count: checking a send must never use up the publishing ones.
+  check: [20, 60],
   accounts: [30, 60],
   choose: [30, 600],
 } as const;
@@ -26,8 +30,8 @@ export function takeAttempt(userId: string, environment: SocialEnvironment, acti
 }
 
 /** True only the first time. The secret never reaches the database, only its digest. */
-export function takeOnce(userId: string, environment: SocialEnvironment, secret: string) {
-  return take(userId, environment, `once:${createHash("sha256").update(secret).digest("hex")}`, 1, 600);
+export function takeOnce(userId: string, environment: SocialEnvironment, secret: string, seconds = 600) {
+  return take(userId, environment, `once:${createHash("sha256").update(secret).digest("hex")}`, 1, seconds);
 }
 
 async function take(userId: string, environment: SocialEnvironment, action: string, limit: number, seconds: number) {

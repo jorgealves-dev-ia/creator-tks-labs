@@ -13,6 +13,9 @@ import type { AccountsMessage, AccountsResult, LinkedAccount } from "@/lib/socia
 
 const copy = t.tiktokAccounts;
 
+/** «Publicar» asks for this window when there is no account to publish to. */
+export const OPEN_ACCOUNTS = "tks:tiktok-accounts";
+
 /** What an account is called: its name, else its @, else a plain «Conta do TikTok». */
 export const accountName = ({ displayName, username }: LinkedAccount) =>
   displayName ?? (username ? `@${username}` : copy.unnamed);
@@ -164,6 +167,15 @@ export function TikTokAccounts({
   const returned = code === "not-chosen" && !origin.project ? null : code;
   const [open, setOpen] = useState(returned !== null);
   const [shown, setShown] = useState(returned);
+
+  // Only the window of the canvas answers: it saves the work before leaving.
+  const here = origin.project !== undefined;
+  useEffect(() => {
+    if (!here) return;
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_ACCOUNTS, show);
+    return () => window.removeEventListener(OPEN_ACCOUNTS, show);
+  }, [here]);
 
   return (
     <>
@@ -480,6 +492,7 @@ function Confirm({
 
       {/* One account serves several projects: the person is told which, before both ways out. */}
       {usedIn ? <p className="text-ink">{copy.confirmUsedIn(usedIn)}</p> : null}
+      <p className="text-ink-muted">{copy.confirmSending}</p>
 
       {kind === "unlink" ? (
         <>

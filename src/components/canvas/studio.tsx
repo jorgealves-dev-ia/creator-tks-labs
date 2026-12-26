@@ -20,6 +20,8 @@ import { NodeSidebar } from "./node-sidebar";
 import type { FlowTabData } from "./flow-tabs";
 import type { ProjectTabData } from "./project-tab";
 import { StudioHeader } from "./studio-header";
+import { seedTikTokPosts } from "@/components/social/tiktok-publish";
+import type { TikTokPost } from "@/lib/social/types";
 
 type StudioProps = {
   /**
@@ -41,6 +43,8 @@ type StudioProps = {
   characters: CharacterEntity[];
   /** Quais delas trabalham no projeto aberto — `project_entities`. */
   linkedCharacterIds: string[];
+  /** Os envios ao TikTok da pessoa, para a linha de cada vídeo. */
+  tiktokPosts: TikTokPost[];
   /** A conta dona da plataforma — a única que abre o pedido montado. */
   isOwner: boolean;
 };
@@ -57,6 +61,7 @@ export function Studio({
   characters,
   linkedCharacterIds,
   isOwner,
+  tiktokPosts,
 }: StudioProps) {
   useSeedArsenal(characters, linkedCharacterIds, balanceCents);
 
@@ -68,6 +73,8 @@ export function Studio({
   const allowInspector = usePromptInspector((state) => state.setAllowed);
 
   useEffect(() => allowInspector(isOwner), [allowInspector, isOwner]);
+
+  useEffect(() => seedTikTokPosts(tiktokPosts), [tiktokPosts]);
 
   return (
     <ReactFlowProvider>

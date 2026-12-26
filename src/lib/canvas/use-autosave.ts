@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { saveWorkflow } from "@/lib/canvas/actions";
 import { gravacaoPerderiaArestas, useCanvasStore } from "@/lib/canvas/store";
+import { liveCount, useQueue } from "@/lib/generation/queue";
 
 const AUTOSAVE_DELAY_MS = 1200;
 
@@ -148,6 +149,32 @@ export function useSaveWorkflow() {
 
     return inFlight;
   }, [write]);
+}
+
+/**
+ * What the canvas does before the TikTok window leaves it. Leaving drops the image queue:
+ * what waits is lost, what runs may be charged and never reach the canvas. Then it saves;
+ * unsaved, nobody leaves.
+ *
+ * Must be called inside a <ReactFlowProvider>.
+ */
+export function useLeaveCanvas() {
+  const save = useSaveWorkflow();
+
+  return async function leaveCanvas() {
+    const rendering = () => Object.values(useQueue.getState().byNode).some((slots) => liveCount(slots) > 0);
+    if (rendering()) return "rendering";
+
+    try {
+      if (useCanvasStore.getState().saveStatus !== "saved") await save();
+    } catch {
+      // The status below says it did not save.
+    }
+
+    // Asked again: an image may have been queued while the canvas was being saved.
+    if (rendering()) return "rendering";
+    return useCanvasStore.getState().saveStatus === "saved" ? null : "saveFailed";
+  };
 }
 
 /**

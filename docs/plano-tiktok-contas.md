@@ -3,7 +3,9 @@
 > **Status: ✅ aprovado pelo dono em 24/12/2026, com as 8 decisões do §10, depois da dupla e da blindagem (as 4 condições dela
 > estão no texto). ✅ C1a no ar e provada (`40c47c4`). ✅ C1b no banco de produção e
 > provada. ✅ C2 provada na tela, em localhost, e no banco de produção; no ar com o
-> commit que traz esta linha, e sem as chaves até a C4. A C3 não começou**. O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
+> commit `9a4bb7b`, e sem as chaves até a C4. ✅ C3 provada na tela, em localhost,
+> em 26/12, contra um TikTok de mentira; o código vai ao ar com o commit que traz esta linha.
+> Falta a C4**. O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
 >
 > **🟡 25/12/2026: o dono aprovou o desenho das telas, e o §13 muda parte deste plano.** Antes da C3 entram a **P1** (o nome
 > «Projeto») e a **P2** (a conta do TikTok passa a ser da pessoa, e cada projeto escolhe a sua). O estado de cada uma está no §13.
@@ -151,7 +153,7 @@ perfil → **Desligar**.
 
 **⚠️ O risco.** A diretriz recusa «a utility tool to help upload contents to the account(s) **you or your team manages**» e
 apps «limited to internal groups/private use» [9]. **O uso real hoje:** o TKS é operado pelo dono, nos perfis dele e nos de
-clientes que ele atende; o cadastro no site é aberto, e esta função nasce fechada à conta dona. A aprovação, portanto, não é
+clientes que ele atende; o cadastro no site está desligado desde 24/12/2026, e esta função nasce fechada à conta dona. A aprovação, portanto, não é
 certa. É a decisão 7 do §10.
 
 ### 4.2 As exigências de tela
@@ -173,6 +175,9 @@ Todas de [9]. O servidor repete as marcadas com 🔒: a tela ajuda, e o servidor
 | 11 | prévia do vídeo, e nada é enviado antes do clique |
 | 12 | nenhuma marca d'água nossa no vídeo |
 | 13 | avisar que pode levar alguns minutos, e mostrar o andamento |
+
+**Na C3, as linhas 8 e 10 valem pela metade:** «parceria paga» e a política de conteúdo de marca não aparecem, porque a opção que as
+pede não pode ser marcada em vídeo privado (linha 9). Entram com o post público.
 
 O selo **«conteúdo gerado por IA»** não está nessa lista, mas a API o aceita [18], e o §5 do plano do TikTok já decidiu
 que vem marcado.
@@ -197,9 +202,9 @@ Ficha da **Claquete** (24/12/2026): requisitos lidos em [25], código lido, e **
 
 **Nada precisa ser recodificado.** Mas a conferência lê **o arquivo, nunca o banco**: o `duration_ms` de um clipe guarda a
 duração **pedida** (`src/lib/generation/video-complete.ts:186`: 5 s no banco, 5,04 s no arquivo), e **40 dos 42** vídeos do
-acervo não têm largura nem altura gravadas. `lerClipe` (`src/lib/video/montagem.ts:241`) já devolve codec, lados, quadros por
-segundo e som; ganha dois campos que a biblioteca já oferece, o **contêiner real** e a **duração total**. O servidor mede
-**uma vez, no clique**. Ao abrir a janela, os números vêm do próprio vídeo da prévia.
+acervo não têm largura nem altura gravadas. `lerClipe` (`src/lib/video/montagem.ts`) devolve codec, lados, quadros por
+segundo e som e, desde a C3, o **contêiner real** e a **duração total**. O servidor mede **a cópia, uma vez, ao abrir a janela**:
+ninguém mais a altera, então o número vale até o envio. No clique, a duração medida é comparada com o máximo que a conta diz naquela hora.
 
 **Vídeo que não serve é recusado, com os números.** Converter ou cortar fica fora desta fatia: nenhuma amostra precisou.
 Os outros modelos do catálogo ainda não têm arquivo medido, e é por isso que a conferência é por vídeo.
@@ -221,9 +226,9 @@ Os outros modelos do catálogo ainda não têm arquivo medido, e é por isso que
 | chamada com teto de tempo | `AbortSignal.timeout` (`src/lib/providers/fal-queue.ts:133`) |
 | ler chave do ambiente sem expor | `readProviderKey` (`src/lib/providers/keys.ts:39`) |
 | recusar quem não é o dono | `isPlatformOwner` (`src/lib/system-map/owner.ts:14`) |
-| medir o vídeo de verdade | `lerClipe` (`src/lib/video/montagem.ts:241`) |
+| medir o vídeo de verdade | `lerClipe` (`src/lib/video/montagem.ts`) |
 | saber de que projeto é o vídeo | `assets.project_id`, preenchido nos 42 vídeos |
-| **limite de tentativas** | **não existe no repositório.** É a única peça genérica nova, e serve também ao uso único da volta |
+| **limite de tentativas e uso único**, da volta e do bilhete | `src/lib/social/attempts.ts`, a única peça genérica nova (C1b) |
 
 **Dependência nova: nenhuma.**
 
@@ -270,9 +275,9 @@ As travas que moram no banco:
 
 ### 6.3 As rotas e as ações
 
-**Uma rota nova e sete ações de servidor.** Todas começam pela **mesma** função de entrada, nesta ordem: zod, sessão,
+**Uma rota nova e nove ações de servidor.** Todas começam pela **mesma** função de entrada, nesta ordem: zod, sessão,
 **conta dona** (`isPlatformOwner`), limite de tentativas, e a posse do projeto ou da conta. **Quem não é o dono sai com 0
-gravações e 0 chamadas ao TikTok**, porque ação de servidor é endereço público e o cadastro é aberto.
+gravações e 0 chamadas ao TikTok**, porque ação de servidor é endereço público. O cadastro está desligado desde 24/12/2026, e a recusa não depende disso.
 
 | peça | faz |
 |---|---|
@@ -280,13 +285,15 @@ gravações e 0 chamadas ao TikTok**, porque ação de servidor é endereço pú
 | ação `startTikTokLink` | recebe a tela de origem (canvas, «Novo projeto» ou Conta); no canvas, confere o projeto e o Fluxo; sorteia o `state`, grava o cookie e manda ao TikTok |
 | ação `chooseTikTokAccount` | grava a conta que o projeto usa, ou nenhuma; a posse, quem prova é o banco |
 | **`GET /api/auth/tiktok/callback`** | §6.4 |
-| ação `readPublishPanel` | consulta a conta, prepara a prévia e devolve o que a tela precisa, **sem token** |
+| ação `openPublish` | copia o vídeo, mede a cópia e devolve a prévia, as medidas e o **bilhete** (§6.5). Não vai ao TikTok |
+| ação `readTikTokCreator` | pergunta ao TikTok o que a conta permite agora, **sem token** na resposta. À parte, para trocar de conta não copiar de novo |
 | ação `publishVideo` | §6.5 |
 | ação `readPostStatus` | consulta o andamento de um post em `processing`, com a janela aberta |
+| ação `checkSend` | «Conferir o envio», quando a resposta do clique não chegou à tela (§6.5) |
 | ação `unlinkAccount` | §8, inclusive «Já cortei o acesso no TikTok» |
 
 **Limites, por pessoa:** ligar, 10 por hora; desligar, 10 por hora, em conta separada, para ligar nunca travar a saída; a volta do login, 10 por hora; publicar, 5 a cada 10 minutos; abrir a
-janela, 20 por hora; andamento, 20 por minuto; ler a lista de contas, 30 por minuto; escolher a conta de um projeto, 30 a cada 10 minutos. Todos abaixo dos do TikTok.
+janela, 20 por hora; consultar a conta, 15 por minuto; andamento, 20 por minuto; conferir o envio, 20 por minuto, em conta separada; ler a lista de contas, 30 por minuto; escolher a conta de um projeto, 30 a cada 10 minutos.
 
 ### 6.4 A volta do login, passo a passo
 
@@ -331,24 +338,27 @@ escreve. **A prévia toca essa cópia, e é ela que vai ao TikTok.** A prévia u
 `/midia`: assim o cookie de sessão não vai junto. Copiar no clique pouparia cópias, mas não provaria que o navegador mostrou
 a versão atual: os vídeos ficam um ano no cache dele.
 
-- **O vínculo é o próprio nome do arquivo:** o projeto do vídeo, o vídeo e um número sorteado, que vira o número do post. O servidor monta o
-  caminho com a sessão, o ambiente e a posse que ele mesmo conferiu. Cópia de outro vídeo, projeto, pessoa ou ambiente
-  simplesmente não existe naquele caminho: **0** `init`.
-- **O tipo é de vídeo, ou a cópia não fica.** A cópia interna herda o `Content-Type` do original e não aceita outro. O servidor
-  o lê na cópia: fora de MP4, WebM e MOV, apaga e recusa. Depois disso ninguém mais o muda, porque só o servidor escreve ali.
-- **A prévia vale 1 hora.** Depois disso, ou para tentar de novo, é preciso abrir uma nova.
-- **A limpeza** roda ao abrir a janela e ao desligar, só na pasta da pessoa e do ambiente, e apaga o que tem **mais de 4
-  horas**. Como ninguém envia depois da primeira, toda cópia enviada fica de pé por **mais de 2 horas desde o envio**, inclusive
-  a de um `unknown`. O fim confirmado de um post apaga a dele na hora.
-- **Abandono:** a cópia fica privada, sem endereço válido, até a próxima abertura. Se não houver outra, a `sweep:orphans` a
-  acusa depois de 24 horas.
+- **O vínculo é um bilhete cifrado** (§7), que a janela guarda e devolve sem conseguir ler. Dentro: o número da cópia, que vira o do
+  post; o vídeo; o formato; a duração medida; e a validade. Só abre para a mesma pessoa, na mesma sessão e no mesmo ambiente. Assim o vídeo
+  enviado é o da prévia, e nunca um número que veio do navegador.
+- **O bilhete serve a um envio só.** Uma marca de uso único, pelo número de dentro, vale 2 horas: mais que o bilhete somado ao pedido
+  mais demorado. Ela não some com a conta, então desligar e religar não o revive.
+- **Validação da cópia.** O servidor confere na cópia o tipo (só MP4, WebM e MOV, e igual ao que o arquivo é por dentro), o
+  tamanho, o codec, os lados, os quadros e a duração (§5). Reprovou, tenta apagar e diz por quê. Depois disso ninguém mais a muda.
+- **A prévia vale 1 hora e serve a um envio.** Uma recusa antes da marca de uso não gasta o bilhete. Vencida ou gasta, é preciso abrir uma nova.
+- **A limpeza** olha só a pasta da pessoa e do ambiente. No fim confirmado do envio, o servidor tenta apagar a cópia. Ao desligar, com o
+  corte confirmado, tenta apagar as dos envios daquela conta, também as de `processing` e `unknown`. As outras, com **mais de 4 horas**,
+  ele tenta apagar quando a janela prepara outra cópia ou um desligamento termina.
+- **Abandono:** a cópia fica privada, e o endereço da prévia vence em 1 hora. A limpeza tenta removê-la quando
+  prepara outra cópia mais de 4 horas depois. Se não houver
+  outra, a `sweep:orphans` a acusa depois de 24 horas.
 
-1. A entrada do §6.3; a posse da conta e do vídeo, **da mesma pessoa**, com a conta do ambiente certo; e a cópia, com menos de 1 hora.
-2. Consulta a conta de novo e compara o @ com o que estava na tela. **Mudou: para.**
-3. Repete as conferências 🔒 do §4.2 e mede a cópia (§5). Enquanto a constante «app auditado» for falsa, **recusa tudo que não
-   seja `SELF_ONLY`**.
-4. Reserva a linha `sending` **antes da rede** (§6.2).
-5. Assina o endereço da cópia por 2 horas e chama `video/init` **uma vez**, com teto de 20 s e **sem nenhuma repetição**.
+1. A entrada do §6.3, e o bilhete aberto e dentro da hora.
+2. Consulta a conta de novo, a da própria pessoa e do ambiente certo, e compara o @ com o que estava na tela. **Mudou: para.**
+3. Repete as conferências 🔒 do §4.2. **Só `SELF_ONLY` passa**, escrito no formato do pedido: não há chave que ligue o público.
+4. Assina o endereço da cópia por 2 horas, **gasta o bilhete** e reserva a linha `sending` **antes do `video/init`** (§6.2). Se o banco não
+   confirmar a reserva, nada sai.
+5. Chama `video/init` **uma vez**, com teto de 20 s e **sem nenhuma repetição**.
 6. O desfecho:
    - `publish_id` → `processing`;
    - recusa clara do TikTok → `failed`, **só** se a página manda corrigir ou tentar de novo [18][19]; «Don't retry» e qualquer
@@ -361,6 +371,15 @@ a versão atual: os vídeos ficam um ano no cache dele.
 sem o `publish_id` não há a quem perguntar. Uma linha `sending` com mais de 2 minutos é lida como `unknown`, mesmo que a queda
 tenha sido antes do envio. O custo disso é a decisão 6 do §10. De um `failed`, **quem tenta de novo é o clique, nunca o
 código**.
+
+**Quando a resposta do clique não chega à tela**, a janela oferece «Conferir o envio» (`checkSend`), que nunca envia nada. Ele procura o
+registro do envio. Se não houver, disputa a mesma marca de uso único do bilhete, e só há três respostas:
+
+| resposta | quando | a janela |
+|---|---|---|
+| `found` | o registro existe | mostra a situação dele |
+| `not-sent` | não há registro, e a marca foi ganha aqui: aquele bilhete nunca mais envia | diz que nada saiu, e deixa abrir de novo |
+| `unsure` | a marca já tinha dono, o bilhete venceu ou não abre, ou o banco não respondeu | continua sem confirmação, **sem oferecer outro envio** |
 
 **A renovação do token** acontece no uso, quando faltam menos de 5 minutos. O token velho morre na hora [5], então só um
 pedido pode renovar:
@@ -408,7 +427,7 @@ segredo do app:
 Desenho da **Vitrine** (24/12/2026), conferido contra o código. Caminhos a partir de `src/`.
 
 **Publicar é uma janela, aberta por um botão no Resultado de vídeo** — não um bloco do canvas. O custo é um componente, um
-botão ao lado do comparador (`components/nodes/result-node.tsx:386`) e os textos. Um bloco pediria tipo novo, portas, menu,
+botão depois do comparador (`components/nodes/result-node.tsx`) e os textos. Um bloco pediria tipo novo, portas, menu,
 ícone e grafo salvo (`components/canvas/flow-canvas.tsx:66`), e ainda poderia ser duplicado. A mesma janela serve depois à
 Galeria e ao Estúdio. **A T4 aprovada fala em «um bloco Publicar no canvas»: a troca é a decisão 5 do §10.**
 
@@ -429,7 +448,7 @@ tela de onde a pessoa saiu.
 | janela | `BlockDialog` (`components/nodes/pop-menu.tsx:117`) |
 | privacidade sem padrão | o seletor nativo com «—» (`components/styles/save-as-style.tsx:70`) |
 | comentário, dueto, costura | a caixa nativa (`components/nodes/commercial-image-preview.tsx:35`) |
-| chave de conteúdo comercial | `InputsSwitch` (`components/nodes/reference-strip.tsx:531`), que hoje é privada e seria movida, não copiada |
+| chave de conteúdo comercial | `InputsSwitch` (`components/nodes/reference-strip.tsx`), que passou a aceitar outro rótulo |
 | textos ao passar o mouse | `HoverTip` (`components/nodes/pop-menu.tsx:179`), com a frase também visível no celular |
 | prévia | o vídeo com controles do Resultado (`components/nodes/result-node.tsx:223`) |
 | novo | a legenda com contador e o parágrafo de consentimento |
@@ -440,14 +459,18 @@ em português, com ou sem «tentar de novo») · sem confirmação (com o porqu�
 teste: o TikTok só devolve o número do post público [19].
 
 **O que o servidor entrega à janela:** apelido, @, foto (vence em 2 horas [17]: mostra, nunca guarda), opções de
-privacidade, as três interações bloqueadas ou não, duração máxima, se pode publicar e por quê, e se o app está auditado; a
-prévia e o número da cópia; e as publicações anteriores. **O que a janela envia:** conta, vídeo, número da cópia, legenda,
-privacidade, três permissões, **a chave comercial** e as duas marcas, selo de IA e o @ que estava na tela.
+privacidade, as três interações bloqueadas ou não, duração máxima, ou por que a conta não pode publicar; a
+prévia, as medidas e o bilhete; e as publicações anteriores, com a página. **O que a janela envia:** conta, bilhete, legenda,
+privacidade, três permissões, **a chave comercial** e «Sua marca», selo de IA e o @ que estava na tela. O vídeo não vai: está no bilhete.
 
 **Três escolhas onde a página é ambígua.** (1) As frases obrigatórias só existem em inglês: a tela sai em português, com
 «Music Usage Confirmation» e «Branded Content Policy» em inglês, nos links oficiais. (2) Privado com «conteúdo de marca»:
 a marca fica apagada, com explicação; a tela **nunca** troca a privacidade sozinha. (3) No teste, aparecem todas as opções
 que o TikTok devolver, com o aviso de que só «Somente eu» publica.
+
+**Duas SUPOSIÇÕES, até o dono responder** (26/12/2026). Moram num lugar só da janela (`ASSUMED`, em
+`components/social/tiktok-publish.tsx`): (1) **«Trocar» vale só para aquele vídeo**, e o projeto continua com a conta dele; (2) **a
+legenda abre vazia**, sem sugestão nenhuma.
 
 ---
 
@@ -470,8 +493,9 @@ abre nada.
 A tabela não tem política nem concessão, e o token só é decifrado na memória do servidor, durante o pedido: nunca em
 resposta, log ou texto enviado a modelo.
 
-**Cada texto cifrado só abre no lugar dele** *(condição 3 da blindagem)*. A mesma chave sela o cookie da volta e os tokens,
-então o texto autenticado do AES-GCM diz a finalidade: **cookie**, ou **token + ambiente + conta + qual dos dois**. O nonce é
+**Cada texto cifrado só abre no lugar dele** *(condição 3 da blindagem)*. A mesma chave sela o cookie da volta, os tokens e, desde a
+C3, o bilhete de publicar, então o texto autenticado do AES-GCM diz a finalidade: **cookie**; **token + ambiente + conta + qual dos
+dois**; ou **cópia + ambiente + pessoa + sessão**. O nonce é
 sorteado a cada cifra, e um byte de versão vai na frente, para a cifra poder mudar um dia.
 
 **Antes da primeira conta, dois textos têm de acompanhar a decisão.** A regra 1 de Segurança do `CLAUDE.md` diz que
@@ -487,8 +511,8 @@ O TKS assumiu, no questionário do TikTok **Shop** (T0) e na página `/seguranca
 avisar em até 72 h. Foram escritos para **lojas**; este plano os estende às **contas**. A página `/privacidade` já promete
 que as chaves são apagadas ao desligar.
 
-**Desligar, na ordem:** marca `revoking` (nada mais publica) → renova o token, se venceu → **revoga no TikTok** → apaga conta,
-tokens e histórico de posts. No caso normal, zero dia em vez de 30.
+**Desligar, na ordem:** marca `revoking` (nada mais publica) → renova o token, se venceu → **revoga no TikTok** → tenta apagar as cópias
+dos vídeos enviados a ela, e então apaga conta, tokens e histórico de posts. No caso normal, zero dia em vez de 30.
 
 **Só duas coisas autorizam apagar:** o TikTok **confirmar** a revogação, do único jeito que a página dele descreve (sucesso, com o
 corpo vazio ou `{}` [6]), ou a **pessoa confirmar** que cortou o acesso no
@@ -503,6 +527,9 @@ só venceu [14] e por isso **não prova** que a autorização acabou. Repetir o 
   com a revogação confirmada, pela mesma regra acima.
 - **Também para o SaaS, em aberto:** se duas pessoas ligarem a **mesma** conta do TikTok, o Desligar de uma pode cortar a da outra
   (§11, item 5). O servidor nunca revoga por conta própria; o clique em Desligar revoga.
+- **Da publicação, também para o SaaS (26/12/2026).** O **espaço das cópias**, o **limite de aberturas** e a **retomada depois de
+  recarregar** se reabrem **antes de post público ou de outra pessoa usar**.
+- **Um vídeo ainda a caminho quando a conta é desligada** pode falhar ou aparecer mesmo assim. As duas confirmações dizem isso antes do clique.
 - **Trocar as chaves do Sandbox pelas de Produção:** também só depois de desligar.
 
 **O prazo de 30 dias, na T4a, é controle manual do Jorge, toda semana** (§10). O «apagar até» fica gravado na conta: 30 dias
@@ -606,35 +633,62 @@ sem o código, e com sessão liga a conta, **9 de 9**; no pacote do navegador, *
 reservar contra desligar, com duas conexões, **7 de 7**, com sobra **0**. **A tela,** em localhost, com o TikTok de mentira e o banco
 de verdade: as duas partes do roteiro com **0** defeitos, do clique que leva ao TikTok ao desligar, e **0** contas no fim. Duas ressalvas: os
 390 px foram simulados, e não vistos num aparelho; e o endereço que continua limpo depois de mover um bloco foi visto de
-passagem, sem passo próprio. **Falta provar na tela:** a conta que pede para ligar de novo, a que nenhum
-clique leva. *(O aviso ao excluir um Cliente com conta ligada também faltava; a P2 tirou essa recusa.)*
+passagem, sem passo próprio. Religar pela janela de publicar foi visto na C3.
+Religar pela lista de Contas, só no código. *(O aviso ao excluir um Cliente com conta ligada também faltava; a P2 tirou essa recusa.)*
 **Só na prova de código, sem tela:** sair com imagem na fila, fechar a janela em «Abrindo o TikTok», o limite de tentativas estourado
 e quem não é dono sem ver o botão.
 **Falta provar na C4:** a ligação na Vercel e com o TikTok de verdade.
 
-**C3.** Conferência boa com o TikTok **grava `checked_at`**: é dela que conta o «apagar até» (§8), e hoje só o login a move. Depois
+**C3.** Conferência boa com o TikTok **grava `checked_at`**: é dela que conta o «apagar até» (§8). Além do login, a consulta boa da
+conta e a do andamento tentam mover `checked_at`. Depois
 dos testes, desligar toda conta `simulated`: a tela de produção não a mostra.
-- Logado que não é o dono: as outras **3 de 3** ações recusadas, com **0** e **0**.
-- 2 cliques simultâneos → **1** `init`.
+- Logado que não é o dono: as outras **5 de 5** ações recusadas, com **0** e **0**.
+- 2 cliques simultâneos → **1** `init`. O mesmo bilhete em duas contas → **1** `init`.
 - Silêncio, 5xx, queda antes e queda depois do envio → `unknown` **4 de 4**; depois de 10 consultas e de um segundo clique,
   **ainda 1** `init` (ou 0, na queda antes).
 - Conta pública → a mensagem própria na tela, **0** posts, e o clique seguinte, com a conta já privada, passa.
 - Motivo que permite tentar → o clique seguinte passa; «Don't retry» e motivo desconhecido → **0** `init`.
 - Resposta atrasada sobre estado final → **0** mudanças. Desligar durante o envio → recusado. Religar uma conta em
   `needs_login` → a trava do vídeo continua.
-- Cópia: original trocado depois de aberta a janela → o enviado é **igual ao da prévia**; a mesma cópia com outro vídeo,
-  outro projeto, outra pessoa ou outro ambiente → **0** `init`, **4 de 4**; **abertura tardia**, clique com 61 minutos →
+- Cópia: original trocado depois de aberta a janela → o enviado é **igual ao da prévia**; bilhete de outra pessoa,
+  sessão, ambiente ou finalidade, adulterado, vencido ou sem a cópia → **0** `init`, **7 de 7**; **abertura tardia**, clique com 61 minutos →
   **0** `init` e pedido de nova prévia; aberta às 10h, enviada às 10h59 e limpeza às 12h58 → a cópia **continua**;
   **abandono**: com 3 h 59 min fica, com 4 h 01 min a abertura seguinte a apaga.
 - Original com tipo que não é de vídeo → **0** cópias restantes e **0** `init`. Prévia: **0** pedidos à `/midia`.
-- Conta trocada, vídeo longo, lado menor que 360, 20 quadros por segundo, legenda de 2.201, chave comercial sem marca e
-  privacidade diferente de `SELF_ONLY` → **0** `init`, **7 de 7**.
-- As 13 exigências do §4.2, **13 de 13** na tela.
+- Ao abrir: tipo, formato real, codec, lado menor que 360, 20 quadros por segundo e mais de 10 minutos → **0** cópias, **6 de 6**. No
+  clique: @ diferente do que estava na tela, vídeo longo para a conta, legenda de 2.201, chave comercial sem marca, privacidade diferente de `SELF_ONLY` ou
+  fora da lista de agora → **0** `init`, **6 de 6**.
+- «Conferir o envio» com um clique atrasado, antes e depois de ele gastar o bilhete, na mesma conta e com «Trocar» → **1** `init` no
+  máximo, **4 de 4**.
+- Os itens do §4.2 que valem na C3 foram conferidos entre a janela e o servidor; o 12, pela cópia igual à prévia.
+
+**Resultado da C3 em memória, 25 e 26/12/2026,** com o código real, um TikTok e um Supabase de mentira. **O servidor: 177 de 177**
+(165 diferentes: 12 se repetem entre as partes), com **113 de 113** mutantes pegos; o que já existia, **180 de 180**, com **109 de 109**. **A janela,
+depois do conserto abaixo: 104 de 104**, com **100 de 100**. Lint, tipos,
+mapa e build verdes. **Sem migration:** a tabela, a reserva e o uso único são os da C1b e da P2.
+
+**A tela, em localhost,** com o banco e o armazenamento de verdade e um TikTok de mentira, em 26/12: **19 de 19** passos. O
+TikTok de mentira recebeu **8** pedidos e aceitou 5. O clique duplo deu 1 envio, e reabrir a janela de um vídeo a caminho não fez cópia nova. O pedido chegou como
+`SELF_ONLY`. A janela coube em **390 px simulados**; os cartões, na largura do canvas. Das 9 cópias, 8 saíram sozinhas, e 1
+foi apagada na limpeza. No fim, os projetos, as contagens e os totais conferidos eram os de antes, fora os contadores do ensaio, que vencem
+sozinhos.
+
+**O que a tela achou:** 1 defeito médio, o aviso de uma recusa ficava fora da vista, abaixo do que a janela mostrava; e 2 baixos, a foto da conta que não
+carrega mostrava o ícone de imagem quebrada, e o foco se perdia depois de «Tentar de novo». **Consertado no mesmo
+dia:** quando a janela exibe uma recusa, o aviso recebe o foco, salvo se a legenda estiver com o foco; o foco que cai volta à janela; a foto
+que não carrega some; e, ao desligar, o texto diz «Nenhum envio novo sai desta conta.» O passo 11, o do aviso, foi visto de novo pela dupla num
+navegador isolado, em 5 tamanhos, já na versão final, **não no TKS**.
+
+**Só na prova de código, sem tela:** «Conferir o envio», porque o servidor desiste em 20 s, antes da janela; a prévia vencida; o mesmo vídeo
+em duas abas; sair com imagem na fila; e quem não é a dona. **Falta provar na C4:** o TikTok buscando o vídeo pela `/midia`; vídeo **sem
+som**; a recusa real de conta pública; e as opções de privacidade do Sandbox.
 
 **C2 e C3, juntas.** Token, código, segredo e chave **inventados e únicos**: **0** ocorrências no pacote do navegador, nas
 respostas, nos endereços e nos logs. A única exceção é o **código** no endereço de entrada da volta, que o OAuth obriga. E a
 conta real: **contagem** e conteúdo das linhas `live` das 4 tabelas, contadores incluídos, e objetos de
-`tiktok-entrega/live/` **iguais** antes e depois, com **0** linhas, contadores e cópias `simulated` no fim. Limpeza que
+`tiktok-entrega/live/` **iguais** antes e depois, com **0** linhas, contadores e cópias `simulated` no fim.
+**Na C3:** 0 nas respostas e nos registros; o pacote do navegador não foi varrido de novo. Os 0 contadores no fim valem para a prova em
+memória: na tela eles ficam, e vencem sozinhos. Limpeza que
 precise apagar à mão espera o ok do Jorge.
 
 **C4.** 1 conta ligada, **1** post, 1 `publish_id`; desligar → **0** linhas. **0** ocorrências do formato dos tokens (`act.` e
@@ -670,7 +724,7 @@ outras contas do TKS, e o pedido de auditoria, que libera o público.
 - **O limite da garantia:** ela vale enquanto o histórico existe. Desligar apaga o histórico; ligada de novo, a mesma conta
   aceita o mesmo vídeo outra vez.
 - **Depois da auditoria, este parágrafo deixa de valer:** o post será público, e o TKS não terá como apagá-lo, porque isso
-  pede a permissão `video.manage` [8], que não pedimos. O pior caso é reescrito antes de a constante mudar.
+  pede a permissão `video.manage` [8], que não pedimos. O pior caso é reescrito antes de liberar o público.
 
 ---
 
@@ -831,8 +885,8 @@ confere depois do envio.
 - **A tela, em localhost,** com a conta do dono, o banco de verdade e o TikTok de mentira: **17 de 17**, 0 defeito. Passou pelas três
   portas de ligar (Conta, «Novo projeto» e o canvas), pela recusa e pelo prazo vencido com o nome de volta, pela mesma conta em dois
   projetos, por excluir um projeto sem perder a conta, e por desligar com e sem a resposta do TikTok. No fim, o banco igual ao de antes.
-- **Sem prova ainda:** o TikTok de verdade (C4), um celular de verdade, leitor de tela, Safari e Firefox. **Só na prova de código:** a
-  conta que pede para ligar de novo, sair com imagem na fila, fechar em «Abrindo o TikTok», o limite de tentativas estourado, quem não é
+- **Sem prova ainda:** o TikTok de verdade (C4), um celular de verdade, leitor de tela, Safari e Firefox. Religar pela janela de
+  publicar foi visto na C3; pela lista de Contas, só no código. **Só na prova de código:** sair com imagem na fila, fechar em «Abrindo o TikTok», o limite de tentativas estourado, quem não é
   dono e a tela sem nenhum projeto. Em 390 px, só simulado, e sem contas na lista.
 - **As chaves do TikTok só entram na Vercel com a versão nova confirmada no ar:** a antiga pede uma coluna que saiu do banco.
 
@@ -857,9 +911,19 @@ reservar contra desligar; `escritores-do-ledger.sql` verde; e, na tela, a mesma 
 
 ### C3 · o que o desenho acrescenta
 
+**Pronta em 26/12/2026, aprovada pela dupla e pela blindagem, sem migration.** A tela, em localhost: 19 de 19
+passos contra um TikTok de mentira. O código vai ao ar com o commit que traz esta linha. As chaves não estão na Vercel, então o site não
+liga conta nem publica até a C4. As provas estão no §9.
+
+- **Como ficou diferente do que este plano dizia:** um bilhete cifrado, de um envio só, no lugar do nome do arquivo; o vídeo medido ao abrir,
+  não no clique; só `SELF_ONLY`, sem chave que ligue o público; e cinco ações em vez de três (§6.3 e §6.5).
+- **Duas SUPOSIÇÕES, até o dono responder:** «Trocar» vale só para aquele vídeo, e a legenda abre vazia (§6.8).
+- **Reabrir antes de post público ou de outra pessoa usar:** os três pontos do §8.
+
 A janela segue o §6.8, com a conta do projeto marcada e «Trocar». Três partes do desenho **não entram na C3**, e não aparecem
 antes de funcionar:
 
 - **«Agendar» e a tela Agenda** → T4b do [`plano-tiktok-shop.md`](plano-tiktok-shop.md), com plano próprio.
 - **«Produto do vídeo»** → T6. Mostrar o produto sem que ele vá no post enganaria quem publica.
-- **Legenda escrita pela IA**, porque gasta. Na C3 a sugestão usa só o que o projeto já tem, a 0 ⚡.
+- **Legenda escrita pela IA**, porque gasta. A sugestão sem IA, que estava prevista aqui, também saiu: podia citar o produto errado. É a
+  suposição da legenda vazia.

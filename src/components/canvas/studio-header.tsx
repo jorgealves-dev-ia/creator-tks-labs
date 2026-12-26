@@ -5,9 +5,7 @@ import Link from "next/link";
 import { BrandIcon } from "@/components/brand/brand";
 import { TikTokAccounts } from "@/components/social/tiktok-accounts";
 import { signOut } from "@/lib/auth/actions";
-import { useCanvasStore } from "@/lib/canvas/store";
-import { useSaveWorkflow } from "@/lib/canvas/use-autosave";
-import { liveCount, useQueue } from "@/lib/generation/queue";
+import { useLeaveCanvas } from "@/lib/canvas/use-autosave";
 import { t } from "@/lib/i18n/pt-BR";
 import { useProjectStatusFeed, useSeedFlowStatus } from "@/lib/projects/status-feed";
 import { formatBRL, formatSparks, sparksToCents } from "@/lib/sparks";
@@ -75,27 +73,7 @@ export function StudioHeader({
   // única definição da taxa, e mudá-la já obriga a varrer todas as telas.
   const cents = liveSparks === null ? balanceCents : sparksToCents(liveSparks);
 
-  const save = useSaveWorkflow();
-
-  /**
-   * What the canvas does before the TikTok window leaves it. Leaving drops the image queue:
-   * what waits is lost, what runs may be charged and never reach the canvas. Then it saves;
-   * unsaved, nobody leaves.
-   */
-  async function leaveCanvas() {
-    const rendering = () => Object.values(useQueue.getState().byNode).some((slots) => liveCount(slots) > 0);
-    if (rendering()) return "rendering";
-
-    try {
-      if (useCanvasStore.getState().saveStatus !== "saved") await save();
-    } catch {
-      // The status below says it did not save.
-    }
-
-    // Asked again: an image may have been queued while the canvas was being saved.
-    if (rendering()) return "rendering";
-    return useCanvasStore.getState().saveStatus === "saved" ? null : "saveFailed";
-  }
+  const leaveCanvas = useLeaveCanvas();
 
   return (
     <header

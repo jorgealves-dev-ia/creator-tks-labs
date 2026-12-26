@@ -86,7 +86,7 @@ enquanto ele corre, entra o que não depende de ninguém.
 | **T1 · Blocos enxutos** | o canvas com blocos de uma coluna | ninguém | 0 ⚡ |
 | **T2 · Muse de imagem** | o Muse no seletor do Gerar Imagem | ninguém | 🟡 **aberta (17/12):** adaptador e catálogo prontos e provados por dentro; falta a primeira imagem do dono — **10 ⚡** no pior caso (40 ⚡ com quantidade 4) |
 | **T3 · Estúdio** | a tela amigável, pensada primeiro para o celular, com o aviso de «vídeo pronto» | T1 ajuda, não trava | ⚠️ um vídeo para valer, do dono, com o pior caso escrito antes |
-| **T4 · Contas e publicação** | ligar contas, publicar e agendar, com legenda, hashtags e música | T0 (a construção e o teste em post privado não esperam a auditoria) | 0 ⚡ — mas é **público e sem volta** |
+| **T4 · Contas e publicação** | ligar contas, publicar e agendar, com legenda, hashtags e música | T0 (a construção e o teste em post privado não esperam a auditoria) | 0 ⚡ — mas é **público e sem volta**. 🟡 **Aberta (26/12):** a T4a liga a conta e publica **só como privado**, contra um TikTok de mentira; falta o TikTok de verdade (a C4) |
 | **T5 · Produtos em alta** | a aba de produtos, com «Criar vídeo» já preenchido | T0 | 0 ⚡ pela fonte oficial |
 | **T6 · Produto no post e vendas** | vitrine na janela Publicar, post com produto, painel de vendas e aviso de venda | T0 e T4 | 0 ⚡ |
 | **T7 · Volume** | variações de verdade a partir das mesmas peças; a dança copiada; recriar um vídeo que vende | T3 | ⚠️ sim, onde gera |
@@ -644,6 +644,8 @@ avisa quando o vídeo fica pronto.
 - **As travas, copiadas de lá:** conferir a conta antes de enviar, nunca publicar duas vezes, e nunca reenviar sozinho.
 - **O desenho de 25/12/2026, aprovado pelo dono** ([`plano-tiktok-contas.md`](plano-tiktok-contas.md) §13): a conta é da **pessoa**
   e cada projeto escolhe a sua; «Publicar» é um botão no vídeo pronto, não um bloco; publicar direto, sem rascunho.
+- **O que já existe (T4a, C3, 26/12/2026):** o botão «Publicar no TikTok» no Resultado de vídeo, só para a conta dona e só como privado.
+  Fora dela: post público, agenda, música, legenda pela IA, hashtags sugeridas, produto e o painel no Estúdio e na Galeria.
 - **T4b · Agendar, depois da C3 e com plano próprio antes do código.** A escolha «agora» ou «agendar» na janela, e uma **Agenda** do
   projeto com o que está marcado, o que saiu e o que não saiu, com o motivo, «Mudar horário» e «Cancelar». Funciona com o
   computador desligado. O plano tem de responder: quem acorda na hora, o que acontece se a autorização vencer antes, como

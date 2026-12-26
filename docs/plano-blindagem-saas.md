@@ -136,7 +136,8 @@ serve para começar, mas pausa o projeto depois de 7 dias com pouco uso.
 
 O vídeo de demonstração e o pedido de revisão **não dependem de abrir o TKS a outras pessoas**. Se o revisor precisar entrar, usa uma conta
 de teste criada pelo dono, sem saldo real. Dizer no pedido que o TKS será aberto a outros criadores passou a ser verdade em
-24/12/2026. Antes de abrir: renovação e corte automático do acesso, no lugar da conferência semanal feita à mão.
+24/12/2026. Antes de abrir: renovação e corte automático do acesso, no lugar da conferência semanal feita à mão. E três pontos da publicação se
+reabrem: o espaço das cópias, o limite de aberturas e a retomada depois de recarregar ([`plano-tiktok-contas.md`](plano-tiktok-contas.md) §8).
 
 ## 9. Fora daqui
 

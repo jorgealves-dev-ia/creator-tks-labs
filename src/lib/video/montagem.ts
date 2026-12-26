@@ -7,9 +7,14 @@ import {
   EncodedPacketSink,
   EncodedVideoPacketSource,
   Input,
+  Logging,
+  LogLevel,
   Mp4OutputFormat,
   Output,
 } from "mediabunny";
+
+// O que ela acha do arquivo de uma pessoa sai daqui como recusa nossa, nunca no registro do servidor.
+Logging.level = LogLevel.Silent;
 
 /**
  * A MONTAGEM — de N clipes pagos, UM arquivo, sem gastar nada.
@@ -98,6 +103,10 @@ export type ClipeLido = {
   assinatura: Assinatura;
   duracaoSegundos: number;
   quadros: number;
+  /** O que o arquivo é por dentro, na forma do `Content-Type`: `video/mp4`. */
+  formato: string;
+  /** Até o fim da trilha mais longa: o som pode passar da imagem. */
+  duracaoTotalSegundos: number;
 };
 
 export type RecusaDeMontagem =
@@ -269,6 +278,8 @@ export async function lerClipe(
         },
         duracaoSegundos: await video.computeDuration(),
         quadros: stats.packetCount,
+        formato: (await input.getFormat()).mimeType,
+        duracaoTotalSegundos: await input.computeDuration(),
       },
     };
   } catch (erro) {

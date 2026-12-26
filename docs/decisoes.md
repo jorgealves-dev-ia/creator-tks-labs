@@ -9463,3 +9463,23 @@ A P2 da T4a. A migration `20261225172724` entrou no banco de produção em 25/12
 «Nova personagem» tem o mesmo defeito de foco, confirmado em localhost. O conserto é à parte, e está na lista de ajustes do [`ESTADO`](ESTADO.md).
 
 **A trava do navegador**, que fica fora do repositório, recusava às vezes chamadas quase juntas (EPERM do Windows); com o ok do dono, agora tenta de novo por até cerca de 1 s: em cópia, 22 de 150 barradas antes e 0 de 150 depois, e outro projeto continua barrado.
+
+## 26/12/2026 · Publicar no TikTok, só como privado: o que não é óbvio no código
+
+A C3 da T4a. Sem migration, 0 ⚡. O desenho está no [`plano-tiktok-contas.md`](plano-tiktok-contas.md) §6.5; aqui, o porquê.
+
+- **Um bilhete cifrado no lugar do nome do arquivo.** O plano prendia a prévia ao vídeo pelo caminho da cópia. O bilhete leva a duração medida e a validade, e só abre na mesma sessão; e o número do vídeo deixa de vir do navegador.
+- **O bilhete serve a um envio só, com marca própria.** O índice do banco impede repetir o vídeo na mesma conta, mas a reserva sozinha não barra o mesmo bilhete em duas contas, nem depois de desligar e religar.
+- **A marca dura 2 horas, e o bilhete, 1.** Com o mesmo prazo, um pedido demorado chegaria à marca já vencida.
+- **«Conferir o envio» disputa a mesma marca do clique.** Só assim «não saiu» é verdade: quem ganha torna o outro impossível. Na dúvida, a resposta é incerta, e a janela não oferece outro envio.
+- **O vídeo é medido ao abrir, não no clique.** Ninguém altera a cópia depois de feita, e quem abre já sabe se o vídeo serve antes de escrever a legenda.
+- **Só «Somente eu», escrito no formato do pedido.** A constante «app auditado», que o plano previa, saiu: uma chave que liga o público não deve existir antes de o público ser permitido.
+- **Motivo desconhecido do TikTok trava.** Só o que a página dele manda corrigir ou tentar de novo libera outro clique.
+- **Só um envio em `sending` há menos de 2 minutos impede desligar;** `processing` e `unknown` não impedem. Segurar a saída por causa de um vídeo seria pior, e as duas confirmações avisam que ele pode falhar ou aparecer.
+- **As cópias não têm registro no banco.** O número do envio é o nome do arquivo, e a limpeza do que sobra é pela idade: mais de 4 horas. O TikTok tem até 1 hora para buscar, e uma regra que olhasse o envio em curso poderia apagar o arquivo de outra aba.
+
+**Suposições, até o dono responder:** «Trocar» vale só para aquele vídeo, e a legenda abre vazia. A sugestão sem IA, prevista no plano, saiu porque podia citar o produto errado.
+
+**Para o SaaS:** o espaço das cópias, o limite de aberturas e a retomada depois de recarregar se reabrem antes de post público ou de outra pessoa usar (§8 do plano).
+
+**A tela, em localhost:** em 26/12, 19 de 19 passos, contra um TikTok de mentira, que recebeu 8 pedidos e aceitou 5. A prova em memória não pega o que é de olhar: só a tela mostrou que o aviso de uma recusa ficava fora da vista. O resultado está no §9 do plano.
