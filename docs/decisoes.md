@@ -9491,3 +9491,13 @@ O dono autorizou o aplicativo, o TikTok o devolveu ao TKS, e a troca do código 
 - **A causa:** quando o corpo é um `URLSearchParams`, o `fetch` escreve sozinho `application/x-www-form-urlencoded;charset=UTF-8`. O TikTok só aceita o tipo sem o `charset`. Medido no endereço de verdade, com valores inventados: trocar, renovar e revogar recusam o primeiro e leem o segundo; consultar a conta e o andamento, em JSON, aceitam os dois.
 - **Por que as provas não viram:** o TikTok de mentira lia o corpo sem olhar o cabeçalho. Ele imitava o que a página oficial diz, e ela diz o tipo certo, mas não que o `charset` é recusado. Agora recusa como o de verdade: o código de antes cai, e o consertado passa.
 - **A lição:** imitação feita da documentação prova o nosso lado, não o deles. Antes do primeiro uso real de um provedor, mandar a ele o formato exato do nosso pedido, com valores inventados, custa um minuto e acha isto.
+
+## 26/12/2026 · A janela de publicar, depois do primeiro uso real
+
+O dono publicou o primeiro vídeo e pediu «um visual mais bonito para essa animação», um check verde no cartão, e disse o que não entendeu. O desenho foi aprovado no mesmo dia e está no §14 do [`plano-tiktok-contas.md`](plano-tiktok-contas.md); aqui, o porquê.
+
+- **Três etapas, sem porcentagem.** O TikTok diz só o estado, não quanto falta. Uma barra que enche sozinha seria inventada.
+- **O cartão pergunta sozinho, com prazo.** A regra era consultar só com a janela aberta; com ela, o check verde não chegaria a quem fecha a janela. O prazo de 1 hora evita um cartão antigo perguntando para sempre.
+- **«Abrir no TikTok» leva ao perfil.** De um vídeo privado, o TikTok não devolve o endereço.
+- **A conta some depois do envio, e volta por «Publicar em outra conta».** Ali não há mais o que trocar; e o mesmo vídeo não vai duas vezes para a mesma conta.
+- **A escolha de quem vê continua à mão, mesmo com uma opção só possível.** É exigência do TikTok; o que mudou foi dizer o motivo ao lado do campo.

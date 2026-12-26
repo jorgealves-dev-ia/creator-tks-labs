@@ -60,6 +60,35 @@ const setSend = (assetId: string, send?: Send) =>
 
 const sendOf = (assetId: string) => useTikTok.getState().sends[assetId];
 
+/**
+ * Asks how a post on its way is going, every so often, until it ends. Past `limit` since the
+ * send it stops asking: a page left open does not ask forever.
+ */
+function useFollow(post: TikTokPost | undefined, every: number, limit = Infinity) {
+  const id = post && underWay(post) ? post.id : null;
+  const since = post?.createdAt ?? "";
+
+  useEffect(() => {
+    if (!id) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const again = () => {
+      if (Date.now() - Date.parse(since) > limit) return;
+      timer = setTimeout(async () => {
+        const result = await readPostStatus({ postId: id }).catch(() => null);
+        if (stopped) return;
+        if (result?.ok) keep(result.post);
+        again();
+      }, every);
+    };
+    again();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [id, since, every, limit]);
+}
+
 type PublishInput = Parameters<typeof publishVideo>[0];
 type Published = Awaited<ReturnType<typeof publishVideo>>;
 
@@ -140,12 +169,81 @@ function length(seconds: number) {
 
 /** «TikTok @conta · processando · 25/12/2026, 14:02», or nothing before the first try. */
 function cardLine(send: Send | undefined, post: TikTokPost | undefined) {
-  if (send) return copy.card(copy.cardStage[send.stage]);
+  if (send) return { busy: send.stage === "sending", done: false, text: copy.card(copy.cardStage[send.stage]) };
   if (!post) return null;
-  return copy.card(
-    handle(post.username),
-    copy.cardStatus[post.status],
-    formatDayAndTime(post.checkedAt),
+  return {
+    busy: underWay(post),
+    done: post.status === "published",
+    text: copy.card(handle(post.username), copy.cardStatus[post.status], formatDayAndTime(post.checkedAt)),
+  };
+}
+
+/** The green check. `size` is a Tailwind size. */
+function Check({ size }: { size: string }) {
+  return (
+    <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full bg-positive text-canvas ${size}`}>
+      <svg viewBox="0 0 12 12" className="size-[65%]">
+        <path d="M2.5 6.5l2.3 2.3L9.5 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
+/** It turns for exactly as long as the send is on its way. */
+const Spin = ({ size }: { size: string }) => (
+  <span aria-hidden className={`shrink-0 animate-spin rounded-full border-2 border-accent border-t-transparent ${size}`} />
+);
+
+const Warn = ({ size }: { size: string }) => (
+  <svg viewBox="0 0 12 12" aria-hidden className={`shrink-0 ${size}`}>
+    <path d="M6 1.5l5 9H1zM6 5v2.4M6 9v.1" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const STEPS = ["sending", "processing", "published"] as const;
+type Step = (typeof STEPS)[number];
+
+/**
+ * The video and where it is. No percentage: TikTok gives none. The sentence drawn below says the
+ * same to a screen reader.
+ */
+function Progress({ at, videoUrl }: { at: Step; videoUrl: string }) {
+  const now = STEPS.indexOf(at);
+  const over = at === "published";
+
+  return (
+    <div aria-hidden className="flex items-center gap-4">
+      <div className="relative shrink-0 overflow-hidden rounded-lg border border-line bg-canvas">
+        <video
+          src={`${videoUrl}#t=0.1`}
+          muted
+          playsInline
+          preload="metadata"
+          tabIndex={-1}
+          className="pointer-events-none aspect-[9/16] w-24 object-contain"
+        />
+        {over ? null : <span className="animate-result-bar absolute bottom-0 left-0 h-[3px] w-1/3 bg-accent" />}
+      </div>
+      <ol className="min-w-0 space-y-3 text-[13px]">
+        {STEPS.map((step, index) => (
+          <li
+            key={step}
+            className={`flex items-center gap-2.5 transition-colors ${index === now ? "text-ink" : "text-ink-muted"}`}
+          >
+            {over || index < now ? (
+              <span className={index === now ? "animate-result-in" : undefined}>
+                <Check size="size-5" />
+              </span>
+            ) : index === now ? (
+              <Spin size="size-5" />
+            ) : (
+              <span className="size-5 shrink-0 rounded-full border-2 border-line-strong" />
+            )}
+            {copy.steps[step]}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -157,14 +255,16 @@ function Act({ label, onClick, disabled }: { label: string; onClick: () => void;
   );
 }
 
-/** A native checkbox; `off` is why it cannot be ticked. */
+/** A native checkbox: `note` is what it does, `off` is why it cannot be ticked. */
 function Box({
   label,
+  note,
   checked,
   onChange,
   off,
 }: {
   label: string;
+  note?: string;
   checked: boolean;
   onChange?: (checked: boolean) => void;
   off?: string;
@@ -180,7 +280,9 @@ function Box({
       />
       <span>
         {label}
-        {off ? <span className="block text-[11px]">{off}</span> : null}
+        {note || off ? (
+          <span className="block text-[11px] text-ink-muted">{[note, off].filter(Boolean).join(" ")}</span>
+        ) : null}
       </span>
     </label>
   );
@@ -197,22 +299,32 @@ const REFUSAL = {
 } as const;
 
 /** The sentence about the send: it takes the focus when the button that was pressed is gone. */
-function Say({ ref, text }: { ref: Ref<HTMLParagraphElement>; text: string }) {
+function Say({ ref, text, note }: { ref: Ref<HTMLParagraphElement>; text: string; note?: string }) {
   return (
     <p ref={ref} tabIndex={-1} role="status" className="leading-relaxed text-ink focus:outline-none">
-      {text}
+      {note ? (
+        <>
+          <span className="block text-sm font-medium">{text}</span>{" "}
+          <span className="block text-ink-muted">{note}</span>
+        </>
+      ) : (
+        text
+      )}
     </p>
   );
 }
 
 /** The button on a ready video and its line. Drawn for the owner only. */
-export function TikTokPublish({ assetId }: { assetId: string }) {
+export function TikTokPublish({ assetId, videoUrl }: { assetId: string; videoUrl: string }) {
   const posts = useTikTok((state) => state.posts);
   const sent = useTikTok((state) => state.sends[assetId]);
 
   const [open, setOpen] = useState(false);
   const begin = useRef<() => void>(null);
-  const line = cardLine(sent, latest(posts, assetId));
+  const last = latest(posts, assetId);
+  const line = cardLine(sent, last);
+  // «Pode fechar esta janela»: the card goes on asking, less often, for an hour. Open, the window asks.
+  useFollow(open ? undefined : last, 30_000, 3_600_000);
 
   return (
     <>
@@ -229,8 +341,19 @@ export function TikTokPublish({ assetId }: { assetId: string }) {
       >
         {copy.button}
       </button>
-      {open ? <PublishWindow assetId={assetId} begin={begin} onClose={() => setOpen(false)} /> : null}
-      {line ? <p className="px-3 pb-1.5 text-[10px] leading-snug text-ink-faint">{line}</p> : null}
+      {open ? (
+        <PublishWindow assetId={assetId} videoUrl={videoUrl} begin={begin} onClose={() => setOpen(false)} />
+      ) : null}
+      {line ? (
+        <p
+          className={`flex items-start gap-1.5 px-3 pb-1.5 text-[10px] leading-snug ${
+            line.busy || line.done ? "text-ink-muted" : "text-warning"
+          }`}
+        >
+          {line.busy ? <Spin size="size-3.5" /> : line.done ? <Check size="size-3.5" /> : <Warn size="size-3.5" />}
+          <span className="min-w-0">{line.text}</span>
+        </p>
+      ) : null}
     </>
   );
 }
@@ -250,7 +373,17 @@ const CHOICES = {
 };
 
 /** Lives only while open: closing forgets all of it. A send without an answer is kept outside. */
-function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Ref<() => void>; onClose: () => void }) {
+function PublishWindow({
+  assetId,
+  videoUrl,
+  begin,
+  onClose,
+}: {
+  assetId: string;
+  videoUrl: string;
+  begin: Ref<() => void>;
+  onClose: () => void;
+}) {
   const projectId = useCanvasStore((state) => state.projectId);
   const posts = useTikTok((state) => state.posts);
   const sent = useTikTok((state) => state.sends[assetId]);
@@ -265,6 +398,8 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
   const [aiLabel, setAiLabel] = useState(true);
   const [refused, setRefused] = useState<string | null>(null);
   const [retried, setRetried] = useState<string | null>(null);
+  /** «Publicar em outra conta» was asked while this account was on the screen. */
+  const [another, setAnother] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [loading, setLoading] = useState(false);
   /** Each loading, consultation and closing is a new turn: an answer of an older one is dropped. */
@@ -280,29 +415,10 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
   const found = accountId ? latest(posts, assetId, accountId) : undefined;
   /** A post of this video in this account takes the place of the form. */
   const post = found && !(found.status === "failed" && retried === found.id) ? found : undefined;
-  const watched = post && underWay(post) ? post.id : null;
   // Only once the list is in: before it there is no sentence to take the focus.
   const step = sent?.stage ?? (list && post?.status) ?? "";
 
-  // With the window open, ask how it is going every 10 s until it ends.
-  useEffect(() => {
-    if (!watched) return;
-    let timer: ReturnType<typeof setTimeout>;
-    let stopped = false;
-    const again = () => {
-      timer = setTimeout(async () => {
-        const result = await readPostStatus({ postId: watched }).catch(() => null);
-        if (stopped) return;
-        if (result?.ok) keep(result.post);
-        again();
-      }, 10_000);
-    };
-    again();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [watched]);
+  useFollow(post, 10_000);
 
   // The button that was pressed is gone: the sentence about the send takes the focus. A «no»
   // drawn with it keeps it.
@@ -452,6 +568,9 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
   };
 
   const account = list?.find((entry) => entry.id === accountId);
+  /** On its way or published: there is no account to choose here any more. */
+  const settled = post !== undefined && (underWay(post) || post.status === "published");
+  const elsewhere = list?.some((entry) => entry.status === "active" && entry.id !== accountId) ?? false;
   const info = creator?.ok ? creator.creator : null;
   const video = preview?.ok ? preview.video : null;
   const options = info?.privacyOptions ?? [];
@@ -484,9 +603,16 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
     />
   );
 
+  const progress = (at: Step, text: string) => (
+    <>
+      <Progress at={at} videoUrl={videoUrl} />
+      <Say ref={status} text={text} note={copy.statusNote[at]} />
+    </>
+  );
+
   /** A send without an answer: no account picker and no «Publicar» until the server says. */
   const pending = (stage: Send["stage"]) => {
-    if (stage === "sending") return <Say ref={status} text={copy.status.sending} />;
+    if (stage === "sending") return progress("sending", copy.status.sending);
     if (stage === "not-sent") {
       return (
         <>
@@ -517,18 +643,48 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
 
   const state = (of: TikTokPost): ReactNode => (
     <>
-      <Say
-        ref={status}
-        text={
-        of.status === "failed"
-          ? copy.failed[of.reason]
-          : of.status === "blocked"
-            ? `${copy.blocked[of.reason]} ${copy.neverAgain}`
-            : of.status === "published"
-              ? copy.status.published(handle(of.username))
-              : copy.status[of.status]
-        }
-      />
+      {of.status === "published" ? (
+        progress(of.status, copy.status.published(handle(of.username)))
+      ) : of.status === "sending" || of.status === "processing" ? (
+        progress(of.status, copy.status[of.status])
+      ) : (
+        <Say
+          ref={status}
+          text={
+            of.status === "failed"
+              ? copy.failed[of.reason]
+              : of.status === "blocked"
+                ? `${copy.blocked[of.reason]} ${copy.neverAgain}`
+                : copy.status.unknown
+          }
+        />
+      )}
+      {settled ? (
+        <div className="flex flex-wrap gap-2">
+          {/* The profile: TikTok gives no address for a private video. */}
+          {of.status === "published" && of.username ? (
+            <a
+              href={`https://www.tiktok.com/@${encodeURIComponent(of.username)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+            >
+              {copy.openTikTok}
+            </a>
+          ) : null}
+          <Button
+            variant="ghost"
+            className="border border-line px-3 py-1.5 text-xs"
+            // As «×» does, so that the focus goes back to the card's button.
+            onClick={(event) => event.currentTarget.closest("dialog")?.close()}
+          >
+            {copy.close}
+          </Button>
+          {elsewhere && another !== accountId ? (
+            <Act label={copy.another} onClick={() => setAnother(accountId)} />
+          ) : null}
+        </div>
+      ) : null}
       {of.status === "failed" && of.reason === "login" ? relinkButton : null}
       {of.status === "failed" ? (
         <Act
@@ -618,16 +774,28 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
                   </option>
                 ))}
               </select>
-              <span className="mt-1 block text-[11px] text-ink-faint">{copy.privateOnly}</span>
             </label>
+            <p
+              aria-live="polite"
+              className={`text-[11px] leading-snug ${
+                choices.privacy && choices.privacy !== "SELF_ONLY" ? "text-warning" : "text-ink-muted"
+              }`}
+            >
+              {!choices.privacy
+                ? copy.privateOnly
+                : choices.privacy === "SELF_ONLY"
+                  ? copy.privateMeans
+                  : copy.privateOnlyWhy}
+            </p>
             {options.includes("PUBLIC_TO_EVERYONE") ? <p className="text-warning">{copy.publicAccount}</p> : null}
 
-            <fieldset className="space-y-1">
+            <fieldset className="space-y-2">
               <legend className="mb-1 text-ink-muted">{copy.allow}</legend>
               {(["comment", "duet", "stitch"] as const).map((kind) => (
                 <Box
                   key={kind}
                   label={copy[kind]}
+                  note={copy.allowNotes[kind]}
                   checked={choices[kind]}
                   off={info[`${kind}Off`] ? copy.offHere : undefined}
                   onChange={(value) => setChoices({ ...choices, [kind]: value })}
@@ -637,7 +805,10 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-ink">{copy.commercial}</span>
+                <span className="text-ink">
+                  {copy.commercial}
+                  <span className="block text-[11px] text-ink-muted">{copy.commercialNote}</span>
+                </span>
                 <InputsSwitch
                   on={commercial}
                   label={copy.commercial}
@@ -660,11 +831,15 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
 
             <Box label={copy.aiLabel} checked={aiLabel} onChange={setAiLabel} />
           </>
-        ) : accountId && preview && !creator ? (
-          <p className="text-ink-muted">{copy.checkingAccount}</p>
         ) : null}
 
         <p className="text-ink-faint">{copy.minutes}</p>
+        {/* Above the button: below it, the reason stayed out of sight with the button in view. */}
+        {canSend && locked ? (
+          <p id="tiktok-locked" className="text-ink">
+            {locked}
+          </p>
+        ) : null}
         <p className="text-ink-muted">
           {copy.consent}{" "}
           <a
@@ -705,11 +880,6 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
             </Button>
           </span>
         ) : null}
-        {canSend && locked ? (
-          <p id="tiktok-locked" className="text-center text-ink-muted">
-            {locked}
-          </p>
-        ) : null}
       </>
     );
   };
@@ -739,47 +909,51 @@ function PublishWindow({ assetId, begin, onClose }: { assetId: string; begin: Re
 
     return (
       <>
-        <div className="space-y-1">
-          <label className="block text-ink-muted">
-            {copy.account}
-            <select
-              value={accountId}
-              disabled={loading || saving || trip.leaving}
-              onChange={(event) => choose(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-ink"
-            >
-              <option value="">—</option>
-              {accounts.accounts.map((entry) => (
-                <option key={entry.id} value={entry.id} disabled={entry.status !== "active"}>
-                  {accountName(entry)}
-                  {entry.status === "active" ? "" : ` · ${t.tiktokAccounts.status[entry.status]}`}
-                </option>
-              ))}
-            </select>
-          </label>
-          {/* Who receives it, as TikTok answers now. */}
-          {info ? (
-            <p className="flex items-center gap-2 text-ink">
-              {info.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={info.avatarUrl}
-                  alt=""
-                  className="size-7 shrink-0 rounded-full"
-                  onError={(event) => (event.currentTarget.hidden = true)}
-                />
-              ) : null}
-              <span className="min-w-0 truncate">
-                {info.nickname} <span className="text-ink-muted">{info.username ? `@${info.username}` : ""}</span>
-              </span>
-            </p>
-          ) : null}
-          {account ? (
-            <p className="text-[11px] text-ink-faint">
-              {ASSUMED.switchOnlyThisVideo ? copy.switchForVideo : copy.switchForProject}
-            </p>
-          ) : null}
-        </div>
+        {settled && another !== accountId ? null : (
+          <div className="space-y-1">
+            <label className="block text-ink-muted">
+              {copy.account}
+              <select
+                // Drawn by «Publicar em outra conta»: the choice is what comes next.
+                autoFocus={settled}
+                value={accountId}
+                disabled={loading || saving || trip.leaving}
+                onChange={(event) => choose(event.target.value)}
+                className="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-ink"
+              >
+                <option value="">—</option>
+                {accounts.accounts.map((entry) => (
+                  <option key={entry.id} value={entry.id} disabled={entry.status !== "active"}>
+                    {accountName(entry)}
+                    {entry.status === "active" ? "" : ` · ${t.tiktokAccounts.status[entry.status]}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {/* Who receives it, as TikTok answers now. */}
+            {info ? (
+              <p className="flex items-center gap-2 text-ink">
+                {info.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={info.avatarUrl}
+                    alt=""
+                    className="size-7 shrink-0 rounded-full"
+                    onError={(event) => (event.currentTarget.hidden = true)}
+                  />
+                ) : null}
+                <span className="min-w-0 truncate">
+                  {info.nickname} <span className="text-ink-muted">{info.username ? `@${info.username}` : ""}</span>
+                </span>
+              </p>
+            ) : null}
+            {account ? (
+              <p className="text-[11px] text-ink-faint">
+                {ASSUMED.switchOnlyThisVideo ? copy.switchForVideo : copy.switchForProject}
+              </p>
+            ) : null}
+          </div>
+        )}
 
         {refused ? <p {...REFUSAL} className="text-warning focus:outline-none">{refused}</p> : null}
         {post ? state(post) : form()}

@@ -14,19 +14,20 @@
 - **T4a, C3: publicar um vídeo como privado** (`553d59b`, no ar em 26/12, sem migration, 0 ⚡). No site, com a conta dona, o botão aparece nos três vídeos de «Soraia Jully» e a janela abre. No Resultado de vídeo, «Publicar no TikTok» abre a janela com a prévia, a conta e as escolhas; um clique envia no máximo um vídeo, e o cartão mostra o andamento.
   - **Em memória, contra um TikTok de mentira:** servidor 177 de 177 (165 diferentes), com 113 mutantes pegos; janela 104 de 104, com 100; o que já existia, verde de novo; lint, tipos, mapa e build verdes. Aprovada pela dupla e pela blindagem.
   - **Tela, em localhost, com o banco de verdade:** 19 de 19 passos, contra um TikTok de mentira, que recebeu 8 pedidos e aceitou 5; o clique duplo deu 1 envio. No fim, os projetos, as contagens e os totais conferidos eram os de antes, fora os contadores do ensaio, que vencem sozinhos. A tela achou 1 defeito médio e 2 baixos, já consertados; o conserto foi visto num navegador isolado, não no TKS ([§9 do plano](plano-tiktok-contas.md)).
-- **T4a, C4, a primeira parte** (26/12). As chaves do ambiente de teste estão na Vercel, e o TikTok de verdade abriu a autorização e devolveu a pessoa ao TKS. A troca do código foi recusada por um cabeçalho, e o conserto é de uma linha: contra um TikTok de mentira que recusa como o verdadeiro, o código de antes falha em 44 conferências, e o consertado passa em 171 de 171 (ligar) e 177 de 177 (publicar).
+- **T4a, C4: o primeiro post de verdade no TikTok** (26/12, 12:18). A conta do dono ligada pelo site, um clique, um envio, publicado em 13 s como «Somente eu» e visto por ele no aplicativo. 0 cópias de sobra, 0 ⚡. No caminho, a troca do código foi recusada por um cabeçalho, consertado em `aac856a`.
+- **T4a, a janela de publicar, do primeiro uso real** (26/12, no ar com o commit que traz esta página, 0 ⚡). As três etapas com a miniatura, o check verde no cartão, que agora se atualiza sozinho por até 1 hora, e os motivos ao lado de cada escolha. Em memória, 117 de 117, com 123 de 123 defeitos plantados pegos; num navegador isolado, 22 de 22, no computador e no celular ([§14](plano-tiktok-contas.md)).
 - **Bibliotecas em dia** (24/12). Next 16.5.3, sharp 0.35.6 e zod 4.6.7. Toda imagem é aberta por um ponto só, `src/lib/assets/open-image.ts`, que aceita JPEG, PNG e WebP. As telas com login foram conferidas no ar pelo dono. Segue sem prova só o sharp novo no servidor da Vercel, que aparece na próxima geração.
 - **Tela inicial e o nome «Projeto»** (25/12). O projeto usado por último vem primeiro, 9 de 9 na ordem. «Cliente» virou «Projeto» em toda a tela (a P1, `44a9f28`), com 0 «cliente» visível em localhost; sobraram 2 textos, os que falam da pessoa que compra.
 - **Equipe de agentes** (24/12). O [plano](plano-maestri.md), os papéis em `docs/maestri/papeis/` e o [roteiro de montagem](maestri/montagem.md). No canvas, 8 agentes e 6 notas, com a dupla de revisão e o portão de blindagem. A C1a, a C1b, a C2, a P2 e a C3 passaram pelos dois. 0 ⚡.
 
 ## O que está aberto
 
-**T4a · ligar a conta do TikTok e publicar no ambiente de teste.** O [plano](plano-tiktok-contas.md) está aprovado, com as oito decisões do §10; o §13 vale sobre as seções antigas. Prontas: C1a, C1b, C2, P1, P2 e C3. **A C4 está aberta:** o conserto do login vai ao ar com o commit que traz esta página, e nenhuma conta ficou ligada ainda.
+**T4a · ligar a conta do TikTok e publicar no ambiente de teste.** O [plano](plano-tiktok-contas.md) está aprovado, com as oito decisões do §10; o §13 vale sobre as seções antigas. Prontas: C1a, C1b, C2, P1, P2 e C3. **Da C4 falta só desligar a conta**, o que cabe na gravação da C5.
 
 - **Duas suposições, fáceis de mudar, até o dono responder:** «Trocar» a conta na janela vale só para aquele vídeo; e a legenda abre vazia.
-- **Ninguém provou ainda:** o TikTok de verdade, inclusive buscar o vídeo no nosso endereço e aceitar vídeo sem som (é a C4); um celular de verdade; leitor de tela; Safari e Firefox.
+- **Ninguém provou ainda:** desligar no TikTok de verdade, vídeo sem som e a recusa de conta pública; a janela num celular de verdade; a janela nova no TKS com login; leitor de tela; Safari e Firefox.
 - **Ficou só na prova de código, sem tela:** «Conferir o envio», a prévia vencida e o mesmo vídeo em duas abas; religar pela lista de Contas; fechar em «Abrindo o TikTok»; sair com imagem na fila; o limite de tentativas estourado; quem não é dono sem ver os botões; a tela sem nenhum projeto. Em 390 px, só simulado: a janela de publicar coube; os cartões foram vistos na largura do canvas; e a janela Contas, sem contas na lista.
-- **Do dono:** a C0 está feita, menos deixar a conta de teste **privada**, o que precisa acontecer antes da primeira publicação. Na C4, ligar a conta de novo, com o conserto no ar, e a primeira publicação. E uma resposta: a página de segurança promete ou não apagar em até 30 dias a conta cujo desligamento o TikTok não confirmou (recomendação: sim).
+- **Do dono:** gravar a demonstração e enviar o pedido de revisão (C5). E uma resposta: a página de segurança promete ou não apagar em até 30 dias a conta cujo desligamento o TikTok não confirmou (recomendação: sim).
 
 **Blindagem para abrir como SaaS.** O [plano](plano-blindagem-saas.md) foi aprovado em 24/12. B0 feita; A parte 1 da B1 (login) está em desenho, sem código; a B2 (um não vê o outro) está liberada e não começou. O cadastro novo fica desligado. Da C3, três pontos se reabrem antes de post público ou de outra pessoa usar: o espaço das cópias, o limite de aberturas e a retomada depois de recarregar ([§8](plano-tiktok-contas.md)).
 
@@ -44,9 +45,9 @@
 
 ## Próximo gesto
 
-1. **C4 · o dono liga a conta de novo**, com o conserto no ar; a conferência no banco vem antes da primeira publicação.
-2. **C4 · a primeira publicação**, com a conta de teste privada: conferir no aplicativo se ficou privada, e desligar. São cliques dele, com o [passo a passo](plano-tiktok-contas.md) no §10.
-3. **B1 e B2 da blindagem**, que não dependem do TikTok; a C4 passa na frente.
+1. **C5 · a gravação da demonstração**, com a janela nova no ar: ligar, publicar outro vídeo e desligar. Depois, o pedido de revisão. São cliques do dono ([plano](plano-tiktok-contas.md)).
+2. **Os módulos do Arsenal**: desenho, sem código, com a equipe inteira, Codex incluído, quando ele voltar. O vídeo só com texto e a fala entre aspas estão prontos no disco, em pausa, sem commit.
+3. **B1 da blindagem:** o código da parte 1 está pronto no disco e espera a segunda leitura da dupla. Depois, a B2.
 
 **Ideias novas do dono, de 25/12, sem fase aberta:** do vídeo que viralizou ao nosso, com a resposta sobre Cloudflare e servidor, no [plano](plano-video-modelo.md).
 

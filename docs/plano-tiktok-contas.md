@@ -7,6 +7,9 @@
 > em 26/12, contra um TikTok de mentira; o código vai ao ar com o commit que traz esta linha.
 > Falta a C4**. O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
 >
+> **✅ 26/12/2026, 12:18: o primeiro post de verdade saiu**, como «Somente eu», pelo clique do dono. Para fechar a C4 falta só
+> desligar a conta, o que cabe na gravação da C5. O resultado está no §9, e as melhorias da janela, no §14.
+>
 > **🟡 25/12/2026: o dono aprovou o desenho das telas, e o §13 muda parte deste plano.** Antes da C3 entram a **P1** (o nome
 > «Projeto») e a **P2** (a conta do TikTok passa a ser da pessoa, e cada projeto escolhe a sua). O estado de cada uma está no §13.
 >
@@ -288,7 +291,7 @@ gravações e 0 chamadas ao TikTok**, porque ação de servidor é endereço pú
 | ação `openPublish` | copia o vídeo, mede a cópia e devolve a prévia, as medidas e o **bilhete** (§6.5). Não vai ao TikTok |
 | ação `readTikTokCreator` | pergunta ao TikTok o que a conta permite agora, **sem token** na resposta. À parte, para trocar de conta não copiar de novo |
 | ação `publishVideo` | §6.5 |
-| ação `readPostStatus` | consulta o andamento de um post em `processing`, com a janela aberta |
+| ação `readPostStatus` | consulta o andamento de um post em `processing`: com a janela aberta, a cada 10 s; no cartão, a cada 30 s, por até 1 h (§14) |
 | ação `checkSend` | «Conferir o envio», quando a resposta do clique não chegou à tela (§6.5) |
 | ação `unlinkAccount` | §8, inclusive «Já cortei o acesso no TikTok» |
 
@@ -398,8 +401,8 @@ que não abre faz parar, sem gravar nem apagar nada**; só o clique em Desligar 
 
 ### 6.6 Webhook: fora desta fatia
 
-A consulta basta com a janela aberta, e poupa uma porta pública. Fora dela, o cartão mostra o último estado conhecido e a
-hora dele. **O que se perde:** se a pessoa cortar o acesso **dentro do TikTok**, só sabemos no próximo uso. O aviso
+A consulta basta, e poupa uma porta pública. Com a janela fechada, o cartão continua perguntando, até 1 hora depois do envio
+(§14); passado isso, mostra o último estado conhecido e a hora dele, até alguém abrir a janela. **O que se perde:** se a pessoa cortar o acesso **dentro do TikTok**, só sabemos no próximo uso. O aviso
 `authorization.removed` existe, assinado com HMAC-SHA256 [24], e é **obrigatório antes de abrir a função a outra pessoa**
 (§8), pelo molde de `src/app/api/webhooks/fal/route.ts`.
 
@@ -434,7 +437,7 @@ Galeria e ao Estúdio. **A T4 aprovada fala em «um bloco Publicar no canvas»: 
 - **Fechada:** o botão e, depois de uma tentativa, uma linha: «TikTok @conta · processando / publicado / falhou / sem
   confirmação».
 - **Aberta, nesta ordem:** conta de destino, prévia, legenda, privacidade, interações, conteúdo comercial, selo de IA,
-  aviso dos minutos, consentimento e botão. Botão travado diz a razão embaixo.
+  aviso dos minutos, a razão do botão travado, consentimento e botão. O motivo de «Quem pode ver» fica logo abaixo do campo (§14).
 
 **Contas do TikTok é outra janela**, aberta por um botão ao lado do nome do projeto (`components/canvas/studio-header.tsx`), na
 tela **Conta** (`/conta`), que não depende de haver projeto, ou de dentro do Publicar, quando falta conta. Cada linha: apelido, @,
@@ -455,8 +458,8 @@ tela de onde a pessoa saiu.
 
 **Os estados:** conferindo a conta · não consegui conferir · sem conta · autorização vencida · prévia vencida · a conta não
 pode postar agora · o vídeo não serve (com os números) · formulário · enviando · processando · publicado · falhou (o motivo
-em português, com ou sem «tentar de novo») · sem confirmação (com o porquê do bloqueio). Publicado **não traz link** no
-teste: o TikTok só devolve o número do post público [19].
+em português, com ou sem «tentar de novo») · sem confirmação (com o porquê do bloqueio). Publicado **não traz link do vídeo** no
+teste, porque o TikTok só devolve o número do post público [19]: «Abrir no TikTok» leva ao perfil (§14).
 
 **O que o servidor entrega à janela:** apelido, @, foto (vence em 2 horas [17]: mostra, nunca guarda), opções de
 privacidade, as três interações bloqueadas ou não, duração máxima, ou por que a conta não pode publicar; a
@@ -695,6 +698,12 @@ precise apagar à mão espera o ok do Jorge.
 `rft.` [4]) e dos nomes das variáveis no pacote e nos logs. Essa busca não vê valores nem prova ausência sozinha: quem prova é
 a C2 e a C3, com os valores inventados.
 
+**C4, o resultado (26/12/2026).** 1 conta ligada, **1** envio, com o número do TikTok, da criação ao «publicado» em **13 s**.
+O pedido levou `SELF_ONLY`, o selo de IA, comentário ligado, dueto e costura desligados. O dono viu o vídeo no aplicativo, com o
+cadeado, na aba dos privados. **0** cópias de sobra no Storage, **0** Sparks, e **0** ocorrências de `act.` e `rft.` nos registros
+da Vercel na última hora. Ele provou também a busca do vídeo pela `/midia` e as opções de quem está com a conta privada (Amigos, Seguidores
+e Somente eu). **Ainda sem prova:** desligar no TikTok de verdade, vídeo sem som e a recusa real de conta pública.
+
 **C5.** As **2** permissões aparecem no vídeo; arquivo de até 50 MB; situação *In review*.
 
 **Cada trava ganha um mutante:** tirada a trava, a prova dela tem de ficar vermelha. São estas: as 4 condições da
@@ -927,3 +936,34 @@ antes de funcionar:
 - **«Produto do vídeo»** → T6. Mostrar o produto sem que ele vá no post enganaria quem publica.
 - **Legenda escrita pela IA**, porque gasta. A sugestão sem IA, que estava prevista aqui, também saiu: podia citar o produto errado. É a
   suposição da legenda vazia.
+
+## 14. A janela de publicar: o que melhorar, do primeiro uso real (26/12/2026)
+
+Do dono, ao publicar pela primeira vez: «dar uma cara, um visual mais bonito para essa animação aí de que está publicando». E ele não
+entendeu por que escolher quem vê, nem o que são dueto, costura e o aviso de marca. **✅ Desenho aprovado e publicação autorizada pelo dono em 26/12: vai ao ar com o commit que traz esta linha.**
+Convém fazer antes de gravar a demonstração da C5, porque é essa janela que o TikTok vai ver.
+
+| O que ele viu | O que melhorar |
+|---|---|
+| «Enviando para o TikTok…» é uma linha de texto numa caixa vazia | a miniatura do vídeo e as três etapas de verdade (enviando, TikTok processando, publicado), animadas, sem porcentagem inventada |
+| no «processando» e no «publicado», continuam o seletor de conta e «Trocar aqui vale só para este vídeo» | somem depois do envio: ali não há mais o que trocar |
+| «Publicado» é igual ao resto da janela | um fim com cara de fim: a miniatura, a conta, quem vê e um botão «Abrir no TikTok» |
+| escolheu «Seguidores», e o botão apagou sem motivo à vista | o motivo logo abaixo de «Quem pode ver», e não sob o botão; dizer que é um limite do TikTok até a aprovação |
+| o cartão diz «publicado» só em letra apagada | um **check verde** antes de «TikTok · @conta · publicado · data e hora» (pedido do dono, com print) |
+| dueto, costura e aviso de marca sem explicação | uma frase curta em cada um; e dizer que o aviso de marca não liga produto |
+
+**A escolha da conta depois do envio** não some à toa: com duas contas ou mais, ela vira «Publicar em outra conta». «Abrir no TikTok» leva ao
+perfil, porque de um vídeo privado o TikTok não devolve o endereço.
+
+**O que não muda, por regra do TikTok (§4.2):** a escolha de quem vê continua à mão e sem padrão, e as interações nascem desligadas.
+
+### Como ficou, e o que prova
+
+- **O cartão acompanha sozinho.** Antes, só a janela aberta perguntava ao TikTok, e o check verde nunca apareceria para quem fecha a janela, que é o que
+  ela mesma sugere. Agora o cartão pergunta a cada 30 s, por até 1 hora depois do envio, e para quando a janela abre, porque ela já pergunta.
+- **A razão do botão travado fica acima do consentimento.** Embaixo do botão, só aparecia para quem rolasse até o fim; e o TikTok quer a frase do
+  consentimento junto do botão.
+- **Provas, 0 ⚡, tudo em ensaio, contra um TikTok de mentira:** 117 de 117 casos da janela, com 123 de 123 defeitos plantados pegos; e 22 de 22 medidas
+  da janela de verdade num navegador isolado, em 1100, 375 e 320 px, com 0 erro no console. Evidência: `scratchpad/evidencias/janela-publicar/`.
+- **O que ninguém viu ainda:** a janela nova no TKS com login e com o TikTok de verdade. Um envio que passe de 1 hora «processando» fica com o anel
+  girando no cartão até alguém abrir a janela.

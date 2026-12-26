@@ -480,14 +480,24 @@ export const t = {
       FOLLOWER_OF_CREATOR: "Seguidores",
       SELF_ONLY: "Somente eu",
     },
-    privateOnly: "Neste teste, só «Somente eu» publica.",
+    /** Embaixo do campo, antes da escolha e conforme ela. */
+    privateOnly: "Por enquanto, o TikTok só aceita «Somente eu».",
+    privateOnlyWhy:
+      "Por enquanto, o TikTok só aceita «Somente eu». As outras opções entram quando ele aprovar o TKS.",
+    privateMeans: "Só a sua conta vê este vídeo.",
     publicAccount: "Esta conta é pública no TikTok. Deixe-a privada antes de publicar.",
     allow: "Permitir",
     comment: "Comentar",
     duet: "Dueto",
     stitch: "Costurar",
+    allowNotes: {
+      comment: "As pessoas comentam no vídeo.",
+      duet: "Gravar um vídeo ao lado do seu.",
+      stitch: "Usar um trecho do seu vídeo em outro.",
+    },
     offHere: "Desligado nesta conta, no TikTok.",
     commercial: "Este vídeo divulga uma marca, produto ou serviço",
+    commercialNote: "É o aviso de propaganda do TikTok. Não liga um produto à venda.",
     ownBrand: "Sua marca: você divulga a si mesmo ou o seu negócio",
     otherBrand: "Conteúdo de marca: você divulga outra marca",
     otherBrandOff: "Não pode em vídeo privado. Entra quando o TikTok aprovar o app.",
@@ -496,13 +506,13 @@ export const t = {
     minutes: "O TikTok pode levar alguns minutos até o vídeo aparecer no perfil.",
     consent: "Ao publicar, você concorda com a",
     consentEnd: "do TikTok.",
-    /** Uma razão por vez, embaixo do botão travado. */
+    /** Uma razão por vez, acima do botão travado, para aparecer junto com ele. */
     lock: {
       account: "Escolha a conta.",
       tooLong: (video: string, max: string) => `O vídeo tem ${video}; esta conta aceita até ${max}.`,
       noPrivate: "Esta conta não permite publicar em privado agora.",
       privacy: "Escolha quem pode ver.",
-      onlyPrivate: "Escolha «Somente eu»: neste teste o TikTok só recebe vídeo privado.",
+      onlyPrivate: "Para publicar, escolha «Somente eu».",
       brand: "Marque se o vídeo promove você, outra marca, ou os dois.",
     },
     unfit: "Este vídeo não pode ir para o TikTok:",
@@ -530,11 +540,22 @@ export const t = {
     },
     status: {
       sending: "Enviando para o TikTok…",
-      processing: "O TikTok está processando. Pode levar alguns minutos; pode fechar esta janela.",
-      published: (who: string) => `Publicado em ${who}, visível só para você. Confira no TikTok.`,
+      processing: "O TikTok está processando",
+      published: (who: string) => `Publicado em ${who}`,
       // Promises no block: when the send left no record, after a reload the form is back.
       unknown: "Não sabemos se o vídeo chegou. Antes de publicar de novo, confira no TikTok.",
     },
+    /** A segunda linha de cada etapa. */
+    statusNote: {
+      sending: "Não precisa fazer nada.",
+      processing: "Pode levar alguns minutos. Pode fechar esta janela.",
+      published: "Visível só para você.",
+    },
+    /** As três etapas ao lado da miniatura. */
+    steps: { sending: "Enviando o vídeo", processing: "TikTok processando", published: "Publicado" },
+    openTikTok: "Abrir no TikTok",
+    close: "Fechar",
+    another: "Publicar em outra conta",
     failed: {
       "public-account":
         "Deixe a conta privada no TikTok e tente de novo. Nada foi publicado. Para tentar de novo, a prévia é aberta outra vez.",
@@ -565,11 +586,11 @@ export const t = {
       sending: "enviando",
       processing: "processando",
       published: "publicado",
-      failed: "falhou",
+      failed: "não foi publicado",
       blocked: "recusado",
       unknown: "sem confirmação",
     },
-    cardStage: { sending: "enviando", lost: "sem confirmação", unsure: "sem confirmação", "not-sent": "não saiu" },
+    cardStage: { sending: "enviando", lost: "sem confirmação", unsure: "sem confirmação", "not-sent": "não foi publicado" },
   },
   /**
    * A janela «Contas do TikTok» (T4a, C2b). `returns` e `refusals` têm uma frase

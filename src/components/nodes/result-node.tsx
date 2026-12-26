@@ -386,7 +386,7 @@ export function ResultNode({ id, data, selected }: NodeProps<ResultNodeType>) {
 
       {ehVideo && url && <CompareVideoButton assetId={assetId} />}
       {/* Publicar é só da conta dona, até o TikTok aprovar o app. */}
-      {ehVideo && url && canInspect ? <TikTokPublish assetId={assetId} /> : null}
+      {ehVideo && url && canInspect ? <TikTokPublish assetId={assetId} videoUrl={url} /> : null}
       {/* Um vídeo que agradou vira estilo da biblioteca (E4). */}
       {ehVideo && url ? <SaveAsStyle assetId={assetId} initialStyle={style?.key ?? null} /> : null}
 
