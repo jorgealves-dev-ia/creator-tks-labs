@@ -965,6 +965,34 @@
       "docs": [{ "file": "docs/plano-video-modelo.md", "section": "1. As ideias, e o que já existe" }]
     },
     {
+      "id": "modulos",
+      "zone": "futuro",
+      "layers": ["futuro"],
+      "title": "Os módulos do Arsenal 🟡",
+      "short": "Mostrar um produto, Criar um clipe, Contar uma história",
+      "status": "future",
+      "what": "O Arsenal em grupos pelo que a pessoa quer fazer. Personagens no alto; o Gerar Vídeo de hoje, sem mudança, em «Mostrar um produto»; um bloco novo, que parte de um texto ou de uma imagem, em «Criar um clipe»; o Roteiro e a Máquina em «Contar uma história». O «+» cria o fluxo em branco.",
+      "howToUse": "—",
+      "notes": ["Aprovado pelo dono em 27/12/2026. Fase 1 aberta: o «+» em branco.", "O vídeo só com texto, pronto em 26/12, é a base do bloco novo. Depois dele vem o Muse Video 2, da Meta."],
+      "code": [],
+      "db": [],
+      "docs": [{ "file": "docs/plano-modulos.md", "section": "2. O Arsenal aprovado" }, { "file": "docs/plano-video-texto.md", "section": "3. O que a parte 1 faz" }]
+    },
+    {
+      "id": "biblioteca-prompts",
+      "zone": "futuro",
+      "layers": ["futuro"],
+      "title": "Biblioteca de prompts 📌",
+      "short": "Prompts prontos para imagem, movimento e vídeo",
+      "status": "future",
+      "what": "Prompts prontos para gerar imagens, dar movimento e gerar vídeos. Pedida pelo dono em 27/12/2026, no lugar de um botão de exemplos. Sem data; nenhum botão a anuncia até ela existir.",
+      "howToUse": "—",
+      "notes": ["Falta desenhar: quem escreve, onde abre e se cada prompt mostra o resultado que deu."],
+      "code": [],
+      "db": [],
+      "docs": [{ "file": "docs/plano-modulos.md", "section": "5. A biblioteca de prompts 📌" }]
+    },
+    {
       "id": "carrossel",
       "zone": "futuro",
       "layers": ["futuro"],
@@ -1217,6 +1245,8 @@
     { "from": "prateleira", "to": "motion-control", "label": "Meus movimentos" },
     { "from": "agentes-venda", "to": "input-produto", "label": "a estratégia" },
     { "from": "video-modelo", "to": "motion-control", "label": "o vídeo modelo" },
+    { "from": "modulos", "to": "prateleira", "label": "os grupos" },
+    { "from": "biblioteca-prompts", "to": "input-prompt", "label": "o texto pronto" },
     { "from": "carrossel", "to": "gerar-imagem", "label": "a sequência" },
     { "from": "mcp", "to": "mapa", "label": "a primeira ferramenta" },
     { "from": "equipe", "to": "mapa", "label": "os agentes leem antes de trabalhar" },

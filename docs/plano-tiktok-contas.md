@@ -4,8 +4,8 @@
 > estão no texto). ✅ C1a no ar e provada (`40c47c4`). ✅ C1b no banco de produção e
 > provada. ✅ C2 provada na tela, em localhost, e no banco de produção; no ar com o
 > commit `9a4bb7b`, e sem as chaves até a C4. ✅ C3 provada na tela, em localhost,
-> em 26/12, contra um TikTok de mentira; o código vai ao ar com o commit que traz esta linha.
-> Falta a C4**. O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
+> em 26/12, contra um TikTok de mentira, e no ar desde o commit `553d59b`; as chaves já estão na Vercel.
+> Da C4 falta só desligar a conta**. O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
 >
 > **✅ 26/12/2026, 12:18: o primeiro post de verdade saiu**, como «Somente eu», pelo clique do dono. Para fechar a C4 falta só
 > desligar a conta, o que cabe na gravação da C5. O resultado está no §9, e as melhorias da janela, no §14.
@@ -149,6 +149,8 @@ que tira a trava do privado.
   de cada permissão.
 - **Site:** público e completo, com Termos e Privacidade à vista. ✅ Já está no ar (T0).
 - **Prazo:** «several days to two weeks» [16]; as diretrizes não garantem prazo nem aprovação [23].
+
+**O que os portais pedem, quem grava e o roteiro clique a clique:** §15.
 
 **Roteiro do vídeo:** abrir o site → entrar → abrir um projeto → **Ligar conta** → a tela do TikTok com as duas
 permissões → a volta com o nome da conta → **Publicar**, com cada opção escolhida à mão → o andamento → o post privado no
@@ -803,7 +805,7 @@ só em **Production**:
    que o TikTok devolver.
 5. Se ligar a mesma conta do TikTok duas vezes **derruba** a autorização anterior. Pesa quando duas pessoas do TKS usarem a
    mesma conta: revogar por uma pode desligar a outra.
-6. O que a **auditoria** pergunta: o formulário pede login (respondeu 401 sem conta). O dono abre quando chegar a hora.
+6. O que a **auditoria** pergunta nas etapas 2 e 3 do formulário. A primeira foi lida em 26/12 (§15).
 7. Se o **webhook** funciona no Sandbox.
 8. Se a frase de consentimento, que a página traz em inglês, pode aparecer **traduzida**.
 9. Se todo tipo de conta do TikTok pode ficar **privada**.
@@ -921,8 +923,7 @@ reservar contra desligar; `escritores-do-ledger.sql` verde; e, na tela, a mesma 
 ### C3 · o que o desenho acrescenta
 
 **Pronta em 26/12/2026, aprovada pela dupla e pela blindagem, sem migration.** A tela, em localhost: 19 de 19
-passos contra um TikTok de mentira. O código vai ao ar com o commit que traz esta linha. As chaves não estão na Vercel, então o site não
-liga conta nem publica até a C4. As provas estão no §9.
+passos contra um TikTok de mentira. O código foi ao ar no commit `553d59b`; as chaves entraram na Vercel em 26/12, na C4. As provas estão no §9.
 
 - **Como ficou diferente do que este plano dizia:** um bilhete cifrado, de um envio só, no lugar do nome do arquivo; o vídeo medido ao abrir,
   não no clique; só `SELF_ONLY`, sem chave que ligue o público; e cinco ações em vez de três (§6.3 e §6.5).
@@ -940,8 +941,8 @@ antes de funcionar:
 ## 14. A janela de publicar: o que melhorar, do primeiro uso real (26/12/2026)
 
 Do dono, ao publicar pela primeira vez: «dar uma cara, um visual mais bonito para essa animação aí de que está publicando». E ele não
-entendeu por que escolher quem vê, nem o que são dueto, costura e o aviso de marca. **✅ Desenho aprovado e publicação autorizada pelo dono em 26/12: vai ao ar com o commit que traz esta linha.**
-Convém fazer antes de gravar a demonstração da C5, porque é essa janela que o TikTok vai ver.
+entendeu por que escolher quem vê, nem o que são dueto, costura e o aviso de marca. **✅ Desenho aprovado e publicação autorizada pelo dono em 26/12: no ar em `f2568be`.**
+Veio antes da gravação da demonstração da C5, porque é essa janela que o TikTok vai ver.
 
 | O que ele viu | O que melhorar |
 |---|---|
@@ -965,5 +966,84 @@ perfil, porque de um vídeo privado o TikTok não devolve o endereço.
   consentimento junto do botão.
 - **Provas, 0 ⚡, tudo em ensaio, contra um TikTok de mentira:** 117 de 117 casos da janela, com 123 de 123 defeitos plantados pegos; e 22 de 22 medidas
   da janela de verdade num navegador isolado, em 1100, 375 e 320 px, com 0 erro no console. Evidência: `scratchpad/evidencias/janela-publicar/`.
-- **O que ninguém viu ainda:** a janela nova no TKS com login e com o TikTok de verdade. Um envio que passe de 1 hora «processando» fica com o anel
+- **No site, com a conta dona (26/12, 13:49):** o vídeo já publicado mostra o check verde no cartão e, na janela, as três etapas concluídas, a miniatura e
+  «Abrir no TikTok»; «Fechar» devolve o foco ao cartão. Nada mudou no banco: 1 envio, 0 cópias, o mesmo saldo. 0 erros nos registros da Vercel.
+- **O que ninguém viu ainda:** as etapas andando num envio de verdade, o que a gravação da C5 vai mostrar. Um envio que passe de 1 hora «processando» fica com o anel
   girando no cartão até alguém abrir a janela.
+
+---
+
+## 15. O que os dois portais pedem, e como gravar a C5 (26/12/2026)
+
+Lido em 26/12 com o ok do dono, só leitura: nada foi salvo, enviado nem mudado, e nenhuma chave foi aberta. O que vem do
+**assistente de IA** de cada portal está marcado como 🤖: é pista, não documento.
+
+### O que cada portal pede
+
+| | TikTok for Developers: publicar o vídeo | Partner Center: o produto do TikTok Shop (T6) |
+|---|---|---|
+| vídeo | obrigatório, de 1 a 5, até 50 MB cada, mp4 ou mov [11] | um campo de vídeo do produto, até 200 MB; 🤖 no mínimo 10 segundos |
+| narração | nenhuma página lida pede; 🤖 não precisa | 🤖 não achou exigência |
+| idioma da tela | 🤖 pode ser português | não perguntado |
+| acesso ao sistema | conta de demonstração **se pedirem** [23]; o formulário não tem campo próprio; 🤖 pôr no texto | o formulário tem **endereço do site** e **conta de teste**; 🤖 obrigatória |
+| texto | até 1.000 caracteres, explicando cada produto e cada permissão | instruções de teste e lista de recursos, até 500 caracteres cada |
+| mais | ícone, categoria, descrição, Termos, Privacidade e site, tudo a preencher na *Production* | até 10 imagens de 10 MB e um documento do produto em PDF, até 10 MB |
+
+- **A *Production* está vazia.** Só o Sandbox está preenchido. O portal tem *Import*, que copia o Sandbox para o rascunho.
+- **Depois da revisão vem a auditoria**, em formulário à parte, de 4 etapas: informações gerais, informações do app,
+  documentos e conferência. Só a primeira foi lida: nome, organização, site, o trabalho dela com o TikTok e um contato no
+  TikTok, se houver. 🤖 Pede também a estimativa de uso.
+- **O app da loja está em rascunho, com «Publicar» apagado.** 🤖 App personalizado nem sempre passa por essa avaliação antes
+  do primeiro uso; ela passa a valer a partir de 25 vendedores, ou se o portal marcar. 🤖 Postar com produto pede, além da
+  permissão `creator.video.write`, convite ou aprovação do TikTok para *Shoppable Content*. Isso só se resolve com a T6 pronta.
+
+### O que resolver antes de enviar
+
+1. **`video.upload`** (mandar como rascunho) vem junto da Content Posting API, e a tela do Sandbox não mostra botão para
+   tirá-la. A regra manda mostrar no vídeo toda permissão escolhida [11], e nós não a usamos. O assistente se contradisse: ora «não
+   dá para tirar», ora «tire», ora «explique no texto». **Perguntado ao
+   suporte humano em 26/12, com o ok do dono**; a tela promete resposta em 1 a 3 dias, por e-mail. Até ela chegar, o pedido não sai.
+2. **A conta do avaliador.** Hoje só a conta dona liga o TikTok, e não há cadastro aberto. Se o avaliador pedir acesso, é
+   preciso ter uma conta de teste que chegue a essa tela, com um vídeo pronto e sem Sparks para gastar. Desenhar junto com a
+   blindagem ([plano](plano-blindagem-saas.md)), porque é a primeira pessoa de fora a entrar.
+3. **App em teste ou de uso próprio não é aprovado** [9] [11]. Continua sendo o maior risco (§4.1). O texto do pedido só diz o que
+   for verdade no dia do envio.
+
+### Quem faz o quê na gravação
+
+- **O chat do aplicativo** começa e termina a gravação, corta, comprime e confere o arquivo. Testado em 26/12: a tela inteira
+  sai em mp4, 1600×900, 30 quadros por segundo, com a seta do mouse. Gravar só a janela do Chrome saiu preto, então grava a tela.
+- **O dono** faz os cliques: a seta que o vídeo mostra é a do mouse dele, e o login do TikTok é dele.
+- **Antes:** só a aba do TKS aberta, sem portal, sem chave e sem outra conversa na tela, e notificações do Windows desligadas.
+  Contas desligadas no TKS e a de teste privada no aplicativo. Três ou quatro vídeos prontos. **0 ⚡.**
+
+### O roteiro
+
+Uma tomada só, sem narração, devagar, com dois segundos parados em cada tela.
+
+| | o clique | o que precisa aparecer |
+|---|---|---|
+| 1 | abrir `creatortkslabs.shop` | o endereço na barra, e Termos e Privacidade na página |
+| 2 | Entrar, e abrir o projeto | o login do TKS (a senha fica escondida) e o canvas |
+| 3 | no vídeo pronto, **Publicar no TikTok** e depois **Ligar conta do TikTok** | a tela do TikTok com o nome do app e **as duas permissões** |
+| 4 | autorizar | a volta ao TKS com o nome da conta |
+| 5 | **Publicar no TikTok** de novo | a prévia, a conta, a legenda editada, «Quem pode ver» escolhido à mão, comentários, dueto, costura e aviso de marca |
+| 6 | publicar | as três etapas até o check verde |
+| 7 | **Abrir no TikTok** | o post no perfil, com o cadeado |
+| 8 | voltar, contas do TikTok, **Desligar** | a conta sai da lista |
+
+### O texto do pedido (em inglês, 865 de 1.000 caracteres)
+
+```text
+Creator TKS Labs is a web studio where creators make product videos with AI and post them to their own TikTok account.
+
+Login Kit (user.info.basic): the user clicks "Ligar conta do TikTok" and authorizes on TikTok. We show the account name so the user knows which account will receive the post. The user can disconnect at any time ("Desligar").
+
+Content Posting API, Direct Post (video.publish): on a finished video the user clicks "Publicar no TikTok", sees a preview, edits the caption, and chooses who can view it, comments, Duet, Stitch and content disclosure. Nothing is preselected. We send the video only after the user clicks to publish, and show the status until TikTok confirms.
+
+video.upload is bundled with the Content Posting API. We do not request it at login and do not use it.
+
+The interface is in Portuguese. A test account is available on request.
+```
+
+A última linha só entra quando a conta do avaliador existir. A frase do `video.upload` depende da resposta do suporte.

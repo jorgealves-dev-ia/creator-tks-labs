@@ -153,7 +153,7 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
   loja autoriza. **Prova de verdade:** o pacote aparecer no «Gerenciar API» do app novo. **Decisão do dono (17/12/2026):
   a loja e o segundo app ficam para a T5** — não correm agora. Sem o pacote, a fonte da T5 é
   o **Search Open Collaboration Products** (produtos abertos a afiliado). **Ressalva:** a lista é a do app configurado para o Brasil, mas o painel não
-  diz por escopo que ele *funciona* no Brasil — isso se prova no primeiro pedido, com uma conta autorizada. A avaliação do app vem depois de publicar, com a integração pronta — e **o nome «Creator TKS Labs» pode
+  diz por escopo que ele *funciona* no Brasil — isso se prova no primeiro pedido, com uma conta autorizada. **O que essa avaliação pede** (formulário lido em 26/12/2026) está no [plano das contas, §15](plano-tiktok-contas.md). A avaliação do app vem depois de publicar, com a integração pronta — e **o nome «Creator TKS Labs» pode
   bater no mesmo filtro ali**.
 - 📌 **Compromissos assumidos no questionário** (dono, 16/12/2026), que a T4 tem de cumprir: avisar o TikTok Shop e os
   vendedores **em até 72 h** de um vazamento suspeito ou confirmado; ao desligar uma loja, **revogar os tokens na hora e

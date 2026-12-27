@@ -9492,6 +9492,20 @@ O dono autorizou o aplicativo, o TikTok o devolveu ao TKS, e a troca do código 
 - **Por que as provas não viram:** o TikTok de mentira lia o corpo sem olhar o cabeçalho. Ele imitava o que a página oficial diz, e ela diz o tipo certo, mas não que o `charset` é recusado. Agora recusa como o de verdade: o código de antes cai, e o consertado passa.
 - **A lição:** imitação feita da documentação prova o nosso lado, não o deles. Antes do primeiro uso real de um provedor, mandar a ele o formato exato do nosso pedido, com valores inventados, custa um minuto e acha isto.
 
+## 26/12/2026 · O vídeo que nasce do texto: um bloco só
+
+No projeto bíblico, o dono ligou só um Input de Prompt e o bloco recusou. O modelo aceita; o limite era nosso. O desenho está no [`plano-video-texto.md`](plano-video-texto.md); aqui, o porquê.
+
+*Substituída em 27/12: o dono preferiu módulos, e o vídeo só com texto vai para um bloco próprio.*
+
+- **Um bloco, não dois.** Com «Gerar Vídeo» e «Gerar Vídeo de Produto», a pessoa teria de adivinhar qual usar. O que está ligado já diz.
+- **A rota de texto mora no adaptador, não no catálogo.** O preço por segundo é igual nas duas rotas, nos onze modelos (lido na fal em 26/12). Uma segunda linha por modelo dobraria o menu e o preço a manter. A tabela é escrita rota a rota, nunca deduzida do nome.
+- **Fio de imagem vazio espera, não vira texto.** O mesmo clique geraria outra coisa, pelo mesmo preço.
+- **Sem imagem, estilo e ação ficam em pausa.** As receitas descrevem uma imagem de partida. O servidor recusa quem mandar assim mesmo.
+- **As aspas saem antes da tradução e voltam iguais.** Pedir ao tradutor que não mexa não é garantia; a marca é. Se ela some, repete ou muda, o pedido para antes do saldo. Vale também com imagem: é a única diferença no pedido de quem já usava o bloco.
+
+**A preocupação do dono:** não prejudicar o que foi feito para produto e TikTok Shop. Medido contra o código de `aac856a`: 96 pedidos com imagem, estilo, provador e costas saem iguais, byte a byte.
+
 ## 26/12/2026 · A janela de publicar, depois do primeiro uso real
 
 O dono publicou o primeiro vídeo e pediu «um visual mais bonito para essa animação», um check verde no cartão, e disse o que não entendeu. O desenho foi aprovado no mesmo dia e está no §14 do [`plano-tiktok-contas.md`](plano-tiktok-contas.md); aqui, o porquê.
@@ -9501,3 +9515,13 @@ O dono publicou o primeiro vídeo e pediu «um visual mais bonito para essa anim
 - **«Abrir no TikTok» leva ao perfil.** De um vídeo privado, o TikTok não devolve o endereço.
 - **A conta some depois do envio, e volta por «Publicar em outra conta».** Ali não há mais o que trocar; e o mesmo vídeo não vai duas vezes para a mesma conta.
 - **A escolha de quem vê continua à mão, mesmo com uma opção só possível.** É exigência do TikTok; o que mudou foi dizer o motivo ao lado do campo.
+
+## 27/12/2026 · Os módulos do Arsenal, aprovados
+
+O dono aprovou o desenho feito com a equipe inteira, com dois ajustes. O que vale está no [`plano-modulos.md`](plano-modulos.md); aqui, o porquê.
+
+- **Os nomes dizem o que a pessoa quer fazer:** «Mostrar um produto», «Criar um clipe» e «Contar uma história». «Produto» repetiria o Input, e «Vídeo longo» promete duração, não intenção.
+- **Personagens continua no alto.** A equipe tinha descido o grupo para os sete Inputs caberem sem rolar. O dono devolveu: criar ou inserir a personagem é o começo do fluxo. Rolar até um Input custa menos do que procurar o primeiro passo.
+- **Sem «Ver exemplos» e sem escolha de tipo.** Cada pessoa escreve do seu jeito, e o texto já diz se é bicho, boneco ou paisagem. No lugar virá uma biblioteca de prompts, para imagens, movimentos e vídeos: mapeada, sem data, e sem botão até existir.
+- **Um bloco novo, não um Gerar Vídeo que se adapta.** O bloco de produto deu certo e vende; mexer nele para servir a outro uso põe em risco o que já funciona. O código do vídeo só com texto saiu dele no mesmo dia, e os nove arquivos voltaram a ser, byte a byte, os do ar.
+- **A fala entre aspas sem tradução fica só no bloco novo.** No Produto e na Máquina mudaria o pedido de quem já usa.

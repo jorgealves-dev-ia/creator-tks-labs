@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-26** · 72 peças · 115 ligações · 4 jornadas.
+**Atualizado em 2026-12-26** · 74 peças · 117 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -16,7 +16,7 @@
 | **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 39 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 26 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 10 |
-| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 16 |
+| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 18 |
 
 ## O que falta
 
@@ -39,6 +39,8 @@
 | [Estilos de vídeo](#estilos-video) | 🟡 parcial | E5 — conferir a segunda vista em vídeo e os exemplos da biblioteca · A varredura de órfãos ainda não varre o balde style-library · E7: Roteiro e Máquina · E8: o padrão na personagem |
 | [Agentes de venda](#agentes-venda) | ◌ projeção | — |
 | [Do vídeo que viralizou ao nosso 📌](#video-modelo) | ◌ projeção | — |
+| [Os módulos do Arsenal 🟡](#modulos) | ◌ projeção | — |
+| [Biblioteca de prompts 📌](#biblioteca-prompts) | ◌ projeção | — |
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
@@ -224,7 +226,7 @@
 
 **Como usar.** Passar o ponteiro no trilho e arrastar ou clicar no tipo.
 
-**Ligações:** ← **Fluxos (abas)** (no canvas) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card) · → **Input de Cenário** (cria o card) · → **Input de Prompt** (cria o card) · → **Input de Movimento · Motion Control** (Meus movimentos)
+**Ligações:** ← **Fluxos (abas)** (no canvas) · ← **Os módulos do Arsenal 🟡** (os grupos) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card) · → **Input de Cenário** (cria o card) · → **Input de Prompt** (cria o card) · → **Input de Movimento · Motion Control** (Meus movimentos)
 
 **Código:** `src/components/canvas/node-sidebar.tsx` · `src/lib/canvas/drag.ts`
 
@@ -338,7 +340,7 @@
 
 - Não liga na Máquina nem no Resultado. O texto do bloco vem primeiro, o do card depois.
 
-**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (o texto) · → **Gerar Vídeo** (o texto)
+**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Biblioteca de prompts 📌** (o texto pronto) · → **Gerar Imagem** (o texto) · → **Gerar Vídeo** (o texto)
 
 **Código:** `src/components/nodes/input-prompt-node.tsx` · `src/components/nodes/wired-prompt-note.tsx` · `src/lib/canvas/prompt-cards.ts`
 
@@ -1249,6 +1251,37 @@
 **Ligações:** → **Input de Movimento · Motion Control** (o vídeo modelo)
 
 **Docs:** [`docs/plano-video-modelo.md`](plano-video-modelo.md) § 1. As ideias, e o que já existe
+
+<a id="modulos"></a>
+### Os módulos do Arsenal 🟡 — ◌ projeção
+
+*Mostrar um produto, Criar um clipe, Contar uma história* · camadas: Futuro
+
+**O que é.** O Arsenal em grupos pelo que a pessoa quer fazer. Personagens no alto; o Gerar Vídeo de hoje, sem mudança, em «Mostrar um produto»; um bloco novo, que parte de um texto ou de uma imagem, em «Criar um clipe»; o Roteiro e a Máquina em «Contar uma história». O «+» cria o fluxo em branco.
+
+**Como usar.** —
+
+- Aprovado pelo dono em 27/12/2026. Fase 1 aberta: o «+» em branco.
+- O vídeo só com texto, pronto em 26/12, é a base do bloco novo. Depois dele vem o Muse Video 2, da Meta.
+
+**Ligações:** → **Prateleira de tipos** (os grupos)
+
+**Docs:** [`docs/plano-modulos.md`](plano-modulos.md) § 2. O Arsenal aprovado · [`docs/plano-video-texto.md`](plano-video-texto.md) § 3. O que a parte 1 faz
+
+<a id="biblioteca-prompts"></a>
+### Biblioteca de prompts 📌 — ◌ projeção
+
+*Prompts prontos para imagem, movimento e vídeo* · camadas: Futuro
+
+**O que é.** Prompts prontos para gerar imagens, dar movimento e gerar vídeos. Pedida pelo dono em 27/12/2026, no lugar de um botão de exemplos. Sem data; nenhum botão a anuncia até ela existir.
+
+**Como usar.** —
+
+- Falta desenhar: quem escreve, onde abre e se cada prompt mostra o resultado que deu.
+
+**Ligações:** → **Input de Prompt** (o texto pronto)
+
+**Docs:** [`docs/plano-modulos.md`](plano-modulos.md) § 5. A biblioteca de prompts 📌
 
 <a id="carrossel"></a>
 ### Carrossel 📌 — ◌ projeção

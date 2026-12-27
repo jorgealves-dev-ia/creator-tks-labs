@@ -1,0 +1,89 @@
+# Plano · Os módulos dentro do Arsenal
+
+> **Status: ✅ desenho aprovado pelo dono em 27/12/2026** («Tá aprovado o desenho»), com dois ajustes dele: **Personagens continua
+> no alto do Arsenal**, e **não existe o botão «Ver exemplos»**. 🟡 Fase 1 aberta. Cada fase só vai ao ar com um ok novo.
+> O desenho foi feito com a equipe inteira, Codex incluído. As telas ficam em `scratchpad/trabalho/modulos/aprovado/telas.html`.
+
+**De onde veio.** No primeiro teste do projeto bíblico, o Gerar Vídeo só oferecia ajustes de provador. A inteligência de venda
+mora dentro dos blocos que geram: os estilos descrevem um produto e mandam ninguém falar. Isso serve ao TikTok Shop e atrapalha
+um vídeo narrado ou um bicho cantando.
+
+## 1. O que o dono disse
+
+- **O canvas é livre.** Os módulos ficam no Arsenal, e a pessoa puxa o que quiser para o mesmo fluxo.
+- **«Começar em branco ou com Storyboard» não faz sentido:** o fluxo novo já nasce em branco.
+- **O bloco de vídeo focado em produto e TikTok Shop não muda:** «a gente não pode mexer nas configurações que a gente já fez».
+- **Um módulo para cada tipo de vídeo é desgaste.** Poucos módulos.
+- **Nada se limita:** personagem 3D também vende produto, e bichos dançando podem ganhar com o vídeo e com a venda.
+- **Vídeo longo** é um módulo próprio, com o Roteiro e a Máquina, e consistência de personagem, cena e voz.
+- **Criar ou inserir a personagem vem primeiro** (27/12): «geralmente isso vai ser uma das primeiras ações que a gente vai ter dentro
+  do fluxo».
+- **Sem exemplos de prompt** (27/12): «prompt cada um vai digitar de um jeito». No lugar, virá uma biblioteca de prompts (§5).
+
+## 2. O Arsenal aprovado
+
+De cima para baixo:
+
+| Grupo | O que tem dentro |
+|---|---|
+| **Personagens** | as do projeto, Nova personagem e Adicionar existente |
+| **Gerar Imagem** | sozinho, porque serve a todos: «Escreva a cena e gere a imagem» |
+| **Mostrar um produto** · Crie vídeos para vender seu produto. | o **Gerar Vídeo** de hoje, sem nenhuma mudança |
+| **Criar um clipe** · Descreva a cena ou anime uma imagem. | um bloco novo; um toque já o cria |
+| **Contar uma história** · Planeje e junte várias cenas em um vídeo. | Roteiro, Máquina de Storyboard e o Fluxo de Storyboard pronto |
+| **Inputs** | os sete de hoje, na ordem das portas |
+| **Galeria** | Galeria, Biblioteca de estilos e Meus movimentos |
+
+- **Fechado, no computador:** só os ícones, com um traço entre os grupos. Aberto, o traço vira o título, sem os ícones subirem nem descerem.
+- **No celular:** o botão «Arsenal» abre um painel de baixo. Personagens já vem aberto no alto; os outros grupos abrem com um toque.
+- **Só a inteligência se separa.** Modelos, preços, cobrança, fila, galeria, estilos, movimentos e publicação continuam únicos.
+- **O que não passa de um bloco para o outro:** provador, costas, estilo de venda e autorização de gasto. «Continuar» mantém o grupo.
+- **O produto da loja se liga ao publicar**, sem precisar aparecer no vídeo (é a T6 do [plano do TikTok Shop](plano-tiktok-shop.md)).
+
+**O custo da ordem.** Com Personagens no alto, o último Input termina a 910 px do topo do painel; antes terminava a 785, e cabem cerca de
+814 numa janela de 900 de altura. Do jeito desenhado, 4 dos 7 Inputs aparecem sem rolar. A fase 2 aperta as linhas para recuperar o que der.
+
+## 3. O bloco «Criar um clipe»
+
+- **Entra texto, uma imagem, ou os dois.** Sem imagem, o vídeo nasce do texto. Um fio de imagem vazio espera a imagem: o bloco nunca
+  troca em silêncio para «só texto».
+- **À vista:** o resultado, a barra do motor (modelo, proporção, qualidade, duração, som) e o botão com o preço. O resto fica em «Mais».
+- **Não tem** ajustes de venda, provador, «De costas», botão de exemplos nem escolha de tipo. Quem diz se é bicho, boneco ou paisagem é o texto.
+- **A fala entre aspas fica no idioma original**, só neste bloco. No Produto e na Máquina ela continua sendo traduzida, como hoje.
+- **Personagem, produto e cenário juntos:** primeiro se gera a imagem, com clique e preço próprios, e depois se anima.
+- **Bicho ou boneco que volta em todo vídeo:** por ora, uma imagem fixa, do Input ou da Galeria.
+
+A base já existe: é a parte 1 do [vídeo que nasce do texto](plano-video-texto.md). Ela mudava o Gerar Vídeo; em 27/12 saiu de lá e ficou
+guardada em `scratchpad/trabalho/modulos/base-criar-um-clipe/`. O Gerar Vídeo do disco voltou a ser, byte a byte, o que está no ar.
+
+## 4. As fases
+
+**Em toda fase:** os arquivos dos blocos de produto ficam iguais aos do ar (`f2568be`), e a fase para se eles mudarem. Fluxos salvos,
+pedidos, preços e recusas são comparados com os de antes. Cada prova precisa pegar um erro plantado.
+
+| Fase | O que entrega | Como se prova | Situação |
+|---|---|---|---|
+| **1 · O «+» em branco** | um toque cria um fluxo vazio, sem pergunta | um fluxo por clique, mesmo com clique duplo; os antigos reabrem com blocos, fios e vídeos | 🟡 aberta |
+| **2 · O Arsenal** | os grupos, os nomes e a ordem do §2, e o painel do celular | cada atalho cria o mesmo bloco de hoje, no computador e em 390 px; quantos Inputs cabem em 900 px sem rolar, com 0, 1 e 8 personagens | ⬜ |
+| **3 · «Criar um clipe»** | o bloco do §3, que só então aparece no Arsenal | antes de tudo, medir o que o canvas mostra se o código voltar atrás com o bloco novo já salvo; um envio por clique; as aspas intactas | ⬜ |
+
+- **Até a fase 3, «Criar um clipe» não aparece.** Um atalho sem bloco seria uma promessa vazia.
+- **Dinheiro só na fase 3.** O primeiro clipe pago é do dono, com o custo máximo escrito antes do clique.
+
+## 5. A biblioteca de prompts 📌
+
+Pedida pelo dono em 27/12, **mapeada e sem fase aberta**: prompts prontos **para imagens**, **para dar movimento** e **para vídeos**.
+Até ela existir, nenhum botão a anuncia.
+
+A decidir quando chegar a vez dela, com um desenho antes:
+
+1. Quem escreve: só o TKS, só a pessoa, ou os dois (a Biblioteca de estilos já separa o que é publicado do que é de cada um).
+2. Onde abre: no Input de Prompt, na Galeria do Arsenal, ou nos dois.
+3. Se o prompt mostra a imagem ou o vídeo que saiu dele.
+4. Se um prompt aprovado num resultado vai para a biblioteca com um toque.
+
+## 6. Depois destas fases
+
+- **O Muse Video 2** e mais de uma imagem de referência, nos modelos que aceitam.
+- **A voz igual do começo ao fim** em «Contar uma história» ([plano da voz](plano-voz.md)).
+- **Bicho ou boneco com ficha própria**, se a imagem fixa não bastar.
