@@ -47,7 +47,7 @@ import { t } from "@/lib/i18n/pt-BR";
 import { useBalance } from "@/lib/sparks/balance-store";
 import { useStyleLibrary } from "@/lib/styles/library-store";
 import { EXTRA_TEXT_MAX, readVideoStyle } from "@/lib/styles/menu";
-import { resolveFraming } from "@/lib/video/framing";
+import { REFRAME_RATIOS } from "@/lib/video/framing";
 import { resolveVideoChoice } from "@/lib/video/video-options";
 
 const copy = t.videoNode;
@@ -274,11 +274,12 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
   const sentPrompt = readsText ? prompt.trim() : "";
   const phoneGaze = copying && readsText && data.phoneGaze === true;
   // A proporção é da pessoa em todo modelo (T1g): as do modelo viajam no pedido,
-  // e as outras a casa cumpre recortando a imagem de partida, no servidor.
-  const aspectRatio =
-    model && data.aspectRatio && resolveFraming(model.aspectRatios, data.aspectRatio) !== null
-      ? data.aspectRatio
-      : null;
+  // e as outras a casa cumpre recortando a imagem de partida, no servidor. O
+  // modelo com lista própria que não cobre as da casa (Veo) oferece só a dele; a
+  // escolha que ele não entrega cai em «Da imagem», com aviso, e não se apaga.
+  const offered: readonly string[] = model?.aspectRatios.length ? model.aspectRatios : REFRAME_RATIOS;
+  const aspectRatio = model && data.aspectRatio && offered.includes(data.aspectRatio) ? data.aspectRatio : null;
+  const droppedRatio = model?.aspectRatios.length && data.aspectRatio && !aspectRatio ? data.aspectRatio : null;
   const price = option?.sparks ?? 0;
 
   // -------------------------------------------------------------------------
@@ -788,6 +789,7 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
               model={model}
               option={barOption}
               aspectRatio={aspectRatio}
+              aspects={offered}
               motion={copying ? { seconds: clip?.seconds ?? null } : null}
               trailing={copying ? (
                 // Ajustes não vale aqui: o vídeo ligado é quem dirige. No lugar
@@ -846,6 +848,11 @@ export function VideoGeneratorNode({ id, data, selected }: NodeProps<VideoGenera
               }
               onAspectRatio={(value) => updateNodeData(id, { aspectRatio: value })}
             />
+            {droppedRatio ? (
+              <p role="status" className="text-[11px] leading-snug text-warning" data-ratio-warning>
+                {t.clipNode.ratioUnavailable(droppedRatio)} {t.clipNode.ownRatios(offered)}
+              </p>
+            ) : null}
             {copying ? (
               <div className="space-y-1 text-xs leading-relaxed text-ink-muted" data-copy-motion>
                 <p className={clip ? undefined : "text-warning"}>

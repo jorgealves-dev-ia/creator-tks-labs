@@ -81,7 +81,31 @@ de recarregar foram vistos; o envio é o mesmo que o Gerar Vídeo já usa. As ba
 frases do som aprovadas no mesmo dia. **A fase só fecha com o primeiro vídeo pago**, um clique do dono, com o pior caso escrito antes. **Sem prova:** um vídeo de verdade, a fala em português, a
 qualidade do movimento copiado e um celular real.
 
-A voz que a pessoa escolhe é a etapa seguinte, com ok próprio. O desenho dela foi pedido no mesmo dia ([plano da voz](plano-voz.md), cabeçalho).
+A voz que a pessoa escolhe vem depois da folha de storyboard (§3b), com ok próprio ([plano da voz](plano-voz.md), cabeçalho).
+
+### 3b. A folha de storyboard, com fala e trilha, num pedido só *(o dono, 28/12)*
+
+**O pedido:** «algo que funcione como se eu estivesse usando diretamente na própria plataforma, por exemplo, o Kling ou do Google». Entregar uma folha
+com a sequência, ou uma personagem, um cenário e um produto, e receber o vídeo com fala e trilha sonora, para qualquer tipo de conteúdo. Passa na frente do
+desenho da voz escolhida.
+
+**O que faltava:** o bloco usa a imagem como **primeiro quadro**, e uma folha apareceria parada no começo do vídeo. Ela tem de ir como **referência**,
+na rota `reference-to-video`. O guia do Kling 4.0 e o do Seedance 2.5 preveem a folha como sequência de planos; o do Seedance sugere até 15 quadros, com
+desenho simples e sem texto.
+
+- **A imagem ganha um papel:** «Primeira cena» (como hoje, e o padrão) ou «Storyboard». Depois da folha, na entrega seguinte, várias imagens com papel próprio:
+  personagem, produto e cenário. O servidor já nasce com a lista.
+- **Modelos com «Storyboard»:** Kling 4.0 Flash (o que abre), Kling 4.0, Seedance 2.5 Flash e Seedance 2.5. A proporção é sempre escolhida, porque «Da
+  imagem» daria ao vídeo o formato da folha.
+- **Por trás dos panos:** seguir os quadros na ordem, manter as personagens, não mostrar a folha, os números nem o texto dela, sem legendas.
+- **Trilha sonora:** um campo opcional em «Voz e fala». Vazio, o pedido diz «sem música de fundo», porque o Kling põe música sozinho.
+- **Preço:** pelas páginas da fal, o segundo custa o mesmo da rota de hoje nos quatro modelos, e a equipe confere contra o catálogo. Batendo, não há migration nem função de cobrança nova.
+- **O vídeo longo com continuidade, como as novelinhas, é da Máquina de Storyboard.** A parte que monta o pedido fica separada da tela, para ela
+  reaproveitar.
+- **A voz da ElevenLabs com sincronia labial é opção para depois** ([plano da voz](plano-voz.md)).
+
+**Situação:** em construção desde 28/12, numa cópia. Nada vai ao ar sem um ok novo, e o primeiro vídeo pago é um clique do dono. **Sem prova:** que os modelos
+sigam bem a folha, a fala em português na rota de referência e o som do Kling 4.0 Flash nela.
 
 A base já existe: é a parte 1 do [vídeo que nasce do texto](plano-video-texto.md). Ela mudava o Gerar Vídeo; em 27/12 saiu de lá e ficou
 guardada em `scratchpad/trabalho/modulos/base-criar-um-clipe/`. O Gerar Vídeo do disco voltou a ser, byte a byte, o que está no ar.

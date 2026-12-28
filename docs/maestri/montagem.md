@@ -51,7 +51,7 @@ pare** e avise: a pasta do Maestri entraria no `git status`.
 maestri preset create "TKS Maestro" --command "claude --model opus --effort high" --maestro on  --quick-start on
 maestri preset create "TKS Opus"    --command "claude --model opus --effort high" --maestro off --quick-start on
 maestri preset create "TKS Sonnet"  --command "claude --model sonnet --effort high" --maestro off --quick-start on
-maestri preset create "TKS Codex"   --command "codex --no-daemon -m gpt-6.3-astra -c model_reasoning_effort=high" --maestro off --quick-start on
+maestri preset create "TKS Codex"   --command "codex --no-daemon -m gpt-6.3-astra -c model_reasoning_effort=medium" --maestro off --quick-start on
 ```
 
 Nenhum preset leva opção que pule as permissões.

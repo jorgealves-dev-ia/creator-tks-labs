@@ -330,8 +330,8 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     : resolveFraming(model.aspect_ratios ?? [], aspectRatio);
 
   if (!framing) return fail("invalid");
-  // «Criar um vídeo»: modelo com proporções próprias só entrega as dele, e recortaria de novo.
-  if (clip && framing.kind === "crop" && model.aspect_ratios?.length) return fail("invalid");
+  // Modelo com proporções próprias só entrega as dele, e recortaria a nossa foto de novo.
+  if (framing.kind === "crop" && model.aspect_ratios?.length) return fail("invalid");
 
   const nativeAspectRatio = framing.kind === "native" ? framing.ratio : null;
 

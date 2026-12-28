@@ -17,7 +17,7 @@ frente é zero, e o que ela consome é limite de assinatura do Claude e do Codex
 | O comando `maestri` só responde de dentro de um terminal do Maestri (`MAESTRI_PIPE`) | O chat do aplicativo não monta o canvas por comando. A montagem é um roteiro que um terminal de lá executa: [`maestri/montagem.md`](maestri/montagem.md) |
 | Não havia espaço de trabalho do TKS no Maestri (havia dois, de outros projetos) | Nasce do zero, apontando para a pasta deste repositório |
 | Os presets de fábrica são «Claude Code» (`claude`) e «Codex» (`codex --no-daemon`), sem modelo fixado e sem modo Maestro | A montagem cria quatro presets próprios (§2) |
-| O Codex da máquina usa `gpt-6.3-astra`, esforço médio | Na direção visual sobe para alto |
+| O Codex da máquina usa `gpt-6.3-astra` | O esforço de cada terminal vem do preset (§2) |
 | A máquina já tem 28 papéis de outros projetos, entre eles um Maestro e o Curador do cofre | Os papéis do TKS são novos e só deste espaço de trabalho; o Curador é o que já existe |
 | O cofre do Obsidian é `D:\OBS-JAFA-SEGUNDO-CEREBRO`, e só o Curador escreve nele | O segundo cérebro entra pelo Curador, nunca por outro agente |
 | O `CLAUDE.md` tem 68 KB | Cada terminal Claude paga isso ao nascer: é o maior custo fixo da equipe (§8) |
@@ -50,7 +50,7 @@ Terminal parado não gasta: Lupa, Prumo e o Curador ficam de pé e só consomem 
 | `TKS Maestro` | `claude --model opus --effort high` | ligado |
 | `TKS Opus` | `claude --model opus --effort high` | desligado |
 | `TKS Sonnet` | `claude --model sonnet --effort high` | desligado |
-| `TKS Codex` | `codex --no-daemon -m gpt-6.3-astra -c model_reasoning_effort=high` | desligado |
+| `TKS Codex` | `codex --no-daemon -m gpt-6.3-astra -c model_reasoning_effort=medium` *(alto até 28/12/2026; médio por decisão do dono)* | desligado |
 
 O Maestro fica em esforço alto, não no máximo: o trabalho dele é ler e distribuir. **Modelo e esforço são escolha
 do dono a cada momento** — a tabela é o ponto de partida, e ele troca quando quiser. Nenhum preset pula as

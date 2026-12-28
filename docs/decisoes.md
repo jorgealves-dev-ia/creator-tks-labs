@@ -9624,3 +9624,18 @@ Lupa, Iris e Claquete leram o bloco inteiro depois de ele ter passado na dupla e
 - **A foto pesada é diminuída, não recusada.** A casa já fazia isso no Movimento; passou a valer para o limite de cada modelo.
 - **`hdr` ficou fora do pedido.** O padrão da fal já é falso, e mandar o campo daria o mesmo pedido. Se o padrão mudar, a conferência de preços pega.
 - **A frase do Arsenal ficou a que o dono aprovou:** «Descreva a cena ou anime uma imagem.»
+
+## 28/12/2026 · A folha de storyboard entra como referência, num pedido só
+
+O dono viu a discussão da voz (narrador a 140 ⚡ contra personagem a 705 ⚡) e disse que não era isso: quer usar o bloco como usaria o Kling ou o Seedance
+direto, com uma folha de storyboard, fala e trilha, para qualquer conteúdo.
+
+- **O defeito estava no papel da imagem, não na voz.** O bloco só sabe usar a imagem como primeiro quadro. A rota de referência aceita a folha, a personagem, o
+  produto e o cenário, com o som do próprio modelo.
+- **O pedido direto e curto é do «Criar um vídeo»; o longo com continuidade é da Máquina de Storyboard.** Divisão do dono, no mesmo dia.
+- **Lição:** a equipe comparou preços de peças antes de reler o que o dono faz nas plataformas. A pergunta de partida é «o que ele faria lá?».
+
+## 28/12/2026 · Os três Veo oferecem só os formatos que entregam
+
+No Gerar Vídeo, um 1:1 no Veo fazia a casa recortar a imagem e o modelo recortar de novo. Agora o menu mostra só o que ele entrega, e o servidor recusa o resto antes
+de traduzir, enviar ou cobrar. É a terceira exceção do dono à regra de não mexer no bloco de produto.

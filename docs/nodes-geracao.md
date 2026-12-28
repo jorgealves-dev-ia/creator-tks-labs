@@ -260,9 +260,10 @@ estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Co
   algo escrito.
 - **Cada botão da barra mostra o valor em uso** e abre as opções no clique, com o preço de cada uma. Janela e menu são
   desenhados no tamanho da tela, não no zoom do canvas.
-- **A proporção é da pessoa.** Do modelo, viaja no pedido; fora dele, a imagem de partida é recortada no servidor
+- **A proporção é da pessoa.** Do modelo, viaja no pedido. Num modelo sem lista própria, a imagem de partida é recortada no servidor
   (`lib/video/framing.ts` decide, `lib/video/reframe.ts` recorta) e o recorte fica gravado em
-  `structure.enquadramento`. Falha de recorte é recusa, antes do saldo.
+  `structure.enquadramento`. Falha de recorte é recusa, antes do saldo. **Modelo com lista própria oferece só a dele** (28/12/2026): os três Veo mostram
+  «Da imagem», 16:9 e 9:16. Uma escolha que ele não entrega cai em «Da imagem», com aviso, fica guardada e volta ao trocar de modelo.
 - **O preço está no botão, e só nele.** O saldo é o da barra de cima.
 - **Ajustes é uma janela**, aberta pelo botão na linha do som; o número ao lado diz quantos estão em uso.
 
@@ -348,14 +349,15 @@ escolhida em uma linha, botão com o preço.
 - **Nasce** em Veo 3.1 Lite, 720p, 6 s, com som *(decisão do dono)*.
 - **Proporção com imagem:** se o modelo tem proporções próprias, o bloco oferece só as dele, mais «Da imagem». Se não tem, a imagem é recortada antes
   do envio. A regra lê o catálogo e vale também no servidor.
-- **A foto respeita o limite de cada modelo.** Pesada demais, a casa a diminui; pequena demais depois do recorte, o pedido é recusado antes do clique contar.
+- **A foto respeita o limite de cada modelo**, numa lista no código (`CLIP_PICTURES`, em `video-generate.ts`), lida nas páginas da fal. Pesada demais, a casa a diminui; pequena demais depois do recorte, o pedido é recusado antes do clique contar.
 - **«Voz e fala»:** a voz do próprio modelo diz a fala escrita, por alguém na cena ou por um narrador. A fala não passa pelo tradutor, vai inteira e
   vem antes dos Ajustes, para não virar opcional. O que está entre aspas no texto também não é traduzido.
 - **Ajustes:** câmera, ritmo e, sem imagem, o visual. Vão por chave, nunca por frase; as frases em inglês moram em `clip-phrases.json`, com versão.
 - **Com Movimento ligado**, só os modelos que copiam movimento, preço pelo trecho, vídeo sem som. A fala e os Ajustes ficam guardados e fora do pedido.
-- **Um clique, um vídeo.** Cada clique leva um número, anotado antes do envio. Sem resposta, o toque seguinte usa o mesmo número. O número só acaba
-  com uma resposta, ou dois minutos depois do primeiro «pode já ter saído». Esses dois minutos dependem do limite de 60 s da rota de vídeo: se um
-  subir, o outro sobe junto.
+- **Um clique, um vídeo.** Cada clique leva um número, anotado antes do envio. Sem resposta, o toque seguinte usa o mesmo número. O número acaba de
+  três jeitos: o vídeo entrou; uma recusa, se ele só foi usado uma vez; ou um toque feito pelo menos dois minutos depois do primeiro «pode já ter
+  saído», que ouve de novo a mesma resposta. Uma recusa não encerra um número já repetido, porque outro envio com ele pode estar a caminho. Resposta
+  perdida ou toques ao mesmo tempo recomeçam a conta. Os dois minutos dependem do limite de 60 s da rota de vídeo: se um subir, o outro sobe junto.
 - **Preço que mudou:** a escolha recusada fica apagada e sem número até vir o preço novo ou a pessoa trocar.
 
 ## 4. O seletor de referências (a Galeria)

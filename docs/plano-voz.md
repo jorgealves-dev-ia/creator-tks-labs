@@ -32,6 +32,10 @@
 > valendo como áudio final, no narrador e na sincronia. Para a amostra, a proposta é a voz criada por descrição
 > (`fal-ai/qwen-3-tts/voice-design/1.7b`, modelo aberto, US$ 0,09 por mil caracteres), com as três vozes prontas em português do Kokoro como
 > alternativa. A qualidade só se sabe ouvindo. Quando o sistema abrir para clientes, a ElevenLabs pede termos próprios para embutir as vozes.
+>
+> **28/12, à tarde · o desenho da voz escolhida está pausado.** O dono viu a equipe discutindo narrador contra personagem e corrigiu o rumo: primeiro, a folha
+> de storyboard com fala e trilha num pedido só, com a voz do modelo ([plano dos módulos](plano-modulos.md), §3b). A voz da ElevenLabs com sincronia
+> labial fica como opção para depois. O desenho está guardado em `scratchpad/trabalho/voz/desenho/voz-escolhida.html`.
 
 ---
 
