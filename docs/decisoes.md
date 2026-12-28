@@ -9589,3 +9589,18 @@ divisórias encostavam nos títulos. Era o preço de apertar as linhas para os 7
 - **A folga em volta é da linha, e não de quem a guarda.** O fundo sobra 6 px em volta do ícone e do texto, também com a barra de rolagem
   à vista. Na linha da personagem, acende a linha toda.
 - **Cada grupo tem 8 px antes do traço e 9 px ou mais depois.** Aberto ou fechado, os ícones continuam no mesmo lugar.
+
+## 28/12/2026 · Preço de fornecedor muda sem avisar
+
+A fal subiu o Kling 4.5 Preview entre 14 e 26/12, e o botão seguiu com o preço velho. Ninguém foi cobrado: o modelo nunca tinha sido usado.
+
+- **O preço é corrigido por migration**, e não direto no banco: assim a pasta continua contando o preço certo.
+- **A troca só acontece sem vídeo na fila.** A cobrança relê o preço no fim, e quem estivesse gerando pagaria diferente do botão.
+- **Nenhum reajuste automático.** A equipe propõe reler as fichas toda segunda-feira e trazer a diferença ao dono.
+
+## 28/12/2026 · Trinta dias, com ou sem confirmação
+
+Decisão do dono. Quando o TikTok não confirma que a conta foi desligada, os dados dela saem em até 30 dias depois do pedido, o mesmo prazo
+das lojas. Antes, a página dizia que ficavam guardados até a confirmação, sem prazo. Enquanto só ele usa, o controle é dele, toda semana;
+abrir a outra pessoa exige o prazo automático. Na janela de publicar, ficou como estava: «Trocar» vale só para aquele vídeo, e a legenda
+começa vazia.

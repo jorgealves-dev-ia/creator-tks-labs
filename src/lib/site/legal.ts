@@ -114,7 +114,7 @@ export const PRIVACY: LegalDocument = {
       title: "4. Por quanto tempo",
       paragraphs: [
         "Guardamos os dados enquanto a sua conta existir. Ao excluir a conta, os seus dados e arquivos são apagados, exceto o que a lei mande guardar por mais tempo.",
-        "As chaves de acesso de uma conta ligada são apagadas quando o desligamento é confirmado, pelo TikTok ou por você, e a exclusão é concluída.",
+        "As chaves de acesso de uma conta ligada são apagadas quando o desligamento é confirmado, pelo TikTok ou por você, e a exclusão é concluída. Sem confirmação, são apagadas em até 30 dias depois do seu pedido.",
       ],
     },
     {
@@ -216,7 +216,7 @@ export const SECURITY: LegalDocument = {
       title: "8. Fim da relação",
       paragraphs: [
         "Quando uma loja desliga o app, ou a relação termina, revogamos os tokens de acesso na hora e apagamos os dados daquela loja em até 30 dias, exceto o que a lei mandar guardar.",
-        "Quando você desliga uma conta do TikTok, a publicação nela para e tentamos revogar a autorização no TikTok. A conta, as chaves de acesso e o histórico de publicações são apagados quando a revogação é confirmada, pelo TikTok ou por você (dizendo que cortou o acesso no aplicativo dele), e a exclusão é concluída. Até lá nenhum envio novo sai, os dados ficam guardados e dá para tentar desligar de novo. Um vídeo que já estava a caminho quando você desligou ainda pode aparecer no TikTok.",
+        "Quando você desliga uma conta do TikTok, a publicação nela para e tentamos revogar a autorização no TikTok. A conta, as chaves de acesso e o histórico de publicações são apagados quando a revogação é confirmada, pelo TikTok ou por você (dizendo que cortou o acesso no aplicativo dele), e a exclusão é concluída. Até lá nenhum envio novo sai, os dados ficam guardados e dá para tentar desligar de novo. Se a confirmação não chegar, apagamos tudo isso mesmo assim, em até 30 dias depois do seu pedido, exceto o que a lei mandar guardar. Um vídeo que já estava a caminho quando você desligou ainda pode aparecer no TikTok.",
         "Quem apaga a conta tem os seus dados apagados junto, em cascata.",
       ],
     },
@@ -224,7 +224,7 @@ export const SECURITY: LegalDocument = {
       title: "Summary in English",
       paragraphs: [
         "Creator TKS Labs stores data in Brazil (Supabase on AWS São Paulo; Vercel, São Paulo region). Every database table is default-deny with Row Level Security, so each user only reads their own data; API keys, app secrets and shop tokens live only in server-side environment variables. TikTok account tokens are stored encrypted (AES-256-GCM) by our server, with the key kept outside the database. Data is encrypted in transit (TLS) and at rest (AES-256, by the infrastructure provider). Accounts use multi-factor authentication; endpoints run real-time antivirus.",
-        "Vulnerability management: GitHub secret scanning and push protection, locked dependencies audited on entry, database security advisors, immediate rotation of any leaked key. Incident response: the operator owns containment, investigation and communication; TikTok Shop and affected sellers are notified without undue delay and within 72 hours, and the ANPD when required. When a shop disconnects, its tokens are revoked immediately and its data is deleted within 30 days, unless the law requires retention. When a TikTok account is disconnected, publishing stops and we try to revoke the authorization with TikTok. The account, its tokens and its post history are deleted once the revocation is confirmed, by TikTok or by the user, and the deletion completes; until then no new post is sent and the data is kept. A video already on its way when the account is disconnected may still appear on TikTok.",
+        "Vulnerability management: GitHub secret scanning and push protection, locked dependencies audited on entry, database security advisors, immediate rotation of any leaked key. Incident response: the operator owns containment, investigation and communication; TikTok Shop and affected sellers are notified without undue delay and within 72 hours, and the ANPD when required. When a shop disconnects, its tokens are revoked immediately and its data is deleted within 30 days, unless the law requires retention. When a TikTok account is disconnected, publishing stops and we try to revoke the authorization with TikTok. The account, its tokens and its post history are deleted once the revocation is confirmed, by TikTok or by the user, and the deletion completes; until then no new post is sent and the data is kept. If no confirmation arrives, we delete it anyway within 30 days of the request, unless the law requires retention. A video already on its way when the account is disconnected may still appear on TikTok.",
       ],
     },
   ],

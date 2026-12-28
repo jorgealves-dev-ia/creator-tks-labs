@@ -537,6 +537,9 @@ só venceu [14] e por isso **não prova** que a autorização acabou. Repetir o 
 - **Um vídeo ainda a caminho quando a conta é desligada** pode falhar ou aparecer mesmo assim. As duas confirmações dizem isso antes do clique.
 - **Trocar as chaves do Sandbox pelas de Produção:** também só depois de desligar.
 
+**A `/seguranca` e a `/privacidade` prometem esse prazo desde 28/12/2026** (decisão do dono): sem confirmação, conta, chaves e histórico
+saem em até 30 dias depois do pedido. É a terceira saída, além das duas acima.
+
 **O prazo de 30 dias, na T4a, é controle manual do Jorge, toda semana** (§10). O «apagar até» fica gravado na conta: 30 dias
 desde a **última conferência boa** com o TikTok, sempre, porque o acesso pode ter sido cortado lá depois dela sem sabermos. Com a
 conferência semanal, sobram pelo menos 23 dias para agir. **Abrir a função a outra pessoa sem o

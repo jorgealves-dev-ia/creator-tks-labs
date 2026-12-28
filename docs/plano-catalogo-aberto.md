@@ -443,7 +443,7 @@ Vercel quando a frente de Voz abrir.
 
 | modelo | duração | qualidade | som do modelo | proporção | a partir de (720p ou mais) | no site |
 |---|---|---|---|---|---|---|
-| **Kling 4.5 Preview** | 3 a 45 s | 480p · 1080p | não | da imagem | 445 ⚡ | ligado |
+| **Kling 4.5 Preview** | 3 a 45 s | 480p · 1080p | não | da imagem | 445 ⚡; 550 ⚡ desde 28/12 | ligado |
 | **Kling 4.0** | 3 a 30 s | 720p · 1080p · 4K | não | da imagem | 355 ⚡ | ligado |
 | **Kling 4.0 Flash** | 3 a 20 s | 720p | não | da imagem | 215 ⚡ | ligado |
 | **Kling 3.0 Pro** | 3 a 15 s | 1080p | sim | da imagem | 250 ⚡ · com som 380 ⚡ | ligado |
@@ -459,6 +459,10 @@ Vercel quando a frente de Voz abrir.
 **661 linhas de preço** (236 com som), todas na régua da casa — centavos = teto(US$ × 550); Sparks =
 teto(centavos × 1,35 ÷ 5) × 5. **O teto entre os ligados é 12.230 ⚡** (Kling 4.0, 30 s em 4K); o do catálogo inteiro,
 40.990 ⚡ (Seedance 2.5, 30 s em 4K). O preço de cada escolha aparece no botão antes do clique.
+
+**28/12/2026 · a fal subiu o Kling 4.5 Preview**, de US$ 0,049 para 0,066 por segundo em 480p e de 0,197 para 0,246 em 1080p. A migration
+`20261228121032` trocou as 86 linhas dele; em 5 s, 185 → 250 ⚡ e 735 → 915 ⚡. Os outros 17 modelos com preço foram relidos no
+mesmo dia, sem mudança.
 
 ### 10.3 O que foi construído
 
