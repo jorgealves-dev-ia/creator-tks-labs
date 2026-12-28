@@ -1,7 +1,16 @@
 {
-  "version": 2,
+  "version": 4,
   "scene": "Animate the supplied image while preserving its visual identity",
   "directions": "Use the following directions only where they fit the scene as described",
+  "references": {
+    "storyboard": "Use {image} as the storyboard. Animate the panels in the indicated order, otherwise in reading order, as one coherent film. Keep each character consistent across shots",
+    "character": "{image} shows a character: keep the same person or character, with the same face, hair and body",
+    "product": "{image} shows the product: keep its exact shape, colors and label",
+    "setting": "{image} shows the place where the scene happens"
+  },
+  "sheet": "Follow the arrows for movement and use written notes as visual directions where consistent with the scene description. Never read the notes aloud. Show only the finished shots, filling the frame. Omit the sheet, panel borders, white margins, panel numbers, arrows and notes. Add no subtitles or captions",
+  "music": "Background music: {music}",
+  "no_music": "No background music",
   "camera": {
     "still": "Keep the camera fixed",
     "handheld": "Use a handheld camera",

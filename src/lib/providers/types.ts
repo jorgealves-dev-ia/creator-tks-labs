@@ -229,6 +229,11 @@ export type VideoGenerationInput = {
    * of always.
    */
   secondView?: { front: ImagePayload; back: ImagePayload } | null;
+  /**
+   * Pictures the clip consults instead of starting from one, in the order the prompt
+   * names them (@Image1, @Image2). They go whole; `image` is then `null`.
+   */
+  references?: readonly ImagePayload[] | null;
 };
 
 /**
@@ -286,6 +291,8 @@ export type VideoGenerationProvider = {
    * picture's route: that is what lets the catalogue keep a single row.
    */
   textRoute(modelSlug: string): TextRoute | null;
+  /** The sibling route that consults several pictures, and its proportions — or `null`. Same price per second. */
+  referenceRoute(modelSlug: string): TextRoute | null;
   /** Enqueues and returns immediately. Never waits for the video. */
   submitVideo(request: {
     model: { slug: string };

@@ -247,6 +247,29 @@ const TEXT_ROUTES: Readonly<Record<string, TextRoute>> = {
 const textRoute = (slug: string): TextRoute | null =>
   Object.hasOwn(TEXT_ROUTES, slug) ? TEXT_ROUTES[slug] : null;
 
+/**
+ * The route that consults several pictures — read in fal's own schemas on 28/12/2026.
+ * Without an input video, each costs per second what its picture route costs, in every
+ * resolution. `fixed` is what the route would otherwise decide by itself.
+ */
+const REFERENCE_ROUTES: Readonly<Record<string, TextRoute & { fixed?: Record<string, unknown> }>> = {
+  "kling/v4/flash/image-to-video": { endpoint: "kling/v4/flash/reference-to-video", aspectRatios: SIX_RATIOS },
+  "kling/v4/image-to-video": { endpoint: "kling/v4/reference-to-video", aspectRatios: SIX_RATIOS },
+  "bytedance/seedance-2.5/flash/image-to-video": {
+    endpoint: "bytedance/seedance-2.5/flash/reference-to-video",
+    aspectRatios: SIX_RATIOS,
+    fixed: { task: "reference" },
+  },
+  "bytedance/seedance-2.5/image-to-video": {
+    endpoint: "bytedance/seedance-2.5/reference-to-video",
+    aspectRatios: SIX_RATIOS,
+    fixed: { task: "reference" },
+  },
+};
+
+const referenceRoute = (slug: string) =>
+  Object.hasOwn(REFERENCE_ROUTES, slug) ? REFERENCE_ROUTES[slug] : null;
+
 /** The builder for a route: an exact override, then its family, then the standard contract. */
 function requestBuilderFor(slug: string): (input: VideoRequestParts) => Record<string, unknown> {
   return (
@@ -317,12 +340,13 @@ export const falVideoProvider: VideoGenerationProvider = {
 
   secondViewMention,
   textRoute,
+  referenceRoute,
 
   async submitVideo({ model, input, webhookUrl }): Promise<VideoSubmission> {
     const motion = motionModel(model.slug);
 
     if (motion) {
-      if (!input.image || !input.motionVideo?.startsWith("https://") || input.withAudio || input.secondView || input.aspectRatio ||
+      if (!input.image || !input.motionVideo?.startsWith("https://") || input.withAudio || input.secondView || input.references || input.aspectRatio ||
           (input.prompt && !motion.readsText) ||
           !Number.isInteger(input.durationSeconds) || input.durationSeconds < 4 || input.durationSeconds > 30) {
         throw new ProviderError("provider", "invalid motion control input");
@@ -342,16 +366,21 @@ export const falVideoProvider: VideoGenerationProvider = {
       throw new ProviderError("provider", "this model takes no second picture");
     }
 
-    // Sem imagem, a rota é a de texto — e só vai a quem tem uma, com a proporção
-    // dita: sem ela o provedor escolheria 16:9 sozinho.
-    const fromText = input.image === null ? textRoute(model.slug) : null;
+    // Sem imagem de partida, a rota é a de texto ou a que consulta imagens — e só vai a quem
+    // tem uma, com a proporção dita: sem ela o provedor escolheria 16:9 sozinho.
+    const { references = null } = input;
+    if (references && (input.image !== null || references.length === 0)) {
+      throw new ProviderError("provider", "references and a starting picture are two different requests");
+    }
+    const consulted = references && referenceRoute(model.slug);
+    const fromText = consulted ?? (input.image === null && !references ? textRoute(model.slug) : null);
 
     if (input.image === null) {
       if (!fromText || input.secondView || input.prompt.trim() === "") {
         throw new ProviderError("provider", "this request needs a starting picture");
       }
       if (input.aspectRatio === null || !fromText.aspectRatios.includes(input.aspectRatio)) {
-        throw new ProviderError("provider", "the text route does not take this aspect ratio");
+        throw new ProviderError("provider", "this route does not take this aspect ratio");
       }
     }
 
@@ -363,20 +392,23 @@ export const falVideoProvider: VideoGenerationProvider = {
 
     return submitToQueue({
       endpoint: fromText?.endpoint ?? model.slug,
-      input: build({
-        prompt: input.prompt,
-        imageDataUri,
-        durationSeconds: input.durationSeconds,
-        resolution: input.resolution,
-        withAudio: input.withAudio,
-        aspectRatio: input.aspectRatio,
-        secondView: input.secondView
-          ? {
-              frontDataUri: asDataUri(input.secondView.front),
-              backDataUri: asDataUri(input.secondView.back),
-            }
-          : null,
-      }),
+      input: {
+        ...build({
+          prompt: input.prompt,
+          imageDataUri,
+          durationSeconds: input.durationSeconds,
+          resolution: input.resolution,
+          withAudio: input.withAudio,
+          aspectRatio: input.aspectRatio,
+          secondView: input.secondView
+            ? {
+                frontDataUri: asDataUri(input.secondView.front),
+                backDataUri: asDataUri(input.secondView.back),
+              }
+            : null,
+        }),
+        ...(references ? { image_urls: references.map(asDataUri), ...consulted?.fixed } : {}),
+      },
       webhookUrl,
     });
   },

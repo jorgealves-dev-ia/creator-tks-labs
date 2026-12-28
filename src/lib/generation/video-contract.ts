@@ -95,6 +95,13 @@ export type ClipGenerationRequest = Pick<
      * som desligado; `directions` e `speech` ficam de fora. O preço é o de `expectedSparks`.
      */
     motionClip?: { id: string };
+    /**
+     * «Storyboard»: as imagens que o vídeo consulta em vez de partir de uma. Com elas, `sourceAssetId`
+     * vai nula e a proporção é obrigatória. A ordem da lista é a de @Image1, @Image2 no pedido.
+     */
+    references?: ClipReference[];
+    /** A trilha, em português. Vai traduzida, e só em vídeo com som. */
+    music?: string;
   };
 };
 
@@ -102,6 +109,7 @@ export type ClipGenerationRequest = Pick<
 export const CLIP_CAMERAS = ["still", "handheld", "push_in", "pull_back", "orbit", "follow"] as const;
 export const CLIP_PACES = ["calm", "natural", "lively"] as const;
 export const CLIP_LOOKS = ["realistic", "animation_3d", "drawing"] as const;
+export const CLIP_REFERENCE_ROLES = ["storyboard", "character", "product", "setting"] as const;
 export const CLIP_SPEAKERS = ["on_camera", "narrator"] as const;
 
 /** Ausente = «Automático», que não acrescenta nada. `look` só sem imagem: com ela, o visual é o dela. */
@@ -120,6 +128,11 @@ export type ClipSpeech = { text: string; speaker: (typeof CLIP_SPEAKERS)[number]
 
 /** Teto do campo de fala. O pedido inteiro, com a fala e os ajustes, cabe em 2.500. */
 export const CLIP_SPEECH_LIMIT = 1000;
+export const CLIP_MUSIC_LIMIT = 300;
+export const CLIP_REFERENCES_LIMIT = 10;
+
+/** Uma imagem de consulta e o que ela é. No máximo um `storyboard` por pedido, e nenhuma repetida. */
+export type ClipReference = { assetId: string; role: (typeof CLIP_REFERENCE_ROLES)[number] };
 
 export type VideoGenerationFailure =
   | "invalid"

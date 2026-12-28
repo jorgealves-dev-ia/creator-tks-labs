@@ -232,6 +232,10 @@ export async function loadCatalog(
             capability === "video_gen"
               ? (findVideoProvider(provider.slug)?.textRoute(model.slug)?.aspectRatios ?? null)
               : null,
+          referenceAspectRatios:
+            capability === "video_gen"
+              ? (findVideoProvider(provider.slug)?.referenceRoute(model.slug)?.aspectRatios ?? null)
+              : null,
           jobs: reader.jobs(model),
         })),
     }))
@@ -295,6 +299,7 @@ export async function loadProductReadingCatalog(
           aspectRatios: [],
           secondView: false,
           textAspectRatios: null,
+          referenceAspectRatios: null,
           jobs: [],
         })),
     }))

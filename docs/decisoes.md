@@ -9639,3 +9639,22 @@ direto, com uma folha de storyboard, fala e trilha, para qualquer conteúdo.
 
 No Gerar Vídeo, um 1:1 no Veo fazia a casa recortar a imagem e o modelo recortar de novo. Agora o menu mostra só o que ele entrega, e o servidor recusa o resto antes
 de traduzir, enviar ou cobrar. É a terceira exceção do dono à regra de não mexer no bloco de produto.
+
+## 28/12/2026 · A folha larga ganha margem, em vez de recusa
+
+O Kling pede imagem entre 2:5 e 5:2. A primeira versão recusava a folha fora disso, e a blindagem aceitou, por achar que só uma fila de seis quadros em pé
+cairia ali. Prumo mostrou o caso comum: seis cenas em 3 por 2, com quadros deitados, dão 2,67. O modelo que abre recusaria uma folha normal.
+
+- **Margem branca até 2,48, só na imagem de consulta e só no Kling.** A imagem dentro do limite sai byte a byte.
+- **A imagem de partida continua recusada fora do limite.** Ela é o primeiro quadro, e a margem apareceria no vídeo.
+- **Lição:** antes de aceitar uma recusa, medir com o formato que as pessoas usam, e não com o exemplo que veio na pergunta.
+
+## 28/12/2026 · A escolha da pessoa não cai sozinha
+
+Quem marcava «Storyboard» e depois ligava um Movimento perdia a marca sem aviso, e a folha sairia como primeira cena num vídeo pago. Lupa achou; a dupla e a
+blindagem já tinham aprovado a versão com o defeito dentro.
+
+- **O papel salvo ficou separado da disponibilidade.** Se o que foi escolhido não pode sair, nada sai: o botão apaga e diz o que fazer.
+- **As setas e as notas da folha viraram direção de cena.** O pedido manda segui-las, sem mostrá-las nem lê-las em voz alta. Os guias não garantem que o
+  modelo as entenda.
+- **Lição:** um estado que depende de outro cartão tem de ser provado nas duas ordens de ligar, e não só no caminho feliz.

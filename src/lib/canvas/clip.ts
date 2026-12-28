@@ -13,6 +13,8 @@
  * `maybe_sent` — and the next tap reuses it. It never sends by itself.
  */
 
+import { type ClipReference } from "@/lib/generation/video-contract";
+
 /** The type of the block in the graph. Its own, never `video-generator`. */
 export const CLIP_TARGET = "clip-generator";
 
@@ -114,6 +116,21 @@ export function bornClipModel<T extends { slug: string; textAspectRatios: readon
   const fromWords = models.filter((model) => model.textAspectRatios !== null);
 
   return fromWords.find((model) => model.slug === BORN_CLIP.slug) ?? fromWords[0] ?? models[0] ?? null;
+}
+
+/** «Storyboard» opens on this route; if the catalogue has it off, on the first that serves. */
+export const BOARD_SLUG = "kling/v4/flash/image-to-video";
+
+/** What a wired picture is, kept by the card that sends it. None written down = «Primeira cena». */
+export type ClipRole = { source: string; role: ClipReference["role"] };
+
+/** The card whose wire brings the picture of `clipPicture`. */
+export function clipSource(
+  nodes: readonly { id: string; type?: string; data: Record<string, unknown> }[],
+  edges: readonly { source: string; target: string }[],
+  blockId: string,
+): string | undefined {
+  return [...edges].reverse().find((edge) => edge.target === blockId && feedsClip(nodes.find((node) => node.id === edge.source)))?.source;
 }
 
 /**

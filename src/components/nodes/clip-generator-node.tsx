@@ -8,6 +8,7 @@ import { StatusPill, VideoBalanceNotice } from "@/components/nodes/block-parts";
 import { DownloadButton } from "@/components/nodes/download-button";
 import { GeneratingFrame, useNow } from "@/components/nodes/generating-frame";
 import { NodeHeader } from "@/components/nodes/node-header";
+import { Chip } from "@/components/nodes/choice-controls";
 import { AdjustDialog, VoiceDialog } from "@/components/nodes/clip-dialogs";
 import { HoverTip } from "@/components/nodes/pop-menu";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
@@ -20,7 +21,7 @@ import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
 import { type LastFrameFailure } from "@/lib/assets/last-frame";
 import { useBusyNodes } from "@/lib/canvas/busy-nodes";
 import { signAssets } from "@/lib/assets/sign-batch";
-import { BORN_CLIP, bornClipModel, hasPendingClick, ownsItsSound, clickSlot, settleClick, speechWarning, takeClick, translatesSpeech, watchClicks } from "@/lib/canvas/clip";
+import { BOARD_SLUG, BORN_CLIP, bornClipModel, clipSource, hasPendingClick, ownsItsSound, clickSlot, settleClick, speechWarning, takeClick, translatesSpeech, watchClicks, type ClipRole } from "@/lib/canvas/clip";
 import { openingVideos } from "@/lib/canvas/opening";
 import { wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { clipPicture, useCanvasStore } from "@/lib/canvas/store";
@@ -31,7 +32,7 @@ import { findMentions } from "@/lib/generation/mentions";
 import { videoFrameState } from "@/lib/generation/progress";
 import { durationLabel, estimateFor, videoTimeKey } from "@/lib/generation/timing";
 import { refreshGenerationTimes, useGenerationTimes } from "@/lib/generation/timing-store";
-import { reconcileVideo, requestVideoGeneration, type VideoGenerationFailure, CLIP_SPEECH_LIMIT, type ClipDirections, type ClipSpeech } from "@/lib/generation/video-contract";
+import { reconcileVideo, requestVideoGeneration, type VideoGenerationFailure, CLIP_MUSIC_LIMIT, CLIP_SPEECH_LIMIT, type ClipDirections, type ClipSpeech } from "@/lib/generation/video-contract";
 import { t } from "@/lib/i18n/pt-BR";
 import { holdQuoted } from "@/lib/prompt/quoted";
 import { useBalance } from "@/lib/sparks/balance-store";
@@ -51,6 +52,8 @@ import { resolveVideoChoice, soundAvailable, soundExtraOf } from "@/lib/video/vi
  *                 never copied into the block
  *   the model     is born as the first that can start from words alone
  *   the click     carries a number (`lib/canvas/clip.ts`): one click, one video
+ *   «Storyboard»  the picture goes as a guide, not as the first frame, and the
+ *                 choices made there are kept apart from the usual ones
  *
  * No sales adjustments, no try-on, no back view, no examples, no type to pick.
  */
@@ -75,6 +78,12 @@ export type ClipGeneratorNodeData = {
   look?: ClipDirections["look"] | null;
   /** The model that copies a movement, kept apart: taking the wire off gives the usual one back. */
   motionModelId?: string | null;
+  /** What each wired picture is; nothing written down = «Primeira cena». */
+  references?: ClipRole[];
+  /** The choices of «Storyboard», apart: going back gives the others as they were. */
+  board?: { modelId?: string; durationSeconds?: number; resolution?: string; aspectRatio?: string };
+  /** «Trilha sonora», in any form of the block that has sound. */
+  music?: string;
 };
 
 export type ClipGeneratorNodeType = Node<ClipGeneratorNodeData, "clip-generator">;
@@ -120,46 +129,61 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const textOnly = picture === undefined;
   const pictureUrl = useInputPicture(picture ?? null);
   const imageGone = useMissingPicture(picture ?? null);
+  const movementWires = (state: ReturnType<typeof useCanvasStore.getState>) =>
+    state.edges.filter((edge) => edge.target === id && state.nodes.some((n) => n.id === edge.source && n.type === "input-motion"));
   const wiredMotion = useCanvasStore((state) => {
-    const wires = state.edges.filter(
-      (edge) => edge.target === id && state.nodes.some((n) => n.id === edge.source && n.type === "input-motion"),
-    );
+    const wires = movementWires(state);
 
     if (wires.length === 0) return null;
     return wires.length > 1 ? "multiple" : (state.nodes.find((n) => n.id === wires[0]!.source) ?? null);
   });
   const copying = wiredMotion !== null;
+  const source = useCanvasStore((state) => clipSource(state.nodes, state.edges, id));
   const motionClip = clipSchema.safeParse(wiredMotion && wiredMotion !== "multiple" ? wiredMotion.data.motion : null).data;
   /** The video is born from the words: no picture, and no movement that would ask for one. */
   const fromText = textOnly && !copying;
 
   // ── The catalogue decides the model, the choice and the price, in this order ──
-  const models = providers
-    .filter((provider) => provider.status === "ready")
-    .flatMap((provider) => provider.models)
+  const sold = providers.filter((provider) => provider.status === "ready").flatMap((provider) => provider.models);
+  // «Storyboard» is offered to a wired picture, and only while some model serves it.
+  const canBoard = !textOnly && !copying && sold.some((entry) => Boolean(entry.referenceAspectRatios));
+  // Only the person takes the mark off a sheet: while it cannot go as one, nothing goes.
+  const marked = !textOnly && Boolean(data.references?.some((entry) => entry.source === source && entry.role === "storyboard"));
+  const boarding = canBoard && marked;
+  const chosen = boarding ? { durationSeconds: data.durationSeconds, resolution: data.resolution, ...data.board } : data;
+  // As with the line: no letter and no digit is an empty field.
+  const music = !copying && /[\p{L}\p{N}]/u.test(data.music ?? "") ? data.music!.trim() : "";
+  const models = sold
     // With a movement wired, only the models that copy one; without it, only the others.
-    .filter((entry) => (motionModel(entry.slug) !== null) === copying);
+    .filter((entry) => (motionModel(entry.slug) !== null) === copying)
+    .filter((entry) => !boarding || Boolean(entry.referenceAspectRatios));
   const model = copying
     ? (models.find((entry) => entry.id === data.motionModelId) ?? models.find((entry) => entry.isDefault) ?? models[0] ?? null)
-    : (models.find((entry) => entry.id === data.modelId) ?? bornClipModel(models));
+    : boarding
+      ? (models.find((entry) => entry.id === data.board?.modelId) ?? models.find((entry) => entry.slug === BOARD_SLUG) ?? models[0] ?? null)
+      : (models.find((entry) => entry.id === data.modelId) ?? bornClipModel(models));
   // A movement is sold by the seconds of the trecho, without sound: no line, no price, no click.
   const option = copying
     ? (model?.videoOptions.find((entry) => entry.seconds === motionClip?.seconds && !entry.withAudio) ?? null)
     : model
     ? resolveVideoChoice(model.videoOptions, {
-        seconds: data.durationSeconds ?? BORN_CLIP.seconds,
-        resolution: data.resolution ?? undefined,
-        // A voice needs sound: the price on the button moves the moment it is chosen.
-        withAudio: data.voice === true || (data.withAudio ?? BORN_CLIP.withAudio),
+        seconds: chosen.durationSeconds ?? BORN_CLIP.seconds,
+        resolution: chosen.resolution ?? undefined,
+        // A voice and a music need sound, and «Storyboard» always has it: the price on the button moves at once.
+        withAudio: boarding || data.voice === true || music !== "" || (data.withAudio ?? BORN_CLIP.withAudio),
       })
     : null;
   // The bar exists before the trecho does, showing what the model sells; the button has no price yet.
   const barOption = option ?? (copying && model ? resolveVideoChoice(model.videoOptions) : null);
   const textRatios = model?.textAspectRatios ?? null;
   const needsImage = fromText && model !== null && textRatios === null;
+  /** The ratios of «Storyboard», asked for by name: the sheet's own would be the video's otherwise. */
+  const boardRatios = boarding ? (model?.referenceAspectRatios ?? null) : null;
   const aspectRatio = !model
     ? null
-    : fromText
+    : boardRatios
+      ? textRatio(boardRatios, data.board?.aspectRatio ?? data.aspectRatio ?? null)
+      : fromText
       ? textRatios && textRatio(textRatios, data.aspectRatio ?? null)
       : data.aspectRatio && ratiosOf(model).includes(data.aspectRatio)
         ? data.aspectRatio
@@ -177,7 +201,17 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const sells = model !== null && option !== null && soundAvailable(model.videoOptions, option.resolution);
   const canSound = owns || sells;
   /** Why the sound switch is on and does not move. */
-  const lockedSound = copying ? undefined : owns ? own.lockedSound : speechOn && sells ? own.soundForVoice : undefined;
+  const lockedSound = copying
+    ? undefined
+    : owns
+      ? own.lockedSound
+      : boarding
+        ? own.board.sound
+        : speechOn && sells
+          ? own.soundForVoice
+          : music && sells
+            ? own.music.sound
+            : undefined;
   /** The same reason, or why it is off, written in the block. Without sound, a chosen voice has its own line. */
   const soundNote = copying
     ? copy.config.motionSoundTip
@@ -207,6 +241,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
       ? own.waitingImage
       : imageGone
         ? own.imageGone
+        : boarding
+        ? prompt === "" ? own.board.ready : own.board.readyWithText
         : textOnly
         ? prompt === "" ? own.needInput : own.ready
         : prompt === "" ? own.animateImage : own.imageAndText;
@@ -278,7 +314,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
 
   useEffect(() => () => setBusy(id, false), [id, setBusy]);
 
-  const hasMention = findMentions(sentPrompt).length > 0 || (speechOn && findMentions(speechText).length > 0);
+  const hasMention = [sentPrompt, speechOn ? speechText : "", music].some((text) => findMentions(text).length > 0);
   /** `null`: the quotation marks cannot be read, and the server would refuse the text. */
   const held = holdQuoted(sentPrompt);
   const speech =
@@ -308,10 +344,9 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
       : null;
   /** What keeps a chosen voice from being sent, said before the click. */
   // The server refuses a null or a cut emoji, and its answer asks for a reload, which fixes nothing.
-  const broken = [sentPrompt, speechOn ? speechText : ""].some((text) => text.isWellFormed?.() === false || text.includes("\0"));
-  const lineBlock = broken
-    ? own.line.broken
-    : !speechOn
+  const broken = [sentPrompt, speechOn ? speechText : "", music].some((text) => text.isWellFormed?.() === false || text.includes("\0"));
+  const musicBlock = !music ? null : !canSound ? own.music.noSound : music.length > CLIP_MUSIC_LIMIT ? own.music.tooLong : holdQuoted(music) === null ? own.music.quotes : null;
+  const speechBlock = !speechOn
     ? null
     : !canSound
       ? own.line.noSound
@@ -322,8 +357,10 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
           : ['“”', '""', "«»"].every((pair) => [...pair].some((mark) => speechText.includes(mark)))
             ? own.line.quotes
             : null;
+  const lineBlock = broken ? own.line.broken : (speechBlock ?? musicBlock);
   /** With a picture: a ratio the model does not take is dropped; on «Da imagem», a model with its own says which. */
-  const offered = model && !textOnly ? ratiosOf(model) : null;
+  // «Storyboard» sends the sheet whole: nothing is cut, and there is nothing to warn about.
+  const offered = model && !textOnly && !boarding ? ratiosOf(model) : null;
   const ratioWarning = !offered
     ? null
     : data.aspectRatio && !offered.includes(data.aspectRatio)
@@ -352,7 +389,10 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const [refused, setRefused] = useState<ReadonlyMap<string, boolean>>(new Map());
   const choiceKey = model && option ? [model.id, option.seconds, option.resolution, option.withAudio, price].join("|") : "";
   const priceStale = refused.has(choiceKey);
-  const blocked = motionIssue
+  const boardBlock = !marked || boarding ? null : copying ? own.board.noMotion : sold.length > 0 ? own.board.unavailable : null;
+  const blocked = boardBlock
+    ? "board"
+    : motionIssue
     ? "motion"
     : !model || !option
       ? "no_model"
@@ -384,10 +424,21 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   /** What the header says in amber, over the sentence of what the block has. */
   const notice = unanswered ? own.unansweredState : blocked === "price" ? own.priceState : null;
 
+  /** «Primeira cena» writes nothing; the list is the one the second delivery fills with more pictures. */
+  function setBoard(on: boolean) {
+    if (!source) return;
+
+    const others = (data.references ?? []).filter((entry) => entry.source !== source);
+
+    updateNodeData(id, { references: on ? [...others, { source, role: "storyboard" }] : others });
+  }
+
   async function generate() {
     const workflowId = useCanvasStore.getState().workflowId;
 
     if (sending.current || blocked || !projectId || !workflowId || !model || !option) return;
+    // Read again at the tap: a movement wired since the paint must not take the sheet with it.
+    if (marked && movementWires(useCanvasStore.getState()).length > 0) return;
 
     sending.current = true;
     setMessage(null);
@@ -417,10 +468,12 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
       clip: {
         clickId: click.clickId,
         expectedSparks: price,
-        sourceAssetId: picture ?? null,
+        sourceAssetId: boarding ? null : (picture ?? null),
+        ...(boarding && picture ? { references: [{ assetId: picture, role: "storyboard" }] } : {}),
         ...(motionClip ? { motionClip: { id: motionClip.clipId } } : {}),
         ...(adjustments > 0 ? { directions } : {}),
         ...(speechOn ? { speech: { text: speechText, speaker } } : {}),
+        ...(music ? { music } : {}),
       },
     });
 
@@ -435,9 +488,9 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
     if (unanswered) setMessage(null);
     else if (!result.ok) {
       const reason = result.reason as VideoGenerationFailure;
-      // Two refusals name this block's own fields.
+      // Some refusals name this block's own fields.
       const mine =
-        reason === "prompt_too_long" || reason === "mention_not_supported" || (reason === "missing_reference" && copying)
+        reason === "prompt_too_long" || reason === "mention_not_supported" || (reason === "missing_reference" && copying) || (reason === "motion_image_size" && boarding)
           ? own.errors[reason]
           : null;
       if (reason === "price_changed") {
@@ -650,6 +703,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
             <p className="rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5 text-[11px] text-ink">{own.mentionRefused}</p>
           ) : blocked === "price" ? (
             <p role="alert" className="text-[11px] leading-snug text-warning" data-price-changed>{refused.get(choiceKey) ? own.retryRefused(own.priceStale) : own.priceStale}</p>
+          ) : blocked === "board" ? (
+            <p role="alert" className="text-[11px] leading-snug text-warning" data-board-block>{boardBlock}</p>
           ) : blocked === "motion" ? (
             <p role="alert" className="text-[11px] leading-snug text-warning" data-motion-block>{motionIssue}</p>
           ) : blocked === "quotes" ? (
@@ -679,30 +734,38 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
         {/* The engine bar, the one of Gerar Vídeo. The key closes any open menu when the wire changes. */}
         <div data-engine-bar>
           <VideoConfig
-            key={copying ? "motion" : textOnly ? "text" : "image"}
+            key={copying ? "motion" : textOnly ? "text" : boarding ? "board" : "image"}
             models={models}
             model={model}
             option={barOption}
             motion={copying ? { seconds: motionClip?.seconds ?? null } : null}
             aspectRatio={aspectRatio}
             aspects={model ? ratiosOf(model) : undefined}
-            alwaysSound={(entry) => ownsItsSound(entry.slug)}
+            alwaysSound={(entry) => boarding || ownsItsSound(entry.slug)}
             hideSecondView
-            textAspects={fromText ? (textRatios ?? undefined) : undefined}
+            // A list of ratios with no «Da imagem» and no crop: words alone, and «Storyboard».
+            textAspects={boardRatios ?? (fromText ? (textRatios ?? undefined) : undefined)}
             unavailable={fromText ? (entry) => (entry.textAspectRatios === null ? own.modelNeedsImage : null) : undefined}
             lockedSound={lockedSound}
-            onModel={(modelId) => updateNodeData(id, copying ? { motionModelId: modelId } : { modelId })}
-            onChoice={(patch) =>
-              updateNodeData(id, {
+            onModel={(modelId) =>
+              updateNodeData(id, copying ? { motionModelId: modelId } : boarding ? { board: { ...data.board, modelId } } : { modelId })
+            }
+            onChoice={(patch) => {
+              const picked = {
                 ...(patch.seconds !== undefined ? { durationSeconds: patch.seconds } : {}),
                 ...(patch.resolution !== undefined ? { resolution: patch.resolution } : {}),
-                ...(patch.withAudio !== undefined ? { withAudio: patch.withAudio } : {}),
-              })
+              };
+
+              updateNodeData(id, boarding
+                ? { board: { ...data.board, ...picked } }
+                : { ...picked, ...(patch.withAudio !== undefined ? { withAudio: patch.withAudio } : {}) });
+            }}
+            onAspectRatio={(value) =>
+              updateNodeData(id, boarding && value ? { board: { ...data.board, aspectRatio: value } } : { aspectRatio: value })
             }
-            onAspectRatio={(value) => updateNodeData(id, { aspectRatio: value })}
             trailing={
               <>
-                <BarButton mark="voice" label={own.voice.title} value={speechOn ? own.voice.chosen : null} off={copying} onClick={() => setDialog("voice")} />
+                <BarButton mark="voice" label={own.voice.title} value={speechOn ? own.voice.chosen : music ? own.music.chosen : null} off={copying} onClick={() => setDialog("voice")} />
                 <BarButton
                   mark="adjust"
                   off={copying}
@@ -732,7 +795,9 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
           <VoiceDialog
             on={speechOn}
             canSound={canSound}
-            addsSound={!owns}
+            addsSound={!owns && !boarding}
+            music={data.music ?? ""}
+            boarding={boarding}
             soundExtra={model && option && !(data.withAudio ?? BORN_CLIP.withAudio) ? soundExtraOf(model.videoOptions, option) : 0}
             text={data.speechText ?? ""}
             speaker={speaker}
@@ -752,13 +817,13 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
         ) : null}
 
         <section className="space-y-1.5">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">{own.stillTitle}</p>
+          <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">{marked ? own.board.storyboard : own.stillTitle}</p>
           {typeof picture === "string" ? (
             <div className="flex items-center gap-2 rounded-lg border border-line bg-surface p-1.5">
               <span className="size-12 shrink-0 overflow-hidden rounded bg-canvas">
                 {pictureUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={pictureUrl} alt={copy.stillAlt} className="size-full object-cover" />
+                  <img src={pictureUrl} alt={copy.stillAlt} className={`size-full ${marked ? "object-contain" : "object-cover"}`} />
                 ) : null}
               </span>
               <p className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">{copy.stillFromPrefix} {own.fromCard}</p>
@@ -768,6 +833,17 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
               {fromText ? own.stillOptional : copying ? own.motion.stillNeeded : own.waitingImage}
             </p>
           )}
+          {canBoard || marked ? (
+            <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={own.board.question} data-image-role>
+              <Chip active={!marked} onClick={() => setBoard(false)}>{own.board.firstScene}</Chip>
+              <Chip active={marked} onClick={() => setBoard(true)}>{own.board.storyboard}</Chip>
+            </div>
+          ) : null}
+          {boarding ? (
+            <p className="text-[11px] leading-snug text-ink-muted" data-board-hint>{own.board.hint}</p>
+          ) : canBoard ? (
+            <p className="text-[11px] leading-snug text-ink-muted" data-first-hint>{own.board.firstHint}</p>
+          ) : null}
         </section>
 
         <div>

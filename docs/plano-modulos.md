@@ -98,14 +98,26 @@ desenho simples e sem texto.
 - **Modelos com «Storyboard»:** Kling 4.0 Flash (o que abre), Kling 4.0, Seedance 2.5 Flash e Seedance 2.5. A proporção é sempre escolhida, porque «Da
   imagem» daria ao vídeo o formato da folha.
 - **Por trás dos panos:** seguir os quadros na ordem, manter as personagens, não mostrar a folha, os números nem o texto dela, sem legendas.
-- **Trilha sonora:** um campo opcional em «Voz e fala». Vazio, o pedido diz «sem música de fundo», porque o Kling põe música sozinho.
+- **Trilha sonora:** um campo opcional na janela da fala, que neste bloco se chama «Voz e trilha». No Storyboard, em branco, o pedido diz «sem música de
+  fundo», porque o Kling põe música sozinho.
 - **Preço:** pelas páginas da fal, o segundo custa o mesmo da rota de hoje nos quatro modelos, e a equipe confere contra o catálogo. Batendo, não há migration nem função de cobrança nova.
 - **O vídeo longo com continuidade, como as novelinhas, é da Máquina de Storyboard.** A parte que monta o pedido fica separada da tela, para ela
   reaproveitar.
 - **A voz da ElevenLabs com sincronia labial é opção para depois** ([plano da voz](plano-voz.md)).
 
-**Situação:** em construção desde 28/12, numa cópia. Nada vai ao ar sem um ok novo, e o primeiro vídeo pago é um clique do dono. **Sem prova:** que os modelos
-sigam bem a folha, a fala em português na rota de referência e o som do Kling 4.0 Flash nela.
+**Situação:** 🟡 **a entrega 1, a folha, foi para o ar em 28/12**, com o ok do dono, e fica aberta até o primeiro vídeo pago, que é um clique dele. A entrega 2 põe até quatro imagens com papel próprio na tela; o servidor já aceita dez.
+
+- **O preço bate com o catálogo** nas páginas da rota de referência dos quatro modelos. Sem migration e sem função de cobrança nova.
+- **O pedido de quem não usa a folha não mudou:** 2.058 do bloco e 931 do Gerar Vídeo e da Máquina iguais, fora o número da versão das frases.
+- **Provas:** servidor 89 de 89 e 39 de 39, com 59 erros plantados pegos; tela 25 de 25, com 25; blindagem 69 de 69 e 24 de 24; as 626 e a mira verdes.
+- **Na tela do dono, sem gerar nada:** os quatro modelos, os seis formatos, os preços, a trilha, a volta para «Primeira cena» e o aviso do Movimento, também depois de
+  recarregar. O banco terminou igual.
+- **A folha fora de 2:5 a 5:2 ganha margem branca, só no Kling e só como consulta.** Uma grade comum, de 3 por 2 quadros deitados, dá 2,67 e seria recusada.
+  Nada se corta nem se deforma. Na imagem de partida não há margem, porque ela apareceria no vídeo: ali a recusa continua.
+- **A leitura do Codex achou um defeito que podia cobrar errado, antes de ir ao ar:** ligar um Movimento tirava o papel «Storyboard» em silêncio, e a folha sairia
+  como primeira cena. Agora o papel fica, e o botão apaga com o motivo.
+- **Para conferir com o painel da fal,** vale `prompt_compiled.structure.endpoint`, a rota que foi de fato. `params.endpoint` guarda a rota de imagem do modelo.
+- **Sem prova:** que os modelos sigam bem a folha e ignorem a margem, a fala em português nessa rota, a trilha e o som do Kling 4.0 Flash nela.
 
 A base já existe: é a parte 1 do [vídeo que nasce do texto](plano-video-texto.md). Ela mudava o Gerar Vídeo; em 27/12 saiu de lá e ficou
 guardada em `scratchpad/trabalho/modulos/base-criar-um-clipe/`. O Gerar Vídeo do disco voltou a ser, byte a byte, o que está no ar.

@@ -6,11 +6,15 @@ import { clipPath, inspectMotion, motionSeconds, selfieDirection } from "@/lib/v
 import { motionImage } from "@/lib/video/motion-image";
 import { motionModel } from "@/lib/video/motion-models";
 
-import { loadImagePayloads } from "@/lib/generation/asset-payloads";
+import { openImage } from "@/lib/assets/open-image";
+import { loadImagePayload, loadImagePayloads } from "@/lib/generation/asset-payloads";
 import {
   CLIP_CAMERAS,
   CLIP_LOOKS,
+  CLIP_MUSIC_LIMIT,
   CLIP_PACES,
+  CLIP_REFERENCE_ROLES,
+  CLIP_REFERENCES_LIMIT,
   CLIP_SPEAKERS,
   CLIP_SPEECH_LIMIT,
   FAL_WEBHOOK_PATH,
@@ -28,7 +32,7 @@ import { claimOnce } from "@/lib/social/attempts";
 import { isProviderConfigured } from "@/lib/providers/keys";
 import { findVideoProvider } from "@/lib/providers/registry";
 import { reducedCopy } from "@/lib/assets/reduced-copy";
-import { ProviderError, providerErrorDetail } from "@/lib/providers/types";
+import { ProviderError, providerErrorDetail, type ImagePayload } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -114,6 +118,15 @@ const requestSchema = z.object({
         .optional(),
       /** O trecho do Input de Movimento. O preço dele é o `expectedSparks` de cima. */
       motionClip: z.strictObject({ id: z.uuid() }).optional(),
+      /** As imagens de consulta, na ordem de @Image1, @Image2. */
+      references: z
+        .array(z.strictObject({ assetId: z.uuid().toLowerCase(), role: z.enum(CLIP_REFERENCE_ROLES) }))
+        .min(1)
+        .max(CLIP_REFERENCES_LIMIT)
+        .refine((list) => new Set(list.map((item) => item.assetId)).size === list.length)
+        .refine((list) => list.filter((item) => item.role === "storyboard").length <= 1)
+        .optional(),
+      music: z.string().trim().max(CLIP_MUSIC_LIMIT).regex(/[\p{L}\p{N}]/u).optional(),
     })
     .optional(),
   motionClip:z.object({id:z.uuid(),expectedSparks:z.number().int().positive(),phoneGaze:z.boolean().optional()}).optional(),
@@ -196,8 +209,11 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     return fail("invalid");
   }
   // Caractere nulo ou emoji cortado ao meio: o banco o recusaria já com o clique gasto.
-  if (clip && [request.prompt, clip.speech?.text ?? ""].some((text) => !text.isWellFormed() || text.includes("\0"))) return fail("invalid");
-  const textOnly = sourceAssetId === null;
+  if (clip && [request.prompt, clip.speech?.text ?? "", clip.music ?? ""].some((text) => !text.isWellFormed() || text.includes("\0"))) return fail("invalid");
+  const references = clip?.references;
+  // Consultar imagens e partir de uma são pedidos diferentes.
+  if (references && sourceAssetId !== null) return fail("invalid");
+  const textOnly = sourceAssetId === null && !references;
   const supabase = await createSupabaseServerClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
@@ -225,8 +241,10 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // Copiar um movimento pede alguém para copiá-lo: sem imagem é recusa, nunca «só texto».
   if (clip?.motionClip && textOnly) return fail("no_source_image");
-  if (clip?.motionClip && (clip.directions || clip.speech)) return fail("invalid");
-  if (textOnly && request.prompt.trim() === "") return fail("no_prompt");
+  if (clip?.motionClip && (clip.directions || clip.speech || clip.music)) return fail("invalid");
+  // A folha conta a história sozinha. Sem ela, alguém tem de dizer o que acontece.
+  const toldBySheet = references?.some((item) => item.role === "storyboard");
+  if ((textOnly || (references && !toldBySheet)) && request.prompt.trim() === "") return fail("no_prompt");
   if (clip?.directions?.look && !textOnly) return fail("look_with_image");
 
   // 1. O endereço de retorno. Primeiro de todos, e é o cinto de segurança do
@@ -296,10 +314,11 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     withAudio: row.with_audio,
     sparks: row.sparks,
   }));
-  // Uma fala num vídeo mudo seria paga e perdida. Antes do preço, para a recusa dizer o porquê.
-  if (clip?.speech && !ownsItsSound(model.slug) && !(request.withAudio && options.some((option) => option.withAudio))) {
-    return fail("speech_needs_sound");
-  }
+  // Uma fala ou uma trilha num vídeo mudo seria paga e perdida. Antes do preço, para a recusa dizer o porquê.
+  const mute = !ownsItsSound(model.slug) && !(request.withAudio && options.some((option) => option.withAudio));
+  if ((clip?.speech || clip?.music) && mute) return fail("speech_needs_sound");
+  // Quem consulta imagens sai sempre com som.
+  if (references && mute) return fail("invalid");
 
   const resolution = request.resolution ?? defaultResolution(options);
   const price =
@@ -318,15 +337,20 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // 2c. A proporção é escolha de quem gera, em todo modelo (T1g, 17/12/2026).
   //     Nula = a da imagem. Na lista do modelo, viaja no pedido. Fora dela, mas
   //     das que a casa sabe recortar, quem muda é a imagem de partida (passo 4).
-  //     Só com texto não há imagem para seguir nem para recortar: a proporção é
-  //     obrigatória, e tem de ser das que a rota de texto do modelo aceita.
+  //     Só com texto, ou consultando imagens, não há imagem para seguir nem para
+  //     recortar: a proporção é obrigatória, e tem de ser das que a rota aceita.
   const aspectRatio = request.aspectRatio ?? null;
-  const textRoute = textOnly ? provider.textRoute(model.slug) : null;
+  const sibling = references
+    ? provider.referenceRoute(model.slug)
+    : textOnly
+      ? provider.textRoute(model.slug)
+      : null;
 
-  if (textOnly && !textRoute) return fail("needs_image");
+  if (references && !sibling) return fail("invalid");
+  if (textOnly && !sibling) return fail("needs_image");
 
-  const framing = textRoute
-    ? textFraming(textRoute.aspectRatios, aspectRatio)
+  const framing = sibling
+    ? textFraming(sibling.aspectRatios, aspectRatio)
     : resolveFraming(model.aspect_ratios ?? [], aspectRatio);
 
   if (!framing) return fail("invalid");
@@ -347,7 +371,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // 3. A menção. Recusada aqui, que é antes do saldo, antes da tradução e antes
   //    do provedor — **zero Spark, e não "quase zero"**.
-  if (findMentions(request.prompt).length > 0 || findMentions(clip?.speech?.text ?? "").length > 0) {
+  if ([request.prompt, clip?.speech?.text ?? "", clip?.music ?? ""].some((text) => findMentions(text).length > 0)) {
     return fail("mention_not_supported");
   }
 
@@ -356,7 +380,9 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const scenePt = request.prompt.trim();
   const held = clip ? holdQuoted(scenePt) : { text: scenePt, quoted: [] };
 
-  if (!held || (clip?.speech && quoteSpeech(clip.speech.text) === null)) return fail("quotes_unclear");
+  const heldMusic = holdQuoted(clip?.music ?? "");
+
+  if (!held || !heldMusic || (clip?.speech && quoteSpeech(clip.speech.text) === null)) return fail("quotes_unclear");
 
   // 3b. A ficha de cena, quando há uma — Ciclo 3 · Fase 3.
   //
@@ -405,16 +431,18 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // 4. A imagem de partida. RLS responde de quem ela é: um id de outra pessoa
   //    simplesmente não carrega.
-  const [payloads, source] = await Promise.all([
+  const [payloads, source, consulted] = await Promise.all([
     sourceAssetId === null
       ? null
       : loadImagePayloads(supabase, [sourceAssetId, ...(backAssetId ? [backAssetId] : [])]),
     request.style && sourceAssetId !== null
       ? readSourceFacts(supabase, sourceAssetId)
       : NO_SOURCE_FACTS,
+    Promise.all((references ?? []).map((item) => loadImagePayload(supabase, item.assetId))),
   ]);
 
-  if (!textOnly && (!payloads || payloads.length === 0)) return fail("missing_reference");
+  if (sourceAssetId !== null && (!payloads || payloads.length === 0)) return fail("missing_reference");
+  if (consulted.some((image) => !image?.mimeType.startsWith("image/"))) return fail("missing_reference");
 
   const backImage = payloads?.[1] ?? null;
   let sourceImage = payloads?.[0] ?? null;
@@ -445,33 +473,44 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // 4c. O tamanho que o modelo aceita, conferido na imagem que vai de fato: depois do
   //     recorte, nunca antes. Fora do movimento, só em «Criar um vídeo»: o peso só entra quando
   //     a foto passa do teto, para a leve sair byte a byte, no formato em que veio.
-  const picture = clip && sourceImage ? CLIP_PICTURES.find(({ route }) => route.test(model.slug)) : undefined;
-  const heavy = Buffer.byteLength(sourceImage?.base64 ?? "", "base64") > (picture?.maxImageBytes ?? Infinity);
-  const light = picture?.minImageSide ? { minImageSide: picture.minImageSide } : null;
-  const pictureLimits = motionRoute ?? (heavy && picture ? picture : light);
-
-  if (pictureLimits) {
-    const fitted = sourceImage && (await motionImage(sourceImage, pictureLimits));
+  if (motionRoute || (clip && sourceImage)) {
+    const fitted =
+      sourceImage && (await (motionRoute ? motionImage(sourceImage, motionRoute) : fitPicture(sourceImage, model.slug)));
 
     if (!fitted) return fail("motion_image_size");
 
     sourceImage = fitted;
   }
 
-  // 4c-bis. «Criar um clipe»: os Ajustes e a fala entram depois da cena, em frases da casa. A fala
+  // As de consulta vão inteiras, sem recorte. Só quando passam juntas do peso que uma sozinha teria é que o dividem.
+  const framed = await Promise.all(consulted.map((image) => image && withMargin(image, model.slug)));
+  const weight = framed.reduce((sum, image) => sum + Buffer.byteLength(image?.base64 ?? "", "base64"), 0);
+  const share = weight > 30_000_000 ? framed.length : 1;
+  const referenceImages: ImagePayload[] = [];
+  for (const image of framed) {
+    const fitted = image && (await fitPicture(image, model.slug, share));
+
+    if (!fitted) return fail("motion_image_size");
+
+    referenceImages.push(fitted);
+  }
+
+  // 4c-bis. «Criar um clipe»: a fala, a trilha e os Ajustes entram depois da cena, em frases da casa. A fala
   //     não passa pelo tradutor: vai como a pessoa a escreveu (lib/prompt/clip.ts). O que já não
   //     cabe com a cena em português é recusado aqui, antes de gastar o clique e a tradução.
   const writeClip = clip
-    ? (scene: string) =>
+    ? (scene: string, musicEn: string) =>
         composeClip({
           sceneEn: scenePt === "" ? null : scene,
           defaultEn: guide ? "" : DEFAULT_MOTION_EN,
-          hasQuoted: held.quoted.length > 0,
+          hasQuoted: held.quoted.length + heldMusic.quoted.length > 0,
           directions: clip.directions,
           speech: clip.speech,
+          references: references?.map((item) => item.role),
+          musicEn,
         })
     : null;
-  if (writeClip && writeClip(scenePt).text.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
+  if (writeClip && writeClip(scenePt, clip?.music ?? "").text.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
 
   // 4d. Um clique, um envio. A marca é gasta antes da tradução, então clique repetido não
   //     traduz nem envia. `maybe_sent` afirma que ela JÁ estava gasta; banco que não respondeu
@@ -485,31 +524,32 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // 5. Português entra, inglês sai — antes de um Spark estar em risco.
   let sceneEn = action || guide ? "" : DEFAULT_MOTION_EN;
-  let quotedKept = 0;
+  let musicEn = "";
+  const written = [
+    { id: "cena", ...held },
+    { id: "trilha", ...heldMusic },
+  ].filter((item) => item.text !== "");
+  const translatable = written.filter((item) => !clip || hasWordsOutsideQuotes(item.text));
+  // Numa ida só, a cena e a trilha.
+  const translation = await translateItems(supabase, translatable.map(({ id, text }) => ({ id, text })));
 
-  if (scenePt !== "") {
-    let translated = held.text;
+  if (!translation.ok) return fail("translation_failed");
 
-    if (!clip || hasWordsOutsideQuotes(held.text)) {
-      const translation = await translateItems(supabase, [{ id: "cena", text: held.text }]);
-
-      if (!translation.ok) return fail("translation_failed");
-
-      translated = (translation.translations.cena ?? "").trim();
-    }
-
-    const restored = translated === "" ? null : restoreQuoted(translated, held.quoted);
+  for (const item of written) {
+    const translated = translatable.includes(item) ? (translation.translations[item.id] ?? "").trim() : item.text;
+    const restored = translated === "" ? null : restoreQuoted(translated, item.quoted);
 
     // Uma frase que foi e não voltou não é coisa para remendar: o usuário
     // pagaria o preço cheio por um vídeo sem o que ele pediu.
     if (restored === null) return fail("translation_failed");
 
-    quotedKept = held.quoted.length;
-    sceneEn = restored;
+    if (item.id === "cena") sceneEn = restored;
+    else musicEn = restored;
   }
+  const quotedKept = held.quoted.length + heldMusic.quoted.length;
 
   // 5a. «Criar um clipe»: o mesmo pedido do passo 4c-bis, agora com a cena em inglês.
-  const asked = writeClip ? writeClip(sceneEn) : null;
+  const asked = writeClip ? writeClip(sceneEn, musicEn) : null;
   if (asked) sceneEn = asked.scene;
 
   // 5b. O estilo, quando a pessoa marcou um: o pedido inteiro é montado aqui, da
@@ -603,13 +643,26 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       // Marcado, porque a frase padrão é o sistema falando. Um registro que não
       // distingue "o usuário não escreveu nada" de "o usuário escreveu isto" é
       // um registro que envelhece em falso.
-      cena_origem: guide ? "video_movimento" : action ? "acao_provador" : scenePt === "" ? ("padrao" as const) : ("usuario" as const),
+      cena_origem: guide ? "video_movimento" : action ? "acao_provador" : scenePt === "" ? (references ? ("imagens" as const) : ("padrao" as const)) : ("usuario" as const),
       // Quantos trechos entre aspas foram ao modelo como a pessoa os escreveu.
       ...(quotedKept > 0 ? { aspas_preservadas: quotedKept } : {}),
       // As chaves dos Ajustes, a fala, quem fala, as frases que foram e a versão delas.
       ...(asked?.audit ? { clipe: asked.audit } : {}),
+      ...(clip?.music ? { trilha: { pt: clip.music, en: musicEn } } : {}),
       ...(motion ? { movimento_provador: motion.audit } : {}),
-      ...(textOnly ? { partida: "texto" as const } : { fonte_asset_id: sourceAssetId }),
+      // Na ordem em que foram: a primeira é @Image1.
+      ...(references
+        ? {
+            partida: "imagens" as const,
+            referencias: references.map((item, index) => ({
+              asset_id: item.assetId,
+              papel: item.role,
+              ...(framed[index] !== consulted[index] ? { margem: true } : {}),
+            })),
+          }
+        : textOnly
+          ? { partida: "texto" as const }
+          : { fonte_asset_id: sourceAssetId }),
       ...(backAssetId ? { costas_asset_id: backAssetId } : {}),
       duracao_segundos: request.durationSeconds,
       resolucao: price.resolution,
@@ -620,7 +673,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       ...(framing.kind === "crop"
         ? { enquadramento: reframed ? { modo: "recorte" as const, ...reframed } : { modo: "ja_estava" as const } }
         : {}),
-      endpoint: textRoute?.endpoint ?? model.slug,
+      endpoint: sibling?.endpoint ?? model.slug,
       // A auditoria bilíngue da invariante 13 ganha a procedência da ficha
       // quando o pedido vem da Máquina: qual cena, e o que a ficha dizia ao
       // gerar. Ausente num vídeo comum, e ausente é honesto — não havia ficha.
@@ -656,7 +709,11 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       p_prompt_user_pt: scenePt === "" ? undefined : scenePt,
       p_prompt_compiled: promptCompiled,
       p_params: {
-        ...(textOnly ? { starts_from: "text" } : { source_asset_id: sourceAssetId }),
+        ...(references
+          ? { starts_from: "references", references }
+          : textOnly
+            ? { starts_from: "text" }
+            : { source_asset_id: sourceAssetId }),
         ...(guide ? {motion_clip_id:guide.id,phone_gaze:!!guide.phoneGaze} : {}),
         ...(backAssetId ? { back_asset_id: backAssetId } : {}),
         ...(clip ? { click_id: clip.clickId } : {}),
@@ -719,6 +776,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       input: {
         prompt: promptText,
         image: sourceImage,
+        ...(references ? { references: referenceImages } : {}),
         ...(motionVideo ? { motionVideo: await motionDeliveryUrl(generation.id, motionVideo) } : {}),
         durationSeconds: request.durationSeconds,
         resolution: price.resolution,
@@ -790,6 +848,52 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     sparksToCharge: price.sparks,
     balanceSparks: Math.floor((wallet?.balance_cents ?? 0) / CENTS_PER_SPARK),
   };
+}
+
+/** A imagem como a rota a aceita, ou `null`. `share`: quantas dividem o peso de um pedido. A leve sai byte a byte. */
+function fitPicture(image: ImagePayload, slug: string, share = 1): Promise<ImagePayload | null> | ImagePayload {
+  const picture = CLIP_PICTURES.find(({ route }) => route.test(slug));
+  if (!picture) return image;
+
+  const { minImageSide } = picture;
+  const maxImageBytes = (picture.maxImageBytes ?? Infinity) / share;
+
+  if (Buffer.byteLength(image.base64, "base64") > maxImageBytes) return motionImage(image, { minImageSide, maxImageBytes });
+
+  return minImageSide > 0 ? motionImage(image, { minImageSide }) : image;
+}
+
+/**
+ * O Kling só aceita imagem entre 2:5 e 5:2, e uma folha de 3 x 2 quadros deitados já passa disso. A de
+ * consulta ganha margem branca até um pouco dentro do limite: nada se corta nem se deforma. Dentro dele,
+ * menor que 300 px ou ilegível, volta a mesma, e quem decide é `fitPicture`. Nunca a de partida: ali a
+ * margem apareceria no vídeo.
+ */
+async function withMargin(image: ImagePayload, slug: string): Promise<ImagePayload> {
+  if (!slug.startsWith("kling/")) return image;
+
+  try {
+    const picture = openImage(Buffer.from(image.base64, "base64"));
+    const { width = 0, height = 0, orientation = 1 } = await picture.metadata();
+    const long = Math.max(width, height);
+    const short = Math.min(width, height);
+
+    if (short < 300 || long / short <= 2.5) return image;
+
+    // Acima de 4, o EXIF diz que a foto está guardada deitada: girada, os lados trocam.
+    const wide = width > height !== orientation > 4;
+    const side = Math.ceil(long / 2.48);
+    const bytes = await picture
+      .rotate()
+      .resize({ width: wide ? long : side, height: wide ? side : long, fit: "contain", background: "#ffffff" })
+      .flatten({ background: "#ffffff" })
+      .jpeg({ quality: 95 })
+      .toBuffer();
+
+    return { mimeType: "image/jpeg", base64: bytes.toString("base64") };
+  } catch {
+    return image;
+  }
 }
 
 /** O que a geração da imagem de partida conta sobre ela. */

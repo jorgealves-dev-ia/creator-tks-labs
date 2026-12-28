@@ -350,8 +350,14 @@ escolhida em uma linha, botão com o preço.
 - **Proporção com imagem:** se o modelo tem proporções próprias, o bloco oferece só as dele, mais «Da imagem». Se não tem, a imagem é recortada antes
   do envio. A regra lê o catálogo e vale também no servidor.
 - **A foto respeita o limite de cada modelo**, numa lista no código (`CLIP_PICTURES`, em `video-generate.ts`), lida nas páginas da fal. Pesada demais, a casa a diminui; pequena demais depois do recorte, o pedido é recusado antes do clique contar.
-- **«Voz e fala»:** a voz do próprio modelo diz a fala escrita, por alguém na cena ou por um narrador. A fala não passa pelo tradutor, vai inteira e
+- **O papel da imagem:** «Primeira cena», o padrão, ou **«Storyboard»**. Na folha, a imagem vai inteira, como consulta, pela rota de referência; só os
+  modelos que a têm aparecem, com som sempre, e a proporção é escolhida (abre em 9:16). O papel é guardado por card, e as escolhas do Storyboard ficam à
+  parte: voltar devolve as de antes. Só com a folha, o texto pode ficar vazio. **O bloco nunca troca o papel sozinho:** com um Movimento ligado, ou sem modelo
+  que sirva, o botão apaga e diz o que fazer; o fio é relido no clique.
+- **«Voz e trilha»:** a voz do próprio modelo diz a fala escrita, por alguém na cena ou por um narrador. A fala não passa pelo tradutor, vai inteira e
   vem antes dos Ajustes, para não virar opcional. O que está entre aspas no texto também não é traduzido.
+- **Trilha sonora:** opcional, na mesma janela, até 300 letras. É traduzida junto com a cena; o que está entre aspas nela fica igual. Precisa de som, e liga
+  o som sozinha onde há escolha. Em branco no Storyboard, o pedido diz «sem música de fundo»; na Primeira cena, o modelo decide.
 - **Ajustes:** câmera, ritmo e, sem imagem, o visual. Vão por chave, nunca por frase; as frases em inglês moram em `clip-phrases.json`, com versão.
 - **Com Movimento ligado**, só os modelos que copiam movimento, preço pelo trecho, vídeo sem som. A fala e os Ajustes ficam guardados e fora do pedido.
 - **Um clique, um vídeo.** Cada clique leva um número, anotado antes do envio. Sem resposta, o toque seguinte usa o mesmo número. O número acaba de

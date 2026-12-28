@@ -1,13 +1,13 @@
 import "server-only";
 
 import phrases from "@/config/clip-phrases.json";
-import type { ClipDirections, ClipSpeech } from "@/lib/generation/video-contract";
+import type { ClipDirections, ClipReference, ClipSpeech } from "@/lib/generation/video-contract";
 import { QUOTED_AS_WRITTEN_EN } from "@/lib/prompt/quoted";
 
 /**
- * The English request of «Criar um clipe»: the scene, then the line to be spoken, then the
- * «Ajustes». The screen sends keys and the sentences live in `config/clip-phrases.json`; changing one
- * means raising its `version`, which every generation records. With neither, the scene goes as it is.
+ * The English request of «Criar um clipe»: what each picture consulted is, the scene, the line to
+ * be spoken, the music, then the «Ajustes». The screen sends keys and the sentences live in `config/clip-phrases.json`; changing one
+ * means raising its `version`, which every generation records. With none, the scene goes as it is.
  *
  * Pure: no network, no clock.
  */
@@ -40,27 +40,42 @@ export function composeClip(input: {
   hasQuoted: boolean;
   directions: ClipDirections | undefined;
   speech: ClipSpeech | undefined;
+  /** What each picture consulted is, in the order they are sent: the first is @Image1. */
+  references?: readonly ClipReference["role"][];
+  /** Already in English. */
+  musicEn?: string;
 }) {
   const { camera, pace, look } = input.directions ?? {};
   const line = input.speech ? quoteSpeech(input.speech.text) : null;
+  const roles = input.references ?? [];
+  const pictures = [
+    ...roles.map((role, index) => phrases.references[role].replace("{image}", `@Image${index + 1}`)),
+    ...(roles.includes("storyboard") ? [phrases.sheet] : []),
+  ];
+  const { musicEn } = input;
   const added = [
     // A function, so a `$` in the person's line is only a `$`.
     input.speech && line && phrases.speaker[input.speech.speaker].replace("{speech}", () => line),
+    musicEn ? phrases.music.replace("{music}", () => musicEn) : roles.length > 0 && phrases.no_music,
     // The person's scene wins: a direction that contradicts it gives way. Last, so the line is not one of «the following».
     (look || camera || pace) && phrases.directions,
     look && phrases.look[look],
     camera && phrases.camera[camera],
     pace && phrases.pace[pace],
   ].filter((sentence) => typeof sentence === "string");
-  const scene = input.sceneEn ?? (added.length > 0 ? closed(phrases.scene) : input.defaultEn);
+  // The sheet tells the story by itself: with pictures consulted, no scene is made up.
+  const scene = input.sceneEn ?? (roles.length > 0 ? "" : added.length > 0 ? closed(phrases.scene) : input.defaultEn);
   const kept = input.hasQuoted || line ? [QUOTED_AS_WRITTEN_EN] : [];
 
   return {
     scene,
-    text: added.length + kept.length > 0 ? [scene, ...kept, ...added].map(closed).join(" ") : scene,
+    text:
+      pictures.length + kept.length + added.length > 0
+        ? [...pictures, ...(scene ? [scene] : []), ...kept, ...added].map(closed).join(" ")
+        : scene,
     audit:
-      added.length > 0
-        ? { frases_versao: phrases.version, ajustes: input.directions ?? null, fala: input.speech ?? null, frases: added }
+      pictures.length + added.length > 0
+        ? { frases_versao: phrases.version, ajustes: input.directions ?? null, fala: input.speech ?? null, frases: [...pictures, ...added] }
         : null,
   };
 }

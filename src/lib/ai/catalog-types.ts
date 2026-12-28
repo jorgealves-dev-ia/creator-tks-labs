@@ -70,6 +70,8 @@ export type CatalogModel = {
   secondView: boolean;
   /** Vídeo: as proporções de quando o clipe nasce só do texto. Nula = o modelo só parte de uma imagem. */
   textAspectRatios: readonly string[] | null;
+  /** Vídeo: as proporções de quando o clipe consulta imagens («Storyboard»). Nula = o modelo não faz isso. */
+  referenceAspectRatios: readonly string[] | null;
   /**
    * Os trabalhos de texto que este modelo vende, com o preço de cada um.
    *

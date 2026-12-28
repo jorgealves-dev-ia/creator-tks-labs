@@ -534,7 +534,7 @@
 
 **O que é.** O bloco que cria um vídeo a partir de um texto, de uma imagem ou dos dois. A imagem é lida do fio na hora, sem cópia no bloco. Enviamos o texto entre aspas sem traduzir. O modelo pode mudar o idioma. Cada clique leva um número: um clique, um vídeo.
 
-**Como usar.** No Arsenal, «Criar um vídeo». Ligar um Input de Prompt, um Input de Imagem ou um Resultado de imagem, escolher o modelo, conferir o preço no botão e gerar. Em «Voz e fala» se escolhe a voz do modelo e o que ela diz; em «Ajustes», a câmera, o ritmo e, sem imagem, o visual. Um Input de Movimento ligado ao bloco, junto com uma imagem, copia o movimento do trecho; aí a fala e os Ajustes ficam de fora. «Continuar» cria outro vídeo a partir do último quadro.
+**Como usar.** No Arsenal, «Criar um vídeo». Ligar um Input de Prompt, um Input de Imagem ou um Resultado de imagem, escolher o modelo, conferir o preço no botão e gerar. Em «Voz e trilha» se escolhe a voz do modelo e o que ela diz; em «Ajustes», a câmera, o ritmo e, sem imagem, o visual. Um Input de Movimento ligado ao bloco, junto com uma imagem, copia o movimento do trecho; aí a fala e os Ajustes ficam de fora. Junto da imagem se diz o que ela é: «Primeira cena» ou «Storyboard», a folha com a sequência, que o vídeo anima sem mostrar. «Trilha sonora», na mesma janela da fala, é opcional. «Continuar» cria outro vídeo a partir do último quadro.
 
 - Fase 3 dos módulos. No ar em 28/12, testada no navegador do dono sem gerar nada. Falta o primeiro vídeo pago.
 - Nasce em Veo 3.1 Lite, 720p, 6 s, com som (dono, 28/12); com essa rota desligada, no primeiro modelo que aceita só texto.
