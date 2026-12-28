@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type MouseEvent,
+} from "react";
 
 import { t } from "@/lib/i18n/pt-BR";
 import { useFlowStatus } from "@/lib/projects/status-feed";
@@ -30,13 +37,16 @@ const copy = t.studio.flows;
  * diz qual (`?f=`), então recarregar a página volta ao mesmo fluxo.
  *
  * - **Renomear:** dois cliques no fluxo aberto, as mesmas teclas do cliente.
- * - **Novo fluxo:** o «+» pergunta como começar (C3) — em branco ou Storyboard
- *   (Roteiro + Máquina, já conectados) —, nasce «Fluxo N», e abre.
+ * - **Novo fluxo:** um toque no «+» — nasce vazio, «Fluxo N», e abre. O
+ *   Storyboard já montado é o «Fluxo de Storyboard» do Arsenal.
  * - **Excluir:** o «×» do fluxo aberto, com a confirmação que diz o que se perde
  *   e o que fica. Não aparece quando o cliente só tem um fluxo — e o banco
  *   recusa assim mesmo (WF001), se alguém tentar por fora.
  * - **A bolinha** de cada fluxo (resposta 8.1 do dono): gerando, gerado, erro —
  *   ao vivo, pelo mesmo canal que mantém a do cliente.
+ * - **No celular** a barra não tem lugar: a faixa inteira, abas e «+», fica
+ *   pendurada embaixo dela, à direita do Arsenal, e some enquanto ele está
+ *   aberto (senão cobriria os itens dele).
  */
 export function FlowTabs({
   projectId,
@@ -47,17 +57,51 @@ export function FlowTabs({
   flows: FlowTabData[];
   activeId: string;
 }) {
-  const [choosing, setChoosing] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [creating, startCreating] = useTransition();
+  const [failed, setFailed] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
   const canDelete = flows.length > 1;
   const active = flows.find((flow) => flow.id === activeId);
+
+  // No celular a faixa é estreita, e o fluxo recém-criado nasce no fim dela.
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    navRef.current
+      ?.querySelector("[aria-current]")
+      ?.parentElement?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activeId]);
+
+  // `detail` 2 é o segundo clique (ou toque) de um duplo: o primeiro pode já ter
+  // aberto o fluxo novo, e `creating` voltou a falso. No teclado é 0.
+  function addFlow(event: MouseEvent) {
+    if (creating || event.detail > 1) return;
+    setConfirming(false);
+    setFailed(null);
+    startCreating(async () => {
+      try {
+        await createWorkflow(projectId); // só volta quando o servidor recusa
+        setFailed(copy.addRefused);
+      } catch (error) {
+        unstable_rethrow(error); // o redirecionamento é do Next
+        setFailed(copy.addUnanswered);
+      }
+    });
+  }
 
   // A confirmação mora FORA da faixa que rola: `overflow-x-auto` recorta tudo
   // o que pendura para baixo dela, e a primeira versão saiu cortada, com barra
   // de rolagem (validação de tela de 11/12/2026).
   return (
-    <div className="relative flex min-w-0 items-center">
+    <div
+      className="relative flex min-w-0 items-center max-md:absolute max-md:left-16 max-md:top-28
+                 max-md:max-w-[calc(100%-4rem)] max-md:rounded-lg max-md:bg-surface
+                 max-md:[.rail:hover~header_&]:invisible
+                 max-md:[.rail:focus-within~header_&]:invisible"
+    >
       <nav
+        ref={navRef}
         aria-label={copy.nav}
         className="flex min-w-0 items-center gap-1 overflow-x-auto"
       >
@@ -69,7 +113,7 @@ export function FlowTabs({
               flow={flow}
               canDelete={canDelete}
               onAskDelete={() => {
-                setChoosing(false);
+                setFailed(null);
                 setConfirming(true);
               }}
             />
@@ -77,6 +121,7 @@ export function FlowTabs({
             <Link
               key={flow.id}
               href={`/studio?p=${projectId}&f=${flow.id}`}
+              onClick={() => setFailed(null)}
               className="flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm
                        text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
             >
@@ -85,26 +130,58 @@ export function FlowTabs({
             </Link>
           ),
         )}
-
-        <button
-          type="button"
-          onClick={() => {
-            setConfirming(false);
-            setChoosing((open) => !open);
-          }}
-          title={copy.add}
-          aria-haspopup="menu"
-          aria-expanded={choosing}
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-muted
-                   transition-colors hover:bg-surface-hover hover:text-ink"
-        >
-          <span aria-hidden>+</span>
-          <span className="sr-only">{copy.add}</span>
-        </button>
       </nav>
 
-      {choosing ? (
-        <NewFlowMenu projectId={projectId} onClose={() => setChoosing(false)} />
+      {/* Fora da faixa que rola: com muitos fluxos, o «+» não some de vista.
+          `aria-disabled`, e não `disabled`: o foco fica no botão, para quem usa
+          o teclado tentar de novo. E o Enter segurado cria um só. */}
+      <button
+        ref={addRef}
+        type="button"
+        onClick={addFlow}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && event.repeat) event.preventDefault();
+        }}
+        aria-disabled={creating}
+        title={creating ? copy.adding : copy.add}
+        className="ml-1 flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border
+                   border-line-strong px-2 text-ink transition-colors hover:bg-surface-hover
+                   aria-disabled:cursor-wait"
+      >
+        {creating ? (
+          <span className="text-xs">{copy.adding}</span>
+        ) : (
+          <>
+            <span aria-hidden className="text-xl">+</span>
+            <span className="sr-only">{copy.add}</span>
+          </>
+        )}
+      </button>
+
+      <span role="status" className="sr-only">
+        {creating ? copy.adding : ""}
+      </span>
+
+      {/* `fixed` dentro da barra (o desfoque dela é o quadro de referência):
+          logo abaixo, no meio, sem sair da tela no celular. */}
+      {failed ? (
+        <div
+          role="alert"
+          className="fixed inset-x-3 top-16 max-md:top-40 z-30 mx-auto flex max-w-80 items-start gap-2 rounded-xl
+                     border border-negative/40 bg-surface p-3 shadow-2xl shadow-black/50"
+        >
+          <p className="text-xs leading-relaxed text-ink">{failed}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(null);
+              addRef.current?.focus();
+            }}
+            className="min-h-6 rounded px-1.5 text-xs text-ink-muted hover:bg-surface-hover hover:text-ink"
+          >
+            {copy.dismiss}
+          </button>
+        </div>
       ) : null}
 
       {confirming && active ? (
@@ -114,87 +191,6 @@ export function FlowTabs({
           onCancel={() => setConfirming(false)}
         />
       ) : null}
-    </div>
-  );
-}
-
-/**
- * A pergunta do «+»: como o fluxo novo começa (C3, 13/12/2026).
- *
- * Mora fora da faixa que rola, pelo mesmo motivo da confirmação de excluir. Cada
- * opção é um envio do mesmo formulário com um `template` diferente — a escolha
- * vai junto com o pedido, sem estado a mais no navegador. Fecha com Esc ou com
- * um clique fora; enquanto o pedido viaja, as duas opções ficam travadas, para
- * um clique duplo não criar dois fluxos.
- */
-function NewFlowMenu({
-  projectId,
-  onClose,
-}: {
-  projectId: string;
-  onClose: () => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const start = copy.start;
-
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    function onPointer(event: PointerEvent) {
-      const panel = panelRef.current;
-      if (panel && event.target instanceof Node && !panel.contains(event.target)) {
-        onClose();
-      }
-    }
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [onClose]);
-
-  const options = [
-    { template: "blank", label: start.blank, hint: start.blankHint },
-    { template: "storyboard", label: start.storyboard, hint: start.storyboardHint },
-  ] as const;
-
-  return (
-    <div
-      ref={panelRef}
-      role="menu"
-      aria-label={start.title}
-      className="absolute right-0 top-10 z-30 w-64 rounded-xl border border-line-strong
-                 bg-surface p-2 shadow-2xl shadow-black/50"
-    >
-      <p className="px-1.5 pb-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-faint">
-        {busy ? start.working : start.title}
-      </p>
-
-      {options.map((option) => (
-        <form
-          key={option.template}
-          action={createWorkflow}
-          onSubmit={() => setBusy(true)}
-        >
-          <input type="hidden" name="projectId" value={projectId} />
-          <input type="hidden" name="template" value={option.template} />
-          <button
-            type="submit"
-            role="menuitem"
-            disabled={busy}
-            autoFocus={option.template === "blank"}
-            className="flex w-full flex-col items-start rounded-lg px-2 py-1.5 text-left
-                       transition-colors hover:bg-surface-hover focus:bg-surface-hover
-                       focus:outline-none disabled:opacity-50"
-          >
-            <span className="text-sm text-ink">{option.label}</span>
-            <span className="text-[11px] text-ink-muted">{option.hint}</span>
-          </button>
-        </form>
-      ))}
     </div>
   );
 }
@@ -224,6 +220,9 @@ function ActiveFlow({
 }) {
   const [mode, setMode] = useState<"idle" | "renaming">("idle");
   const formRef = useRef<HTMLFormElement>(null);
+  // Só renomeia se o primeiro clique do duplo também foi neste nome: o segundo
+  // clique de um duplo no «+» cai na aba que acabou de nascer.
+  const pressed = useRef(false);
 
   if (mode === "renaming") {
     return (
@@ -258,7 +257,10 @@ function ActiveFlow({
     >
       <FlowDot projectId={projectId} workflowId={flow.id} />
       <span
-        onDoubleClick={() => setMode("renaming")}
+        onClick={(event) => {
+          if (event.detail === 1) pressed.current = true;
+        }}
+        onDoubleClick={() => pressed.current && setMode("renaming")}
         title={`${flow.name} — ${copy.renameHint}`}
         aria-current="page"
         className="max-w-40 cursor-default truncate text-sm text-ink"
@@ -303,7 +305,7 @@ function ConfirmDeleteFlow({
     <div
       role="alertdialog"
       aria-label={remove.title}
-      className="absolute left-0 top-10 z-30 w-72 rounded-xl border border-negative/40
+      className="absolute left-0 top-10 z-30 w-72 rounded-xl border max-md:top-14 max-md:w-64 border-negative/40
                  bg-surface p-3 shadow-2xl shadow-black/50"
     >
       <p className="text-xs font-medium text-ink">

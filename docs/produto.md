@@ -269,7 +269,7 @@ Na estreia, um modelo na configuração mais barata: Kling 2.1 image-to-video, 5
 
 ### Clientes e fluxos ✅ concluído (13/12/2026)
 
-**Um cliente por vez, e vários fluxos dentro dele.** Na tela, o nível de cima é o **Cliente** — o perfil pessoal também é cliente — e as abas são os **Fluxos** dele: criar, renomear, excluir (menos o último), cada um com a sua bolinha de estado. O «+» pergunta como começar: em branco ou Storyboard. No banco continua `projects` e `workflows`.
+**Um cliente por vez, e vários fluxos dentro dele.** Na tela, o nível de cima é o **Cliente** — o perfil pessoal também é cliente — e as abas são os **Fluxos** dele: criar, renomear, excluir (menos o último), cada um com a sua bolinha de estado. Um toque no «+» cria um fluxo em branco e o abre; o Storyboard pronto está no Arsenal, em «Fluxo de Storyboard». No banco continua `projects` e `workflows`.
 
 → [`plano-clientes-fluxos.md`](./plano-clientes-fluxos.md)
 

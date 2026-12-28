@@ -19,6 +19,7 @@
 - **Bibliotecas em dia** (24/12). Next 16.5.3, sharp 0.35.6 e zod 4.6.7. Toda imagem é aberta por um ponto só, `src/lib/assets/open-image.ts`, que aceita JPEG, PNG e WebP. As telas com login foram conferidas no ar pelo dono. Segue sem prova só o sharp novo no servidor da Vercel, que aparece na próxima geração.
 - **Tela inicial e o nome «Projeto»** (25/12). O projeto usado por último vem primeiro, 9 de 9 na ordem. «Cliente» virou «Projeto» em toda a tela (a P1, `44a9f28`), com 0 «cliente» visível em localhost; sobraram 2 textos, os que falam da pessoa que compra.
 - **Equipe de agentes** (24/12). O [plano](plano-maestri.md), os papéis em `docs/maestri/papeis/` e o [roteiro de montagem](maestri/montagem.md). No canvas, 8 agentes e 6 notas, com a dupla de revisão e o portão de blindagem. A C1a, a C1b, a C2, a P2 e a C3 passaram pelos dois. 0 ⚡.
+- **Módulos, fase 1: o «+» cria um fluxo em branco, e as abas aparecem no celular** (27/12, sem migration, 0 ⚡). Em localhost, com o banco de verdade, no Chrome do dono: um clique, um clique duplo e quatro Enter seguidos criaram um fluxo cada; uma mudança feita logo antes do «+» ou da troca de aba ficou salva; renomear, cancelar e excluir certos; um fluxo antigo abriu com os 21 blocos, os 17 fios e os vídeos. Em 390 px, ver, trocar, criar, voltar e excluir. No fim, o banco igual ao de antes. As provas da equipe estão no [§4 do plano](plano-modulos.md).
 
 ## O que está aberto
 
@@ -39,14 +40,13 @@
 
 - em «Nova personagem», o foco nasce em «Fechar», e um espaço digitado fecha a janela (confirmado em localhost em 25/12; conserto à parte);
 - na janela das contas, o «Conta desligada.» de uma conta fica no alto enquanto se pergunta sobre a outra;
-- em 390 px, na barra do canvas, o «Salvo» fica sobre o nome do projeto;
 - em 390 px, o cabeçalho do painel passa da tela: Mapa, saldo e «Sair» ficam fora;
 - no `/mapa`, o leitor de tela lê «clientes» em duas ligações, porque é o id interno da peça. Só a conta dona abre essa tela.
 
 ## Próximo gesto
 
 1. **C5 · a gravação da demonstração**, com a janela nova no ar: ligar, publicar outro vídeo e desligar. Depois, o pedido de revisão. Os cliques são do dono, e o chat do aplicativo grava a tela; roteiro, texto do pedido e o que falta resolver antes de enviar estão no [plano, §15](plano-tiktok-contas.md). O suporte do TikTok foi perguntado em 26/12 sobre a permissão de rascunho e promete responder por e-mail em 1 a 3 dias.
-2. **Os módulos do Arsenal** ([plano](plano-modulos.md)): desenho aprovado pelo dono em 27/12, com Personagens no alto e sem «Ver exemplos». A fase 1, o «+» que cria o fluxo em branco, está com a equipe. O código do vídeo só com texto saiu do Gerar Vídeo, que voltou a ser o do ar, e espera a fase 3. A biblioteca de prompts está mapeada, sem data.
+2. **Os módulos do Arsenal** ([plano](plano-modulos.md)): desenho aprovado pelo dono em 27/12, com Personagens no alto e sem «Ver exemplos». A fase 1, o «+» em branco, está pronta e testada na tela. A seguir, a fase 2, o Arsenal novo. O código do vídeo só com texto saiu do Gerar Vídeo, que voltou a ser o do ar, e espera a fase 3. A biblioteca de prompts está mapeada, sem data.
 3. **B1 da blindagem:** a parte 1 espera o ok do dono, nesta ordem: as frases da /privacidade, a migration `20261226135938`, a trava com o teste de pedidos ao mesmo tempo, e a publicação. Depois, a B2.
 
 **Ideias novas do dono, de 25/12, sem fase aberta:** do vídeo que viralizou ao nosso, com a resposta sobre Cloudflare e servidor, no [plano](plano-video-modelo.md).

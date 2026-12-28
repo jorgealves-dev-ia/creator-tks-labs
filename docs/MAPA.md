@@ -201,7 +201,7 @@
 
 *Vários canvas por projeto* · camadas: Uso, Por dentro · tela: `/studio` · frente: [`docs/plano-clientes-fluxos.md`](plano-clientes-fluxos.md)
 
-**O que é.** Cada projeto tem um ou mais fluxos — um canvas infinito de nodes cada. O «+» pergunta como começar: em branco ou Storyboard.
+**O que é.** Cada projeto tem um ou mais fluxos — um canvas infinito de nodes cada. Um toque no «+» cria um fluxo em branco e o abre.
 
 **Como usar.** Abrir um projeto; trocar de fluxo pelas abas; o canvas salva sozinho.
 
@@ -587,7 +587,7 @@
 
 **O que é.** O node de Storyboard: a IA escreve o roteiro em cenas (fala, ação, duração, chamada para ação), que viram fichas editáveis.
 
-**Como usar.** Criar um fluxo «Storyboard» ou o node pela prateleira, descrever a ideia, gerar e ajustar as fichas.
+**Como usar.** Toque no “+” e escolha “Fluxo de Storyboard” no Arsenal. Depois, descrever a ideia, gerar e ajustar as fichas.
 
 - As durações vêm dos modelos de vídeo LIGADOS — um modelo novo muda o que o Roteiro escreve.
 
@@ -1476,7 +1476,7 @@
 
 *Um vídeo montado a partir de uma ideia, cena a cena.*
 
-1. **Fluxos (abas)** — Abrir um fluxo novo «Storyboard».
+1. **Fluxos (abas)** — Toque no “+” e escolha “Fluxo de Storyboard” no Arsenal.
 2. **Roteiro** — Descrever a ideia e gerar as cenas.
 3. **Máquina** — Ligar personagem e produto, conferir o plano e o pior caso, disparar.
 4. **Motorista de lote** — Uma submissão por cena, só as autorizadas.

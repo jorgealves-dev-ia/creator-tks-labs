@@ -22,13 +22,6 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const uuid = z.uuid();
 
-/**
- * Como o fluxo novo começa (C3, 13/12/2026). O modelo não é gravado no banco:
- * ele viaja no endereço (`&modelo=`) e o canvas o monta uma vez, no primeiro
- * quadro do fluxo vazio — pelo mesmo gesto do «Fluxo de Storyboard» do menu
- * lateral, que já sabe posicionar o par e enquadrar a tela.
- */
-const templateSchema = z.enum(["blank", "storyboard"]).catch("blank");
 const flowNameSchema = z.string().trim().min(1).max(80);
 
 async function requireSession() {
@@ -49,38 +42,33 @@ function flowHref(projectId: string, workflowId?: string): string {
 }
 
 /**
- * «Novo fluxo» — nasce à direita dos outros, e abre. Em branco ou com o modelo
- * pedido (C3): o Storyboard chega montado pelo canvas, que lê `&modelo=`.
+ * «Novo fluxo» — nasce vazio, à direita dos outros, e abre. Quando dá certo
+ * redireciona; só devolve valor quando recusa.
  */
-export async function createWorkflow(formData: FormData): Promise<void> {
+export async function createWorkflow(projectId: string): Promise<"refused"> {
   const { supabase, userId } = await requireSession();
-  const projectId = uuid.safeParse(formData.get("projectId"));
+  const project = uuid.safeParse(projectId);
 
-  if (!projectId.success) {
-    return;
+  if (!project.success) {
+    return "refused";
   }
 
   // Sem `name`: o banco dá «Fluxo N», com N = o próximo número deste cliente.
   const { data, error } = await supabase
     .from("workflows")
-    .insert({ project_id: projectId.data, user_id: userId })
+    .insert({ project_id: project.data, user_id: userId })
     .select("id")
     .single();
 
   if (error || !data) {
-    // Cliente de outra pessoa (a política recusa) ou que não existe: nada nasce,
-    // e a tela continua onde estava.
-    return;
+    // Cliente de outra pessoa (a política recusa), que não existe, ou o banco
+    // não respondeu com sucesso: a tela diz. Um erro aqui não garante que nada
+    // foi gravado.
+    return "refused";
   }
 
-  const template = templateSchema.parse(formData.get("template"));
-
   revalidatePath("/studio");
-  redirect(
-    template === "storyboard"
-      ? `${flowHref(projectId.data, data.id)}&modelo=storyboard`
-      : flowHref(projectId.data, data.id),
-  );
+  redirect(flowHref(project.data, data.id));
 }
 
 export async function renameWorkflow(formData: FormData): Promise<void> {

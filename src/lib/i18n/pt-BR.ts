@@ -369,15 +369,11 @@ export const t = {
     flows: {
       nav: "Fluxos do projeto",
       add: "Novo fluxo",
-      /** A pergunta do «+» (C3): como o fluxo novo começa. */
-      start: {
-        title: "Como começar o fluxo",
-        blank: "Em branco",
-        blankHint: "Um canvas vazio",
-        storyboard: "Storyboard",
-        storyboardHint: "Roteiro + Máquina, já conectados",
-        working: "Criando…",
-      },
+      adding: "Criando…",
+      addRefused: "Não deu para criar o fluxo. Recarregue a página e tente de novo.",
+      addUnanswered:
+        "Não chegou a confirmação. Confira a conexão e se a tela mostra “Salvo”. Depois, recarregue e entre se for preciso. Só tente de novo se o fluxo não apareceu.",
+      dismiss: "Fechar",
       rename: "Renomear fluxo",
       renameHint: "dois cliques para renomear",
       remove: {

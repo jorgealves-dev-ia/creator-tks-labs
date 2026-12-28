@@ -9525,3 +9525,17 @@ O dono aprovou o desenho feito com a equipe inteira, com dois ajustes. O que val
 - **Sem «Ver exemplos» e sem escolha de tipo.** Cada pessoa escreve do seu jeito, e o texto já diz se é bicho, boneco ou paisagem. No lugar virá uma biblioteca de prompts, para imagens, movimentos e vídeos: mapeada, sem data, e sem botão até existir.
 - **Um bloco novo, não um Gerar Vídeo que se adapta.** O bloco de produto deu certo e vende; mexer nele para servir a outro uso põe em risco o que já funciona. O código do vídeo só com texto saiu dele no mesmo dia, e os nove arquivos voltaram a ser, byte a byte, os do ar.
 - **A fala entre aspas sem tradução fica só no bloco novo.** No Produto e na Máquina mudaria o pedido de quem já usa.
+
+## 27/12/2026 · O «+» cria em branco, e as abas aparecem no celular
+
+A fase 1 do [`plano-modulos.md`](plano-modulos.md). O dono achou que perguntar «em branco ou Storyboard» não fazia sentido: o fluxo
+nasce livre, e o que entra nele vem do Arsenal.
+
+- **As abas do celular entraram junto.** Elas tinham largura 0, e o «+» também não aparecia. Mostrar só o «+» levaria a pessoa a um
+  canvas vazio, sem caminho de volta: pareceria trabalho perdido.
+- **As abas saem da frente quando o Arsenal abre; o estado do salvamento, não.** Uma falha ao salvar não pode sumir da tela.
+- **O segundo clique de um toque duplo é ignorado pelo próprio clique, não só pelo pedido no ar.** O primeiro pode já ter aberto o
+  fluxo novo, e aí nada mais estaria «criando». Pelo mesmo motivo, esse segundo clique não abre o renomear da aba que nasceu.
+- **Sem resposta, a tela manda conferir antes de repetir.** O fluxo pode ter sido gravado, e a resposta, perdida. «Tente de novo»
+  criaria um segundo.
+- **Um endereço antigo com `modelo=storyboard` abre o fluxo normal.** O par pronto continua no Arsenal, em «Fluxo de Storyboard».

@@ -210,7 +210,7 @@ prompt, como dado de catálogo — não código»**, em dois eixos, formato × e
 
 | template | onde | o que faz |
 |---|---|---|
-| **«Fluxo de Storyboard»** | `addStoryboardMachine`, `src/lib/canvas/store.ts:1064` | Roteiro + Máquina, ligados e enquadrados, num clique — pelo menu lateral e, **desde a C3 (13/12)**, pelo «+» da barra de fluxos (*Como começar o fluxo* → Storyboard) |
+| **«Fluxo de Storyboard»** | `addStoryboardMachine`, `src/lib/canvas/store.ts:1064` | Roteiro + Máquina, ligados e enquadrados, num clique, pelo Arsenal. O «+» da barra de fluxos também o oferecia, de 13 a 27/12/2026 |
 | *a metade de trás dele* | `attachStoryboardToMachine`, `store.ts:1091` | a Máquina vazia cria o Roteiro que falta, já ligado |
 
 **Não é tipo de node novo:** são os blocos de sempre, montados como qualquer um montaria à mão.
@@ -299,7 +299,7 @@ repositório**. Os 15 itens são os que o pedido de 16/09 enumerou.
 | 11 | Criativos de anúncio | **PARCIAL** | a imagem estática sai do `generator` | UGC ultra-realista e UGC + Motion Control não têm caminho próprio; nenhum formato de anúncio (item 1). **→ o estilo UGC entra pela frente 2 da fila de 13/12** (§4) |
 | 12 | Comerciais de produto e de empresa | **PARCIAL** | Roteiro → Máquina → clipes → **um filme montado** (Ciclo 3 + mini-ciclo «O vídeo final») | não há um caminho próprio de "comercial": é montar Roteiro + Máquina à mão |
 | 13 | Continuar o vídeo pelo último quadro | **FEITO** | Ciclo 1 da Frente Storyboard — `addContinuation` (§1.5), `src/lib/assets/last-frame.ts` | ⚠️ o **veredito humano do elo** segue não medido, com gatilho (ESTADO, «O que está PROVADO») |
-| 14 | Canvas infinito com abas de projeto | **FEITO** — e **revisto em 10/12/2026** | `studio.tsx` + `project-tab.tsx` — a bolinha pisca nos 4 estados de `project_status` (`idle` · `generating` · `generated` · `error`) | decisão do dono: o nível de cima vira **Cliente** e as abas, os **Fluxos** dele — [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md). A C1 tira os outros clientes da barra (10/12); **a C2 traz vários fluxos — ✅ 11/12**; **a C3, o «+» que pergunta (em branco ou Storyboard) — ✅ 13/12**. O plano fechou |
+| 14 | Canvas infinito com abas de projeto | **FEITO** — e **revisto em 10/12/2026** | `studio.tsx` + `project-tab.tsx` — a bolinha pisca nos 4 estados de `project_status` (`idle` · `generating` · `generated` · `error`) | decisão do dono: o nível de cima vira **Cliente** e as abas, os **Fluxos** dele — [`plano-clientes-fluxos.md`](plano-clientes-fluxos.md). A C1 tira os outros clientes da barra (10/12); **a C2 traz vários fluxos — ✅ 11/12**; **a C3, o «+» que perguntava (em branco ou Storyboard) — ✅ 13/12**, trocada em 27/12 pelo «+» que cria em branco ([módulos](plano-modulos.md), fase 1). O plano fechou |
 | 15 | Sidebar recolhível com o arsenal | **FEITO** | `src/components/canvas/node-sidebar.tsx` — trilho recolhido que alarga com o ponteiro (`hover:w-64`) | — |
 
 **6 FEITOS · 8 PARCIAIS · 1 NÃO.**

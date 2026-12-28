@@ -1,7 +1,7 @@
 # Plano · Os módulos dentro do Arsenal
 
 > **Status: ✅ desenho aprovado pelo dono em 27/12/2026** («Tá aprovado o desenho»), com dois ajustes dele: **Personagens continua
-> no alto do Arsenal**, e **não existe o botão «Ver exemplos»**. 🟡 Fase 1 aberta. Cada fase só vai ao ar com um ok novo.
+> no alto do Arsenal**, e **não existe o botão «Ver exemplos»**. ✅ Fase 1 pronta em 27/12. Cada fase só vai ao ar com um ok novo.
 > O desenho foi feito com a equipe inteira, Codex incluído. As telas ficam em `scratchpad/trabalho/modulos/aprovado/telas.html`.
 
 **De onde veio.** No primeiro teste do projeto bíblico, o Gerar Vídeo só oferecia ajustes de provador. A inteligência de venda
@@ -63,12 +63,26 @@ pedidos, preços e recusas são comparados com os de antes. Cada prova precisa p
 
 | Fase | O que entrega | Como se prova | Situação |
 |---|---|---|---|
-| **1 · O «+» em branco** | um toque cria um fluxo vazio, sem pergunta | um fluxo por clique, mesmo com clique duplo; os antigos reabrem com blocos, fios e vídeos | 🟡 aberta |
+| **1 · O «+» em branco** | um toque cria um fluxo vazio, sem pergunta | um fluxo por clique, mesmo com clique duplo; os antigos reabrem com blocos, fios e vídeos | ✅ 27/12 |
 | **2 · O Arsenal** | os grupos, os nomes e a ordem do §2, e o painel do celular | cada atalho cria o mesmo bloco de hoje, no computador e em 390 px; quantos Inputs cabem em 900 px sem rolar, com 0, 1 e 8 personagens | ⬜ |
 | **3 · «Criar um clipe»** | o bloco do §3, que só então aparece no Arsenal | antes de tudo, medir o que o canvas mostra se o código voltar atrás com o bloco novo já salvo; um envio por clique; as aspas intactas | ⬜ |
 
 - **Até a fase 3, «Criar um clipe» não aparece.** Um atalho sem bloco seria uma promessa vazia.
 - **Dinheiro só na fase 3.** O primeiro clipe pago é do dono, com o custo máximo escrito antes do clique.
+
+### O que a fase 1 fez (27/12/2026)
+
+- **Um toque no «+» cria o fluxo vazio e abre.** Saíram a pergunta, os textos dela e a leitura de `modelo` no endereço; um endereço
+  antigo abre o fluxo normal. O par pronto continua no Arsenal, em «Fluxo de Storyboard».
+- **No celular, as abas e o «+» ganharam uma linha embaixo da barra**, que sai da frente quando o Arsenal abre. O nome do projeto
+  encolhe, e o estado do salvamento desce para baixo da barra e nunca some.
+- **Se não der certo, a tela diz o motivo.** Sem resposta, manda conferir antes de repetir, porque o fluxo pode ter sido criado.
+- **Provas da equipe:** a ação 4 de 4, com 6 erros plantados pegos; o «+» e o renomear 16 de 16, com 20; os endereços e fluxos antigos
+  4 de 4, com 5; num Next de verdade com banco de mentira, 32 de 32.
+- **Na tela, com o banco de verdade:** 5 criações para 5 gestos, contados no servidor. Em 390 px, nada se cobre: «Salvo», TikTok, abas,
+  «+» e Arsenal fechado têm cada um o seu lugar, e a confirmação de excluir cabe inteira.
+- **Sem prova:** celular e leitor de tela de verdade, e a tecla Enter segurada num teclado físico. Dois toques separados por quase um
+  segundo criam dois fluxos, porque são dois gestos.
 
 ## 5. A biblioteca de prompts 📌
 

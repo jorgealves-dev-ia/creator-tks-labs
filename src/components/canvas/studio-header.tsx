@@ -100,7 +100,11 @@ export function StudioHeader({
           outros clientes moram na tela inicial, e o caminho até eles é a chama —
           ver o comentário de `ProjectTab`. O «+» cria **fluxo**, nunca cliente. */}
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <nav aria-label={t.studio.clientNav} className="flex shrink-0 items-center">
+        {/* No celular o nome encolhe, em vez de passar por baixo do saldo. */}
+        <nav
+          aria-label={t.studio.clientNav}
+          className="flex shrink-0 items-center max-md:min-w-0 max-md:shrink"
+        >
           <ProjectTab project={project} />
         </nav>
 
@@ -117,7 +121,7 @@ export function StudioHeader({
           />
         ) : null}
 
-        <span aria-hidden className="shrink-0 text-ink-faint">
+        <span aria-hidden className="shrink-0 text-ink-faint max-md:hidden">
           /
         </span>
 
@@ -125,7 +129,17 @@ export function StudioHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        <SaveIndicator />
+        {/* No celular o estado do salvamento não cabe na barra ao lado do nome:
+            desce para a linha de baixo, à esquerda do TikTok, e os avisos longos
+            quebram ali. Fica à vista com o Arsenal aberto: uma falha ao salvar
+            não pode sumir. */}
+        <div
+          className="contents max-md:absolute max-md:left-16 max-md:top-full max-md:mt-2 max-md:block
+                     max-md:w-fit max-md:max-w-[calc(100%-7.5rem)] max-md:rounded-lg max-md:bg-surface
+                     max-md:px-1"
+        >
+          <SaveIndicator />
+        </div>
 
         <div
           title={`${t.studio.sparksTooltip} — ${formatBRL(cents)}`}

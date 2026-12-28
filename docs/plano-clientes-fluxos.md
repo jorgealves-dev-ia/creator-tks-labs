@@ -13,8 +13,11 @@
 > medida — e **a metade do dono, no clique da F3**: a imagem gravada no **segundo fluxo**, 75 ⚡, **um** lançamento,
 > a bolinha do fluxo novo acesa. *O que a C2 fez*, no fim da seção C2.
 >
-> **✅ C3 FECHADA em 13/12/2026 — e com ela o PLANO INTEIRO.** O «+» pergunta como começar: **em branco** ou
+> **✅ C3 FECHADA em 13/12/2026 — e com ela o PLANO INTEIRO.** O «+» perguntava como começar: **em branco** ou
 > **Storyboard** (Roteiro + Máquina, já conectados). Provada na tela, 0 ⚡ — *O que a C3 fez*, no fim da seção C3.
+>
+> **27/12/2026: a pergunta da C3 saiu.** O dono achou que ela não fazia sentido: um toque no «+» cria o fluxo em branco, e o
+> Storyboard pronto fica no Arsenal. É a fase 1 do [`plano-modulos.md`](plano-modulos.md).
 >
 > **Gasto real:** 79 ⚡ no dia da C2 — a leitura da blusa (4) e a imagem do clique (75), as duas da Frente 1.
 >
@@ -276,6 +279,8 @@ O portão dizia *«Custará 75 ⚡»*. Antes, a leitura da foto da blusa (4 ⚡,
 vídeo real** (resposta 8.3). Evidência: `scratchpad\evidencias\produto-diz-f3\clique-do-dono-banco.md`.
 
 ### C3 · Fluxo a partir de um modelo — 0 ⚡
+
+*Histórico: a pergunta do «+» e o `modelo` no endereço saíram em 27/12/2026.*
 
 «+ Novo fluxo» pergunta como começar: **em branco** ou **Storyboard** (o «Fluxo de Storyboard» de hoje — Roteiro +
 Máquina já ligados, `addStoryboardMachine`). Post, Carrossel e Stories entram aqui quando o Modo Rápido existir —
