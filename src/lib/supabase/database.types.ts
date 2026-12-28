@@ -841,6 +841,25 @@ export type Database = {
           },
         ]
       }
+      login_attempts: {
+        Row: {
+          expires_at: string
+          key: string
+          used: number
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          key: string
+          used?: number
+        }
+        Update: {
+          expires_at?: string
+          key?: string
+          used?: number
+        }
+        Relationships: []
+      }
       platform_owners: {
         Row: {
           created_at: string
@@ -1825,6 +1844,10 @@ export type Database = {
           p_window_seconds: number
         }
         Returns: boolean
+      }
+      take_login_attempt: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number }
+        Returns: number
       }
       workflow_status_now: {
         Args: { p_workflow: string }

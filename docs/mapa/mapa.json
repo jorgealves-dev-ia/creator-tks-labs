@@ -30,11 +30,11 @@
       "short": "Entrar com e-mail",
       "status": "done",
       "what": "A porta do sistema. O cadastro cria sozinho o perfil e a carteira, por gatilho no banco.",
-      "howToUse": "Entrar com a conta. Quem não está logado cai aqui, em qualquer tela.",
+      "howToUse": "Entrar com a conta. Quem não está logado cai aqui, em qualquer tela. Depois de muitas tentativas, a tela pede para esperar até 15 minutos. Senha nova: 12 caracteres ou mais e, quando a consulta responde, nenhuma que já vazou.",
       "notes": ["O TKS só fica logado no perfil do Chrome «Jorge Alves - DevIA» (regra (f) do navegador)."],
-      "code": ["src/app/login/page.tsx", "src/app/login/login-form.tsx", "src/app/auth/callback/route.ts", "src/lib/auth/actions.ts", "src/lib/supabase/proxy.ts"],
-      "db": ["profiles", "handle_new_user"],
-      "docs": [{ "file": "CLAUDE.md", "section": "Navegador" }],
+      "code": ["src/app/login/page.tsx", "src/app/login/login-form.tsx", "src/app/auth/callback/route.ts", "src/lib/auth/actions.ts", "src/lib/auth/attempts.ts", "src/lib/auth/password.ts", "src/lib/supabase/proxy.ts"],
+      "db": ["profiles", "handle_new_user", "login_attempts", "take_login_attempt"],
+      "docs": [{ "file": "CLAUDE.md", "section": "Navegador" }, { "file": "docs/plano-blindagem-saas.md", "section": "3. B1 · Login" }],
       "screen": "/login"
     },
     {
@@ -811,7 +811,7 @@
       "notes": [],
       "code": ["src/lib/generation/history.ts", "src/lib/generation/asset-payloads.ts"],
       "db": ["generations", "generations_carimbar_projeto_do_asset", "workflow_stays_in_project"],
-      "docs": [{ "file": "docs/arquitetura.md", "section": "As 28 tabelas" }]
+      "docs": [{ "file": "docs/arquitetura.md", "section": "As 29 tabelas" }]
     },
     {
       "id": "seguranca-banco",
@@ -1065,7 +1065,7 @@
       "code": [],
       "db": [],
       "docs": [{ "file": "docs/plano-blindagem-saas.md", "section": "2. As fases" }],
-      "missing": ["B1 (login) e B2 (um não vê o outro), depois da C2 da T4a; ninguém de fora entra antes da B7."]
+      "missing": ["B1 (login), partes 2 e 3, e B2 (um não vê o outro); ninguém de fora entra antes da B7."]
     },
     {
       "id": "modo-rapido",

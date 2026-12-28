@@ -9516,6 +9516,19 @@ O dono publicou o primeiro vídeo e pediu «um visual mais bonito para essa anim
 - **A conta some depois do envio, e volta por «Publicar em outra conta».** Ali não há mais o que trocar; e o mesmo vídeo não vai duas vezes para a mesma conta.
 - **A escolha de quem vê continua à mão, mesmo com uma opção só possível.** É exigência do TikTok; o que mudou foi dizer o motivo ao lado do campo.
 
+## 26/12/2026 · O login, parte 1: o que não é óbvio no código
+
+A primeira parte da B1 da [blindagem](plano-blindagem-saas.md). 0 ⚡, nenhuma dependência nova, uma tabela e uma função.
+
+- **O limite conta o endereço, e o e-mail naquele endereço.** Contar só o e-mail deixaria qualquer um, de qualquer lugar, trancar a dona para fora.
+- **O endereço conta primeiro, e para ali quando recusa.** Na ordem contrária, um endereço barrado ainda gravaria uma linha por e-mail inventado.
+- **O banco guarda um código, nunca o e-mail nem o endereço.** O segredo é a chave que o servidor já precisa ter para gravar ali: nenhuma variável nova, e trocá-la só zera os contadores.
+- **Sem resposta do contador, não entra; sem resposta da consulta de senha vazada, entra.** O primeiro é a trava; a segunda é um serviço de fora, e o cadastro não pode depender dele. Por isso a migration vai antes do código.
+- **O endereço vem do cabeçalho da Vercel, não do `x-forwarded-for`.** O Next preenche o segundo sozinho quando ele falta, e todos cairiam no mesmo contador sem aviso. Em desenvolvimento, fora da Vercel, vale um endereço fixo.
+- **Entrar não exige 12 caracteres.** A regra é da senha nova; aplicá-la a quem já tem conta trancaria a dona.
+- **No cadastro, um erro 500 mostra o mesmo cartão de sempre.** A biblioteca do Supabase chama de «rede» todo erro de 500 a 530, e uma falha ao entregar o e-mail é um deles. Só a prova com a biblioteca de verdade mostrou isso.
+- **O link do e-mail e a volta do login não leem o endereço do pedido:** os destinos são fixos.
+
 ## 27/12/2026 · Os módulos do Arsenal, aprovados
 
 O dono aprovou o desenho feito com a equipe inteira, com dois ajustes. O que vale está no [`plano-modulos.md`](plano-modulos.md); aqui, o porquê.

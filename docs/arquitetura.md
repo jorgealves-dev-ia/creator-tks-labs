@@ -262,7 +262,7 @@ A única exceção prevista: a exclusão da conta. Durante o cascade, a linha em
 
 ## 4. Modelo de dados
 
-**Postgres no Supabase, RLS habilitado em todas as 28 tabelas, com política default-deny.**
+**Postgres no Supabase, RLS habilitado em todas as 29 tabelas, com política default-deny.**
 
 ### O que "default-deny" significa aqui
 
@@ -270,7 +270,7 @@ Com RLS ligado e nenhuma política que case, o Postgres **nega** a operação. N
 
 Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 permission denied`. A décima (`entity_versions`) segue o mesmo padrão e é verificada junto com a migration que a cria.
 
-### As 28 tabelas
+### As 29 tabelas
 
 *Conferido no banco em 10/12/2026: eram 16 nesta tabela e 21 no banco — as cinco que faltavam entraram no fim. Na tela, `projects` se chama **Projeto** (foi «Cliente» de 10 a 25/12/2026) e `workflows`, **Fluxo** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)).*
 
@@ -304,6 +304,7 @@ Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 perm
 | `social_account_tokens` | os dois tokens de cada conta, **cifrados pelo servidor** (`src/lib/social/seal.ts`), os vencimentos e a trava de renovação. **Zero políticas e zero permissões** à pessoa logada |
 | `social_posts` | o que foi enviado a cada conta: vídeo (só o número, sem FK), escolhas da tela, `publish_id` e situação; `created_at` é a hora do consentimento. Índice único em (conta, vídeo) para tudo que não seja `failed`: **o mesmo vídeo não sai duas vezes para a mesma conta enquanto ela estiver ligada**. Em uso desde a C3 (26/12/2026); o número da linha é também o do arquivo entregue (§3, cópias de entrega) |
 | `action_attempts` | contador de tentativas por pessoa, ambiente e ação. Serve também de uso único: da volta do login (10 minutos) e do bilhete de publicar (2 horas). Só `take_action_attempt` grava |
+| `login_attempts` | contador de tentativas de entrar e de criar conta, **sem pessoa logada** (migration `20261226135938`): um código (HMAC feito no servidor, nunca o e-mail nem o endereço), os usos e o prazo de 15 minutos. **Zero políticas e zero permissões** a quem chega pelo navegador; só o servidor chama `take_login_attempt`, que também apaga os vencidos |
 
 O `handle` é um slug minúsculo, **único por usuário**, validado por constraint no formato `^[a-z0-9][a-z0-9_-]{0,47}$`.
 

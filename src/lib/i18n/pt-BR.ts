@@ -118,34 +118,47 @@ export const t = {
     signInTitle: "Entrar no estúdio",
     signInSubtitle: "Use seu e-mail e senha para continuar.",
     signUpTitle: "Criar sua conta",
-    signUpSubtitle: "Leva menos de um minuto.",
     displayNameLabel: "Como quer ser chamado",
     displayNamePlaceholder: "Seu nome",
     emailLabel: "E-mail",
     emailPlaceholder: "voce@exemplo.com",
     passwordLabel: "Senha",
-    passwordPlaceholder: "Mínimo de 8 caracteres",
+    signInPasswordPlaceholder: "Sua senha",
+    signUpPasswordPlaceholder: "Crie uma senha",
+    passwordHint: "Pelo menos 12 caracteres. Uma frase só sua funciona bem.",
     signInAction: "Entrar",
     signUpAction: "Criar conta",
     submitting: "Aguarde…",
     toSignUp: "Ainda não tem conta? Criar uma",
     toSignIn: "Já tem conta? Entrar",
     signOut: "Sair",
-    checkEmailTitle: "Confirme seu e-mail",
-    checkEmailBody:
-      "Enviamos um link de confirmação. Abra seu e-mail e clique no link para ativar a conta.",
+    /** For screen readers only: the button says «Aguarde…» to whoever sees it. */
+    sending: "Enviando…",
+    /** For screen readers only, when the fields carry their own messages. */
+    checkField: "Confira o campo marcado.",
+    checkEmailTitle: "Confira seu e-mail",
+    checkEmailBody: "Se receber o link de confirmação, abra-o para ativar a conta.",
+    backToSignIn: "Voltar para entrar",
     errors: {
       invalidEmail: "Digite um e-mail válido.",
-      passwordTooShort: "A senha precisa ter pelo menos 8 caracteres.",
-      displayNameTooShort: "Digite pelo menos 2 caracteres.",
-      invalidCredentials: "E-mail ou senha incorretos.",
-      emailNotConfirmed:
-        "Sua conta ainda não foi confirmada. Verifique seu e-mail.",
-      emailAlreadyRegistered: "Este e-mail já tem conta. Tente entrar.",
-      rateLimited: "Muitas tentativas. Espere um instante e tente de novo.",
-      confirmationFailed:
-        "Não foi possível confirmar o link. Ele pode ter expirado — tente entrar de novo.",
-      unexpected: "Algo deu errado. Tente novamente.",
+      displayName: "Digite um nome de 2 a 60 caracteres.",
+      password: {
+        "too-short": "Use pelo menos 12 caracteres.",
+        "too-long": "Encurte a senha. Cabem até 72 letras de A a Z. Com acentos ou emojis, cabem menos.",
+        leaked:
+          "Esta senha já apareceu em vazamentos na internet. Escolha outra, que você não use em outro lugar.",
+      },
+      /** One sentence for wrong password, unknown e-mail and unconfirmed e-mail. */
+      credentials:
+        "E-mail ou senha não conferem. Se a conta é nova, confirme antes pelo link enviado ao seu e-mail.",
+      /** Without minutes when the «wait» comes from the login service, which does not say how long. */
+      limited: (minutes?: number) =>
+        minutes === undefined
+          ? "Muitas tentativas. Aguarde um pouco e tente de novo."
+          : `Muitas tentativas. Tente de novo em ${minutes === 1 ? "1 minuto" : `${minutes} minutos`}.`,
+      signupClosed: "Os cadastros estão fechados por enquanto.",
+      unavailable: "Não foi possível concluir agora. Tente de novo em instantes.",
+      confirmationFailed: "Não foi possível confirmar o e-mail. Confira se abriu o link mais recente.",
     },
   },
 

@@ -45,7 +45,7 @@
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
 | [Contas do TikTok](#tiktok-contas) | 🟡 parcial | Desligar a conta no TikTok de verdade, a gravação da demonstração e o pedido de revisão (C5). |
-| [Blindagem para abrir como SaaS](#blindagem-saas) | ⏳ na fila | B1 (login) e B2 (um não vê o outro), depois da C2 da T4a; ninguém de fora entra antes da B7. |
+| [Blindagem para abrir como SaaS](#blindagem-saas) | ⏳ na fila | B1 (login), partes 2 e 3, e B2 (um não vê o outro); ninguém de fora entra antes da B7. |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
 | [Painel de modelos](#painel-modelos) | ◌ projeção | — |
@@ -61,17 +61,17 @@
 
 **O que é.** A porta do sistema. O cadastro cria sozinho o perfil e a carteira, por gatilho no banco.
 
-**Como usar.** Entrar com a conta. Quem não está logado cai aqui, em qualquer tela.
+**Como usar.** Entrar com a conta. Quem não está logado cai aqui, em qualquer tela. Depois de muitas tentativas, a tela pede para esperar até 15 minutos. Senha nova: 12 caracteres ou mais e, quando a consulta responde, nenhuma que já vazou.
 
 - O TKS só fica logado no perfil do Chrome «Jorge Alves - DevIA» (regra (f) do navegador).
 
 **Ligações:** ← **Site público** («Entrar») · → **Projetos** (entra)
 
-**Código:** `src/app/login/page.tsx` · `src/app/login/login-form.tsx` · `src/app/auth/callback/route.ts` · `src/lib/auth/actions.ts` · `src/lib/supabase/proxy.ts`
+**Código:** `src/app/login/page.tsx` · `src/app/login/login-form.tsx` · `src/app/auth/callback/route.ts` · `src/lib/auth/actions.ts` · `src/lib/auth/attempts.ts` · `src/lib/auth/password.ts` · `src/lib/supabase/proxy.ts`
 
-**Banco:** `profiles` · `handle_new_user`
+**Banco:** `profiles` · `handle_new_user` · `login_attempts` · `take_login_attempt`
 
-**Docs:** [`CLAUDE.md`](../CLAUDE.md) § Navegador
+**Docs:** [`CLAUDE.md`](../CLAUDE.md) § Navegador · [`docs/plano-blindagem-saas.md`](plano-blindagem-saas.md) § 3. B1 · Login
 
 <a id="site-publico"></a>
 ### Site público — ✅ feito
@@ -1146,7 +1146,7 @@
 
 **Banco:** `generations` · `generations_carimbar_projeto_do_asset` · `workflow_stays_in_project`
 
-**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 28 tabelas
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 29 tabelas
 
 <a id="seguranca-banco"></a>
 ### RLS e travas do banco — ✅ feito
@@ -1365,7 +1365,7 @@
 **Como usar.** —
 
 **Falta:**
-- B1 (login) e B2 (um não vê o outro), depois da C2 da T4a; ninguém de fora entra antes da B7.
+- B1 (login), partes 2 e 3, e B2 (um não vê o outro); ninguém de fora entra antes da B7.
 
 **Ligações:** → **Projetos** (um usuário nunca vê o do outro)
 
