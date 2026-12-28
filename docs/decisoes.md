@@ -9552,3 +9552,16 @@ A fase 2 do [`plano-modulos.md`](plano-modulos.md). O desenho já estava aprovad
 - **As linhas foram apertadas para os 7 Inputs voltarem a caber em 900 px.** Foi o que pagou Personagens no alto. Nenhuma ficou com menos
   de 44 px, o tamanho de um dedo.
 - **Saiu o aviso de que não há personagem no projeto.** «Nova personagem» e «Adicionar existente», logo ali, já dizem o que fazer.
+
+## 28/12/2026 · O salvamento avisa quando a internet cai
+
+Defeito antigo, achado no teste da fase 2 dos módulos. Sem resposta do servidor, a chamada estourava, ninguém apanhava o erro, e a tela
+ficava em «Salvando…». Quem mexesse durante a queda ficava em «Alterações não salvas», sem ninguém tentar de novo.
+
+- **A queda é a mesma falha que o banco já podia devolver.** Mesmo aviso e mesmo botão; nenhum texto novo.
+- **A sessão vencida continua sendo do Next.** O erro que leva ao login passa direto; apanhá-lo mostraria uma falha no lugar do login.
+- **Trocar de fluxo com a falha na tela tenta salvar mais uma vez.** A internet pode ter voltado. Com «outra aba» ou vínculos ausentes,
+  não tenta: gravaria por cima.
+- **A tela não tenta sozinha quando a internet volta.** Salva na mudança seguinte, no botão ou ao trocar de fluxo.
+- **Quando o servidor salva e só a resposta se perde**, «Tentar de novo» diz que o fluxo mudou em outra aba e pede para recarregar. O que
+  foi salvo está lá; o que se mexeu depois da queda, não. Já era assim, e fica anotado.

@@ -1,9 +1,10 @@
 "use client";
 
 import { useReactFlow } from "@xyflow/react";
+import { unstable_rethrow } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 
-import { saveWorkflow } from "@/lib/canvas/actions";
+import { saveWorkflow, type SaveWorkflowResult } from "@/lib/canvas/actions";
 import { gravacaoPerderiaArestas, useCanvasStore } from "@/lib/canvas/store";
 import { liveCount, useQueue } from "@/lib/generation/queue";
 
@@ -97,6 +98,10 @@ export function useSaveWorkflow() {
       // A autorização para o grafo encolher. Sem ela, o servidor recusa uma
       // gravação com menos arestas do que a linha guardada tem.
       removeuAresta: store.removeuArestaNestaSessao,
+    }).catch((error: unknown): SaveWorkflowResult => {
+      unstable_rethrow(error); // o redirecionamento da sessão vencida é do Next
+      // Ninguém respondeu (a internet caiu): é uma falha, não um «Salvando…» sem fim.
+      return { ok: false, reason: "error" };
     });
 
     // The user may have switched tabs while this was in flight. That canvas's
@@ -205,7 +210,9 @@ export function useWorkflowAutosave() {
 
   useEffect(() => {
     return () => {
-      if (useCanvasStore.getState().saveStatus === "dirty") {
+      // "error" também: a internet pode ter voltado. Conflito e recusa, nunca.
+      const { saveStatus, saveFailure } = useCanvasStore.getState();
+      if (saveStatus === "dirty" || saveFailure === "error") {
         void saveRef.current();
       }
     };

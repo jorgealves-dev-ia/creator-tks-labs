@@ -21,6 +21,7 @@
 - **Equipe de agentes** (24/12). O [plano](plano-maestri.md), os papéis em `docs/maestri/papeis/` e o [roteiro de montagem](maestri/montagem.md). No canvas, 8 agentes e 6 notas, com a dupla de revisão e o portão de blindagem. A C1a, a C1b, a C2, a P2 e a C3 passaram pelos dois. 0 ⚡.
 - **Módulos, fase 1: o «+» cria um fluxo em branco, e as abas aparecem no celular** (27/12, sem migration, 0 ⚡). Em localhost, com o banco de verdade, no Chrome do dono: um clique, um clique duplo e quatro Enter seguidos criaram um fluxo cada; uma mudança feita logo antes do «+» ou da troca de aba ficou salva; renomear, cancelar e excluir certos; um fluxo antigo abriu com os 21 blocos, os 17 fios e os vídeos. Em 390 px, ver, trocar, criar, voltar e excluir. No fim, o banco igual ao de antes. As provas da equipe estão no [§4 do plano](plano-modulos.md).
 - **Módulos, fase 2: o Arsenal em grupos, com um painel no celular** (28/12, sem migration, 0 ⚡). Personagens no alto, Gerar Imagem, «Mostrar um produto», «Contar uma história», Inputs e Galeria. No Chrome do dono, com o banco de verdade: cada atalho criou o bloco certo, no computador e em 390 px; um estilo montou os blocos sem gerar; um fluxo antigo abriu inteiro; o banco terminou igual. Os blocos de geração não mudaram. Sem prova: usar um movimento salvo, e celular e leitor de tela de verdade ([§4 do plano](plano-modulos.md)).
+- **O salvamento avisa quando a internet cai** (28/12, sem migration, 0 ⚡). Antes, a tela ficava parada em «Salvando…». Agora mostra «Falha ao salvar o fluxo» e «Tentar de novo», e trocar de fluxo com a falha na tela tenta salvar mais uma vez. Num navegador isolado, com o Estúdio real e o servidor de mentira, 13 de 13; o código anterior passava em 4. Os 11 erros plantados foram pegos. No Chrome do dono, em localhost, com o servidor derrubado de verdade três vezes: o aviso apareceu, e o botão, a troca de fluxo e a mudança seguinte salvaram tudo; o banco terminou igual. Quem fecha a página com a falha na tela ainda perde a última mudança.
 
 ## O que está aberto
 
@@ -36,8 +37,6 @@
 **Equipe.** Só Alicerce com o Supabase e o `db:push`, pelo `scripts/maestri-travas.mjs`; «PAUSAR» e «RETOMAR» no papel do Maestro. Para o dono olhar: a opção de esforço do Codex em desuso, a ferramenta de imagem de Iris, nunca usada, e se a O1 e a O2 já podem fechar. Sem resposta: onde cai a cópia do `.env.local` num andar (nenhum andar antes disso), mensagem longa para o Codex, e se uma conta aguenta oito terminais.
 
 **Movimento.** Jorge fará a validação real de qualidade e cobrança dos cinco modelos novos. A conferência isolada da saída atrás de Continuar ainda não prova a aparência do fio no Canvas dele, e o efeito da direção do olhar continua sem prova visual conclusiva. M2 e M3 são evolução futura. [Outras pendências](pendencias-do-projeto.md) permanecem separadas.
-
-**Um conserto pequeno, antigo e já no ar:** se a internet cai bem na hora de salvar, o canvas fica em «Salvando…» e não avisa. A mudança seguinte salva tudo; quem fecha antes dela perde a última. Achado em 28/12; o conserto é em `src/lib/canvas/use-autosave.ts`, tratando a queda como falha ao salvar.
 
 **Ajustes de tela, sem pressa:**
 
