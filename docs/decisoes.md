@@ -9565,3 +9565,14 @@ ficava em «Salvando…». Quem mexesse durante a queda ficava em «Alterações
 - **A tela não tenta sozinha quando a internet volta.** Salva na mudança seguinte, no botão ou ao trocar de fluxo.
 - **Quando o servidor salva e só a resposta se perde**, «Tentar de novo» diz que o fluxo mudou em outra aba e pede para recarregar. O que
   foi salvo está lá; o que se mexeu depois da queda, não. Já era assim, e fica anotado.
+
+## 28/12/2026 · O Arsenal rola, e por isso respira
+
+Pedido do dono, vendo a fase 2 no ar: o fundo que acende no ponteiro aparecia incompleto, duas frases terminavam em reticências e as linhas
+divisórias encostavam nos títulos. Era o preço de apertar as linhas para os 7 Inputs caberem em 900 px.
+
+- **Caber sem rolar deixou de ser meta.** «Ele foi feito para ter scroll ali dentro». Isto substitui o aperto da entrada do Arsenal em grupos.
+- **Toda frase aparece inteira**, quebrando a linha. Nenhum atalho termina em reticências.
+- **A folga em volta é da linha, e não de quem a guarda.** O fundo sobra 6 px em volta do ícone e do texto, também com a barra de rolagem
+  à vista. Na linha da personagem, acende a linha toda.
+- **Cada grupo tem 8 px antes do traço e 9 px ou mais depois.** Aberto ou fechado, os ícones continuam no mesmo lugar.

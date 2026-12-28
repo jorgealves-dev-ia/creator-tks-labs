@@ -236,7 +236,6 @@ export function NodeSidebar() {
           name: t.videoNode.title,
           title: t.videoNode.generatingHint,
           hint: t.videoNode.sidebarHint,
-          whole: true,
           tile: <Tile className={BLOCK_TILE}><NodeIcon kind="video-generator" className="size-4" /></Tile>,
           run: addVideoGenerator,
         },
@@ -250,7 +249,6 @@ export function NodeSidebar() {
           name: t.storyboardNode.title,
           title: t.storyboardNode.sidebarHint,
           hint: t.storyboardNode.sidebarHint,
-          whole: true,
           tile: <Tile className={BLOCK_TILE}><NodeIcon kind="storyboard" className="size-4" /></Tile>,
           run: addStoryboard,
         },
@@ -338,13 +336,16 @@ export function NodeSidebar() {
         const isOnCanvas = onCanvas.has(id);
 
         return (
-          <div key={id} className="flex min-h-11 items-center gap-3 px-3">
+          <div
+            key={id}
+            className="mx-1.5 flex min-h-11 items-center gap-3 rounded-lg px-1.5 transition-colors
+                       hover:bg-surface-hover"
+          >
             <button
               type="button"
               onClick={() => act(() => openEditor(id))}
               title={character.displayName}
-              className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left
-                         transition-colors hover:bg-surface-hover"
+              className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left"
             >
               <Portrait
                 name={character.displayName}
@@ -398,7 +399,7 @@ export function NodeSidebar() {
                 title={t.characterSheet.sidebar.unlink}
                 aria-label={`${t.characterSheet.sidebar.unlink}: ${character.displayName}`}
                 className={`flex ${small} items-center justify-center rounded-md text-ink-faint
-                           transition-colors hover:bg-surface-hover hover:text-ink`}
+                           transition-colors hover:bg-line hover:text-ink`}
               >
                 <svg viewBox="0 0 14 14" className="size-3" aria-hidden>
                   <path d="M2 7h10" stroke="currentColor" strokeWidth="1.6"
@@ -410,13 +411,12 @@ export function NodeSidebar() {
         );
       })}
 
-      <div className="px-3">
+      <div className="px-1.5">
         <button
           type="button"
           onClick={() => act(() => setCreating(true))}
           title={t.characterSheet.sidebar.newCharacter}
-          className="flex min-h-11 w-full items-center gap-3 rounded-lg text-left
-                     transition-colors hover:bg-surface-hover"
+          className={ROW}
         >
           <Tile className={DASHED_TILE}>
             <svg viewBox="0 0 14 14" className="size-3" aria-hidden>
@@ -435,8 +435,7 @@ export function NodeSidebar() {
           type="button"
           onClick={() => act(() => setPicking(true))}
           title={t.characterSheet.sidebar.addExistingHint}
-          className="flex min-h-11 w-full items-center gap-3 rounded-lg text-left
-                     transition-colors hover:bg-surface-hover"
+          className={ROW}
         >
           <Tile className={DASHED_TILE}>
             <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
@@ -478,8 +477,8 @@ export function NodeSidebar() {
           <RailSection label={t.characterSheet.sidebar.title} first />
           {characterRows(revealed, "size-6")}
 
-          <div aria-hidden className="mx-4 my-1 h-px shrink-0 bg-line" />
-          <div className="px-3">
+          <div aria-hidden className="mx-4 my-2 h-px shrink-0 bg-line" />
+          <div className="px-1.5">
             <ShortcutButton item={imageShortcut} act={act} rail />
           </div>
 
@@ -489,7 +488,7 @@ export function NodeSidebar() {
               {/* Os blocos de um módulo andam um pouco para o lado só com o
                   trilho aberto: fechado, o ícone fica na coluna dos outros. */}
               <div
-                className={`px-3 ${group.module ? "transition-[padding] duration-200 group-hover:pl-7 group-focus-within:pl-7" : ""}`}
+                className={`px-1.5 ${group.module ? "transition-[padding] duration-200 group-hover:pl-5.5 group-focus-within:pl-5.5" : ""}`}
               >
                 {group.items.map((item) => (
                   <ShortcutButton key={item.name} item={item} act={act} rail indent={group.module} />
@@ -556,8 +555,8 @@ export function NodeSidebar() {
             </p>
             {characterRows((className) => className, "size-11")}
 
-            <div aria-hidden className="mx-4 my-1 h-px bg-line" />
-            <div className="px-3">
+            <div aria-hidden className="mx-4 my-2 h-px bg-line" />
+            <div className="px-1.5">
               <ShortcutButton item={imageShortcut} act={act} />
             </div>
 
@@ -577,7 +576,7 @@ export function NodeSidebar() {
                     ▸
                   </span>
                 </summary>
-                <div className="ml-6 border-l-2 border-line px-3 pb-1">
+                <div className="ml-6 border-l-2 border-line px-1.5 pb-1">
                   {group.items.map((item) => (
                     <ShortcutButton key={item.name} item={item} act={act} />
                   ))}
@@ -639,8 +638,6 @@ type Shortcut = {
   /** A frase inteira, no ponteiro parado em cima. */
   title: string;
   hint?: string;
-  /** A frase aparece inteira, em duas linhas, em vez de terminar em reticências. */
-  whole?: boolean;
   tile: ReactNode;
   /** Só os Inputs se arrastam para o canvas. */
   drag?: NodeKind;
@@ -655,6 +652,14 @@ type ShelfGroup = {
   module?: boolean;
   items: Shortcut[];
 };
+
+/**
+ * Uma linha do Arsenal. A folga em volta é dela, e não de quem a guarda: o fundo
+ * que acende no ponteiro precisa sobrar dos quatro lados do ícone e do texto. Os
+ * 6 px daqui somam com os 6 px de fora e deixam o ícone no meio do trilho fechado.
+ */
+const ROW =
+  "flex min-h-11 w-full items-center gap-3 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-surface-hover";
 
 function ShortcutButton({
   item,
@@ -683,24 +688,20 @@ function ShortcutButton({
       }
       onClick={() => act(item.run)}
       title={item.title}
-      className="flex min-h-11 w-full items-center gap-3 rounded-lg text-left transition-colors
-                 hover:bg-surface-hover"
+      className={ROW}
     >
       {item.tile}
       {/* Largura fixa no trilho: fechado, o texto não pode quebrar de outro
-          jeito e mudar a altura da linha. */}
+          jeito e mudar a altura da linha. É a medida que deixa o texto dentro
+          do fundo aceso já com a barra de rolagem à vista. */}
       <span
-        className={rail ? revealed(`${indent ? "w-[12.5rem]" : "w-[13.5rem]"} shrink-0`) : "min-w-0 flex-1"}
+        className={rail ? revealed(`${indent ? "w-48" : "w-52"} shrink-0`) : "min-w-0 flex-1"}
       >
         <span className="block truncate text-xs font-medium text-ink">{item.name}</span>
+        {/* A frase inteira, quebrando a linha se precisar: rolar o Arsenal é
+            normal, ler pela metade não (dono, 28/12/2026). */}
         {item.hint ? (
-          <span
-            className={`block text-[11px] leading-snug text-ink-muted ${
-              item.whole || !rail ? "whitespace-normal" : "truncate"
-            }`}
-          >
-            {item.hint}
-          </span>
+          <span className="block whitespace-normal text-[11px] leading-snug text-ink-muted">{item.hint}</span>
         ) : null}
       </span>
     </button>
@@ -844,20 +845,20 @@ function revealed(className: string): string {
  *
  * **A mesma altura aberta ou fechada**: nada abaixo dela se mexe quando o trilho
  * abre. O que muda é o que ela *é* — fechada, um traço no meio; aberta, o traço
- * sobe e entra o nome do grupo (e a frase, nos módulos). A primeira não tem
- * traço: não há o que separar acima dela.
+ * sobe e entra o nome do grupo (e a frase, nos módulos), com respiro dos dois
+ * lados dele. A primeira não tem traço: não há o que separar acima dela.
  */
 function RailSection({ label, hint, first = false }: { label: string; hint?: string; first?: boolean }) {
   return (
-    <div className={`relative shrink-0 px-4 ${first ? "h-5" : hint ? "mt-1 h-9" : "mt-1 h-5"}`}>
+    <div className={`relative shrink-0 px-4 ${first ? "h-5" : hint ? "mt-2 h-12" : "mt-2 h-8"}`}>
       {first ? null : (
         <span
           aria-hidden
-          className="absolute inset-x-4 top-1/2 h-px bg-line group-hover:top-0 group-focus-within:top-0"
+          className="absolute inset-x-4 top-[calc(50%-4px)] h-px bg-line group-hover:top-0 group-focus-within:top-0"
         />
       )}
 
-      <div className={revealed("flex h-full flex-col justify-center")}>
+      <div className={revealed(`flex h-full flex-col justify-center ${first ? "" : "pt-1.5"}`)}>
         {hint ? (
           <>
             <span className="block text-[13px] font-semibold leading-4 text-ink">{label}</span>

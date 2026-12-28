@@ -97,6 +97,9 @@ pedidos, preços e recusas são comparados com os de antes. Cada prova precisa p
   janelas, com os 17 toques no item certo. O estilo «Provador» montou os três blocos sem gerar. Um fluxo antigo abriu com os 21 blocos, os
   17 fios e os 7 vídeos. No fim, o banco igual ao de antes.
 - **Com a letra de verdade, os 7 Inputs cabem em 900 px por 4 px.** Uma linha a mais no Arsenal põe o último para rolar.
+  **Decisão do dono (28/12): rolar dentro do Arsenal é normal.** «Ele foi feito para ter scroll ali dentro». «Criar um clipe» entra como na tela
+  aprovada, com as frases, e nada mais se aperta para caber. No mesmo dia, o aperto foi desfeito: fundo inteiro no ponteiro, frases inteiras
+  e respiro em volta das linhas.
 - **Sem prova:** usar um movimento salvo, porque o dono ainda não tem nenhum; celular, teclado e leitor de tela de verdade. Em 390 px, os
   toques foram de um script.
 
