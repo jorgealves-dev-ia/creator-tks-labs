@@ -71,7 +71,7 @@ Consequência prática para quem implementa: um controle novo sem tooltip, um es
 ## 4. Funcionalidades-chave
 
 - **Abas de projetos independentes** no topo do canvas (header flutuante translúcido), cada uma com seu workflow salvo e um indicador de status pulsante (gerando / gerado / erro)
-- **Sidebar lateral recolhível** (expande ao aproximar o mouse) com o arsenal de nodes
+- **Sidebar lateral recolhível** (expande ao aproximar o mouse) com o arsenal de nodes, em grupos pelo que a pessoa quer fazer; no celular, o botão «Arsenal» abre um painel de baixo *(28/12/2026)*
 - **Nodes conectáveis**: inputs tipados (produto, cenário, roupa, acessório, pose, imagem/vídeo de referência) → nodes de geração → nodes de resultado
 - **Entidades mencionáveis por `@`** (ex.: `@julia`): character sheets de influencers de IA, produtos, cenários. Digitou `@` num campo de prompt, abre um modal com as entidades do fluxo atual
 - **Produtos no Arsenal**: nome, até 5 fotos (frente, verso, detalhe, etiqueta) e uma instrução padrão, criados uma vez e reusados sempre. Viram card no canvas; o fio para um bloco de geração anexa **todas as fotos como uma unidade**, e a tela diz quantas vagas de referência isso ocupa **antes** do clique

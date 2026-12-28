@@ -9539,3 +9539,16 @@ nasce livre, e o que entra nele vem do Arsenal.
 - **Sem resposta, a tela manda conferir antes de repetir.** O fluxo pode ter sido gravado, e a resposta, perdida. «Tente de novo»
   criaria um segundo.
 - **Um endereço antigo com `modelo=storyboard` abre o fluxo normal.** O par pronto continua no Arsenal, em «Fluxo de Storyboard».
+
+## 28/12/2026 · O Arsenal em grupos, e um painel no celular
+
+A fase 2 do [`plano-modulos.md`](plano-modulos.md). O desenho já estava aprovado; aqui, o que se decidiu ao construir.
+
+- **«Criar um clipe» não aparece até existir.** Um atalho sem bloco seria uma promessa vazia.
+- **No celular, um painel de baixo, e não o trilho.** O trilho abre com o ponteiro perto, e o dedo não tem ponteiro. O painel fecha antes
+  de cada ação, para nada abrir escondido atrás dele.
+- **Um «×» no lugar da barrinha de arrastar.** A barrinha promete um gesto que o painel não tem.
+- **Os títulos nunca empurram os ícones.** Ao abrir o trilho, nada sobe nem desce: quem já mirou um ícone acerta nele.
+- **As linhas foram apertadas para os 7 Inputs voltarem a caber em 900 px.** Foi o que pagou Personagens no alto. Nenhuma ficou com menos
+  de 44 px, o tamanho de um dedo.
+- **Saiu o aviso de que não há personagem no projeto.** «Nova personagem» e «Adicionar existente», logo ali, já dizem o que fazer.

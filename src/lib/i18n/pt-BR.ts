@@ -392,22 +392,23 @@ export const t = {
     emptyStateTitle: "Comece pelo arsenal",
     emptyStateBody:
       "Abra a barra lateral e arraste um bloco para o canvas para montar seu fluxo.",
+    /** Abaixo de 768 px não há barra lateral: o Arsenal é um botão. */
+    emptyStateBodyPhone: "Toque em «Arsenal» e escolha um bloco.",
     noProjectsTitle: "Nenhum projeto ainda",
     noProjectsBody: "Crie seu primeiro projeto para abrir o canvas.",
     sidebarTitle: "Arsenal",
-    sidebarBlocks: "Blocos",
-    /**
-     * A seção que vem ANTES de «Blocos», e a ordem é a mensagem: primeiro o
-     * fluxo montado, depois as peças soltas. É a frase do esboço do Jorge —
-     * *"aqui está o fluxo"* em vez de *"aqui estão as peças"*.
-     */
-    sidebarFlows: "Fluxos",
+    /** Os grupos do Arsenal (módulos, fase 2): nomes de intenção, com a frase do que se faz ali. */
+    arsenal: {
+      close: "Fechar o Arsenal",
+      product: { title: "Mostrar um produto", hint: "Crie vídeos para vender seu produto." },
+      story: { title: "Contar uma história", hint: "Planeje e junte várias cenas em um vídeo." },
+      galleryOnPhone: "Galeria e bibliotecas",
+    },
     templateStoryboard: {
       /**
-       * Não se chama "Máquina de Storyboard": esse nome já é de um item de
-       * «Blocos», três centímetros abaixo. Dois itens com o mesmo nome no mesmo
-       * trilho seria a terceira vez que a prateleira se contradiz — depois do
-       * vídeo em 13/08 e do storyboard em 17/08.
+       * Não se chama "Máquina de Storyboard": esse nome já é do item logo acima,
+       * no mesmo grupo. Dois itens com o mesmo nome seria a prateleira se
+       * contradizendo.
        */
       title: "Fluxo de Storyboard",
       hint: "Roteiro + Máquina, já conectados e enquadrados",
@@ -757,13 +758,6 @@ export const t = {
       creating: "Criando…",
       addToCanvas: "Adicionar ao canvas",
       onCanvas: "No canvas",
-      empty: "Nenhuma personagem ainda. Crie a primeira.",
-      // Dois vazios diferentes, porque são dois problemas diferentes. Quem não
-      // tem personagem nenhuma precisa criar; quem tem seis e abriu um projeto
-      // novo precisa **trazer** — e dizer "crie a primeira" para essa pessoa é
-      // a tela contradizendo o que ela sabe que tem.
-      emptyInProject: "Nenhuma personagem neste projeto.",
-      emptyInProjectHint: "Crie uma, ou traga uma que você já tem.",
       openProjectFirst: "Abra um projeto para criar uma personagem.",
       addExisting: "Adicionar existente",
       addExistingHint: "Trazer uma personagem sua para este projeto",

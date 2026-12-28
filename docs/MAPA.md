@@ -222,9 +222,9 @@
 
 *O menu lateral que cria os cards* · camadas: Uso
 
-**O que é.** O trilho recolhível do canvas: dá o tipo, o card guarda tudo. Daqui nascem os Inputs, os geradores, o Roteiro e a Máquina.
+**O que é.** O Arsenal do canvas, em grupos pelo que a pessoa quer fazer: no computador, um trilho recolhível; no celular, o botão «Arsenal» e um painel de baixo. Dá o tipo, o card guarda tudo. Daqui nascem os Inputs, os geradores, o Roteiro e a Máquina.
 
-**Como usar.** Passar o ponteiro no trilho e arrastar ou clicar no tipo.
+**Como usar.** No computador, clique num atalho ou arraste um Input. No celular, toque em Arsenal e escolha.
 
 **Ligações:** ← **Fluxos (abas)** (no canvas) · ← **Os módulos do Arsenal 🟡** (os grupos) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card) · → **Input de Cenário** (cria o card) · → **Input de Prompt** (cria o card) · → **Input de Movimento · Motion Control** (Meus movimentos)
 
@@ -1261,7 +1261,7 @@
 
 **Como usar.** —
 
-- Aprovado pelo dono em 27/12/2026. Fase 1 aberta: o «+» em branco.
+- Aprovado pelo dono em 27/12/2026. Prontas: fase 1 (o «+» em branco), em 27/12, e fase 2 (o Arsenal em grupos), em 28/12. Falta a fase 3, o bloco «Criar um clipe».
 - O vídeo só com texto, pronto em 26/12, é a base do bloco novo. Depois dele vem o Muse Video 2, da Meta.
 
 **Ligações:** → **Prateleira de tipos** (os grupos)

@@ -1,4 +1,4 @@
-# Creator TKS Labs · 27/12/2026
+# Creator TKS Labs · 28/12/2026
 
 [Guia de geração](guia-de-geracao.md) · [Mapa do sistema](MAPA.md) · [Roadmap](ROADMAP.md) · [Decisões](decisoes.md) · [Equipe de agentes](plano-maestri.md)
 
@@ -20,6 +20,7 @@
 - **Tela inicial e o nome «Projeto»** (25/12). O projeto usado por último vem primeiro, 9 de 9 na ordem. «Cliente» virou «Projeto» em toda a tela (a P1, `44a9f28`), com 0 «cliente» visível em localhost; sobraram 2 textos, os que falam da pessoa que compra.
 - **Equipe de agentes** (24/12). O [plano](plano-maestri.md), os papéis em `docs/maestri/papeis/` e o [roteiro de montagem](maestri/montagem.md). No canvas, 8 agentes e 6 notas, com a dupla de revisão e o portão de blindagem. A C1a, a C1b, a C2, a P2 e a C3 passaram pelos dois. 0 ⚡.
 - **Módulos, fase 1: o «+» cria um fluxo em branco, e as abas aparecem no celular** (27/12, sem migration, 0 ⚡). Em localhost, com o banco de verdade, no Chrome do dono: um clique, um clique duplo e quatro Enter seguidos criaram um fluxo cada; uma mudança feita logo antes do «+» ou da troca de aba ficou salva; renomear, cancelar e excluir certos; um fluxo antigo abriu com os 21 blocos, os 17 fios e os vídeos. Em 390 px, ver, trocar, criar, voltar e excluir. No fim, o banco igual ao de antes. As provas da equipe estão no [§4 do plano](plano-modulos.md).
+- **Módulos, fase 2: o Arsenal em grupos, com um painel no celular** (28/12, sem migration, 0 ⚡). Personagens no alto, Gerar Imagem, «Mostrar um produto», «Contar uma história», Inputs e Galeria. No Chrome do dono, com o banco de verdade: cada atalho criou o bloco certo, no computador e em 390 px; um estilo montou os blocos sem gerar; um fluxo antigo abriu inteiro; o banco terminou igual. Os blocos de geração não mudaram. Sem prova: usar um movimento salvo, e celular e leitor de tela de verdade ([§4 do plano](plano-modulos.md)).
 
 ## O que está aberto
 
@@ -36,9 +37,12 @@
 
 **Movimento.** Jorge fará a validação real de qualidade e cobrança dos cinco modelos novos. A conferência isolada da saída atrás de Continuar ainda não prova a aparência do fio no Canvas dele, e o efeito da direção do olhar continua sem prova visual conclusiva. M2 e M3 são evolução futura. [Outras pendências](pendencias-do-projeto.md) permanecem separadas.
 
+**Um conserto pequeno, antigo e já no ar:** se a internet cai bem na hora de salvar, o canvas fica em «Salvando…» e não avisa. A mudança seguinte salva tudo; quem fecha antes dela perde a última. Achado em 28/12; o conserto é em `src/lib/canvas/use-autosave.ts`, tratando a queda como falha ao salvar.
+
 **Ajustes de tela, sem pressa:**
 
 - em «Nova personagem», o foco nasce em «Fechar», e um espaço digitado fecha a janela (confirmado em localhost em 25/12; conserto à parte);
+- ao fechar a Galeria no celular, o foco cai na página, e não no botão «Arsenal» (só importa para quem usa teclado);
 - na janela das contas, o «Conta desligada.» de uma conta fica no alto enquanto se pergunta sobre a outra;
 - em 390 px, o cabeçalho do painel passa da tela: Mapa, saldo e «Sair» ficam fora;
 - no `/mapa`, o leitor de tela lê «clientes» em duas ligações, porque é o id interno da peça. Só a conta dona abre essa tela.
@@ -46,7 +50,7 @@
 ## Próximo gesto
 
 1. **C5 · a gravação da demonstração**, com a janela nova no ar: ligar, publicar outro vídeo e desligar. Depois, o pedido de revisão. Os cliques são do dono, e o chat do aplicativo grava a tela; roteiro, texto do pedido e o que falta resolver antes de enviar estão no [plano, §15](plano-tiktok-contas.md). O suporte do TikTok foi perguntado em 26/12 sobre a permissão de rascunho e promete responder por e-mail em 1 a 3 dias.
-2. **Os módulos do Arsenal** ([plano](plano-modulos.md)): desenho aprovado pelo dono em 27/12, com Personagens no alto e sem «Ver exemplos». A fase 1, o «+» em branco, está pronta e testada na tela. A seguir, a fase 2, o Arsenal novo. O código do vídeo só com texto saiu do Gerar Vídeo, que voltou a ser o do ar, e espera a fase 3. A biblioteca de prompts está mapeada, sem data.
+2. **Os módulos do Arsenal** ([plano](plano-modulos.md)): desenho aprovado pelo dono em 27/12, com Personagens no alto e sem «Ver exemplos». As fases 1 (o «+» em branco) e 2 (o Arsenal em grupos) estão prontas e testadas na tela. A seguir, a fase 3, o bloco «Criar um clipe», que encosta em dinheiro. O código do vídeo só com texto saiu do Gerar Vídeo, que voltou a ser o do ar, e é a base dela. A biblioteca de prompts está mapeada, sem data.
 3. **B1 da blindagem:** a parte 1 espera o ok do dono, nesta ordem: as frases da /privacidade, a migration `20261226135938`, a trava com o teste de pedidos ao mesmo tempo, e a publicação. Depois, a B2.
 
 **Ideias novas do dono, de 25/12, sem fase aberta:** do vídeo que viralizou ao nosso, com a resposta sobre Cloudflare e servidor, no [plano](plano-video-modelo.md).

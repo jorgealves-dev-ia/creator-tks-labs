@@ -1,7 +1,7 @@
 "use client";
 
 import { getViewportForBounds, useReactFlow, useStore } from "@xyflow/react";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { CharacterPicker } from "@/components/character-sheet/character-picker";
 import { CharacterWizard } from "@/components/character-sheet/character-wizard";
@@ -190,27 +190,285 @@ export function NodeSidebar() {
     });
   }
 
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  const railRef = useRef<HTMLElement>(null);
+
+  /**
+   * Todo atalho passa por aqui, no trilho e no painel: o painel do celular fecha
+   * **antes** de a ação acontecer, para nada abrir embaixo dele, e o foco volta
+   * ao botão «Arsenal», de onde a janela que abrir o devolve. No computador o
+   * painel está fechado e o `close()` não faz nada.
+   */
+  function act(run: () => void) {
+    sheetRef.current?.close();
+    run();
+  }
+
+  /**
+   * Para o que não devolve o foco sozinho (sem isto ele cai no corpo da
+   * página). Na volta seguinte, e não já: um `<dialog>` modal ainda aberto
+   * deixa o botão inerte. No computador o botão não é exibido, e nada acontece.
+   */
+  const backToOpener = () => setTimeout(() => openerRef.current?.focus());
+
+  /**
+   * **Uma lista só** descreve os atalhos (módulos, fase 2): o trilho e o painel
+   * do celular leem daqui, e por isso não divergem. Personagens fica fora dela
+   * por ser uma lista de gente, e não de atalhos.
+   */
+  const imageShortcut: Shortcut = {
+    name: t.generation.node.title,
+    title: t.generation.node.sidebarHint,
+    hint: t.generation.node.sidebarHint,
+    // The same glyph the block wears on the canvas: the rail is where you learn
+    // what to look for out there.
+    tile: <Tile className={BLOCK_TILE}><NodeIcon kind="generator" className="size-4" /></Tile>,
+    run: addGenerator,
+  };
+
+  const groups: ShelfGroup[] = [
+    {
+      ...t.studio.arsenal.product,
+      module: true,
+      items: [
+        {
+          name: t.videoNode.title,
+          title: t.videoNode.generatingHint,
+          hint: t.videoNode.sidebarHint,
+          whole: true,
+          tile: <Tile className={BLOCK_TILE}><NodeIcon kind="video-generator" className="size-4" /></Tile>,
+          run: addVideoGenerator,
+        },
+      ],
+    },
+    {
+      ...t.studio.arsenal.story,
+      module: true,
+      items: [
+        {
+          name: t.storyboardNode.title,
+          title: t.storyboardNode.sidebarHint,
+          hint: t.storyboardNode.sidebarHint,
+          whole: true,
+          tile: <Tile className={BLOCK_TILE}><NodeIcon kind="storyboard" className="size-4" /></Tile>,
+          run: addStoryboard,
+        },
+        {
+          // O glifo da Máquina é deitado com soquetes — a única silhueta assim
+          // no canvas —, para ser achada a baixo zoom antes de qualquer texto.
+          name: t.machineNode.title,
+          title: t.machineNode.sidebarHint,
+          hint: t.machineNode.sidebarHint,
+          tile: <Tile className={BLOCK_TILE}><NodeIcon kind="machine" className="size-4" /></Tile>,
+          run: addMachine,
+        },
+        {
+          // Um fluxo NÃO é um tipo de node — é um gesto que cria dois dos que já
+          // existem, ligados. Por isso o glifo é desenhado aqui e não em
+          // `node-icons.tsx`, que é indexado por `NodeKind`.
+          name: t.studio.templateStoryboard.title,
+          title: t.studio.templateStoryboard.hint,
+          hint: t.studio.templateStoryboard.hint,
+          tile: <Tile className={SOFT_TILE}>{FLOW_GLYPH}</Tile>,
+          run: addStoryboardFlow,
+        },
+      ],
+    },
+    {
+      // A shelf of *types*, not of things: the rail offers a kind of card and
+      // the card holds everything else.
+      title: t.inputs.sidebarTitle,
+      items: INPUT_TYPES.map((type) => ({
+        name: type.label,
+        title: type.hint,
+        tile: (
+          <Tile style={toneTile(type.kind)}>
+            <NodeIcon kind={type.kind} className="size-4" />
+          </Tile>
+        ),
+        drag: type.kind,
+        run: () => addNode(type.kind, {}),
+      })),
+    },
+    {
+      title: t.generation.gallery.sidebar,
+      phoneTitle: t.studio.arsenal.galleryOnPhone,
+      items: [
+        // A Galeria é uma janela para o que este projeto já produziu: sem
+        // projeto aberto não há o que mostrar, e o item some.
+        ...(projectId
+          ? [
+              {
+                name: t.generation.gallery.sidebar,
+                title: t.generation.gallery.sidebarHint,
+                hint: t.generation.gallery.sidebarHint,
+                tile: <Tile className={SOFT_TILE}>{GALLERY_GLYPH}</Tile>,
+                run: () => useReferencePicker.getState().browse({ projectId }),
+              },
+            ]
+          : []),
+        {
+          name: t.styleLibrary.sidebarTitle,
+          title: t.styleLibrary.sidebarHint,
+          tile: <Tile className={SOFT_TILE}>{STYLES_GLYPH}</Tile>,
+          run: () => useStyleLibrary.getState().open({ mode: "flow" }),
+        },
+        {
+          name: "Meus movimentos",
+          title: "Biblioteca de movimentos",
+          tile: <Tile className={MOTIONS_TILE}><NodeIcon kind="input-motion" className="size-4" /></Tile>,
+          run: () => setMotions(true),
+        },
+      ],
+    },
+  ];
+
+  /**
+   * As personagens do projeto e as duas portas para trazer alguém. No trilho o
+   * texto só aparece com ele aberto (`show`); no painel, sempre — e os dois
+   * botões pequenos de cada linha ganham a área de um dedo.
+   */
+  const characterRows = (show: (className: string) => string, small: string) => (
+    <>
+      {visible.map((id) => {
+        const character = characters[id];
+        if (!character) return null;
+
+        const isOnCanvas = onCanvas.has(id);
+
+        return (
+          <div key={id} className="flex min-h-11 items-center gap-3 px-3">
+            <button
+              type="button"
+              onClick={() => act(() => openEditor(id))}
+              title={character.displayName}
+              className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left
+                         transition-colors hover:bg-surface-hover"
+            >
+              <Portrait
+                name={character.displayName}
+                src={portraits[character.id]}
+                className="size-8"
+              />
+
+              <span className={show("min-w-0 flex-1")}>
+                <span className="block truncate text-xs font-medium text-ink">
+                  {character.displayName}
+                </span>
+                <span className="block truncate text-[11px] text-ink-muted">
+                  @{character.handle}
+                </span>
+              </span>
+
+              <span className={show("")}>
+                <VersionBadge versionNumber={character.activeVersion?.number ?? null} />
+              </span>
+            </button>
+
+            <span className={show("flex shrink-0 items-center gap-1")}>
+              {isOnCanvas ? (
+                <span className="text-[11px] text-ink-muted">
+                  {t.characterSheet.sidebar.onCanvas}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => act(() => addToCanvas(id))}
+                  title={t.characterSheet.sidebar.addToCanvas}
+                  aria-label={t.characterSheet.sidebar.addToCanvas}
+                  className={`flex ${small} items-center justify-center rounded-md border
+                             border-line text-ink-muted transition-colors
+                             hover:border-line-strong hover:text-ink`}
+                >
+                  <svg viewBox="0 0 14 14" className="size-3" aria-hidden>
+                    <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6"
+                          strokeLinecap="round" />
+                  </svg>
+                </button>
+              )}
+
+              {/* Desvincular mora aqui, e não no editor, porque o editor é a
+                  casa do excluir. Duas ações com dois pesos não podem ter a
+                  mesma vizinhança: quem procura "tirar daqui" olha para a
+                  lista do projeto, não para a ficha da personagem. */}
+              <button
+                type="button"
+                onClick={() => act(() => setUnlinking(id))}
+                title={t.characterSheet.sidebar.unlink}
+                aria-label={`${t.characterSheet.sidebar.unlink}: ${character.displayName}`}
+                className={`flex ${small} items-center justify-center rounded-md text-ink-faint
+                           transition-colors hover:bg-surface-hover hover:text-ink`}
+              >
+                <svg viewBox="0 0 14 14" className="size-3" aria-hidden>
+                  <path d="M2 7h10" stroke="currentColor" strokeWidth="1.6"
+                        strokeLinecap="round" />
+                </svg>
+              </button>
+            </span>
+          </div>
+        );
+      })}
+
+      <div className="px-3">
+        <button
+          type="button"
+          onClick={() => act(() => setCreating(true))}
+          title={t.characterSheet.sidebar.newCharacter}
+          className="flex min-h-11 w-full items-center gap-3 rounded-lg text-left
+                     transition-colors hover:bg-surface-hover"
+        >
+          <Tile className={DASHED_TILE}>
+            <svg viewBox="0 0 14 14" className="size-3" aria-hidden>
+              <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6"
+                    strokeLinecap="round" />
+            </svg>
+          </Tile>
+          <span className={show("truncate text-xs font-medium text-ink-muted")}>
+            {t.characterSheet.sidebar.newCharacter}
+          </span>
+        </button>
+
+        {/* A outra metade do "de onde vem uma personagem": criar, ou trazer
+            uma que já existe. */}
+        <button
+          type="button"
+          onClick={() => act(() => setPicking(true))}
+          title={t.characterSheet.sidebar.addExistingHint}
+          className="flex min-h-11 w-full items-center gap-3 rounded-lg text-left
+                     transition-colors hover:bg-surface-hover"
+        >
+          <Tile className={DASHED_TILE}>
+            <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
+              <circle cx="6" cy="5.5" r="2.6" stroke="currentColor" strokeWidth="1.3"
+                      fill="none" />
+              <path d="M1.6 13.4c0-2.4 2-4 4.4-4s4.4 1.6 4.4 4" stroke="currentColor"
+                    strokeWidth="1.3" fill="none" strokeLinecap="round" />
+              <path d="M12.4 5.2v4M10.4 7.2h4" stroke="currentColor" strokeWidth="1.3"
+                    strokeLinecap="round" />
+            </svg>
+          </Tile>
+          <span className={show("truncate text-xs font-medium text-ink-muted")}>
+            {t.characterSheet.sidebar.addExisting}
+          </span>
+        </button>
+      </div>
+    </>
+  );
+
   return (
     <>
       <aside
+        ref={railRef}
         aria-label={t.studio.sidebarTitle}
         className="rail group absolute bottom-3 left-3 top-20 z-10 flex w-14 flex-col
                    overflow-hidden rounded-xl border border-line bg-surface/70
                    shadow-lg shadow-black/30 backdrop-blur-xl
                    transition-[width] duration-200 ease-out
-                   hover:w-72 focus-within:w-72"
+                   hover:w-72 focus-within:w-72 max-md:hidden"
       >
-        <div className="flex h-14 shrink-0 items-center gap-3 px-4">
-          <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-muted" aria-hidden>
-            <rect x="1.5" y="1.5" width="5" height="5" rx="1.5"
-                  stroke="currentColor" strokeWidth="1.3" fill="none" />
-            <rect x="9.5" y="1.5" width="5" height="5" rx="1.5"
-                  stroke="currentColor" strokeWidth="1.3" fill="none" />
-            <rect x="1.5" y="9.5" width="5" height="5" rx="1.5"
-                  stroke="currentColor" strokeWidth="1.3" fill="none" />
-            <rect x="9.5" y="9.5" width="5" height="5" rx="1.5"
-                  stroke="currentColor" strokeWidth="1.3" fill="none" />
-          </svg>
+        <div className="flex h-12 shrink-0 items-center gap-3 px-4">
+          {ARSENAL_GLYPH}
           <span className={revealed("text-sm font-medium text-ink")}>
             {t.studio.sidebarTitle}
           </span>
@@ -218,456 +476,123 @@ export function NodeSidebar() {
 
         <div className="rail-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-2">
           <RailSection label={t.characterSheet.sidebar.title} first />
+          {characterRows(revealed, "size-6")}
 
-          {/* Dois vazios, dois problemas. Sem personagem nenhuma, o conserto é
-              criar; com seis e um projeto novo, o conserto é trazer — e dizer
-              "crie a primeira" para quem tem seis é a tela contradizendo o que
-              a pessoa sabe que tem. */}
-          {visible.length === 0 ? (
-            <div className={onlyWhenOpen("px-4 py-1")}>
-              <p className="text-xs leading-relaxed text-ink-faint">
-                {order.length === 0
-                  ? t.characterSheet.sidebar.empty
-                  : t.characterSheet.sidebar.emptyInProject}
-              </p>
-              {order.length > 0 ? (
-                <p className="mt-0.5 text-[11px] leading-relaxed text-ink-faint">
-                  {t.characterSheet.sidebar.emptyInProjectHint}
-                </p>
-              ) : null}
+          <div aria-hidden className="mx-4 my-1 h-px shrink-0 bg-line" />
+          <div className="px-3">
+            <ShortcutButton item={imageShortcut} act={act} rail />
+          </div>
+
+          {groups.map((group) => (
+            <div key={group.title} className="shrink-0">
+              <RailSection label={group.title} hint={group.hint} />
+              {/* Os blocos de um módulo andam um pouco para o lado só com o
+                  trilho aberto: fechado, o ícone fica na coluna dos outros. */}
+              <div
+                className={`px-3 ${group.module ? "transition-[padding] duration-200 group-hover:pl-7 group-focus-within:pl-7" : ""}`}
+              >
+                {group.items.map((item) => (
+                  <ShortcutButton key={item.name} item={item} act={act} rail indent={group.module} />
+                ))}
+              </div>
             </div>
-          ) : null}
+          ))}
 
-          {visible.map((id) => {
-            const character = characters[id];
-            if (!character) return null;
-
-            const isOnCanvas = onCanvas.has(id);
-
-            return (
-              <div key={id} className="flex items-center gap-3 px-3 py-1">
-                <button
-                  type="button"
-                  onClick={() => openEditor(id)}
-                  title={character.displayName}
-                  className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 text-left
-                             transition-colors hover:bg-surface-hover"
-                >
-                  <Portrait
-                    name={character.displayName}
-                    src={portraits[character.id]}
-                    className="size-8"
-                  />
-
-                  <span className={revealed("min-w-0 flex-1")}>
-                    <span className="block truncate text-xs font-medium text-ink">
-                      {character.displayName}
-                    </span>
-                    <span className="block truncate text-[11px] text-ink-faint">
-                      @{character.handle}
-                    </span>
-                  </span>
-
-                  <span className={revealed("")}>
-                    <VersionBadge versionNumber={character.activeVersion?.number ?? null} />
-                  </span>
-                </button>
-
-                <span className={revealed("flex shrink-0 items-center gap-1")}>
-                  {isOnCanvas ? (
-                    <span className="text-[11px] text-ink-faint">
-                      {t.characterSheet.sidebar.onCanvas}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => addToCanvas(id)}
-                      title={t.characterSheet.sidebar.addToCanvas}
-                      aria-label={t.characterSheet.sidebar.addToCanvas}
-                      className="flex size-6 items-center justify-center rounded-md border
-                                 border-line text-ink-muted transition-colors
-                                 hover:border-line-strong hover:text-ink"
-                    >
-                      <svg viewBox="0 0 14 14" className="size-3" aria-hidden>
-                        <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6"
-                              strokeLinecap="round" />
-                      </svg>
-                    </button>
-                  )}
-
-                  {/* Desvincular mora aqui, e não no editor, porque o editor é a
-                      casa do excluir. Duas ações com dois pesos não podem ter a
-                      mesma vizinhança: quem procura "tirar daqui" olha para a
-                      lista do projeto, não para a ficha da personagem. */}
-                  <button
-                    type="button"
-                    onClick={() => setUnlinking(id)}
-                    title={t.characterSheet.sidebar.unlink}
-                    aria-label={`${t.characterSheet.sidebar.unlink}: ${character.displayName}`}
-                    className="flex size-6 items-center justify-center rounded-md text-ink-faint
-                               transition-colors hover:bg-surface-hover hover:text-ink"
-                  >
-                    <svg viewBox="0 0 14 14" className="size-3" aria-hidden>
-                      <path d="M2 7h10" stroke="currentColor" strokeWidth="1.6"
-                            strokeLinecap="round" />
-                    </svg>
-                  </button>
-                </span>
-              </div>
-            );
-          })}
-
-          <div className="px-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setCreating(true)}
-              title={t.characterSheet.sidebar.newCharacter}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                           border border-dashed border-line-strong text-ink-muted"
-              >
-                <svg viewBox="0 0 14 14" className="size-3" aria-hidden>
-                  <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6"
-                        strokeLinecap="round" />
-                </svg>
-              </span>
-              <span className={revealed("truncate text-xs font-medium text-ink-muted")}>
-                {t.characterSheet.sidebar.newCharacter}
-              </span>
-            </button>
-
-            {/* A outra metade do "de onde vem uma personagem": criar, ou trazer
-                uma que já existe. Sem esta porta, um projeto novo só poderia
-                receber gente nova — e a personagem voltaria a ser do projeto,
-                que é exatamente o que esta etapa desfaz. */}
-            <button
-              type="button"
-              onClick={() => setPicking(true)}
-              title={t.characterSheet.sidebar.addExistingHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg
-                           border border-dashed border-line-strong text-ink-muted"
-              >
-                <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
-                  <circle cx="6" cy="5.5" r="2.6" stroke="currentColor" strokeWidth="1.3"
-                          fill="none" />
-                  <path d="M1.6 13.4c0-2.4 2-4 4.4-4s4.4 1.6 4.4 4" stroke="currentColor"
-                        strokeWidth="1.3" fill="none" strokeLinecap="round" />
-                  <path d="M12.4 5.2v4M10.4 7.2h4" stroke="currentColor" strokeWidth="1.3"
-                        strokeLinecap="round" />
-                </svg>
-              </span>
-              <span className={revealed("truncate text-xs font-medium text-ink-muted")}>
-                {t.characterSheet.sidebar.addExisting}
-              </span>
-            </button>
-          </div>
-
-          {/* Os Blocos logo depois das personagens (T1j, 18/12/2026, pedido do
-              dono): a primeira vontade de quem abre um fluxo é gerar — o input
-              vem depois, quando a pessoa pensa no que entregar ao bloco. */}
-          <RailSection label={t.studio.sidebarBlocks} />
-
-          <div className="px-3">
-            <button
-              type="button"
-              onClick={addGenerator}
-              title={t.generation.node.sidebarHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className={BLOCK_TILE}
-              >
-                {/* The same glyph the block wears on the canvas: the rail is
-                    where you learn what to look for out there. */}
-                <NodeIcon kind="generator" className="size-4" />
-              </span>
-              <span className={revealed("w-[13.5rem] shrink-0")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.generation.node.title}
-                </span>
-                <span className={HINT}>
-                  {t.generation.node.sidebarHint}
-                </span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={addVideoGenerator}
-              title={t.videoNode.generatingHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className={BLOCK_TILE}
-              >
-                <NodeIcon kind="video-generator" className="size-4" />
-              </span>
-              <span className={revealed("w-[13.5rem] shrink-0")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.videoNode.title}
-                </span>
-                <span className={HINT}>
-                  {t.videoNode.sidebarHint}
-                </span>
-              </span>
-            </button>
-
-            {/* O terceiro bloco da casa. Fica com os outros dois e não com os
-                Inputs porque produz — e o glifo dele é a linha do trilho vista de
-                longe, para ser achado a baixo zoom antes de qualquer texto ser
-                legível, que é a razão de a prateleira e o card usarem o mesmo
-                desenho. */}
-            <button
-              type="button"
-              onClick={addStoryboard}
-              title={t.storyboardNode.sidebarHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className={BLOCK_TILE}
-              >
-                <NodeIcon kind="storyboard" className="size-4" />
-              </span>
-              <span className={revealed("w-[13.5rem] shrink-0")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.storyboardNode.title}
-                </span>
-                <span className={HINT}>
-                  {t.storyboardNode.sidebarHint}
-                </span>
-              </span>
-            </button>
-
-            {/* A quarta peça da prateleira. O glifo dela é deitado com soquetes —
-                a única silhueta assim no canvas —, para ser achada a baixo zoom
-                antes de qualquer texto ser legível. */}
-            <button
-              type="button"
-              onClick={addMachine}
-              title={t.machineNode.sidebarHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className={BLOCK_TILE}
-              >
-                <NodeIcon kind="machine" className="size-4" />
-              </span>
-              <span className={revealed("w-[13.5rem] shrink-0")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.machineNode.title}
-                </span>
-                <span className={HINT}>
-                  {t.machineNode.sidebarHint}
-                </span>
-              </span>
-            </button>
-          </div>
-
-          <RailSection label={t.inputs.sidebarTitle} />
-
-          {/*
-            A shelf of *types*, not of things.
-            Nothing is configured here: no name, no images, no instruction. The
-            rail offers a kind of card and the card holds everything else —
-            which is the whole reversal of this cycle. A product is rotativo;
-            keeping a permanent shelf of its photos meant registering something
-            before you could use it, for the sake of a list nobody wanted.
-          */}
-          <div className="px-3">
-            {INPUT_TYPES.map((type) => (
-              <button
-                key={type.kind}
-                type="button"
-                draggable
-                onDragStart={(event) => {
-                  event.dataTransfer.setData(NODE_TYPE_MIME, type.kind);
-                  event.dataTransfer.effectAllowed = "move";
-                }}
-                onClick={() => addNode(type.kind, {})}
-                title={type.hint}
-                className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                           transition-colors hover:bg-surface-hover"
-              >
-                <span
-                  aria-hidden
-                  className="flex size-8 shrink-0 items-center justify-center rounded-lg border"
-                  style={toneTile(type.kind)}
-                >
-                  <NodeIcon kind={type.kind} className="size-4" />
-                </span>
-                <span className={revealed("truncate text-xs font-medium text-ink")}>
-                  {type.label}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {/*
-            A Galeria (§4b da D1).
-            Fica com os Blocos e não com os Inputs porque não é uma coisa que se
-            arrasta para o canvas: é uma janela para o que este projeto já
-            produziu. Sem projeto aberto não há o que mostrar, e o item some em
-            vez de abrir uma grade vazia.
-          */}
-          {projectId ? (
-            <>
-              <RailSection label={t.generation.gallery.sidebar} />
-
-              <div className="px-3">
-                <button
-                  type="button"
-                  onClick={() => useReferencePicker.getState().browse({ projectId })}
-                  title={t.generation.gallery.sidebarHint}
-                  className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                             transition-colors hover:bg-surface-hover"
-                >
-                  <span
-                    aria-hidden
-                    className={SOFT_TILE}
-                  >
-                    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
-                      <rect x="1.5" y="2.5" width="13" height="11" rx="2" stroke="currentColor"
-                            strokeWidth="1.3" fill="none" />
-                      <path d="M1.5 11l3.2-3.2 2.4 2.4 3-3 4.4 4.4" stroke="currentColor"
-                            strokeWidth="1.3" fill="none" strokeLinecap="round"
-                            strokeLinejoin="round" />
-                      <circle cx="10.4" cy="6" r="1.1" fill="currentColor" />
-                    </svg>
-                  </span>
-                  <span className={revealed("w-[13.5rem] shrink-0")}>
-                    <span className="block truncate text-xs font-medium text-ink">
-                      {t.generation.gallery.sidebar}
-                    </span>
-                    <span className={HINT}>
-                      {t.generation.gallery.sidebarHint}
-                    </span>
-                  </span>
-                </button>
-              </div>
-            </>
-          ) : null}
-
-          {/*
-            Os Fluxos prontos fecham o trilho desde a T1j (18/12/2026): a ordem
-            segue o que a pessoa procura primeiro — gerar (Blocos), depois o que
-            entregar ao bloco (Inputs), e por fim o que já existe e os atalhos.
-
-            Um fluxo NÃO é um tipo de node — é um gesto que cria dois dos que já
-            existem, ligados. Por isso o glifo é desenhado aqui e não em
-            `node-icons.tsx`: aquele arquivo é indexado por `NodeKind`, a união
-            dos tipos que o canvas sabe desenhar, e um "template" ali faria a
-            união deixar de significar o que significa. A Galeria abriu esse
-            caminho — item de trilho que não é node, com o seu SVG na mão.
-          */}
-          <RailSection label={t.studio.sidebarFlows} />
-
-          <div className="px-3">
-            <button
-              type="button"
-              onClick={addStoryboardFlow}
-              title={t.studio.templateStoryboard.hint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className={SOFT_TILE}
-              >
-                {/* O par e o fio: em cima a moldura dividida do Roteiro, embaixo a
-                    silhueta deitada da Máquina, e o traço que as liga. É
-                    literalmente o que o clique faz — e a baixo zoom se distingue
-                    dos dois itens de «Blocos» que ele combina, porque nenhum
-                    deles tem duas formas empilhadas. */}
-                <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
-                  <rect
-                    x="3.25" y="1.5" width="9.5" height="5" rx="1.4"
-                    stroke="currentColor" strokeWidth="1.3" fill="none"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M6.4 1.5v5" stroke="currentColor" strokeWidth="1.3"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M8 6.5v3" stroke="currentColor" strokeWidth="1.3"
-                    strokeLinecap="round"
-                  />
-                  <rect
-                    x="1.5" y="9.5" width="13" height="5" rx="2.5"
-                    stroke="currentColor" strokeWidth="1.3" fill="none"
-                  />
-                </svg>
-              </span>
-              <span className={revealed("w-[13.5rem] shrink-0")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.studio.templateStoryboard.title}
-                </span>
-                <span className={HINT}>
-                  {t.studio.templateStoryboard.hint}
-                </span>
-              </span>
-            </button>
-          </div>
-
-          <div className="px-3">
-            {motions && <MotionLibrary close={()=>setMotions(false)} choose={motion=>addNode("input-motion",{motion})}/>}
-            <button type="button" onClick={()=>setMotions(true)} title="Biblioteca de movimentos"
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left text-sm text-ink hover:bg-surface-hover">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line text-accent"><NodeIcon kind="input-motion" className="size-4"/></span>
-              <span className={revealed("w-[13.5rem] shrink-0 text-xs font-medium")}>Meus movimentos</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => useStyleLibrary.getState().open({ mode: "flow" })}
-              title={t.styleLibrary.sidebarHint}
-              className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left
-                         transition-colors hover:bg-surface-hover"
-            >
-              <span
-                aria-hidden
-                className={SOFT_TILE}
-              >
-                {/* Uma grade de quatro cartões: a biblioteca. */}
-                <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
-                  <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
-                  <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
-                  <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
-                  <path d="M10.6 10.2v3.2l2.6-1.6z" fill="currentColor" />
-                </svg>
-              </span>
-              <span className={revealed("w-[13.5rem] shrink-0")}>
-                <span className="block truncate text-xs font-medium text-ink">
-                  {t.styleLibrary.sidebarTitle}
-                </span>
-                <span className={HINT}>
-                  {t.styleLibrary.sidebarHint}
-                </span>
-              </span>
-            </button>
-          </div>
-
-          <p className={onlyWhenOpen("mt-3 px-4 text-[11px] leading-relaxed text-ink-faint")}>
+          {/* `hidden`, e não transparente: fechado, o trilho não guarda lugar para texto. */}
+          <p className="mt-3 hidden px-4 text-[11px] leading-relaxed text-ink-muted group-hover:block group-focus-within:block">
             {t.studio.sidebarComingSoon}
           </p>
         </div>
       </aside>
+
+      {/* No celular (abaixo de 768 px) o trilho dá lugar a um botão e a um
+          painel de baixo. O `<dialog>` nativo já faz o que o painel precisa: o
+          foco entra nele, Esc fecha e o foco volta ao botão. */}
+      <button
+        ref={openerRef}
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => sheetRef.current?.showModal()}
+        className="absolute bottom-3 left-3 z-10 flex h-11 max-[400px]:bottom-16 items-center gap-2 rounded-xl border
+                   border-line-strong bg-surface px-4 text-sm font-medium text-ink shadow-lg
+                   shadow-black/30 md:hidden"
+      >
+        {ARSENAL_GLYPH}
+        {t.studio.sidebarTitle}
+      </button>
+
+      <dialog
+        ref={sheetRef}
+        aria-label={t.studio.sidebarTitle}
+        // O clique no vão em volta tem o próprio `<dialog>` como alvo.
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        // A janela alargou com o painel aberto: o botão sumiu, e o foco vai para o trilho.
+        onClose={(event) => {
+          const focused = document.activeElement;
+          const lost = focused === document.body || event.currentTarget.contains(focused);
+          if (lost && !openerRef.current?.checkVisibility()) railRef.current?.querySelector("button")?.focus();
+        }}
+        className="arsenal-sheet fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-2xl
+                   border-t border-line-strong bg-surface p-0 text-ink backdrop:bg-black/60"
+      >
+        <div className="flex max-h-[min(80dvh,calc(100dvh-8.5rem))] flex-col">
+          <div className="flex h-12 shrink-0 items-center justify-between pl-4 pr-1">
+            <h2 className="text-sm font-medium">{t.studio.sidebarTitle}</h2>
+            <button
+              type="button"
+              onClick={() => sheetRef.current?.close()}
+              aria-label={t.studio.arsenal.close}
+              className="flex size-11 items-center justify-center rounded-lg text-xl text-ink-muted"
+            >
+              ×
+            </button>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+            <p className="px-4 pb-1 text-[11px] font-medium uppercase tracking-wide text-ink-muted">
+              {t.characterSheet.sidebar.title}
+            </p>
+            {characterRows((className) => className, "size-11")}
+
+            <div aria-hidden className="mx-4 my-1 h-px bg-line" />
+            <div className="px-3">
+              <ShortcutButton item={imageShortcut} act={act} />
+            </div>
+
+            {groups.map((group) => (
+              <details key={group.title} className="group/shelf border-t border-line">
+                <summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 px-3 py-1">
+                  {group.items[0]?.tile}
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-ink ${group.module ? "text-[13px] font-semibold" : "text-xs font-medium"}`}>
+                      {group.phoneTitle ?? group.title}
+                    </span>
+                    {group.hint ? (
+                      <span className="block text-[11px] leading-snug text-ink-muted">{group.hint}</span>
+                    ) : null}
+                  </span>
+                  <span aria-hidden className="px-1 text-ink-muted group-open/shelf:rotate-90">
+                    ▸
+                  </span>
+                </summary>
+                <div className="ml-6 border-l-2 border-line px-3 pb-1">
+                  {group.items.map((item) => (
+                    <ShortcutButton key={item.name} item={item} act={act} />
+                  ))}
+                </div>
+              </details>
+            ))}
+
+            <p className="border-t border-line px-4 pt-3 text-[11px] leading-relaxed text-ink-muted">
+              {t.studio.sidebarComingSoon}
+            </p>
+          </div>
+        </div>
+      </dialog>
+
+      {motions && <MotionLibrary close={()=>{setMotions(false);backToOpener();}} choose={motion=>addNode("input-motion",{motion})}/>}
 
       {creating ? (
         <CharacterWizard
@@ -682,7 +607,13 @@ export function NodeSidebar() {
       ) : null}
 
       {picking && projectId ? (
-        <CharacterPicker projectId={projectId} onClose={() => setPicking(false)} />
+        <CharacterPicker
+          projectId={projectId}
+          onClose={() => {
+            setPicking(false);
+            backToOpener();
+          }}
+        />
       ) : null}
 
       {/* Fora do <aside>, de propósito: o trilho tem `overflow-hidden` para o
@@ -692,10 +623,95 @@ export function NodeSidebar() {
         <UnlinkCharacter
           entityId={unlinkingCharacter.id}
           handle={unlinkingCharacter.handle}
-          onDone={() => setUnlinking(null)}
+          onDone={() => {
+            setUnlinking(null);
+            backToOpener();
+          }}
         />
       ) : null}
     </>
+  );
+}
+
+/** Um atalho do Arsenal: o que o trilho e o painel do celular desenham. */
+type Shortcut = {
+  name: string;
+  /** A frase inteira, no ponteiro parado em cima. */
+  title: string;
+  hint?: string;
+  /** A frase aparece inteira, em duas linhas, em vez de terminar em reticências. */
+  whole?: boolean;
+  tile: ReactNode;
+  /** Só os Inputs se arrastam para o canvas. */
+  drag?: NodeKind;
+  run: () => void;
+};
+
+type ShelfGroup = {
+  title: string;
+  phoneTitle?: string;
+  hint?: string;
+  /** Um módulo: os blocos dele ficam um pouco para dentro. */
+  module?: boolean;
+  items: Shortcut[];
+};
+
+function ShortcutButton({
+  item,
+  act,
+  rail = false,
+  indent = false,
+}: {
+  item: Shortcut;
+  act: (run: () => void) => void;
+  rail?: boolean;
+  indent?: boolean;
+}) {
+  const drag = rail ? item.drag : undefined;
+
+  return (
+    <button
+      type="button"
+      draggable={drag ? true : undefined}
+      onDragStart={
+        drag
+          ? (event) => {
+              event.dataTransfer.setData(NODE_TYPE_MIME, drag);
+              event.dataTransfer.effectAllowed = "move";
+            }
+          : undefined
+      }
+      onClick={() => act(item.run)}
+      title={item.title}
+      className="flex min-h-11 w-full items-center gap-3 rounded-lg text-left transition-colors
+                 hover:bg-surface-hover"
+    >
+      {item.tile}
+      {/* Largura fixa no trilho: fechado, o texto não pode quebrar de outro
+          jeito e mudar a altura da linha. */}
+      <span
+        className={rail ? revealed(`${indent ? "w-[12.5rem]" : "w-[13.5rem]"} shrink-0`) : "min-w-0 flex-1"}
+      >
+        <span className="block truncate text-xs font-medium text-ink">{item.name}</span>
+        {item.hint ? (
+          <span
+            className={`block text-[11px] leading-snug text-ink-muted ${
+              item.whole || !rail ? "whitespace-normal" : "truncate"
+            }`}
+          >
+            {item.hint}
+          </span>
+        ) : null}
+      </span>
+    </button>
+  );
+}
+
+function Tile({ className = "", style, children }: { className?: string; style?: CSSProperties; children: ReactNode }) {
+  return (
+    <span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-lg border ${className}`} style={style}>
+      {children}
+    </span>
   );
 }
 
@@ -755,10 +771,47 @@ export const INPUT_TYPES: readonly { kind: NodeKind; label: string; hint: string
  *   o Arsenal ensinar o caminho antes do primeiro fio;
  * - **o resto** (galeria, fluxos prontos): neutro, mas aceso.
  */
-const BLOCK_TILE =
-  "flex size-8 shrink-0 items-center justify-center rounded-lg border border-accent/35 bg-accent/12 text-[#a78bfa]";
-const SOFT_TILE =
-  "flex size-8 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface-hover text-ink";
+const BLOCK_TILE = "border-accent/35 bg-accent/12 text-[#a78bfa]";
+const SOFT_TILE = "border-line-strong bg-surface-hover text-ink";
+const DASHED_TILE = "border-dashed border-line-strong text-ink-muted";
+const MOTIONS_TILE = "border-line text-accent";
+
+const ARSENAL_GLYPH = (
+  <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-muted" aria-hidden>
+    <rect x="1.5" y="1.5" width="5" height="5" rx="1.5" stroke="currentColor" strokeWidth="1.3" fill="none" />
+    <rect x="9.5" y="1.5" width="5" height="5" rx="1.5" stroke="currentColor" strokeWidth="1.3" fill="none" />
+    <rect x="1.5" y="9.5" width="5" height="5" rx="1.5" stroke="currentColor" strokeWidth="1.3" fill="none" />
+    <rect x="9.5" y="9.5" width="5" height="5" rx="1.5" stroke="currentColor" strokeWidth="1.3" fill="none" />
+  </svg>
+);
+
+/** O par e o fio: a moldura dividida do Roteiro, a silhueta deitada da Máquina e o traço que as liga. */
+const FLOW_GLYPH = (
+  <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
+    <rect x="3.25" y="1.5" width="9.5" height="5" rx="1.4" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinejoin="round" />
+    <path d="M6.4 1.5v5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M8 6.5v3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <rect x="1.5" y="9.5" width="13" height="5" rx="2.5" stroke="currentColor" strokeWidth="1.3" fill="none" />
+  </svg>
+);
+
+const GALLERY_GLYPH = (
+  <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
+    <rect x="1.5" y="2.5" width="13" height="11" rx="2" stroke="currentColor" strokeWidth="1.3" fill="none" />
+    <path d="M1.5 11l3.2-3.2 2.4 2.4 3-3 4.4 4.4" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="10.4" cy="6" r="1.1" fill="currentColor" />
+  </svg>
+);
+
+/** Uma grade de quatro cartões: a biblioteca. */
+const STYLES_GLYPH = (
+  <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
+    <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
+    <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
+    <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
+    <path d="M10.6 10.2v3.2l2.6-1.6z" fill="currentColor" />
+  </svg>
+);
 
 function toneTile(kind: NodeKind): CSSProperties {
   const tone = portForCard("generator", kind)?.tone ?? "imagem";
@@ -771,9 +824,6 @@ function toneTile(kind: NodeKind): CSSProperties {
   };
 }
 
-/** A descrição de um item: inteira, em até duas linhas, sem reticências. */
-const HINT = "mt-0.5 block whitespace-normal text-[11px] leading-snug text-ink-faint line-clamp-2";
-
 /**
  * Text that only exists once the rail is open. Kept in one place so every label
  * fades in together instead of each remembering its own set of classes.
@@ -782,7 +832,7 @@ const HINT = "mt-0.5 block whitespace-normal text-[11px] leading-snug text-ink-f
  * badge at the end of a row. It hides by opacity, so whatever it is applied to
  * keeps its size; on a line whose height comes from an icon that costs nothing,
  * and on a paragraph of its own it costs the paragraph's whole height. See
- * `onlyWhenOpen` and `RailSection` for the two cases where that matters.
+ * the rail's footer and `RailSection` for the two cases where that matters.
  */
 function revealed(className: string): string {
   return `${className} whitespace-nowrap opacity-0 transition-opacity duration-150
@@ -790,50 +840,33 @@ function revealed(className: string): string {
 }
 
 /**
- * Block-level text that must take **no room at all** while the rail is shut.
+ * A faixa que separa os grupos do trilho.
  *
- * The difference from `revealed` is the whole of bug 1a. A paragraph faded to
- * zero opacity is still a paragraph: it keeps its height, and in a rail 56px
- * wide those invisible lines added up to a column of blank space between the
- * portraits and the input icons. A gap with no icon in it does not read as
- * "text you cannot see yet" — it reads as an item that is missing, which is
- * exactly what somebody who has just deleted a character will conclude.
- *
- * `hidden` rather than a height animation on purpose: these two are a hint and
- * an empty state, and neither is worth making the icons below them slide.
+ * **A mesma altura aberta ou fechada**: nada abaixo dela se mexe quando o trilho
+ * abre. O que muda é o que ela *é* — fechada, um traço no meio; aberta, o traço
+ * sobe e entra o nome do grupo (e a frase, nos módulos). A primeira não tem
+ * traço: não há o que separar acima dela.
  */
-function onlyWhenOpen(className: string): string {
-  return `${className} hidden group-hover:block group-focus-within:block`;
-}
-
-/**
- * The band that separates the sections of the rail — "Personagens", "Inputs",
- * "Blocos".
- *
- * The same height open or shut, which is the point: nothing below it moves when
- * the rail widens. What changes is what the band *is*. Open, it is the name of
- * the section; shut, it is a hairline — still a separator, still saying "a
- * different kind of thing starts here", in the 20 pixels a rail of icons can
- * afford. The title used to say it in both states and be invisible in one of
- * them, which is a gap doing the work of a divider without looking like one.
- */
-function RailSection({ label, first = false }: { label: string; first?: boolean }) {
+function RailSection({ label, hint, first = false }: { label: string; hint?: string; first?: boolean }) {
   return (
-    <div className={`relative mb-1 flex h-5 items-center px-4 ${first ? "" : "mt-3"}`}>
-      <span
-        aria-hidden
-        className="absolute inset-x-4 h-px bg-line transition-opacity duration-150
-                   group-hover:opacity-0 group-focus-within:opacity-0"
-      />
+    <div className={`relative shrink-0 px-4 ${first ? "h-5" : hint ? "mt-1 h-9" : "mt-1 h-5"}`}>
+      {first ? null : (
+        <span
+          aria-hidden
+          className="absolute inset-x-4 top-1/2 h-px bg-line group-hover:top-0 group-focus-within:top-0"
+        />
+      )}
 
-      {/* Above the hairline it replaces, so the two never overlap mid-fade. */}
-      <span
-        className={revealed(
-          "relative text-[11px] font-medium uppercase tracking-wide text-ink-faint",
+      <div className={revealed("flex h-full flex-col justify-center")}>
+        {hint ? (
+          <>
+            <span className="block text-[13px] font-semibold leading-4 text-ink">{label}</span>
+            <span className="block truncate text-[11px] leading-4 text-ink-muted">{hint}</span>
+          </>
+        ) : (
+          <span className="text-[11px] font-medium uppercase tracking-wide text-ink-muted">{label}</span>
         )}
-      >
-        {label}
-      </span>
+      </div>
     </div>
   );
 }

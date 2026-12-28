@@ -134,8 +134,8 @@ export function StudioHeader({
             quebram ali. Fica à vista com o Arsenal aberto: uma falha ao salvar
             não pode sumir. */}
         <div
-          className="contents max-md:absolute max-md:left-16 max-md:top-full max-md:mt-2 max-md:block
-                     max-md:w-fit max-md:max-w-[calc(100%-7.5rem)] max-md:rounded-lg max-md:bg-surface
+          className="contents max-md:absolute max-md:left-0 max-md:top-full max-md:mt-2 max-md:block
+                     max-md:w-fit max-md:max-w-[calc(100%-4.5rem)] max-md:rounded-lg max-md:bg-surface
                      max-md:px-1"
         >
           <SaveIndicator />

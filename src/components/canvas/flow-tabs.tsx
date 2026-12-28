@@ -95,10 +95,9 @@ export function FlowTabs({
   // de rolagem (validação de tela de 11/12/2026).
   return (
     <div
-      className="relative flex min-w-0 items-center max-md:absolute max-md:left-16 max-md:top-28
-                 max-md:max-w-[calc(100%-4rem)] max-md:rounded-lg max-md:bg-surface
-                 max-md:[.rail:hover~header_&]:invisible
-                 max-md:[.rail:focus-within~header_&]:invisible"
+      className="relative flex min-w-0 items-center max-md:absolute max-md:left-0 max-md:top-28
+                 max-md:max-w-full max-md:rounded-lg max-md:bg-surface
+                 max-md:[.arsenal-sheet[open]~header_&]:invisible"
     >
       <nav
         ref={navRef}

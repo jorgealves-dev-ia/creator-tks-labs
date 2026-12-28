@@ -511,7 +511,8 @@ function EmptyCanvasHint() {
           {t.studio.emptyStateTitle}
         </p>
         <p className="mt-1.5 text-xs leading-relaxed text-ink-faint">
-          {t.studio.emptyStateBody}
+          <span className="max-md:hidden">{t.studio.emptyStateBody}</span>
+          <span className="md:hidden">{t.studio.emptyStateBodyPhone}</span>
         </p>
       </div>
     </div>

@@ -1,7 +1,7 @@
 # Plano · Os módulos dentro do Arsenal
 
 > **Status: ✅ desenho aprovado pelo dono em 27/12/2026** («Tá aprovado o desenho»), com dois ajustes dele: **Personagens continua
-> no alto do Arsenal**, e **não existe o botão «Ver exemplos»**. ✅ Fase 1 pronta em 27/12. Cada fase só vai ao ar com um ok novo.
+> no alto do Arsenal**, e **não existe o botão «Ver exemplos»**. ✅ Fase 1 em 27/12 e ✅ fase 2 em 28/12. Cada fase só vai ao ar com um ok novo.
 > O desenho foi feito com a equipe inteira, Codex incluído. As telas ficam em `scratchpad/trabalho/modulos/aprovado/telas.html`.
 
 **De onde veio.** No primeiro teste do projeto bíblico, o Gerar Vídeo só oferecia ajustes de provador. A inteligência de venda
@@ -40,8 +40,8 @@ De cima para baixo:
 - **O que não passa de um bloco para o outro:** provador, costas, estilo de venda e autorização de gasto. «Continuar» mantém o grupo.
 - **O produto da loja se liga ao publicar**, sem precisar aparecer no vídeo (é a T6 do [plano do TikTok Shop](plano-tiktok-shop.md)).
 
-**O custo da ordem.** Com Personagens no alto, o último Input termina a 910 px do topo do painel; antes terminava a 785, e cabem cerca de
-814 numa janela de 900 de altura. Do jeito desenhado, 4 dos 7 Inputs aparecem sem rolar. A fase 2 aperta as linhas para recuperar o que der.
+**O custo da ordem.** No desenho, com Personagens no alto, só 4 dos 7 Inputs apareciam sem rolar numa janela de 900 px de altura. A fase 2
+apertou as linhas e voltou ao de antes: os 7 sem personagem no projeto, 6 com uma, nenhum com oito.
 
 ## 3. O bloco «Criar um clipe»
 
@@ -64,7 +64,7 @@ pedidos, preços e recusas são comparados com os de antes. Cada prova precisa p
 | Fase | O que entrega | Como se prova | Situação |
 |---|---|---|---|
 | **1 · O «+» em branco** | um toque cria um fluxo vazio, sem pergunta | um fluxo por clique, mesmo com clique duplo; os antigos reabrem com blocos, fios e vídeos | ✅ 27/12 |
-| **2 · O Arsenal** | os grupos, os nomes e a ordem do §2, e o painel do celular | cada atalho cria o mesmo bloco de hoje, no computador e em 390 px; quantos Inputs cabem em 900 px sem rolar, com 0, 1 e 8 personagens | ⬜ |
+| **2 · O Arsenal** | os grupos, os nomes e a ordem do §2, e o painel do celular | cada atalho cria o mesmo bloco de hoje, no computador e em 390 px; quantos Inputs cabem em 900 px sem rolar, com 0, 1 e 8 personagens | ✅ 28/12 |
 | **3 · «Criar um clipe»** | o bloco do §3, que só então aparece no Arsenal | antes de tudo, medir o que o canvas mostra se o código voltar atrás com o bloco novo já salvo; um envio por clique; as aspas intactas | ⬜ |
 
 - **Até a fase 3, «Criar um clipe» não aparece.** Um atalho sem bloco seria uma promessa vazia.
@@ -83,6 +83,22 @@ pedidos, preços e recusas são comparados com os de antes. Cada prova precisa p
   «+» e Arsenal fechado têm cada um o seu lugar, e a confirmação de excluir cabe inteira.
 - **Sem prova:** celular e leitor de tela de verdade, e a tecla Enter segurada num teclado físico. Dois toques separados por quase um
   segundo criam dois fluxos, porque são dois gestos.
+
+### O que a fase 2 fez (28/12/2026)
+
+- **O Arsenal em grupos, na ordem do §2, sem «Criar um clipe».** Cada atalho cria o mesmo bloco de antes, com os mesmos dados. Uma lista
+  só descreve os atalhos, e o trilho e o painel leem dela: um não fica para trás do outro.
+- **No celular, o botão «Arsenal» abre um painel de baixo**, que fecha pelo «×», pelo Esc, por um toque fora e a cada escolha. Ele tem um
+  «×» no lugar da barrinha de arrastar do desenho, e o ícone de cada grupo repete o do primeiro bloco dele.
+- **Saiu o aviso de projeto sem personagem**, e os textos de 11 px ficaram mais claros: o contraste foi de 3,5 para 6,4 ou mais.
+- **Provas da equipe, num navegador isolado:** Arsenal 14 de 14 casos, com 24 erros plantados pegos; celular 8 de 8, com 13. Os arquivos dos
+  blocos de geração ficaram iguais aos do ar.
+- **Na tela, com o banco de verdade:** os 13 atalhos de bloco, o arraste e as 5 janelas no computador; em 390 px, os 12 atalhos e as 5
+  janelas, com os 17 toques no item certo. O estilo «Provador» montou os três blocos sem gerar. Um fluxo antigo abriu com os 21 blocos, os
+  17 fios e os 7 vídeos. No fim, o banco igual ao de antes.
+- **Com a letra de verdade, os 7 Inputs cabem em 900 px por 4 px.** Uma linha a mais no Arsenal põe o último para rolar.
+- **Sem prova:** usar um movimento salvo, porque o dono ainda não tem nenhum; celular, teclado e leitor de tela de verdade. Em 390 px, os
+  toques foram de um script.
 
 ## 5. A biblioteca de prompts 📌
 
