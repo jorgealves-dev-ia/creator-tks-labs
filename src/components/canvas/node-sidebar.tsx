@@ -227,6 +227,14 @@ export function NodeSidebar() {
     run: addGenerator,
   };
 
+  const clipShortcut: Shortcut = {
+    name: t.studio.arsenal.clip.title,
+    title: t.studio.arsenal.clip.hint,
+    hint: t.studio.arsenal.clip.hint,
+    tile: <Tile className={BLOCK_TILE}><NodeIcon kind="clip-generator" className="size-4" /></Tile>,
+    run: () => addNode("clip-generator", {}),
+  };
+
   const groups: ShelfGroup[] = [
     {
       ...t.studio.arsenal.product,
@@ -240,6 +248,13 @@ export function NodeSidebar() {
           run: addVideoGenerator,
         },
       ],
+    },
+    {
+      // Um bloco só: o módulo inteiro é o botão.
+      ...t.studio.arsenal.clip,
+      module: true,
+      solo: true,
+      items: [clipShortcut],
     },
     {
       ...t.studio.arsenal.story,
@@ -482,7 +497,25 @@ export function NodeSidebar() {
             <ShortcutButton item={imageShortcut} act={act} rail />
           </div>
 
-          {groups.map((group) => (
+          {groups.map((group) =>
+            group.solo ? (
+              <button
+                key={group.title}
+                type="button"
+                onClick={() => act(group.items[0].run)}
+                title={group.hint}
+                className="relative block w-full shrink-0 rounded-lg text-left transition-colors hover:bg-surface-hover"
+              >
+                <RailSection label={group.title} strong />
+                <span className="flex min-h-11 items-center gap-3 px-3 transition-[padding] duration-200 group-hover:pl-7 group-focus-within:pl-7">
+                  {group.items[0].tile}
+                  <span className={revealed("w-48 shrink-0 text-[11px] leading-4 text-ink-muted")}>{group.hint}</span>
+                </span>
+                <span aria-hidden className={revealed("absolute right-3 top-3 text-lg leading-none text-[#a78bfa]")}>
+                  +
+                </span>
+              </button>
+            ) : (
             <div key={group.title} className="shrink-0">
               <RailSection label={group.title} hint={group.hint} />
               {/* Os blocos de um módulo andam um pouco para o lado só com o
@@ -495,7 +528,8 @@ export function NodeSidebar() {
                 ))}
               </div>
             </div>
-          ))}
+            ),
+          )}
 
           {/* `hidden`, e não transparente: fechado, o trilho não guarda lugar para texto. */}
           <p className="mt-3 hidden px-4 text-[11px] leading-relaxed text-ink-muted group-hover:block group-focus-within:block">
@@ -560,7 +594,21 @@ export function NodeSidebar() {
               <ShortcutButton item={imageShortcut} act={act} />
             </div>
 
-            {groups.map((group) => (
+            {groups.map((group) =>
+              group.solo ? (
+                <button
+                  key={group.title}
+                  type="button"
+                  onClick={() => act(group.items[0].run)}
+                  className="flex min-h-13 w-full items-center gap-3 border-t border-line px-3 py-1 text-left"
+                >
+                  {group.items[0].tile}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-semibold text-ink">{group.title}</span>
+                    <span className="block text-[11px] leading-snug text-ink-muted">{group.hint}</span>
+                  </span>
+                </button>
+              ) : (
               <details key={group.title} className="group/shelf border-t border-line">
                 <summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 px-3 py-1">
                   {group.items[0]?.tile}
@@ -582,7 +630,8 @@ export function NodeSidebar() {
                   ))}
                 </div>
               </details>
-            ))}
+              ),
+            )}
 
             <p className="border-t border-line px-4 pt-3 text-[11px] leading-relaxed text-ink-muted">
               {t.studio.sidebarComingSoon}
@@ -650,6 +699,8 @@ type ShelfGroup = {
   hint?: string;
   /** Um módulo: os blocos dele ficam um pouco para dentro. */
   module?: boolean;
+  /** Um módulo de um bloco só: não há lista a abrir, um toque já o cria. */
+  solo?: boolean;
   items: Shortcut[];
 };
 
@@ -848,7 +899,7 @@ function revealed(className: string): string {
  * sobe e entra o nome do grupo (e a frase, nos módulos), com respiro dos dois
  * lados dele. A primeira não tem traço: não há o que separar acima dela.
  */
-function RailSection({ label, hint, first = false }: { label: string; hint?: string; first?: boolean }) {
+function RailSection({ label, hint, first = false, strong = false }: { label: string; hint?: string; first?: boolean; strong?: boolean }) {
   return (
     <div className={`relative shrink-0 px-4 ${first ? "h-5" : hint ? "mt-2 h-12" : "mt-2 h-8"}`}>
       {first ? null : (
@@ -864,6 +915,8 @@ function RailSection({ label, hint, first = false }: { label: string; hint?: str
             <span className="block text-[13px] font-semibold leading-4 text-ink">{label}</span>
             <span className="block truncate text-[11px] leading-4 text-ink-muted">{hint}</span>
           </>
+        ) : strong ? (
+          <span className="block text-[13px] font-semibold leading-4 text-ink">{label}</span>
         ) : (
           <span className="text-[11px] font-medium uppercase tracking-wide text-ink-muted">{label}</span>
         )}

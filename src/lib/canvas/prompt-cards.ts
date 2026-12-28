@@ -16,7 +16,7 @@ import { findMentions, sceneWithoutMentions } from "@/lib/generation/mentions";
 export const PROMPT_SOURCE = "input-prompt";
 
 /** The blocks that have a sentence of their own to add to. */
-const PROMPT_TARGETS: ReadonlySet<string> = new Set(["generator", "video-generator"]);
+const PROMPT_TARGETS: ReadonlySet<string> = new Set(["generator", "video-generator", "clip-generator"]);
 
 export function isPromptSource(node: Node | undefined): boolean {
   return node?.type === PROMPT_SOURCE;

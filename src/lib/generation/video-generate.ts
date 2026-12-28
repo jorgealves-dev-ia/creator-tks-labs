@@ -8,6 +8,11 @@ import { motionModel } from "@/lib/video/motion-models";
 
 import { loadImagePayloads } from "@/lib/generation/asset-payloads";
 import {
+  CLIP_CAMERAS,
+  CLIP_LOOKS,
+  CLIP_PACES,
+  CLIP_SPEAKERS,
+  CLIP_SPEECH_LIMIT,
   FAL_WEBHOOK_PATH,
   type VideoGenerationFailure,
   type VideoGenerationResult,
@@ -15,7 +20,11 @@ import {
 import { completeVideoGeneration } from "@/lib/generation/video-complete";
 import { findMentions } from "@/lib/generation/mentions";
 import { buildSceneMotion } from "@/lib/storyboard/scene-prompt";
+import { ownsItsSound } from "@/lib/canvas/clip";
+import { closed, composeClip, quoteSpeech } from "@/lib/prompt/clip";
+import { hasWordsOutsideQuotes, holdQuoted, restoreQuoted } from "@/lib/prompt/quoted";
 import { translateItems } from "@/lib/prompt/translator";
+import { claimOnce } from "@/lib/social/attempts";
 import { isProviderConfigured } from "@/lib/providers/keys";
 import { findVideoProvider } from "@/lib/providers/registry";
 import { reducedCopy } from "@/lib/assets/reduced-copy";
@@ -32,7 +41,7 @@ import { runDirector, type DirectorOutcome } from "@/lib/styles/director";
 import { FITTING_ACTIONS, fittingMotionIssue } from "@/lib/styles/fitting-motion";
 import { composeFittingMotion } from "@/lib/styles/compose-fitting-motion";
 import { videoStyleSchema } from "@/lib/styles/menu";
-import { resolveFraming } from "@/lib/video/framing";
+import { resolveFraming, textFraming } from "@/lib/video/framing";
 import { reframeToRatio } from "@/lib/video/reframe";
 import { defaultResolution, findVideoOption, type VideoOption } from "@/lib/video/video-options";
 
@@ -75,7 +84,38 @@ const requestSchema = z.object({
   nodeId: z.string().min(1).max(200),
   prompt: z.string().max(2000),
   modelId: z.uuid(),
-  sourceAssetId: z.uuid(),
+  /** Obrigatória em todo bloco, menos em «Criar um clipe», que a leva dentro de `clip`. */
+  sourceAssetId: z.uuid().optional(),
+  /**
+   * Presente só no bloco «Criar um clipe». `clickId` é o clique, para o mesmo nunca enviar dois;
+   * `expectedSparks` é o preço que estava no botão; `sourceAssetId` nula, o vídeo que nasce do
+   * texto. A imagem mora AQUI, e nunca no campo de cima, de propósito: um servidor que não
+   * conhece `clip` o descartaria em silêncio e enviaria sem estas proteções — sem o campo de
+   * cima, ele recusa. Ausente = o pedido de sempre, byte a byte.
+   *
+   * Estrito pela mesma razão: um campo que este servidor ainda não conhece é recusa, e nunca um
+   * vídeo pago que não fez o que a tela pediu.
+   */
+  clip: z
+    .strictObject({
+      clickId: z.uuid().toLowerCase(),
+      expectedSparks: z.number().int().positive(),
+      sourceAssetId: z.uuid().nullable(),
+      directions: z
+        .strictObject({
+          camera: z.enum(CLIP_CAMERAS).optional(),
+          pace: z.enum(CLIP_PACES).optional(),
+          look: z.enum(CLIP_LOOKS).optional(),
+        })
+        .optional(),
+      speech: z
+        // Sem letra nem número não há o que falar: seria um vídeo pago com um narrador mudo.
+        .strictObject({ text: z.string().trim().max(CLIP_SPEECH_LIMIT).regex(/[\p{L}\p{N}]/u), speaker: z.enum(CLIP_SPEAKERS) })
+        .optional(),
+      /** O trecho do Input de Movimento. O preço dele é o `expectedSparks` de cima. */
+      motionClip: z.strictObject({ id: z.uuid() }).optional(),
+    })
+    .optional(),
   motionClip:z.object({id:z.uuid(),expectedSparks:z.number().int().positive(),phoneGaze:z.boolean().optional()}).optional(),
   /** A imagem de costas (E5c). Ausente = o pedido de sempre, byte a byte. */
   backAssetId: z.uuid().nullish(),
@@ -118,15 +158,19 @@ const requestSchema = z.object({
 const ACTION_BUDGET_MS = 60_000;
 const RESERVED_AFTER_DIRECTOR_MS = 25_000;
 
+/** For how long a click without a generation is refused. With one, the row itself answers. */
+const CLICK_SECONDS = 24 * 60 * 60;
+
 /** The copies that say who the person is, front and back. The start frame stays whole. */
 const IDENTITY_COPY = { longEdge: 1536, quality: 90 };
 
-/** One sentence, closed once. */
-function closed(sentence: string): string {
-  const text = sentence.trim();
-
-  return /[.!?]$/.test(text) ? text : `${text}.`;
-}
+/** What each route asks of a starting picture, read in fal's pages on 28/12/2026. Veo says 8 MB: ours stops a little before. */
+const CLIP_PICTURES = [
+  { route: /^kling\/v4/, minImageSide: 300, maxImageBytes: 30_000_000 },
+  { route: /^fal-ai\/kling-video\/v3\//, minImageSide: 300 },
+  { route: /^bytedance\/seedance-/, minImageSide: 0, maxImageBytes: 30_000_000 },
+  { route: /^fal-ai\/veo3\.1/, minImageSide: 0, maxImageBytes: 7_500_000 },
+];
 
 const DEFAULT_MOTION_EN =
   "Animate this image with natural, subtle motion, keeping the subject, framing and scene unchanged.";
@@ -142,11 +186,48 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   if (action && (request.style || request.scene || fittingMotionIssue(action, !!request.backAssetId))) {
     return fail("invalid");
   }
+  // «Criar um clipe» não leva nada dos blocos de venda, e só ele nasce sem imagem.
+  const flowId = request.workflowId;
+  if (request.clip && !flowId) return fail("invalid");
+  const clip = request.clip && flowId ? { ...request.clip, flowId } : undefined;
+  const sourceAssetId = clip ? clip.sourceAssetId : request.sourceAssetId;
+  if (sourceAssetId === undefined) return fail("invalid");
+  if (clip && (request.sourceAssetId || action || request.style || request.backAssetId || request.motionClip || request.scene)) {
+    return fail("invalid");
+  }
+  // Caractere nulo ou emoji cortado ao meio: o banco o recusaria já com o clique gasto.
+  if (clip && [request.prompt, clip.speech?.text ?? ""].some((text) => !text.isWellFormed() || text.includes("\0"))) return fail("invalid");
+  const textOnly = sourceAssetId === null;
   const supabase = await createSupabaseServerClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
 
   if (!userId) return fail("unauthenticated");
+
+  // 0. «Criar um clipe»: este clique já virou uma geração? Então é ela a resposta, em qualquer
+  //    estado, sem traduzir nem enviar. A linha nasce antes da fal e não vence: é ela, e não a
+  //    marca de 24 h do passo 4d, que segura um clique repetido no mês que vem.
+  if (clip) {
+    const { data: sent, error: lookupError } = await supabase
+      .from("generations")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("project_id", request.projectId)
+      .eq("workflow_id", clip.flowId)
+      .eq("node_id", request.nodeId)
+      .eq("params->>click_id", clip.clickId)
+      .limit(1)
+      .maybeSingle();
+
+    if (lookupError) return fail("error");
+    if (sent) return { ok: true, generationId: sent.id, alreadySent: true };
+  }
+
+  // Copiar um movimento pede alguém para copiá-lo: sem imagem é recusa, nunca «só texto».
+  if (clip?.motionClip && textOnly) return fail("no_source_image");
+  if (clip?.motionClip && (clip.directions || clip.speech)) return fail("invalid");
+  if (textOnly && request.prompt.trim() === "") return fail("no_prompt");
+  if (clip?.directions?.look && !textOnly) return fail("look_with_image");
 
   // 1. O endereço de retorno. Primeiro de todos, e é o cinto de segurança do
   //    ciclo: em desenvolvimento a variável fica ausente de propósito, e a
@@ -188,7 +269,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     return fail("invalid");
   }
 
-  const guide = request.motionClip;
+  const guide = clip?.motionClip ? { ...clip.motionClip, expectedSparks: clip.expectedSparks, phoneGaze: false } : request.motionClip;
   const motionRoute = motionModel(model.slug);
   if ((motionRoute !== null) !== !!guide) return fail("invalid");
   if (guide && (action || request.style || request.scene || request.backAssetId || request.withAudio ||
@@ -215,6 +296,11 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     withAudio: row.with_audio,
     sparks: row.sparks,
   }));
+  // Uma fala num vídeo mudo seria paga e perdida. Antes do preço, para a recusa dizer o porquê.
+  if (clip?.speech && !ownsItsSound(model.slug) && !(request.withAudio && options.some((option) => option.withAudio))) {
+    return fail("speech_needs_sound");
+  }
+
   const resolution = request.resolution ?? defaultResolution(options);
   const price =
     resolution === null
@@ -225,15 +311,27 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
           withAudio: request.withAudio,
         });
 
-  if (!price || (guide && price.sparks !== guide.expectedSparks)) return fail("unsupported_duration");
+  if (!price) return fail("unsupported_duration");
+  if (clip && price.sparks !== clip.expectedSparks) return fail("price_changed");
+  if (guide && price.sparks !== guide.expectedSparks) return fail("unsupported_duration");
 
   // 2c. A proporção é escolha de quem gera, em todo modelo (T1g, 17/12/2026).
   //     Nula = a da imagem. Na lista do modelo, viaja no pedido. Fora dela, mas
   //     das que a casa sabe recortar, quem muda é a imagem de partida (passo 4).
+  //     Só com texto não há imagem para seguir nem para recortar: a proporção é
+  //     obrigatória, e tem de ser das que a rota de texto do modelo aceita.
   const aspectRatio = request.aspectRatio ?? null;
-  const framing = resolveFraming(model.aspect_ratios ?? [], aspectRatio);
+  const textRoute = textOnly ? provider.textRoute(model.slug) : null;
+
+  if (textOnly && !textRoute) return fail("needs_image");
+
+  const framing = textRoute
+    ? textFraming(textRoute.aspectRatios, aspectRatio)
+    : resolveFraming(model.aspect_ratios ?? [], aspectRatio);
 
   if (!framing) return fail("invalid");
+  // «Criar um vídeo»: modelo com proporções próprias só entrega as dele, e recortaria de novo.
+  if (clip && framing.kind === "crop" && model.aspect_ratios?.length) return fail("invalid");
 
   const nativeAspectRatio = framing.kind === "native" ? framing.ratio : null;
 
@@ -243,13 +341,22 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const backAssetId = request.backAssetId ?? null;
   const secondView = backAssetId === null ? null : provider.secondViewMention(model.slug);
 
-  if (backAssetId !== null && (secondView === null || backAssetId === request.sourceAssetId)) {
+  if (backAssetId !== null && (secondView === null || backAssetId === sourceAssetId)) {
     return fail("invalid");
   }
 
   // 3. A menção. Recusada aqui, que é antes do saldo, antes da tradução e antes
   //    do provedor — **zero Spark, e não "quase zero"**.
-  if (findMentions(request.prompt).length > 0) return fail("mention_not_supported");
+  if (findMentions(request.prompt).length > 0 || findMentions(clip?.speech?.text ?? "").length > 0) {
+    return fail("mention_not_supported");
+  }
+
+  // Só em «Criar um clipe», o que está entre aspas fica como a pessoa escreveu — é a fala, ou
+  // a placa na parede: sai antes da tradução e volta igual (lib/prompt/quoted.ts).
+  const scenePt = request.prompt.trim();
+  const held = clip ? holdQuoted(scenePt) : { text: scenePt, quoted: [] };
+
+  if (!held || (clip?.speech && quoteSpeech(clip.speech.text) === null)) return fail("quotes_unclear");
 
   // 3b. A ficha de cena, quando há uma — Ciclo 3 · Fase 3.
   //
@@ -281,17 +388,36 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     };
   }
 
+  // 3c. Em «Criar um clipe», o projeto e o fluxo são conferidos antes da tradução, que nos
+  //     custa. A fechadura continua sendo `submit_video_generation` (VD002 e VD009).
+  if (clip) {
+    const { data: flow, error: flowError } = await supabase
+      .from("workflows")
+      .select("id")
+      .eq("id", clip.flowId)
+      .eq("project_id", request.projectId)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (flowError) return fail("error");
+    if (!flow) return fail("invalid");
+  }
+
   // 4. A imagem de partida. RLS responde de quem ela é: um id de outra pessoa
   //    simplesmente não carrega.
   const [payloads, source] = await Promise.all([
-    loadImagePayloads(supabase, [request.sourceAssetId, ...(backAssetId ? [backAssetId] : [])]),
-    request.style ? readSourceFacts(supabase, request.sourceAssetId) : NO_SOURCE_FACTS,
+    sourceAssetId === null
+      ? null
+      : loadImagePayloads(supabase, [sourceAssetId, ...(backAssetId ? [backAssetId] : [])]),
+    request.style && sourceAssetId !== null
+      ? readSourceFacts(supabase, sourceAssetId)
+      : NO_SOURCE_FACTS,
   ]);
 
-  if (!payloads || payloads.length === 0) return fail("missing_reference");
+  if (!textOnly && (!payloads || payloads.length === 0)) return fail("missing_reference");
 
-  const backImage = payloads[1] ?? null;
-  let sourceImage = payloads[0];
+  const backImage = payloads?.[1] ?? null;
+  let sourceImage = payloads?.[0] ?? null;
   let motionVideo: Blob | undefined;
   if(guide){
     try{
@@ -307,7 +433,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // 4b. O modelo que segue a imagem recebe a imagem JÁ na proporção pedida. Um
   //     recorte que falha é recusa, aqui, antes da tradução e do saldo: mandar a
   //     imagem inteira entregaria outra proporção pelo mesmo preço.
-  if (framing.kind === "crop") {
+  if (framing.kind === "crop" && sourceImage) {
     const result = await reframeToRatio(sourceImage, framing.ratio);
 
     if (!result) return fail("error");
@@ -316,33 +442,75 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     if (result.cropped) reframed = { de: result.from, para: result.to };
   }
 
-  // 4c. O tamanho que o modelo de movimento aceita, conferido na imagem que vai
-  //     de fato: depois do recorte, nunca antes.
-  if (motionRoute) {
-    const fitted = await motionImage(sourceImage, motionRoute);
+  // 4c. O tamanho que o modelo aceita, conferido na imagem que vai de fato: depois do
+  //     recorte, nunca antes. Fora do movimento, só em «Criar um vídeo»: o peso só entra quando
+  //     a foto passa do teto, para a leve sair byte a byte, no formato em que veio.
+  const picture = clip && sourceImage ? CLIP_PICTURES.find(({ route }) => route.test(model.slug)) : undefined;
+  const heavy = Buffer.byteLength(sourceImage?.base64 ?? "", "base64") > (picture?.maxImageBytes ?? Infinity);
+  const light = picture?.minImageSide ? { minImageSide: picture.minImageSide } : null;
+  const pictureLimits = motionRoute ?? (heavy && picture ? picture : light);
+
+  if (pictureLimits) {
+    const fitted = sourceImage && (await motionImage(sourceImage, pictureLimits));
 
     if (!fitted) return fail("motion_image_size");
 
     sourceImage = fitted;
   }
 
+  // 4c-bis. «Criar um clipe»: os Ajustes e a fala entram depois da cena, em frases da casa. A fala
+  //     não passa pelo tradutor: vai como a pessoa a escreveu (lib/prompt/clip.ts). O que já não
+  //     cabe com a cena em português é recusado aqui, antes de gastar o clique e a tradução.
+  const writeClip = clip
+    ? (scene: string) =>
+        composeClip({
+          sceneEn: scenePt === "" ? null : scene,
+          defaultEn: guide ? "" : DEFAULT_MOTION_EN,
+          hasQuoted: held.quoted.length > 0,
+          directions: clip.directions,
+          speech: clip.speech,
+        })
+    : null;
+  if (writeClip && writeClip(scenePt).text.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
+
+  // 4d. Um clique, um envio. A marca é gasta antes da tradução, então clique repetido não
+  //     traduz nem envia. `maybe_sent` afirma que ela JÁ estava gasta; banco que não respondeu
+  //     é `error`, porque a tela conta os dois minutos a partir do primeiro `maybe_sent`. O
+  //     ambiente é fixo e o nome é próprio: nunca bate com as marcas do TikTok, na mesma tabela.
+  if (clip) {
+    const mark = await claimOnce(userId, "live", `clip:${clip.clickId}`, CLICK_SECONDS);
+
+    if (mark !== "first") return fail(mark === "used" ? "maybe_sent" : "error");
+  }
+
   // 5. Português entra, inglês sai — antes de um Spark estar em risco.
-  const scenePt = request.prompt.trim();
   let sceneEn = action || guide ? "" : DEFAULT_MOTION_EN;
+  let quotedKept = 0;
 
   if (scenePt !== "") {
-    const translation = await translateItems(supabase, [{ id: "cena", text: scenePt }]);
+    let translated = held.text;
 
-    if (!translation.ok) return fail("translation_failed");
+    if (!clip || hasWordsOutsideQuotes(held.text)) {
+      const translation = await translateItems(supabase, [{ id: "cena", text: held.text }]);
 
-    const translated = (translation.translations.cena ?? "").trim();
+      if (!translation.ok) return fail("translation_failed");
+
+      translated = (translation.translations.cena ?? "").trim();
+    }
+
+    const restored = translated === "" ? null : restoreQuoted(translated, held.quoted);
 
     // Uma frase que foi e não voltou não é coisa para remendar: o usuário
     // pagaria o preço cheio por um vídeo sem o que ele pediu.
-    if (translated === "") return fail("translation_failed");
+    if (restored === null) return fail("translation_failed");
 
-    sceneEn = translated;
+    quotedKept = held.quoted.length;
+    sceneEn = restored;
   }
+
+  // 5a. «Criar um clipe»: o mesmo pedido do passo 4c-bis, agora com a cena em inglês.
+  const asked = writeClip ? writeClip(sceneEn) : null;
+  if (asked) sceneEn = asked.scene;
 
   // 5b. O estilo, quando a pessoa marcou um: o pedido inteiro é montado aqui, da
   //     receita da casa (docs/plano-estilos-video.md §4.4), e o que ela escreveu
@@ -375,7 +543,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // só ganha a frase que diz ao modelo de quem ela é.
   const motion = action ? composeFittingMotion(action, request.durationSeconds, sceneEn, secondView) : null;
   if (motion && !motion.ok) return fail(motion.reason);
-  const plain = motion ? motion.text :
+  const plain = asked ? asked.text : motion ? motion.text :
     secondView === null ? sceneEn : `${closed(sceneEn)} ${closed(secondViewSentence(secondView))}`;
 
   if (secondView !== null && !house && plain.length > VIDEO_PROMPT_LIMIT) {
@@ -389,7 +557,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   //     passo 6 vai recusar, e chamar o modelo antes seria gastar à toa.
   let director: (DirectorOutcome & { produto_lido: boolean }) | null = null;
 
-  if (request.style) {
+  if (request.style && sourceImage) {
     const { productEn } = source;
     const { data: wallet } = await supabase
       .from("wallets")
@@ -423,7 +591,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const composed = directed && directed.ok ? directed : house;
 
   const promptText = guide?.phoneGaze ? selfieDirection(plain) : composed ? composed.text : plain;
-  if (guide?.phoneGaze && promptText.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
+  if ((clip || guide?.phoneGaze) && promptText.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
 
   const promptCompiled = {
     text: promptText,
@@ -436,8 +604,12 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       // distingue "o usuário não escreveu nada" de "o usuário escreveu isto" é
       // um registro que envelhece em falso.
       cena_origem: guide ? "video_movimento" : action ? "acao_provador" : scenePt === "" ? ("padrao" as const) : ("usuario" as const),
+      // Quantos trechos entre aspas foram ao modelo como a pessoa os escreveu.
+      ...(quotedKept > 0 ? { aspas_preservadas: quotedKept } : {}),
+      // As chaves dos Ajustes, a fala, quem fala, as frases que foram e a versão delas.
+      ...(asked?.audit ? { clipe: asked.audit } : {}),
       ...(motion ? { movimento_provador: motion.audit } : {}),
-      fonte_asset_id: request.sourceAssetId,
+      ...(textOnly ? { partida: "texto" as const } : { fonte_asset_id: sourceAssetId }),
       ...(backAssetId ? { costas_asset_id: backAssetId } : {}),
       duracao_segundos: request.durationSeconds,
       resolucao: price.resolution,
@@ -448,7 +620,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       ...(framing.kind === "crop"
         ? { enquadramento: reframed ? { modo: "recorte" as const, ...reframed } : { modo: "ja_estava" as const } }
         : {}),
-      endpoint: model.slug,
+      endpoint: textRoute?.endpoint ?? model.slug,
       // A auditoria bilíngue da invariante 13 ganha a procedência da ficha
       // quando o pedido vem da Máquina: qual cena, e o que a ficha dizia ao
       // gerar. Ausente num vídeo comum, e ausente é honesto — não havia ficha.
@@ -465,7 +637,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // As duas que identificam a pessoa viajam reduzidas: servem para reconhecê-la, e
   // a de partida já vai inteira. Feitas antes da linha, para nada lento ficar
   // entre ela e a submissão.
-  const secondViewImages = backImage
+  const secondViewImages = backImage && sourceImage
     ? await Promise.all([sourceImage, backImage].map((image) => reducedCopy(image, IDENTITY_COPY)))
     : null;
 
@@ -484,9 +656,10 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       p_prompt_user_pt: scenePt === "" ? undefined : scenePt,
       p_prompt_compiled: promptCompiled,
       p_params: {
-        source_asset_id: request.sourceAssetId,
+        ...(textOnly ? { starts_from: "text" } : { source_asset_id: sourceAssetId }),
         ...(guide ? {motion_clip_id:guide.id,phone_gaze:!!guide.phoneGaze} : {}),
         ...(backAssetId ? { back_asset_id: backAssetId } : {}),
+        ...(clip ? { click_id: clip.clickId } : {}),
         prompt_pt: scenePt,
         aspect_ratio: aspectRatio,
         // From the click to this row. The rest of the wait is the row's own:
@@ -508,6 +681,29 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   if (submitError || !generation) {
     return fail(SUBMIT_ERROR_CODES[submitError?.code ?? ""] ?? "error");
+  }
+
+  // 6b. Em «Criar um clipe», o preço é relido com a linha já gravada. Uma troca de preço recusa
+  //     quando há vídeo na fila: ou ela vê esta linha, ou nós vemos o preço novo — e aí nada sai.
+  if (clip) {
+    const { data: now } = await supabase
+      .from("ai_model_video_prices")
+      .select("sparks")
+      .eq("model_id", model.id)
+      .eq("duration_seconds", price.seconds)
+      .eq("resolution", price.resolution)
+      .eq("with_audio", price.withAudio)
+      .maybeSingle();
+
+    if (now?.sparks !== clip.expectedSparks) {
+      const closed = await completeVideoGeneration({
+        generationId: generation.id,
+        providerJobId: null,
+        outcome: { state: "failed", detail: "O preço mudou antes do envio. Nada foi cobrado.", refused: false },
+      }).catch(() => null);
+
+      return fail(closed?.kind === "failed" ? "price_changed" : "error");
+    }
   }
 
   // 7. A chamada. O id da geração viaja na URL de retorno, o que fecha a corrida
@@ -535,9 +731,10 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       webhookUrl,
     });
   } catch (error) {
-    // A linha existe e o trabalho não saiu. Marcá-la como falha aqui é o que
-    // impede um node de nascer preso em "Na fila" — e é grátis, porque falha
-    // nunca cobra.
+    // A linha existe e não temos a confirmação do envio: a resposta da fal pode
+    // ter se perdido. Marcá-la como falha aqui é o que impede um node de
+    // nascer preso em "Na fila". A falha não cobra; se o aviso de vídeo pronto
+    // chegou antes, a linha já terminou, e esta chamada não muda nada.
     await completeVideoGeneration({
       generationId: generation.id,
       providerJobId: null,

@@ -1,0 +1,875 @@
+"use client";
+
+import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
+import { StatusPill, VideoBalanceNotice } from "@/components/nodes/block-parts";
+import { DownloadButton } from "@/components/nodes/download-button";
+import { GeneratingFrame, useNow } from "@/components/nodes/generating-frame";
+import { NodeHeader } from "@/components/nodes/node-header";
+import { AdjustDialog, VoiceDialog } from "@/components/nodes/clip-dialogs";
+import { HoverTip } from "@/components/nodes/pop-menu";
+import { TimeEstimate } from "@/components/nodes/time-estimate";
+import { useInputPicture } from "@/components/nodes/use-input-picture";
+import { useResultColumn } from "@/components/nodes/use-result-column";
+import { useVideoCatalog } from "@/components/nodes/use-video-catalog";
+import { VideoConfig } from "@/components/nodes/video-config";
+import { WiredPromptNote } from "@/components/nodes/wired-prompt-note";
+import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
+import { type LastFrameFailure } from "@/lib/assets/last-frame";
+import { useBusyNodes } from "@/lib/canvas/busy-nodes";
+import { signAssets } from "@/lib/assets/sign-batch";
+import { BORN_CLIP, bornClipModel, hasPendingClick, ownsItsSound, clickSlot, settleClick, speechWarning, takeClick, translatesSpeech, watchClicks } from "@/lib/canvas/clip";
+import { openingVideos } from "@/lib/canvas/opening";
+import { wiredPrompt } from "@/lib/canvas/prompt-cards";
+import { clipPicture, useCanvasStore } from "@/lib/canvas/store";
+import { PROMPT_MAX_LENGTH } from "@/lib/generation/capacity";
+import { useGenerationTick } from "@/lib/generation/generation-feed";
+import { listNodeVideos, type VideoJobRow } from "@/lib/generation/history";
+import { findMentions } from "@/lib/generation/mentions";
+import { videoFrameState } from "@/lib/generation/progress";
+import { durationLabel, estimateFor, videoTimeKey } from "@/lib/generation/timing";
+import { refreshGenerationTimes, useGenerationTimes } from "@/lib/generation/timing-store";
+import { reconcileVideo, requestVideoGeneration, type VideoGenerationFailure, CLIP_SPEECH_LIMIT, type ClipDirections, type ClipSpeech } from "@/lib/generation/video-contract";
+import { t } from "@/lib/i18n/pt-BR";
+import { holdQuoted } from "@/lib/prompt/quoted";
+import { useBalance } from "@/lib/sparks/balance-store";
+import { REFRAME_RATIOS, textRatio } from "@/lib/video/framing";
+import { clipSchema } from "@/lib/video/motion-control-model";
+import { motionModel } from "@/lib/video/motion-models";
+import { resolveVideoChoice, soundAvailable, soundExtraOf } from "@/lib/video/video-options";
+
+/**
+ * «Criar um vídeo» — a video from words, from one picture, or from both.
+ *
+ * The sibling of `video-generator-node.tsx` and built on the same rule: the live
+ * state is the database, read through `listNodeVideos` and re-read on the
+ * Realtime tick. Three things are its own:
+ *
+ *   the picture   is read from the wire and the card every time (`clipPicture`),
+ *                 never copied into the block
+ *   the model     is born as the first that can start from words alone
+ *   the click     carries a number (`lib/canvas/clip.ts`): one click, one video
+ *
+ * No sales adjustments, no try-on, no back view, no examples, no type to pick.
+ */
+
+const copy = t.videoNode;
+const own = t.clipNode;
+
+export type ClipGeneratorNodeData = {
+  placedResults?: string[];
+  modelId?: string | null;
+  durationSeconds?: number | null;
+  resolution?: string | null;
+  withAudio?: boolean;
+  /** Null = the picture's own ratio; from words alone, the vertical one. */
+  aspectRatio?: string | null;
+  /** «A voz do modelo» chosen in «Voz e fala». The line is kept while it is off. */
+  voice?: boolean;
+  speechText?: string;
+  speaker?: ClipSpeech["speaker"];
+  camera?: ClipDirections["camera"] | null;
+  pace?: ClipDirections["pace"] | null;
+  look?: ClipDirections["look"] | null;
+  /** The model that copies a movement, kept apart: taking the wire off gives the usual one back. */
+  motionModelId?: string | null;
+};
+
+export type ClipGeneratorNodeType = Node<ClipGeneratorNodeData, "clip-generator">;
+
+// The video block's limits and marks, which it keeps to itself.
+const INPUT_CARD_WIDTH = 224;
+const CLIP_NODE_WIDTH = 400;
+const MAX_LIVE_VIDEOS = 4;
+const CONTINUE_PORT_TOP = 237;
+const RECONCILE_AFTER_SECONDS = 90;
+const PLACED_KEPT = 60;
+
+const isLive = (job: VideoJobRow) => job.status === "queued" || job.status === "running";
+
+/** With a picture: the model's own ratios; a model with none follows the picture, and the house crops. */
+const ratiosOf = (model: { aspectRatios: readonly string[] }): readonly string[] =>
+  model.aspectRatios.length > 0 ? model.aspectRatios : REFRAME_RATIOS;
+
+export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGeneratorNodeType>) {
+  const providers = useVideoCatalog();
+  const projectId = useCanvasStore((state) => state.projectId);
+  const updateNodeData = useCanvasStore((state) => state.updateNodeData);
+  const addContinuation = useCanvasStore((state) => state.addContinuation);
+  const placeResult = useResultColumn(id);
+  const balance = useBalance((state) => state.sparks);
+  const tick = useGenerationTick(id);
+  const { setCenter, getZoom } = useReactFlow();
+
+  const [jobs, setJobs] = useState<VideoJobRow[]>([]);
+  const [message, setMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [checking, setChecking] = useState<string | null>(null);
+  const [continuing, setContinuing] = useState(false);
+  const [continueNote, setContinueNote] = useState<string | null>(null);
+  /** The lock that exists before any `await` — a state would arrive one render late. */
+  const sending = useRef(false);
+  /** A number still written down means a request whose answer never came. */
+  const flowId = useCanvasStore((state) => state.workflowId);
+  const pending = useSyncExternalStore(watchClicks, () => hasPendingClick(clickSlot(flowId, id)), () => false);
+
+  const prompt = useCanvasStore((state) => wiredPrompt(state.nodes, state.edges, id)).trim();
+  const picture = useCanvasStore((state) => clipPicture(state.nodes, state.edges, id));
+  const textOnly = picture === undefined;
+  const pictureUrl = useInputPicture(picture ?? null);
+  const imageGone = useMissingPicture(picture ?? null);
+  const wiredMotion = useCanvasStore((state) => {
+    const wires = state.edges.filter(
+      (edge) => edge.target === id && state.nodes.some((n) => n.id === edge.source && n.type === "input-motion"),
+    );
+
+    if (wires.length === 0) return null;
+    return wires.length > 1 ? "multiple" : (state.nodes.find((n) => n.id === wires[0]!.source) ?? null);
+  });
+  const copying = wiredMotion !== null;
+  const motionClip = clipSchema.safeParse(wiredMotion && wiredMotion !== "multiple" ? wiredMotion.data.motion : null).data;
+  /** The video is born from the words: no picture, and no movement that would ask for one. */
+  const fromText = textOnly && !copying;
+
+  // ── The catalogue decides the model, the choice and the price, in this order ──
+  const models = providers
+    .filter((provider) => provider.status === "ready")
+    .flatMap((provider) => provider.models)
+    // With a movement wired, only the models that copy one; without it, only the others.
+    .filter((entry) => (motionModel(entry.slug) !== null) === copying);
+  const model = copying
+    ? (models.find((entry) => entry.id === data.motionModelId) ?? models.find((entry) => entry.isDefault) ?? models[0] ?? null)
+    : (models.find((entry) => entry.id === data.modelId) ?? bornClipModel(models));
+  // A movement is sold by the seconds of the trecho, without sound: no line, no price, no click.
+  const option = copying
+    ? (model?.videoOptions.find((entry) => entry.seconds === motionClip?.seconds && !entry.withAudio) ?? null)
+    : model
+    ? resolveVideoChoice(model.videoOptions, {
+        seconds: data.durationSeconds ?? BORN_CLIP.seconds,
+        resolution: data.resolution ?? undefined,
+        // A voice needs sound: the price on the button moves the moment it is chosen.
+        withAudio: data.voice === true || (data.withAudio ?? BORN_CLIP.withAudio),
+      })
+    : null;
+  // The bar exists before the trecho does, showing what the model sells; the button has no price yet.
+  const barOption = option ?? (copying && model ? resolveVideoChoice(model.videoOptions) : null);
+  const textRatios = model?.textAspectRatios ?? null;
+  const needsImage = fromText && model !== null && textRatios === null;
+  const aspectRatio = !model
+    ? null
+    : fromText
+      ? textRatios && textRatio(textRatios, data.aspectRatio ?? null)
+      : data.aspectRatio && ratiosOf(model).includes(data.aspectRatio)
+        ? data.aspectRatio
+        : null;
+  const price = option?.sparks ?? 0;
+  // ── «Voz e fala» and «Ajustes» ──
+  const [dialog, setDialog] = useState<"voice" | "adjust" | null>(null);
+  // A movement leaves the voice and the adjustments out; what was chosen stays for when the wire goes.
+  const speechOn = data.voice === true && !copying;
+  const speechText = (data.speechText ?? "").trim();
+  // No letter and no digit is an empty field: there is nothing to say (the server's rule too).
+  const spoken = /[\p{L}\p{N}]/u.test(speechText);
+  const speaker = data.speaker ?? "on_camera";
+  const owns = model !== null && ownsItsSound(model.slug);
+  const sells = model !== null && option !== null && soundAvailable(model.videoOptions, option.resolution);
+  const canSound = owns || sells;
+  /** Why the sound switch is on and does not move. */
+  const lockedSound = copying ? undefined : owns ? own.lockedSound : speechOn && sells ? own.soundForVoice : undefined;
+  /** The same reason, or why it is off, written in the block. Without sound, a chosen voice has its own line. */
+  const soundNote = copying
+    ? copy.config.motionSoundTip
+    : (lockedSound ?? (option && !canSound && !speechOn ? copy.config.soundUnavailable : null));
+  const directions: ClipDirections = {
+    camera: data.camera ?? undefined,
+    pace: data.pace ?? undefined,
+    look: textOnly ? (data.look ?? undefined) : undefined,
+  };
+  const adjustments = copying ? 0 : Object.values(directions).filter(Boolean).length;
+  // A model that reads no words gets none, and the block says so.
+  const readsText = !copying || motionModel(model?.slug)?.readsText !== false;
+  const sentPrompt = readsText ? prompt : "";
+
+  /** The sentence of the header (imagem.md): what the block has in hand. */
+  const stateLine = copying
+    ? !motionClip
+      ? own.motion.waiting
+      : picture === null || picture === undefined
+        ? own.motion.noPicture
+        : imageGone
+          ? own.imageGone
+          : own.motion.ready
+    : speechOn && !spoken
+      ? own.needSpeech
+      : picture === null
+      ? own.waitingImage
+      : imageGone
+        ? own.imageGone
+        : textOnly
+        ? prompt === "" ? own.needInput : own.ready
+        : prompt === "" ? own.animateImage : own.imageAndText;
+
+  const waitingReply = pending && !submitting;
+
+  // ── The jobs, read from the database ──
+  const reload = useCallback(() => {
+    if (!projectId) return;
+
+    void listNodeVideos({ projectId, nodeId: id }).then(setJobs);
+  }, [projectId, id]);
+
+  useEffect(() => {
+    if (tick > 0) {
+      reload();
+      refreshGenerationTimes();
+      return;
+    }
+
+    let cancelled = false;
+
+    void openingVideos(id).then((opened) => {
+      if (cancelled) return;
+
+      if (opened) setJobs(opened);
+      else reload();
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reload, tick, id]);
+
+  // The finished video comes to the column beside the block.
+  const placed = data.placedResults;
+
+  useEffect(() => {
+    const done = new Set(placed ?? []);
+    const fresh = jobs.filter(
+      (job) => job.status === "succeeded" && job.assetId !== null && !done.has(job.generationId),
+    );
+
+    if (fresh.length === 0) return;
+
+    updateNodeData(id, {
+      placedResults: [...done, ...fresh.map((job) => job.generationId)].slice(-PLACED_KEPT),
+    });
+
+    for (const job of fresh) {
+      void placeResult({ assetId: job.assetId as string, generationId: job.generationId, kind: "video", byClick: false });
+    }
+  }, [jobs, placed, id, updateNodeData, placeResult]);
+
+  // ── What the button knows before the click ──
+  const live = jobs.filter(isLive);
+  const timed = useGenerationTimes((state) => state.timed);
+  const now = useNow(live.length > 0);
+  const frameState = videoFrameState(
+    jobs,
+    now,
+    model && option ? estimateFor(timed, videoTimeKey(model.id, option.seconds, option.resolution)) : null,
+  );
+  const setBusy = useBusyNodes((state) => state.setBusy);
+
+  useEffect(() => {
+    setBusy(id, frameState.busy);
+  }, [id, frameState.busy, setBusy]);
+
+  useEffect(() => () => setBusy(id, false), [id, setBusy]);
+
+  const hasMention = findMentions(sentPrompt).length > 0 || (speechOn && findMentions(speechText).length > 0);
+  /** `null`: the quotation marks cannot be read, and the server would refuse the text. */
+  const held = holdQuoted(sentPrompt);
+  const speech =
+    !copying && held && model && option
+      ? speechWarning({
+          quoted: held.quoted,
+          slug: model.slug,
+          seconds: option.seconds,
+          withAudio: option.withAudio,
+          canHaveAudio: sells,
+        })
+      : null;
+  // The model or the length, one of them; that both lines go is said beside it, never instead.
+  const voiced = speechOn && spoken && canSound && model && option;
+  const lineNote = !voiced
+    ? null
+    : translatesSpeech(model.slug)
+      ? own.line.translated
+      : speechText.split(/\s+/).length > option.seconds * 2
+        ? own.line.long
+        : null;
+  const bothNote =
+    voiced && held && held.quoted.length > 0
+      ? [speechText, ...held.quoted].join(" ").split(/\s+/).length > option.seconds * 2 && lineNote !== own.line.long
+        ? own.line.bothLong
+        : own.line.both
+      : null;
+  /** What keeps a chosen voice from being sent, said before the click. */
+  // The server refuses a null or a cut emoji, and its answer asks for a reload, which fixes nothing.
+  const broken = [sentPrompt, speechOn ? speechText : ""].some((text) => text.isWellFormed?.() === false || text.includes("\0"));
+  const lineBlock = broken
+    ? own.line.broken
+    : !speechOn
+    ? null
+    : !canSound
+      ? own.line.noSound
+      : !spoken
+        ? own.line.empty
+        : speechText.length > CLIP_SPEECH_LIMIT
+          ? own.voice.tooLong
+          : ['“”', '""', "«»"].every((pair) => [...pair].some((mark) => speechText.includes(mark)))
+            ? own.line.quotes
+            : null;
+  /** With a picture: a ratio the model does not take is dropped; on «Da imagem», a model with its own says which. */
+  const offered = model && !textOnly ? ratiosOf(model) : null;
+  const ratioWarning = !offered
+    ? null
+    : data.aspectRatio && !offered.includes(data.aspectRatio)
+      ? model!.aspectRatios.length > 0
+        ? `${own.ratioUnavailable(data.aspectRatio)} ${own.ownRatios(offered)}`
+        : own.ratioDropped(data.aspectRatio)
+      : model!.aspectRatios.length > 0
+        ? aspectRatio ? null : own.ownRatios(offered)
+        : aspectRatio
+          ? own.cropWarning(aspectRatio)
+          : null;
+  const noBalance = price > 0 && balance !== null && balance < price;
+  const motionIssue = !copying
+    ? null
+    : wiredMotion === "multiple"
+      ? copy.copyMotion.multiple
+      : !motionClip
+        ? copy.copyMotion.empty
+        : model && !option
+          ? copy.copyMotion.unavailable
+          : picture === undefined
+            ? copy.errors.no_source_image
+            : null;
+  // Every price the server refused, by choice, with whether its number had been used before: the same
+  // choice at the same price stays off, with no number on it.
+  const [refused, setRefused] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const choiceKey = model && option ? [model.id, option.seconds, option.resolution, option.withAudio, price].join("|") : "";
+  const priceStale = refused.has(choiceKey);
+  const blocked = motionIssue
+    ? "motion"
+    : !model || !option
+      ? "no_model"
+      : picture === null
+        ? "waiting"
+        : imageGone
+          ? "gone"
+          : fromText && prompt === ""
+          ? "no_input"
+          : needsImage
+            ? "needs_image"
+            : hasMention
+              ? "mention"
+              : held === null
+                ? "quotes"
+                : lineBlock
+                  ? "line"
+              : sentPrompt.length > PROMPT_MAX_LENGTH
+                ? "too_long"
+                : live.length >= MAX_LIVE_VIDEOS
+                  ? "queue_full"
+                  : noBalance
+                    ? "balance"
+                    : priceStale
+                      ? "price"
+                      : null;
+  /** The amber header. Over a missing input it would hide the only reason the button is off. */
+  const unanswered = waitingReply && blocked === null;
+  /** What the header says in amber, over the sentence of what the block has. */
+  const notice = unanswered ? own.unansweredState : blocked === "price" ? own.priceState : null;
+
+  async function generate() {
+    const workflowId = useCanvasStore.getState().workflowId;
+
+    if (sending.current || blocked || !projectId || !workflowId || !model || !option) return;
+
+    sending.current = true;
+    setMessage(null);
+
+    // The place of this click, fixed now: the answer may arrive with another flow on screen.
+    const slot = clickSlot(workflowId, id);
+    const click = takeClick(slot);
+
+    if (!click) {
+      sending.current = false;
+      setMessage(own.noStorage);
+      return;
+    }
+
+    setSubmitting(true);
+
+    const result = await requestVideoGeneration({
+      projectId,
+      workflowId,
+      nodeId: id,
+      prompt: sentPrompt,
+      modelId: model.id,
+      durationSeconds: option.seconds,
+      resolution: option.resolution,
+      withAudio: option.withAudio,
+      aspectRatio,
+      clip: {
+        clickId: click.clickId,
+        expectedSparks: price,
+        sourceAssetId: picture ?? null,
+        ...(motionClip ? { motionClip: { id: motionClip.clipId } } : {}),
+        ...(adjustments > 0 ? { directions } : {}),
+        ...(speechOn ? { speech: { text: speechText, speaker } } : {}),
+      },
+    });
+
+    // Before any state: the block may be gone (another flow) and the number must still be settled.
+    settleClick(slot, click, result.ok ? null : result.reason);
+    sending.current = false;
+    setSubmitting(false);
+
+    // Unanswered: the pending line says it, and nobody knows that it failed.
+    const unanswered = !result.ok && (result.reason === "error" || result.reason === "maybe_sent") && hasPendingClick(slot);
+
+    if (unanswered) setMessage(null);
+    else if (!result.ok) {
+      const reason = result.reason as VideoGenerationFailure;
+      // Two refusals name this block's own fields.
+      const mine =
+        reason === "prompt_too_long" || reason === "mention_not_supported" || (reason === "missing_reference" && copying)
+          ? own.errors[reason]
+          : null;
+      if (reason === "price_changed") {
+        setRefused((all) => new Map(all).set(choiceKey, click.use > 1));
+        setMessage(null);
+      } else {
+        // `error` only gets here when another request with this number was answered: that video may be on its way.
+        const said = mine ?? copy.errors[reason === "error" ? "maybe_sent" : reason] ?? copy.errors.error;
+        // A number used before may already be a charged send, settled or not: nothing is said about the charge.
+        setMessage(
+          click.use > 1 && reason !== "error" && reason !== "maybe_sent"
+            ? own.retryRefused(said.replace(/[\s—]*nada foi[^.!?]*cobrado[^.!?]*[.!?]/i, "").replace(/([^.!?])$/, "$1."))
+            : said,
+        );
+      }
+    }
+    else if ("alreadySent" in result) setMessage(own.alreadySent);
+
+    // Also after a refusal: `maybe_sent` is answered by the list.
+    reload();
+  }
+
+  /** «Continuar deste vídeo»: the last frame becomes the start of another clip. Nothing here is paid. */
+  async function continueFromVideo() {
+    if (!featured?.assetId || continuing) return;
+
+    setContinuing(true);
+    setContinueNote(null);
+
+    const quadro = await garantirQuadroDerivado(featured.assetId, {
+      abaVisivel: document.visibilityState === "visible",
+    });
+
+    setContinuing(false);
+
+    if (!quadro.ok) {
+      const reason: LastFrameFailure | "upload" | "not_a_video" | "aba_escondida" = quadro.reason;
+      setContinueNote(copy.continueErrors[reason] ?? copy.continueErrors.error);
+      return;
+    }
+
+    const chain = addContinuation({ videoNodeId: id, assetId: quadro.assetId });
+
+    if (!chain) return;
+    if (chain.created === "none") setContinueNote(copy.continueExisting);
+
+    const nodes = useCanvasStore.getState().nodes;
+    const card = nodes.find((entry) => entry.id === chain.inputId);
+    const chapter = nodes.find((entry) => entry.id === chain.videoId);
+
+    if (card && chapter) {
+      const right = chapter.position.x + (chapter.measured?.width ?? CLIP_NODE_WIDTH);
+
+      void setCenter((card.position.x + right) / 2, card.position.y + (card.measured?.height ?? INPUT_CARD_WIDTH) / 2, {
+        zoom: Math.min(getZoom(), 0.55),
+        duration: 400,
+      });
+    }
+  }
+
+  async function check(generationId: string) {
+    setChecking(generationId);
+    setMessage(null);
+
+    const result = await reconcileVideo(generationId);
+
+    setChecking(null);
+
+    if (result.ok && result.status === "pending") setMessage(copy.stillPending);
+
+    reload();
+  }
+
+  const featured = jobs.find((job) => job.status === "succeeded" && job.url);
+  const newest = jobs[0];
+  const shownJobs = [
+    ...live,
+    ...(newest && (newest.status === "failed" || newest.status === "canceled") ? [newest] : []),
+  ];
+
+  return (
+    <div
+      className={`group/node relative w-[25rem] rounded-xl border bg-surface-raised shadow-lg shadow-black/30
+                  transition-colors ${selected ? "border-accent" : "border-line"} ${frameState.busy ? "node-busy" : ""}`}
+    >
+      <NodeHeader
+        nodeId={id}
+        kind="clip-generator"
+        title={own.title}
+        removeHint={own.remove}
+        meta={
+          <span className="flex items-center gap-1.5">
+            {frameState.busy || noBalance || !(blocked === null || blocked === "no_input" || blocked === "waiting" || blocked === "gone" || (blocked === "motion" && wiredMotion !== "multiple") || (blocked === "line" && speechOn && !spoken) || blocked === "price") ? (
+              <StatusPill state={frameState.busy ? "busy" : noBalance ? "balance" : "blocked"} />
+            ) : (
+              <span className={`flex items-center gap-1 text-[10px] font-medium ${notice ? "text-warning" : "text-ink-muted"}`} data-status={unanswered ? "pending" : blocked ? "blocked" : "ready"}>
+                <span className={`size-1.5 rounded-full ${notice ? "bg-warning" : blocked ? "bg-ink-faint" : "bg-positive"}`} aria-hidden />
+                <span data-state-line>{notice ?? stateLine}</span>
+              </span>
+            )}
+            {featured && !frameState.busy ? (
+              <>
+                {featured.tookMs !== null ? (
+                  <span className="text-[11px] text-ink-faint" title={copy.tookTip} data-took>
+                    · {t.generation.timing.took(durationLabel(featured.tookMs))}
+                  </span>
+                ) : null}
+                <HoverTip tip={copy.costTip(featured.sparksCharged)}>
+                  <span
+                    tabIndex={0}
+                    aria-label={copy.costTip(featured.sparksCharged)}
+                    className="nodrag cursor-default text-[11px] leading-none"
+                    data-cost={featured.sparksCharged}
+                  >
+                    ⚡
+                  </span>
+                </HoverTip>
+              </>
+            ) : null}
+          </span>
+        }
+      />
+
+      <div className="space-y-3 p-3">
+        {/* The result, at the top. */}
+        <div className="space-y-2">
+          {frameState.generating ? (
+            <GeneratingFrame ratio={aspectRatio} view={frameState.generating} />
+          ) : (
+            <div className="group/pic relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border border-line bg-canvas">
+              <DownloadButton assetId={featured?.url ? featured.assetId : null} className="right-1.5 top-1.5" label />
+              {frameState.moreRunning > 0 ? (
+                <span
+                  className="pointer-events-none absolute left-1.5 top-1.5 z-10 flex items-center gap-1 rounded-md border border-accent/40 bg-canvas/85 px-1.5 py-0.5 text-[10px] text-ink backdrop-blur-sm"
+                  data-more-running
+                >
+                  <span className="size-1.5 animate-pulse rounded-full bg-accent-hover" aria-hidden />
+                  {t.generation.progress.moreRunning(frameState.moreRunning)}
+                </span>
+              ) : null}
+              {featured?.url ? (
+                <video
+                  key={featured.generationId}
+                  src={featured.url}
+                  controls
+                  preload="metadata"
+                  className="nodrag animate-result-in size-full object-contain"
+                />
+              ) : (
+                <p className="px-3 text-center text-[11px] text-ink-faint">{own.emptyResult}</p>
+              )}
+            </div>
+          )}
+
+          {shownJobs.length > 0 ? (
+            <ul className="space-y-1" data-jobs>
+              {shownJobs.map((job) => (
+                <li key={job.generationId} className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1.5">
+                  <span
+                    aria-hidden
+                    className={`size-1.5 shrink-0 rounded-full ${
+                      job.status === "failed" || job.status === "canceled"
+                        ? "bg-negative"
+                        : job.status === "running"
+                          ? "animate-pulse bg-warning"
+                          : "bg-ink-faint"
+                    }`}
+                  />
+                  <span className="min-w-0 flex-1 text-xs leading-snug text-ink-muted">
+                    {job.status === "failed" || job.status === "canceled"
+                      ? (job.errorMessage ?? copy.statusFailed)
+                      : job.status === "queued"
+                        ? copy.statusQueued
+                        : copy.statusRunning}
+                  </span>
+                  {isLive(job) && job.ageSeconds > RECONCILE_AFTER_SECONDS ? (
+                    <button
+                      type="button"
+                      onClick={() => check(job.generationId)}
+                      disabled={checking === job.generationId}
+                      title={copy.checkNowHint}
+                      className="nodrag shrink-0 rounded border border-line px-1.5 py-0.5 text-[11px] text-ink-muted hover:border-accent hover:text-ink disabled:opacity-50"
+                    >
+                      {checking === job.generationId ? copy.checking : copy.checkNow}
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {live.length > 0 ? <p className="text-[11px] leading-snug text-ink-faint">{own.generatingHint}</p> : null}
+        </div>
+
+        <WiredPromptNote text={prompt} total={sentPrompt.length} limit={PROMPT_MAX_LENGTH} label={readsText ? undefined : own.textOut}>
+          {!readsText && model ? <p className="mt-1 text-[11px] leading-snug text-warning" data-text-out>{copy.copyMotion.textIgnored(model.displayName)}</p> : null}
+        </WiredPromptNote>
+
+        {/* The yellow line. Only what changes the decision before the click, one at a time. */}
+        <div className="space-y-1.5 empty:hidden" data-warning-line>
+          <PortRefusalLine nodeId={id} />
+          {waitingReply ? (
+            <p role="status" className="text-[11px] leading-snug text-warning" data-pending-click>{unanswered ? own.pendingClick : own.pendingOnly}</p>
+          ) : null}
+          {/* A refusal stays on screen; what holds for the choice of now is still said under it. */}
+          {message && blocked !== "line" && blocked !== "motion" ? (
+            <p role="alert" className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink">{message}</p>
+          ) : null}
+          {hasMention ? (
+            <p className="rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5 text-[11px] text-ink">{own.mentionRefused}</p>
+          ) : blocked === "price" ? (
+            <p role="alert" className="text-[11px] leading-snug text-warning" data-price-changed>{refused.get(choiceKey) ? own.retryRefused(own.priceStale) : own.priceStale}</p>
+          ) : blocked === "motion" ? (
+            <p role="alert" className="text-[11px] leading-snug text-warning" data-motion-block>{motionIssue}</p>
+          ) : blocked === "quotes" ? (
+            <p role="alert" className="text-[11px] leading-snug text-warning" data-bad-quotes>{own.badQuotes}</p>
+          ) : blocked === "line" ? (
+            <p role="alert" className="text-[11px] leading-snug text-warning" data-line-block>{lineBlock}</p>
+          ) : blocked === "needs_image" ? (
+            <p className="text-[11px] leading-snug text-warning" data-needs-image>{own.needsImage}</p>
+          ) : blocked === "queue_full" ? (
+            <p className="text-center text-[11px] text-ink-muted">{own.queueFull(MAX_LIVE_VIDEOS)}</p>
+          ) : blocked === "balance" ? (
+            <VideoBalanceNotice balance={balance} price={price} />
+          ) : speechOn ? (
+            <>
+              {lineNote ? <p role="status" className="text-[11px] leading-snug text-warning" data-line-note>{lineNote}</p> : null}
+              {bothNote ? <p role="status" className="text-[11px] leading-snug text-warning" data-both-note>{bothNote}</p> : null}
+            </>
+          ) : speech ? (
+            <p role="alert" className="text-[11px] leading-snug text-warning" data-speech={speech}>{own.speech[speech]}</p>
+          ) : null}
+          {ratioWarning ? <p role="status" className="text-[11px] leading-snug text-warning" data-ratio-warning>{ratioWarning}</p> : null}
+          {continueNote ? (
+            <p className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink" data-continue-note>{continueNote}</p>
+          ) : null}
+        </div>
+
+        {/* The engine bar, the one of Gerar Vídeo. The key closes any open menu when the wire changes. */}
+        <div data-engine-bar>
+          <VideoConfig
+            key={copying ? "motion" : textOnly ? "text" : "image"}
+            models={models}
+            model={model}
+            option={barOption}
+            motion={copying ? { seconds: motionClip?.seconds ?? null } : null}
+            aspectRatio={aspectRatio}
+            aspects={model ? ratiosOf(model) : undefined}
+            alwaysSound={(entry) => ownsItsSound(entry.slug)}
+            hideSecondView
+            textAspects={fromText ? (textRatios ?? undefined) : undefined}
+            unavailable={fromText ? (entry) => (entry.textAspectRatios === null ? own.modelNeedsImage : null) : undefined}
+            lockedSound={lockedSound}
+            onModel={(modelId) => updateNodeData(id, copying ? { motionModelId: modelId } : { modelId })}
+            onChoice={(patch) =>
+              updateNodeData(id, {
+                ...(patch.seconds !== undefined ? { durationSeconds: patch.seconds } : {}),
+                ...(patch.resolution !== undefined ? { resolution: patch.resolution } : {}),
+                ...(patch.withAudio !== undefined ? { withAudio: patch.withAudio } : {}),
+              })
+            }
+            onAspectRatio={(value) => updateNodeData(id, { aspectRatio: value })}
+            trailing={
+              <>
+                <BarButton mark="voice" label={own.voice.title} value={speechOn ? own.voice.chosen : null} off={copying} onClick={() => setDialog("voice")} />
+                <BarButton
+                  mark="adjust"
+                  off={copying}
+                  label={t.generation.block.adjustments}
+                  value={adjustments > 0 ? String(adjustments) : null}
+                  onClick={() => setDialog("adjust")}
+                />
+              </>
+            }
+          />
+          {/* Said in the block too: a tooltip needs a mouse, and falls behind the card at its left. */}
+          {soundNote ? <p className="mt-1.5 text-[11px] leading-snug text-ink-muted" data-sound-note>{soundNote}</p> : null}
+          {/* The movement, in words: a disabled button explains nothing on a phone. */}
+          {copying ? (
+            <div className="mt-1.5 space-y-1 text-[11px] leading-snug text-ink-muted" data-copy-motion>
+              {motionClip ? (
+                <p>
+                  <strong className="text-ink">{copy.copyMotion.label}</strong> · {copy.copyMotion.clip(motionClip.name, motionClip.seconds)}
+                </p>
+              ) : null}
+              <p>{own.motion.paused}</p>
+            </div>
+          ) : null}
+        </div>
+
+        {dialog === "voice" && !copying ? (
+          <VoiceDialog
+            on={speechOn}
+            canSound={canSound}
+            addsSound={!owns}
+            soundExtra={model && option && !(data.withAudio ?? BORN_CLIP.withAudio) ? soundExtraOf(model.videoOptions, option) : 0}
+            text={data.speechText ?? ""}
+            speaker={speaker}
+            note={[lineNote, bothNote].filter(Boolean).join(" ") || null}
+            quoted={Boolean(held?.quoted.length)}
+            onChange={(patch) => updateNodeData(id, patch)}
+            onClose={() => setDialog(null)}
+          />
+        ) : null}
+        {dialog === "adjust" && !copying ? (
+          <AdjustDialog
+            directions={directions}
+            hasPicture={!textOnly}
+            onChange={(patch) => updateNodeData(id, patch)}
+            onClose={() => setDialog(null)}
+          />
+        ) : null}
+
+        <section className="space-y-1.5">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">{own.stillTitle}</p>
+          {typeof picture === "string" ? (
+            <div className="flex items-center gap-2 rounded-lg border border-line bg-surface p-1.5">
+              <span className="size-12 shrink-0 overflow-hidden rounded bg-canvas">
+                {pictureUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={pictureUrl} alt={copy.stillAlt} className="size-full object-cover" />
+                ) : null}
+              </span>
+              <p className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">{copy.stillFromPrefix} {own.fromCard}</p>
+            </div>
+          ) : (
+            <p className="rounded-lg border border-dashed border-line px-2 py-3 text-center text-[11px] text-ink-faint">
+              {fromText ? own.stillOptional : copying ? own.motion.stillNeeded : own.waitingImage}
+            </p>
+          )}
+        </section>
+
+        <div>
+          {speechOn && spoken ? (
+            <details className="mb-1.5 text-[11px] leading-snug text-ink-muted [&[open]>summary]:whitespace-normal [&[open]>summary]:break-words" data-spoken>
+              <summary className="nodrag cursor-pointer truncate">{own.voice.speakers[speaker]} · {speechText}</summary>
+            </details>
+          ) : null}
+          <button
+            type="button"
+            // A double tap and a held Enter are one intention: neither sends twice.
+            onClick={(event) => {
+              if (event.detail <= 1) void generate();
+            }}
+            onKeyDown={(event) => {
+              if (event.repeat) event.preventDefault();
+            }}
+            disabled={blocked !== null || submitting}
+            className="nodrag h-10 w-full rounded-lg bg-accent text-sm font-medium text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-surface disabled:text-ink-faint"
+          >
+            {copy.generate}
+            {option && !priceStale ? ` · ${price} ⚡` : ""}
+          </button>
+          <TimeEstimate timeKey={model && option ? videoTimeKey(model.id, option.seconds, option.resolution) : null} />
+        </div>
+      </div>
+
+      {featured?.assetId ? (
+        <div
+          className="group/out absolute left-full z-10 -ml-3.5 flex -translate-y-1/2 items-center gap-1.5"
+          style={{ top: CONTINUE_PORT_TOP }}
+          data-continue-port
+        >
+          <button
+            type="button"
+            onClick={continueFromVideo}
+            disabled={continuing}
+            aria-label={copy.continueTitle}
+            className={`nodrag flex size-7 items-center justify-center rounded-full border-2 border-canvas bg-accent text-canvas transition-transform hover:scale-110 disabled:cursor-wait ${continuing ? "animate-pulse" : ""}`}
+          >
+            <svg viewBox="0 0 12 12" className="size-3.5" aria-hidden>
+              <path d="M2.5 2.5L6 6l-3.5 3.5M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute left-full top-1/2 z-30 ml-2 hidden w-72 -translate-y-1/2 rounded-lg border border-line-strong bg-canvas px-3 py-2 text-sm leading-snug text-ink shadow-xl shadow-black/40 group-focus-within/out:block group-hover/out:block"
+          >
+            <span className="block font-medium">{continuing ? copy.continueWorking : copy.continueTitle}</span>
+            <span className="mt-1 block text-xs text-ink-muted">{copy.continueHint}</span>
+          </span>
+        </div>
+      ) : null}
+
+      <BlockPorts nodeId={id} blockType="clip-generator" />
+      <Handle
+        type="source"
+        position={Position.Right}
+        isConnectable={false}
+        style={{ top: CONTINUE_PORT_TOP }}
+        className="!size-2.5 !border-2 !border-canvas !bg-accent"
+      />
+    </div>
+  );
+}
+
+/** A file the card still points at and nobody can open — the same trip the thumbnail already makes. */
+function useMissingPicture(assetId: string | null): boolean {
+  const [gone, setGone] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!assetId) return;
+
+    let cancelled = false;
+
+    void signAssets([assetId]).then((urls) => {
+      if (!cancelled) setGone(urls[assetId] ? null : assetId);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [assetId]);
+
+  return assetId !== null && gone === assetId;
+}
+
+/** A button of the bar that opens a window, with what is chosen beside it. */
+function BarButton({ mark, label, value, off, onClick }: { mark: string; label: string; value: string | null; off: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-haspopup="dialog"
+      disabled={off}
+      data-config={mark}
+      className="nodrag flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 text-xs
+                 text-ink-muted transition-colors hover:border-accent hover:text-ink disabled:cursor-not-allowed
+                 disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink-muted"
+    >
+      {label}
+      {value ? <span className="rounded-full bg-accent/20 px-1.5 text-[11px] tabular-nums text-ink">{value}</span> : null}
+    </button>
+  );
+}

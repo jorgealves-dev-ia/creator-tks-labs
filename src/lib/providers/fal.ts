@@ -9,6 +9,7 @@ import {
 } from "@/lib/providers/fal-queue";
 import {
   ProviderError,
+  type TextRoute,
   type VideoGenerationProvider,
   type VideoJobState,
   type VideoPayload,
@@ -66,8 +67,8 @@ function defaultImageToVideoInput(input: VideoRequestParts): Record<string, unkn
   // O contrato padrão não tem chave de som nem de proporção. Pedir uma das duas
   // a um modelo que não sabe recebê-la entregaria OUTRO clipe pelo preço deste —
   // então o pedido é recusado aqui, antes de sair, em vez de ser ignorado.
-  if (input.withAudio || input.aspectRatio !== null) {
-    throw new ProviderError("provider", "this model takes neither native sound nor an aspect ratio");
+  if (input.withAudio || input.aspectRatio !== null || input.imageDataUri === null) {
+    throw new ProviderError("provider", "this model takes neither native sound nor an aspect ratio, and needs a picture");
   }
 
   return {
@@ -80,7 +81,8 @@ function defaultImageToVideoInput(input: VideoRequestParts): Record<string, unkn
 /** What every request builder receives — the catalogue's choice, already validated upstream. */
 type VideoRequestParts = {
   prompt: string;
-  imageDataUri: string;
+  /** `null` when the clip is born from the text: the picture's field then leaves the request. */
+  imageDataUri: string | null;
   durationSeconds: number;
   resolution: string;
   withAudio: boolean;
@@ -120,7 +122,7 @@ const REQUEST_SHAPES: readonly {
 
       return {
         prompt: input.prompt,
-        start_image_url: input.imageDataUri,
+        ...pictureOrRatio("start_image_url", input),
         duration: input.durationSeconds,
         resolution: input.resolution,
       };
@@ -137,7 +139,7 @@ const REQUEST_SHAPES: readonly {
 
       return {
         prompt: input.prompt,
-        start_image_url: input.imageDataUri,
+        ...pictureOrRatio("start_image_url", input),
         duration: String(input.durationSeconds),
         generate_audio: input.withAudio,
         ...(input.secondView
@@ -157,7 +159,7 @@ const REQUEST_SHAPES: readonly {
     prefix: "bytedance/seedance-",
     buildInput: (input) => ({
       prompt: input.prompt,
-      image_url: input.imageDataUri,
+      ...(input.imageDataUri !== null ? { image_url: input.imageDataUri } : {}),
       duration: String(input.durationSeconds),
       resolution: input.resolution,
       generate_audio: input.withAudio,
@@ -168,7 +170,8 @@ const REQUEST_SHAPES: readonly {
     prefix: "fal-ai/veo3",
     buildInput: (input) => ({
       prompt: input.prompt,
-      image_url: input.imageDataUri,
+      // The text route rewrites a refused prompt by default — the person's own line included.
+      ...(input.imageDataUri !== null ? { image_url: input.imageDataUri } : { auto_fix: false }),
       duration: `${input.durationSeconds}s`,
       resolution: input.resolution,
       generate_audio: input.withAudio,
@@ -186,10 +189,63 @@ function refuseUnsupported(
     throw new ProviderError("provider", "this model has no native sound");
   }
 
-  if (input.aspectRatio !== null && !supports.aspectRatio) {
+  // Without a picture there is nothing to follow: the text route takes the proportion.
+  if (input.aspectRatio !== null && input.imageDataUri !== null && !supports.aspectRatio) {
     throw new ProviderError("provider", "this model follows the image's aspect ratio");
   }
 }
+
+/** Kling: with a picture the clip follows it; without one, the proportion is what is sent. */
+function pictureOrRatio(field: string, input: VideoRequestParts): Record<string, unknown> {
+  return input.imageDataUri !== null ? { [field]: input.imageDataUri } : { aspect_ratio: input.aspectRatio };
+}
+
+/** The Kling 4 line and every Seedance. */
+const SIX_RATIOS = ["9:16", "16:9", "1:1", "3:4", "4:3", "21:9"] as const;
+const KLING_3_RATIOS = ["9:16", "16:9", "1:1"] as const;
+const VEO_RATIOS = ["9:16", "16:9"] as const;
+
+/**
+ * The route that takes text alone, model by model — read in fal's own schemas on
+ * 26/12/2026, with the price of each next to the price of its picture route:
+ * the same per second in all eleven. Spelled out instead of derived from the
+ * slug, because a route guessed wrong is a 404 in one model and a dearer one in
+ * another. Kling 2.1 Standard has none, and stays out.
+ */
+const TEXT_ROUTES: Readonly<Record<string, TextRoute>> = {
+  "fal-ai/veo3.1/image-to-video": { endpoint: "fal-ai/veo3.1", aspectRatios: VEO_RATIOS },
+  "fal-ai/veo3.1/fast/image-to-video": { endpoint: "fal-ai/veo3.1/fast", aspectRatios: VEO_RATIOS },
+  "fal-ai/veo3.1/lite/image-to-video": { endpoint: "fal-ai/veo3.1/lite", aspectRatios: VEO_RATIOS },
+  "fal-ai/kling-video/v3/standard/image-to-video": {
+    endpoint: "fal-ai/kling-video/v3/standard/text-to-video",
+    aspectRatios: KLING_3_RATIOS,
+  },
+  "fal-ai/kling-video/v3/pro/image-to-video": {
+    endpoint: "fal-ai/kling-video/v3/pro/text-to-video",
+    aspectRatios: KLING_3_RATIOS,
+  },
+  "kling/v4/image-to-video": { endpoint: "kling/v4/text-to-video", aspectRatios: SIX_RATIOS },
+  "kling/v4/flash/image-to-video": { endpoint: "kling/v4/flash/text-to-video", aspectRatios: SIX_RATIOS },
+  "kling/v4.5-preview/image-to-video": {
+    endpoint: "kling/v4.5-preview/text-to-video",
+    aspectRatios: SIX_RATIOS,
+  },
+  "bytedance/seedance-2.0/image-to-video": {
+    endpoint: "bytedance/seedance-2.0/text-to-video",
+    aspectRatios: SIX_RATIOS,
+  },
+  "bytedance/seedance-2.5/image-to-video": {
+    endpoint: "bytedance/seedance-2.5/text-to-video",
+    aspectRatios: SIX_RATIOS,
+  },
+  "bytedance/seedance-2.5/flash/image-to-video": {
+    endpoint: "bytedance/seedance-2.5/flash/text-to-video",
+    aspectRatios: SIX_RATIOS,
+  },
+};
+
+const textRoute = (slug: string): TextRoute | null =>
+  Object.hasOwn(TEXT_ROUTES, slug) ? TEXT_ROUTES[slug] : null;
 
 /** The builder for a route: an exact override, then its family, then the standard contract. */
 function requestBuilderFor(slug: string): (input: VideoRequestParts) => Record<string, unknown> {
@@ -260,12 +316,13 @@ export const falVideoProvider: VideoGenerationProvider = {
   slug: PROVIDER_SLUG,
 
   secondViewMention,
+  textRoute,
 
   async submitVideo({ model, input, webhookUrl }): Promise<VideoSubmission> {
     const motion = motionModel(model.slug);
 
     if (motion) {
-      if (!input.motionVideo?.startsWith("https://") || input.withAudio || input.secondView || input.aspectRatio ||
+      if (!input.image || !input.motionVideo?.startsWith("https://") || input.withAudio || input.secondView || input.aspectRatio ||
           (input.prompt && !motion.readsText) ||
           !Number.isInteger(input.durationSeconds) || input.durationSeconds < 4 || input.durationSeconds > 30) {
         throw new ProviderError("provider", "invalid motion control input");
@@ -285,14 +342,27 @@ export const falVideoProvider: VideoGenerationProvider = {
       throw new ProviderError("provider", "this model takes no second picture");
     }
 
+    // Sem imagem, a rota é a de texto — e só vai a quem tem uma, com a proporção
+    // dita: sem ela o provedor escolheria 16:9 sozinho.
+    const fromText = input.image === null ? textRoute(model.slug) : null;
+
+    if (input.image === null) {
+      if (!fromText || input.secondView || input.prompt.trim() === "") {
+        throw new ProviderError("provider", "this request needs a starting picture");
+      }
+      if (input.aspectRatio === null || !fromText.aspectRatios.includes(input.aspectRatio)) {
+        throw new ProviderError("provider", "the text route does not take this aspect ratio");
+      }
+    }
+
     // A imagem viaja **dentro do corpo**, como data URI. É o que mantém o bucket
     // `assets` privado: entregar uma URL assinada publicaria, ainda que por uma
     // hora, um arquivo que é de um usuário. O custo é o inchaço de ~33% do
     // base64, que é conhecido e está registrado.
-    const imageDataUri = asDataUri(input.image);
+    const imageDataUri = input.image === null ? null : asDataUri(input.image);
 
     return submitToQueue({
-      endpoint: model.slug,
+      endpoint: fromText?.endpoint ?? model.slug,
       input: build({
         prompt: input.prompt,
         imageDataUri,

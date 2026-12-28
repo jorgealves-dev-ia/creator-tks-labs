@@ -9604,3 +9604,23 @@ Decisão do dono. Quando o TikTok não confirma que a conta foi desligada, os da
 das lojas. Antes, a página dizia que ficavam guardados até a confirmação, sem prazo. Enquanto só ele usa, o controle é dele, toda semana;
 abrir a outra pessoa exige o prazo automático. Na janela de publicar, ficou como estava: «Trocar» vale só para aquele vídeo, e a legenda
 começa vazia.
+
+## 28/12/2026 · O bloco novo se chama «Criar um vídeo»
+
+Decisão do dono. «Criar um clipe», o nome do desenho, lembrava clipe musical. A equipe recomendou «Criar uma cena» e avisou que «Criar um
+vídeo» fica parecido com «Gerar Vídeo», o bloco de produto; ele escolheu o mais direto. Quem separa os dois é o grupo do Arsenal, o ícone e a
+frase de baixo. O nome interno (`clip-generator`) não muda: trocá-lo mexeria nos fluxos salvos.
+
+## 28/12/2026 · O que a leitura do Codex mudou no «Criar um vídeo», antes de ir ao ar
+
+Lupa, Iris e Claquete leram o bloco inteiro depois de ele ter passado na dupla e na blindagem. Nada disso chegou ao site.
+
+- **A espera do número do clique ia de um dia para o outro.** A marca do servidor vale 24 horas; a tela guardava a hora do primeiro «pode já ter
+  saído» sem prazo. Com a aba aberta até o dia seguinte, um número podia ser solto com um envio ainda no caminho. Agora o toque leva a espera
+  consigo, e só o toque mais novo conserva a conta. A primeira correção proposta pela blindagem falhava com toques sobrepostos; o Maestro viu, e uma
+  busca nova confirmou. Lição: a busca tem de incluir o relógio, a recarga **e** a sobreposição.
+- **`auto_fix` falso no Veo sem imagem.** Nessa rota o padrão da fal é ligado, e ela pode reescrever o pedido, inclusive a fala.
+- **Proporção pelos dados, não por nome de modelo.** O Veo só entrega 9:16 e 16:9; o bloco oferecia outras, e a imagem seria recortada duas vezes.
+- **A foto pesada é diminuída, não recusada.** A casa já fazia isso no Movimento; passou a valer para o limite de cada modelo.
+- **`hdr` ficou fora do pedido.** O padrão da fal já é falso, e mandar o campo daria o mesmo pedido. Se o padrão mudar, a conferência de preços pega.
+- **A frase do Arsenal ficou a que o dono aprovou:** «Descreva a cena ou anime uma imagem.»

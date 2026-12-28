@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { t } from "@/lib/i18n/pt-BR";
 
 /**
@@ -9,16 +11,21 @@ export function WiredPromptNote({
   text,
   total,
   limit,
+  label,
+  children,
 }: {
   text: string;
   total: number;
   limit: number;
+  /** Another heading, and what goes with the text in the same box. */
+  label?: string;
+  children?: ReactNode;
 }) {
   if (text === "") return null;
 
   return (
     <div className="mt-3 rounded-lg border border-line bg-surface px-2 py-1.5" data-wired-prompt>
-      <p className="text-[10px] text-ink-faint">{t.inputs.prompt.fromCard}</p>
+      <p className="text-[10px] text-ink-faint">{label ?? t.inputs.prompt.fromCard}</p>
       <p className="nowheel mt-0.5 max-h-20 overflow-y-auto whitespace-pre-wrap break-words text-[11px] leading-relaxed text-ink-muted">
         {text}
       </p>
@@ -27,6 +34,7 @@ export function WiredPromptNote({
           {t.inputs.prompt.tooLong(total, limit)}
         </p>
       ) : null}
+      {children}
     </div>
   );
 }

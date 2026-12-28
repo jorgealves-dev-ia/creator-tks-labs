@@ -13,6 +13,7 @@ export type NodeKind =
   | "product"
   | "generator"
   | "video-generator"
+  | "clip-generator"
   | "storyboard"
   | "machine"
   | "result"
@@ -68,6 +69,8 @@ const PATHS: Record<NodeKind, React.ReactNode> = {
   // A mesma moldura do gerador de imagem, com um play dentro em vez de uma
   // paisagem: o parentesco é a metade da mensagem — "isto também é um bloco que
   // produz" — e o triângulo é a outra, dita sem uma palavra.
+  // A spark: «Criar um clipe», the video born from whatever the person brings.
+  "clip-generator": <path fill="currentColor" d="M8 1.5c.6 3.6 2.9 5.9 6.5 6.5-3.6.6-5.9 2.9-6.5 6.5-.6-3.6-2.9-5.9-6.5-6.5C5.1 7.4 7.4 5.1 8 1.5z" />,
   "video-generator": (
     <>
       <rect x="1.5" y="2.5" width="13" height="11" rx="2" {...STROKE} />

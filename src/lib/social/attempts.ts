@@ -31,17 +31,32 @@ export function takeAttempt(userId: string, environment: SocialEnvironment, acti
 
 /** True only the first time. The secret never reaches the database, only its digest. */
 export function takeOnce(userId: string, environment: SocialEnvironment, secret: string, seconds = 600) {
-  return take(userId, environment, `once:${createHash("sha256").update(secret).digest("hex")}`, 1, seconds);
+  return take(userId, environment, once(secret), 1, seconds);
 }
 
+/** The same mark, for whoever must tell «already used» from «the database did not answer». */
+export async function claimOnce(userId: string, environment: SocialEnvironment, secret: string, seconds: number) {
+  const { data, error } = await ask(userId, environment, once(secret), 1, seconds);
+
+  if (error || typeof data !== "boolean") return "unknown" as const;
+
+  return data ? ("first" as const) : ("used" as const);
+}
+
+const once = (secret: string) => `once:${createHash("sha256").update(secret).digest("hex")}`;
+
 async function take(userId: string, environment: SocialEnvironment, action: string, limit: number, seconds: number) {
-  const { data, error } = await createSupabaseAdminClient().rpc("take_action_attempt", {
+  const { data, error } = await ask(userId, environment, action, limit, seconds);
+
+  return !error && data === true;
+}
+
+function ask(userId: string, environment: SocialEnvironment, action: string, limit: number, seconds: number) {
+  return createSupabaseAdminClient().rpc("take_action_attempt", {
     p_user_id: userId,
     p_environment: environment,
     p_action: action,
     p_limit: limit,
     p_window_seconds: seconds,
   });
-
-  return !error && data === true;
 }

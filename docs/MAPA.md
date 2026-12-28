@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-26** · 74 peças · 117 ligações · 4 jornadas.
+**Atualizado em 2026-12-28** · 75 peças · 124 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -12,9 +12,9 @@
 
 | camada | o que mostra | peças |
 |---|---|---|
-| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 28 |
-| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 39 |
-| **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 26 |
+| **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 29 |
+| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 40 |
+| **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 27 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 10 |
 | **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 18 |
 
@@ -27,6 +27,7 @@
 | [Input de Produto](#input-produto) | ✅ feito | A blusa VESTIDA pela personagem — aberta, sem clique marcado |
 | [Personagem (@)](#personagem) | ✅ feito | A voz da personagem (identidade de voz na ficha) — frente de Voz |
 | [Gerar Vídeo](#gerar-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
+| [Criar um vídeo](#criar-um-clipe) | 🟡 parcial | O primeiro vídeo pago |
 | [Máquina](#maquina) | 🟡 parcial | Escolher o modelo de vídeo na Máquina (A1) · A pergunta 0.3 — a aba escondida |
 | [Modelos de imagem](#modelos-imagem) | 🟡 parcial | A primeira imagem do Muse, do dono (T2) · Os outros geradores de imagem da fal (A4) · O GPT Image 2 direto na OpenAI — o motor já serve; falta o adaptador e a linha da OpenAI com preço por tamanho (ok do dono) · Grok por último (chave da xAI) |
 | [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan para vídeo comum e outros (A3) |
@@ -340,7 +341,7 @@
 
 - Não liga na Máquina nem no Resultado. O texto do bloco vem primeiro, o do card depois.
 
-**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Biblioteca de prompts 📌** (o texto pronto) · → **Gerar Imagem** (o texto) · → **Gerar Vídeo** (o texto)
+**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Biblioteca de prompts 📌** (o texto pronto) · → **Gerar Imagem** (o texto) · → **Gerar Vídeo** (o texto) · → **Criar um vídeo** (o texto)
 
 **Código:** `src/components/nodes/input-prompt-node.tsx` · `src/components/nodes/wired-prompt-note.tsx` · `src/lib/canvas/prompt-cards.ts`
 
@@ -444,7 +445,7 @@
 - Leitura de cenas por IA, coleção da plataforma e gestão de mídia sem usos
 - Modelos por referência (M2) e seleção pelos resultados (M3)
 
-**Ligações:** ← **Prateleira de tipos** (Meus movimentos) · ← **Do vídeo que viralizou ao nosso 📌** (o vídeo modelo) · → **Gerar Vídeo** (o movimento)
+**Ligações:** ← **Prateleira de tipos** (Meus movimentos) · ← **Do vídeo que viralizou ao nosso 📌** (o vídeo modelo) · → **Gerar Vídeo** (o movimento) · → **Criar um vídeo** (o movimento)
 
 **Código:** `src/components/nodes/input-motion-node.tsx` · `src/components/styles/motion-library-dialog.tsx` · `src/lib/video/motion-control-model.ts` · `src/lib/video/motion-models.ts` · `src/lib/video/motion-image.ts` · `src/lib/video/motion-delivery-url.ts` · `src/lib/video/motion-library-actions.ts` · `src/lib/video/prepare-motion-clip.ts` · `src/components/nodes/compare-video-dialog.tsx` · `src/lib/video/compare-video-player.ts` · `src/lib/video/compare-video-source.ts` · `src/lib/providers/fal.ts` · `src/lib/generation/video-generate.ts`
 
@@ -488,7 +489,7 @@
 - P6.3 validada. Preparar a imagem de costas reutiliza a frente do provador e o Produto. A imagem traseira segue para De costas nos modelos de vídeo compatíveis.
 - Vídeo → Comparar e recortar. Escolha a geração anterior ou o movimento original, marque o intervalo e baixe uma cópia MP4 local. O original fica intacto.
 
-**Ligações:** ← **Gerar Imagem** (a imagem) · ← **Gerar Vídeo** (o clipe) · ← **Tempo real** (aparece no canvas) · → **Gerar Vídeo** (quadro inicial) · → **Continuar pelo último quadro** (último quadro) · → **Galeria** (fica guardado) · → **Contas do TikTok** (publicar o vídeo)
+**Ligações:** ← **Gerar Imagem** (a imagem) · ← **Gerar Vídeo** (o clipe) · ← **Criar um vídeo** (o vídeo) · ← **Tempo real** (aparece no canvas) · → **Gerar Vídeo** (quadro inicial) · → **Continuar pelo último quadro** (último quadro) · → **Criar um vídeo** (a imagem de partida) · → **Galeria** (fica guardado) · → **Contas do TikTok** (publicar o vídeo)
 
 **Código:** `src/lib/canvas/fitting-source.ts` · `src/components/nodes/result-node.tsx` · `src/components/nodes/download-button.tsx` · `src/lib/assets/download-name.ts` · `src/components/nodes/result-grid.tsx` · `src/components/nodes/result-frame.tsx` · `src/components/nodes/lightbox.tsx` · `src/components/nodes/prompt-inspector.tsx` · `src/lib/generation/history.ts` · `src/components/nodes/compare-video-dialog.tsx` · `src/components/social/tiktok-publish.tsx`
 
@@ -526,6 +527,29 @@
 
 **Docs:** [`docs/plano-video-p64.md`](plano-video-p64.md) · [`docs/plano-video-p65.md`](plano-video-p65.md) · [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) · [`docs/arquitetura.md`](arquitetura.md) § Decisão 1 · [`docs/plano-motion-control.md`](plano-motion-control.md) · [`docs/plano-modelos-movimento.md`](plano-modelos-movimento.md)
 
+<a id="criar-um-clipe"></a>
+### Criar um vídeo — 🟡 parcial
+
+*Texto, imagem ou os dois → clipe · cobra quando entrega* · camadas: Uso, Por dentro, Dinheiro · frente: [`docs/plano-modulos.md`](plano-modulos.md)
+
+**O que é.** O bloco que cria um vídeo a partir de um texto, de uma imagem ou dos dois. A imagem é lida do fio na hora, sem cópia no bloco. Enviamos o texto entre aspas sem traduzir. O modelo pode mudar o idioma. Cada clique leva um número: um clique, um vídeo.
+
+**Como usar.** No Arsenal, «Criar um vídeo». Ligar um Input de Prompt, um Input de Imagem ou um Resultado de imagem, escolher o modelo, conferir o preço no botão e gerar. Em «Voz e fala» se escolhe a voz do modelo e o que ela diz; em «Ajustes», a câmera, o ritmo e, sem imagem, o visual. Um Input de Movimento ligado ao bloco, junto com uma imagem, copia o movimento do trecho; aí a fala e os Ajustes ficam de fora. «Continuar» cria outro vídeo a partir do último quadro.
+
+- Fase 3 dos módulos. No ar em 28/12, testada no navegador do dono sem gerar nada. Falta o primeiro vídeo pago.
+- Nasce em Veo 3.1 Lite, 720p, 6 s, com som (dono, 28/12); com essa rota desligada, no primeiro modelo que aceita só texto.
+
+**Falta:**
+- O primeiro vídeo pago
+
+**Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (a imagem de partida) · ← **Continuar pelo último quadro** (outro vídeo) · ← **Input de Movimento · Motion Control** (o movimento) · → **Resultado** (o vídeo) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira)
+
+**Código:** `src/components/nodes/clip-generator-node.tsx` · `src/components/nodes/clip-dialogs.tsx` · `src/lib/canvas/clip.ts` · `src/lib/prompt/quoted.ts` · `src/lib/prompt/clip.ts` · `src/config/clip-phrases.json` · `src/lib/social/attempts.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/lib/providers/fal.ts` · `src/components/canvas/node-sidebar.tsx` · `src/lib/canvas/ports.ts` · `src/app/api/generations/video/route.ts`
+
+**Banco:** `generations` · `submit_video_generation` · `attach_video_job` · `take_action_attempt` · `ai_model_video_prices`
+
+**Docs:** [`docs/plano-modulos.md`](plano-modulos.md) § 3. O bloco «Criar um vídeo» · [`docs/plano-video-texto.md`](plano-video-texto.md)
+
 <a id="continuar"></a>
 ### Continuar pelo último quadro — ✅ feito
 
@@ -537,7 +561,7 @@
 
 - O veredito humano do elo segue não medido (ESTADO).
 
-**Ligações:** ← **Resultado** (último quadro) · → **Gerar Vídeo** (o próximo clipe)
+**Ligações:** ← **Resultado** (último quadro) · → **Criar um vídeo** (outro vídeo) · → **Gerar Vídeo** (o próximo clipe)
 
 **Código:** `src/lib/assets/last-frame.ts` · `src/lib/assets/derive-frame.ts`
 
@@ -738,7 +762,7 @@
 
 **Como usar.** Automático. O túnel entra no comando que sobe o dev, nunca no arquivo.
 
-**Ligações:** ← **Gerar Vídeo** (o túnel responde?)
+**Ligações:** ← **Criar um vídeo** (o túnel responde?) · ← **Gerar Vídeo** (o túnel responde?)
 
 **Código:** `src/app/api/generations/video/webhook-alive/route.ts`
 
@@ -984,7 +1008,7 @@
 
 **Como usar.** Chamada pela rota de vídeo e pelo motorista.
 
-**Ligações:** ← **Gerar Vídeo** (enfileira) · ← **Motorista de lote** (uma por cena) · ← **Modelos de vídeo** (ligado? que preço?) · → **fal** (o job)
+**Ligações:** ← **Criar um vídeo** (enfileira) · ← **Gerar Vídeo** (enfileira) · ← **Motorista de lote** (uma por cena) · ← **Modelos de vídeo** (ligado? que preço?) · → **fal** (o job)
 
 **Banco:** `submit_video_generation` · `attach_video_job`
 
@@ -1255,13 +1279,13 @@
 <a id="modulos"></a>
 ### Os módulos do Arsenal 🟡 — ◌ projeção
 
-*Mostrar um produto, Criar um clipe, Contar uma história* · camadas: Futuro
+*Mostrar um produto, Criar um vídeo, Contar uma história* · camadas: Futuro
 
-**O que é.** O Arsenal em grupos pelo que a pessoa quer fazer. Personagens no alto; o Gerar Vídeo de hoje, sem mudança, em «Mostrar um produto»; um bloco novo, que parte de um texto ou de uma imagem, em «Criar um clipe»; o Roteiro e a Máquina em «Contar uma história». O «+» cria o fluxo em branco.
+**O que é.** O Arsenal em grupos pelo que a pessoa quer fazer. Personagens no alto; o Gerar Vídeo de hoje, sem mudança, em «Mostrar um produto»; um bloco novo, que parte de um texto ou de uma imagem, em «Criar um vídeo»; o Roteiro e a Máquina em «Contar uma história». O «+» cria o fluxo em branco.
 
 **Como usar.** —
 
-- Aprovado pelo dono em 27/12/2026. Prontas: fase 1 (o «+» em branco), em 27/12, e fase 2 (o Arsenal em grupos), em 28/12. Falta a fase 3, o bloco «Criar um clipe».
+- Aprovado pelo dono em 27/12/2026. Prontas: fase 1 (o «+» em branco), em 27/12, e fase 2 (o Arsenal em grupos), em 28/12. A fase 3, o bloco «Criar um vídeo», está no ar desde 28/12 e fecha com o primeiro vídeo pago.
 - O vídeo só com texto, pronto em 26/12, é a base do bloco novo. Depois dele vem o Muse Video 2, da Meta.
 
 **Ligações:** → **Prateleira de tipos** (os grupos)

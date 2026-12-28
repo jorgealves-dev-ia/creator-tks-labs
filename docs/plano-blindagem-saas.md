@@ -56,7 +56,8 @@ depois da B0, e cada tabela nova dela já nasce com a regra da B2.
 1. **Senha:** mínimo de 12 caracteres e máximo definido; senha que já vazou na internet recusada, por consulta gratuita (§7).
 2. **Verificação em duas etapas** (aplicativo no celular): obrigatória para a conta dona, oferecida a todos.
 3. **Conta criada só pelo servidor**; a pessoa define a senha por um link no e-mail dela, o que já confirma o endereço. O
-   formulário «criar conta» sai da tela de login; «esqueci a senha», com link de uso único.
+   formulário «criar conta» sai da tela de login; «esqueci a senha», com link de uso único. *Reforçado pelo dono em 28/12, ao testar o
+   login novo: «o nosso sistema ele vai ser uma assinatura, então não faz sentido a pessoa criar a conta aqui». Vai com a parte 3.*
 4. **Contra robôs e tentativa e erro:** desafio invisível em entrar, cadastrar e recuperar; limite por endereço
    (20 em 15 minutos) e por e-mail naquele endereço (10 em 15 minutos): contar só o e-mail deixaria qualquer um trancar a dona
    para fora.

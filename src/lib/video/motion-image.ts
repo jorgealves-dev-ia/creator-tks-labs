@@ -14,7 +14,10 @@ const LONG_EDGE = 1920;
  * once it is cut to 9:16. It only re-encodes for a model that states a limit;
  * for the others the bytes go exactly as they came.
  */
-export async function motionImage(image: ImagePayload, model: MotionModel): Promise<ImagePayload | null> {
+export async function motionImage(
+  image: ImagePayload,
+  model: Pick<MotionModel, "minImageSide" | "maxImageBytes">,
+): Promise<ImagePayload | null> {
   try {
     const bytes = Buffer.from(image.base64, "base64");
     const meta = await openImage(bytes).metadata();

@@ -41,7 +41,7 @@ export function BlockPorts({
   muted,
 }: {
   nodeId: string;
-  blockType: "generator" | "video-generator";
+  blockType: "generator" | "video-generator" | "clip-generator";
   /** Ports that are there but that the chosen model does not use — drawn grey. */
   muted?: Partial<Record<PortId, boolean>>;
 }) {

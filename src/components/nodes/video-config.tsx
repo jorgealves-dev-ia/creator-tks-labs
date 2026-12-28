@@ -3,17 +3,18 @@
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { BlockDialog, HoverTip, MenuItem, PopMenu } from "@/components/nodes/pop-menu";
+import { ownsItsSound } from "@/lib/canvas/clip";
 import type { CatalogModel } from "@/lib/ai/catalog-types";
 import { t } from "@/lib/i18n/pt-BR";
 import { aspectChoices, resolveFraming } from "@/lib/video/framing";
 import {
   durationsOf,
-  findVideoOption,
   groupByLine,
   resolutionLabel,
   resolutionsOf,
   resolveVideoChoice,
   soundAvailable,
+  soundExtraOf,
   splitModelName,
   type VideoChoice,
   type VideoOption,
@@ -56,6 +57,12 @@ export function VideoConfig({
   onAspectRatio,
   trailing,
   motion = null,
+  unavailable,
+  lockedSound,
+  textAspects,
+  aspects,
+  alwaysSound,
+  hideSecondView,
 }: {
   models: readonly CatalogModel[];
   model: CatalogModel | null;
@@ -73,6 +80,17 @@ export function VideoConfig({
    * preço DESTE trecho em cada modelo.
    */
   motion?: { seconds: number | null } | null;
+  /** Por que um modelo não se escolhe agora: ele aparece apagado na janela, com esta frase. */
+  unavailable?: (model: CatalogModel) => string | null;
+  /** O modelo que sempre gera som: a chave fica ligada e travada, e a dica é esta. */
+  lockedSound?: string;
+  /** As proporções de um vídeo que nasce só de texto: o menu oferece só estas, sem imagem a recortar. */
+  textAspects?: readonly string[];
+  /** Com imagem, as proporções que o bloco oferece; «Da imagem» continua. */
+  aspects?: readonly string[];
+  /** Na janela de modelos: quem gera sempre com som diz isso, e a imagem de costas não se anuncia. */
+  alwaysSound?: (model: CatalogModel) => boolean;
+  hideSecondView?: boolean;
 }) {
   const [open, setOpen] = useState<"model" | "aspect" | "quality" | "duration" | null>(null);
   const aspectRef = useRef<HTMLButtonElement>(null);
@@ -88,9 +106,7 @@ export function VideoConfig({
   const resolutions = resolutionsOf(options);
   const durations = durationsOf(options, option.resolution);
   const hasSound = soundAvailable(options, option.resolution);
-  const silent = findVideoOption(options, { ...option, withAudio: false });
-  const withSound = findVideoOption(options, { ...option, withAudio: true });
-  const soundExtra = silent && withSound ? withSound.sparks - silent.sparks : 0;
+  const soundExtra = soundExtraOf(options, option);
   /** O preço que a escolha teria com uma coisa trocada — o que o menu mostra ao lado. */
   const priceWith = (patch: Partial<VideoChoice>) =>
     resolveVideoChoice(options, { ...option, ...patch })?.sparks ?? null;
@@ -150,8 +166,13 @@ export function VideoConfig({
         tip={
           motion
             ? copy.motionSoundTip
+            : lockedSound
+            ? lockedSound
             : !hasSound
-            ? copy.soundUnavailable
+            ? // Kling 4: native audio with no switch on the route; the catalogue has no column to say so.
+              ownsItsSound(model.slug)
+              ? copy.soundOwn
+              : copy.soundUnavailable
             : `${option.withAudio ? copy.soundTipOn : copy.soundTipOff} ${
                 soundExtra > 0 ? copy.soundTipExtra(soundExtra) : copy.soundTipSame
               } ${copy.soundTipVoice}`
@@ -160,9 +181,9 @@ export function VideoConfig({
         <button
           type="button"
           role="switch"
-          aria-checked={option.withAudio}
+          aria-checked={lockedSound ? true : option.withAudio}
           aria-label={copy.soundLabel}
-          disabled={!hasSound}
+          disabled={Boolean(lockedSound) || !hasSound}
           onClick={() => onChoice({ withAudio: !option.withAudio })}
           data-config="sound"
           className="nodrag flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2
@@ -173,12 +194,12 @@ export function VideoConfig({
           <span
             aria-hidden
             className={`relative h-4 w-7 rounded-full transition-colors ${
-              option.withAudio ? "bg-accent" : "bg-line-strong"
+              lockedSound || option.withAudio ? "bg-accent" : "bg-line-strong"
             }`}
           >
             <span
               className={`absolute top-0.5 size-3 rounded-full bg-canvas transition-[left] ${
-                option.withAudio ? "left-3.5" : "left-0.5"
+                lockedSound || option.withAudio ? "left-3.5" : "left-0.5"
               }`}
             />
           </span>
@@ -196,6 +217,9 @@ export function VideoConfig({
           models={models}
           current={model}
           motion={motion}
+          unavailable={unavailable}
+          alwaysSound={alwaysSound}
+          hideSecondView={hideSecondView}
           onPick={(modelId) => {
             onModel(modelId);
             close();
@@ -206,17 +230,19 @@ export function VideoConfig({
 
       {open === "aspect" ? (
         <PopMenu anchor={aspectRef} label={copy.aspectLabel} width={248} onClose={close}>
-          <MenuItem
-            active={aspectRatio === null}
-            onClick={() => {
-              onAspectRatio(null);
-              close();
-            }}
-          >
-            {copy.aspectFromImage}
-          </MenuItem>
-          {aspectChoices(model.aspectRatios).map((ratio) => {
-            const crops = resolveFraming(model.aspectRatios, ratio)?.kind === "crop";
+          {textAspects ? null : (
+            <MenuItem
+              active={aspectRatio === null}
+              onClick={() => {
+                onAspectRatio(null);
+                close();
+              }}
+            >
+              {copy.aspectFromImage}
+            </MenuItem>
+          )}
+          {(textAspects ?? aspects ?? aspectChoices(model.aspectRatios)).map((ratio) => {
+            const crops = !textAspects && resolveFraming(model.aspectRatios, ratio)?.kind === "crop";
 
             return (
               <MenuItem
@@ -235,7 +261,7 @@ export function VideoConfig({
               </MenuItem>
             );
           })}
-          {aspectChoices(model.aspectRatios).some(
+          {!textAspects && (aspects ?? aspectChoices(model.aspectRatios)).some(
             (ratio) => resolveFraming(model.aspectRatios, ratio)?.kind === "crop",
           ) ? (
             <p className="mt-1 border-t border-line px-2.5 pb-1 pt-2 text-xs leading-snug text-ink-faint">
@@ -394,12 +420,18 @@ function ModelDialog({
   models,
   current,
   motion,
+  unavailable,
+  alwaysSound,
+  hideSecondView,
   onPick,
   onClose,
 }: {
   models: readonly CatalogModel[];
   current: CatalogModel;
   motion: { seconds: number | null } | null;
+  unavailable?: (model: CatalogModel) => string | null;
+  alwaysSound?: (model: CatalogModel) => boolean;
+  hideSecondView?: boolean;
   onPick: (modelId: string) => void;
   onClose: () => void;
 }) {
@@ -429,7 +461,8 @@ function ModelDialog({
                   clipSeconds === null
                     ? null
                     : entry.videoOptions.find((item) => item.seconds === clipSeconds && !item.withAudio);
-                const unavailable = clipSeconds !== null && !quote;
+                const reason = unavailable?.(entry) ?? null;
+                const unsold = clipSeconds !== null && !quote;
                 const tags = [
                   resolutions.length > 0
                     ? copy.tagRange(
@@ -440,8 +473,8 @@ function ModelDialog({
                   seconds.length > 0
                     ? copy.tagRange(`${seconds[0]}s`, `${seconds[seconds.length - 1]}s`)
                     : null,
-                  entry.videoOptions.some((item) => item.withAudio) ? copy.tagSound : null,
-                  entry.secondView ? copy.tagSecondView : null,
+                  alwaysSound?.(entry) ? copy.tagAlwaysSound : entry.videoOptions.some((item) => item.withAudio) ? copy.tagSound : null,
+                  entry.secondView && !hideSecondView ? copy.tagSecondView : null,
                 ].filter((tag): tag is string => tag !== null);
 
                 return (
@@ -449,18 +482,18 @@ function ModelDialog({
                     key={entry.id}
                     type="button"
                     aria-pressed={active}
-                    disabled={unavailable}
+                    disabled={unsold || reason !== null}
                     onClick={() => onPick(entry.id)}
                     data-model={entry.id}
                     className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left
-                                transition-colors disabled:cursor-not-allowed disabled:opacity-50
+                                transition-colors disabled:cursor-not-allowed ${reason ? "" : "disabled:opacity-50"}
                                 ${
                                   active
                                     ? "border-accent bg-accent/10"
                                     : "border-line bg-surface-raised hover:border-line-strong"
                                 }`}
                   >
-                    <span className="min-w-0 flex-1">
+                    <span className={reason ? "min-w-0 flex-1 opacity-50" : "min-w-0 flex-1"}>
                       <span className="block text-sm font-medium text-ink">{entry.displayName}</span>
                       <span className="mt-1 flex flex-wrap gap-1">
                         {tags.map((tag) => (
@@ -474,9 +507,11 @@ function ModelDialog({
                       </span>
                     </span>
                     <span className="shrink-0 text-xs tabular-nums text-ink-muted">
-                      {quote
+                      {reason
+                        ? reason
+                        : quote
                         ? copy.motionPrice(quote.sparks)
-                        : unavailable
+                        : unsold
                           ? copy.motionUnavailable(clipSeconds)
                           : copy.modelFrom(
                               entry.videoOptions.length > 0

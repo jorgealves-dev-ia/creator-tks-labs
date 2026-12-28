@@ -55,7 +55,7 @@ export function openCanvas(input: {
       ]),
     ),
     videos: Object.fromEntries(
-      blocks("video-generator").map((node) => [
+      [...blocks("video-generator"), ...blocks("clip-generator")].map((node) => [
         node.id,
         orNull(listNodeVideos({ projectId, nodeId: node.id })),
       ]),

@@ -1,7 +1,7 @@
 # Plano · Os módulos dentro do Arsenal
 
 > **Status: ✅ desenho aprovado pelo dono em 27/12/2026** («Tá aprovado o desenho»), com dois ajustes dele: **Personagens continua
-> no alto do Arsenal**, e **não existe o botão «Ver exemplos»**. ✅ Fase 1 em 27/12 e ✅ fase 2 em 28/12. Cada fase só vai ao ar com um ok novo.
+> no alto do Arsenal**, e **não existe o botão «Ver exemplos»**. ✅ Fase 1 em 27/12, ✅ fase 2 em 28/12 e 🟡 fase 3 no ar em 28/12. Cada fase só vai ao ar com um ok novo.
 > O desenho foi feito com a equipe inteira, Codex incluído. As telas ficam em `scratchpad/trabalho/modulos/aprovado/telas.html`.
 
 **De onde veio.** No primeiro teste do projeto bíblico, o Gerar Vídeo só oferecia ajustes de provador. A inteligência de venda
@@ -29,7 +29,7 @@ De cima para baixo:
 | **Personagens** | as do projeto, Nova personagem e Adicionar existente |
 | **Gerar Imagem** | sozinho, porque serve a todos: «Escreva a cena e gere a imagem» |
 | **Mostrar um produto** · Crie vídeos para vender seu produto. | o **Gerar Vídeo** de hoje, sem nenhuma mudança |
-| **Criar um clipe** · Descreva a cena ou anime uma imagem. | um bloco novo; um toque já o cria |
+| **Criar um vídeo** · Descreva a cena ou anime uma imagem. | um bloco novo; um toque já o cria |
 | **Contar uma história** · Planeje e junte várias cenas em um vídeo. | Roteiro, Máquina de Storyboard e o Fluxo de Storyboard pronto |
 | **Inputs** | os sete de hoje, na ordem das portas |
 | **Galeria** | Galeria, Biblioteca de estilos e Meus movimentos |
@@ -43,7 +43,9 @@ De cima para baixo:
 **O custo da ordem.** No desenho, com Personagens no alto, só 4 dos 7 Inputs apareciam sem rolar numa janela de 900 px de altura. A fase 2
 apertou as linhas e voltou ao de antes: os 7 sem personagem no projeto, 6 com uma, nenhum com oito.
 
-## 3. O bloco «Criar um clipe»
+## 3. O bloco «Criar um vídeo»
+
+**O nome é decisão do dono, de 28/12.** Até então o bloco se chamou «Criar um clipe», que lembrava clipe musical. O nome interno segue `clip-generator`.
 
 - **Entra texto, uma imagem, ou os dois.** Sem imagem, o vídeo nasce do texto. Um fio de imagem vazio espera a imagem: o bloco nunca
   troca em silêncio para «só texto».
@@ -53,21 +55,49 @@ apertou as linhas e voltou ao de antes: os 7 sem personagem no projeto, 6 com um
 - **Personagem, produto e cenário juntos:** primeiro se gera a imagem, com clique e preço próprios, e depois se anima.
 - **Bicho ou boneco que volta em todo vídeo:** por ora, uma imagem fixa, do Input ou da Galeria.
 
+**O que o dono pediu ao ver o bloco, em 28/12** (vale sobre as linhas acima onde divergir):
+
+- **Quase os mesmos recursos do Gerar Vídeo:** «os mesmos modelos, o mesmo estilo visual lá, a opção de adicionar input, ajustes». O que muda é
+  a inteligência por trás. A barra fica na mesma ordem, e a caixa «Mais» sai.
+- **Ajustes existe neste bloco, com conteúdo próprio:** nada de venda nem de provador.
+- **O botão de som está sempre à vista.** Se o modelo tem som, liga e desliga. Se não tem, fica apagado, com o aviso do motivo.
+- **Nascer em Veo 3.1 Lite tanto faz** para ele. Fica.
+- **O nome é provisório:** «clipe remete a clipe musical». O nome novo se decide antes de o bloco ir ao ar, para não trocar depois.
+- **Lugar para a voz desde já:** a narração do próprio modelo, ou uma voz à parte com sincronia labial ([plano da voz](plano-voz.md)).
+
+**✅ Desenho aprovado em 28/12** («Pode construir. Barra dividida, Ajustes, voz do modelo e Movimento; nada vai ao ar nem gasta»). As telas estão em
+`scratchpad/trabalho/voz/desenho/bloco-com-voz.html`. Entram nesta fase:
+
+1. **A mesma barra do Gerar Vídeo, dividida entre os dois blocos.** O `video-config.tsx` ganha três entradas opcionais: o modelo apagado com o
+   motivo, o som ligado e travado com o aviso, e as proporções de quando só há texto. É a única exceção do dono à regra do §4, e só vale com a
+   prova de que as barras do Gerar Vídeo e do Gerar Imagem saem idênticas às de antes.
+2. **Ajustes:** câmera, ritmo e visual (realista, animação 3D ou desenho). «Automático» não acrescenta nada; com imagem ligada, o visual é o dela.
+3. **«Voz e fala», com a voz do próprio modelo:** um campo para a fala, dita por alguém na cena ou por um narrador.
+4. **A entrada Movimento**, com as regras do Gerar Vídeo: só os modelos que copiam movimento, o preço do trecho, e o vídeo sem som.
+
+**Situação: 🟡 no ar em 28/12, com o ok do dono («Testar e publicar»).** Os quatro itens foram testados no navegador dele, sem gerar nada. No teste do
+Movimento, o envio do trecho ao armazenamento foi desviado, para não deixar arquivo: o recorte, a ligação, a troca de modelo, o preço e a volta depois
+de recarregar foram vistos; o envio é o mesmo que o Gerar Vídeo já usa. As barras do Gerar Vídeo e do Gerar Imagem saem iguais às de antes, fora as três
+frases do som aprovadas no mesmo dia. **A fase só fecha com o primeiro vídeo pago**, um clique do dono, com o pior caso escrito antes. **Sem prova:** um vídeo de verdade, a fala em português, a
+qualidade do movimento copiado e um celular real.
+
+A voz que a pessoa escolhe é a etapa seguinte, com ok próprio. O desenho dela foi pedido no mesmo dia ([plano da voz](plano-voz.md), cabeçalho).
+
 A base já existe: é a parte 1 do [vídeo que nasce do texto](plano-video-texto.md). Ela mudava o Gerar Vídeo; em 27/12 saiu de lá e ficou
 guardada em `scratchpad/trabalho/modulos/base-criar-um-clipe/`. O Gerar Vídeo do disco voltou a ser, byte a byte, o que está no ar.
 
 ## 4. As fases
 
-**Em toda fase:** os arquivos dos blocos de produto ficam iguais aos do ar (`f2568be`), e a fase para se eles mudarem. Fluxos salvos,
+**Em toda fase:** os arquivos dos blocos de produto ficam iguais aos do ar (`f2568be`), e a fase para se eles mudarem (na fase 3, com a exceção da barra, no §3). Fluxos salvos,
 pedidos, preços e recusas são comparados com os de antes. Cada prova precisa pegar um erro plantado.
 
 | Fase | O que entrega | Como se prova | Situação |
 |---|---|---|---|
 | **1 · O «+» em branco** | um toque cria um fluxo vazio, sem pergunta | um fluxo por clique, mesmo com clique duplo; os antigos reabrem com blocos, fios e vídeos | ✅ 27/12 |
 | **2 · O Arsenal** | os grupos, os nomes e a ordem do §2, e o painel do celular | cada atalho cria o mesmo bloco de hoje, no computador e em 390 px; quantos Inputs cabem em 900 px sem rolar, com 0, 1 e 8 personagens | ✅ 28/12 |
-| **3 · «Criar um clipe»** | o bloco do §3, que só então aparece no Arsenal | antes de tudo, medir o que o canvas mostra se o código voltar atrás com o bloco novo já salvo; um envio por clique; as aspas intactas | ⬜ |
+| **3 · «Criar um vídeo»** | o bloco do §3, que só então aparece no Arsenal | antes de tudo, medir o que o canvas mostra se o código voltar atrás com o bloco novo já salvo; um envio por clique; as aspas intactas | 🟡 no ar em 28/12; falta o primeiro vídeo pago |
 
-- **Até a fase 3, «Criar um clipe» não aparece.** Um atalho sem bloco seria uma promessa vazia.
+- **Até a fase 3, «Criar um vídeo» não aparece.** Um atalho sem bloco seria uma promessa vazia.
 - **Dinheiro só na fase 3.** O primeiro clipe pago é do dono, com o custo máximo escrito antes do clique.
 
 ### O que a fase 1 fez (27/12/2026)
@@ -86,7 +116,7 @@ pedidos, preços e recusas são comparados com os de antes. Cada prova precisa p
 
 ### O que a fase 2 fez (28/12/2026)
 
-- **O Arsenal em grupos, na ordem do §2, sem «Criar um clipe».** Cada atalho cria o mesmo bloco de antes, com os mesmos dados. Uma lista
+- **O Arsenal em grupos, na ordem do §2, sem «Criar um vídeo».** Cada atalho cria o mesmo bloco de antes, com os mesmos dados. Uma lista
   só descreve os atalhos, e o trilho e o painel leem dela: um não fica para trás do outro.
 - **No celular, o botão «Arsenal» abre um painel de baixo**, que fecha pelo «×», pelo Esc, por um toque fora e a cada escolha. Ele tem um
   «×» no lugar da barrinha de arrastar do desenho, e o ícone de cada grupo repete o do primeiro bloco dele.
@@ -97,7 +127,7 @@ pedidos, preços e recusas são comparados com os de antes. Cada prova precisa p
   janelas, com os 17 toques no item certo. O estilo «Provador» montou os três blocos sem gerar. Um fluxo antigo abriu com os 21 blocos, os
   17 fios e os 7 vídeos. No fim, o banco igual ao de antes.
 - **Com a letra de verdade, os 7 Inputs cabem em 900 px por 4 px.** Uma linha a mais no Arsenal põe o último para rolar.
-  **Decisão do dono (28/12): rolar dentro do Arsenal é normal.** «Ele foi feito para ter scroll ali dentro». «Criar um clipe» entra como na tela
+  **Decisão do dono (28/12): rolar dentro do Arsenal é normal.** «Ele foi feito para ter scroll ali dentro». «Criar um vídeo» entra como na tela
   aprovada, com as frases, e nada mais se aperta para caber. No mesmo dia, o aperto foi desfeito: fundo inteiro no ponteiro, frases inteiras
   e respiro em volta das linhas.
 - **Sem prova:** usar um movimento salvo, porque o dono ainda não tem nenhum; celular, teclado e leitor de tela de verdade. Em 390 px, os

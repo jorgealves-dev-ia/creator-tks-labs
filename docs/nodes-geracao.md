@@ -336,6 +336,28 @@ servidor a procura na versão congelada e recusa a desconhecida antes do saldo (
 `structure.identidade_imagem` e `structure.visual`. **O compilador não mudou** — a frase da âncora já seguia o
 `hidesFace` da P1 —, e o card de Character Sheet manda o que se escolheu nele, como antes.
 
+## 3.7 O «Criar um vídeo» *(28/12/2026, fase 3 dos módulos)*
+
+Um bloco à parte do Gerar Vídeo, que continua sendo o de produto. Cria um vídeo de um texto, de uma imagem ou dos dois. O nome interno é
+`clip-generator`. A ordem, de cima para baixo: cabeçalho com o estado, resultado, texto recebido, avisos, barra, imagem de partida, a fala
+escolhida em uma linha, botão com o preço.
+
+- **Três entradas:** Input de Prompt; uma imagem, por Input de Imagem ou Resultado; e Input de Movimento. O bloco lê a imagem do fio na hora, sem cópia.
+- **A barra é a mesma do Gerar Vídeo** (`video-config.tsx`), com entradas opcionais que só este bloco usa: modelo apagado com o motivo, som
+  travado com o aviso e as proporções oferecidas. Sem elas, a barra do Gerar Vídeo sai igual.
+- **Nasce** em Veo 3.1 Lite, 720p, 6 s, com som *(decisão do dono)*.
+- **Proporção com imagem:** se o modelo tem proporções próprias, o bloco oferece só as dele, mais «Da imagem». Se não tem, a imagem é recortada antes
+  do envio. A regra lê o catálogo e vale também no servidor.
+- **A foto respeita o limite de cada modelo.** Pesada demais, a casa a diminui; pequena demais depois do recorte, o pedido é recusado antes do clique contar.
+- **«Voz e fala»:** a voz do próprio modelo diz a fala escrita, por alguém na cena ou por um narrador. A fala não passa pelo tradutor, vai inteira e
+  vem antes dos Ajustes, para não virar opcional. O que está entre aspas no texto também não é traduzido.
+- **Ajustes:** câmera, ritmo e, sem imagem, o visual. Vão por chave, nunca por frase; as frases em inglês moram em `clip-phrases.json`, com versão.
+- **Com Movimento ligado**, só os modelos que copiam movimento, preço pelo trecho, vídeo sem som. A fala e os Ajustes ficam guardados e fora do pedido.
+- **Um clique, um vídeo.** Cada clique leva um número, anotado antes do envio. Sem resposta, o toque seguinte usa o mesmo número. O número só acaba
+  com uma resposta, ou dois minutos depois do primeiro «pode já ter saído». Esses dois minutos dependem do limite de 60 s da rota de vídeo: se um
+  subir, o outro sobe junto.
+- **Preço que mudou:** a escolha recusada fica apagada e sem número até vir o preço novo ou a pessoa trocar.
+
 ## 4. O seletor de referências (a Galeria)
 
 Modal com duas fontes:

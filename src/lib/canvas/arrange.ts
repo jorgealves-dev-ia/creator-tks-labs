@@ -42,6 +42,7 @@ const SEARCH_LIMIT = 20000;
 const FALLBACK_SIZE: Readonly<Record<string, Size>> = {
   generator: { width: 480, height: 640 },
   "video-generator": { width: 400, height: 560 },
+  "clip-generator": { width: 400, height: 560 },
   storyboard: { width: 736, height: 640 },
   machine: { width: 864, height: 420 },
   result: RESULT_CARD_FALLBACK,
@@ -50,7 +51,7 @@ const FALLBACK_SIZE: Readonly<Record<string, Size>> = {
 const INPUT_FALLBACK: Size = { width: 224, height: 300 };
 
 /** Os blocos que recebem cards pelas portas. */
-const BLOCKS_WITH_PORTS = ["generator", "video-generator"] as const;
+const BLOCKS_WITH_PORTS = ["generator", "video-generator", "clip-generator"] as const;
 
 export function sizeOf(node: Pick<Node, "type" | "measured" | "width" | "height">): Size {
   const fallback = FALLBACK_SIZE[node.type ?? ""] ?? INPUT_FALLBACK;

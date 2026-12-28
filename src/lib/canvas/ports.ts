@@ -1,5 +1,6 @@
 import type { Connection, Edge, Node } from "@xyflow/react";
 
+import { CLIP_PICTURE_CARDS } from "@/lib/canvas/clip";
 import { BACK_HANDLE } from "@/lib/canvas/back-view";
 
 /**
@@ -81,9 +82,17 @@ export const VIDEO_PORTS: readonly PortSpec[] = [
   port("texto", ["input-prompt"], "texto", "input-prompt"),
 ];
 
+/** «Criar um vídeo»: one picture and words, both optional; a movement to copy asks for the picture. */
+const CLIP_PORTS: readonly PortSpec[] = [
+  port("partida", CLIP_PICTURE_CARDS, "imagem", "input-image"),
+  port("movimento", ["input-motion"], "cena", "input-motion"),
+  port("texto", ["input-prompt"], "texto", "input-prompt"),
+];
+
 const PORTS_BY_BLOCK: Readonly<Record<string, readonly PortSpec[]>> = {
   generator: IMAGE_PORTS,
   "video-generator": VIDEO_PORTS,
+  "clip-generator": CLIP_PORTS,
 };
 
 /** The ports of a block, or null for a node that has none. */

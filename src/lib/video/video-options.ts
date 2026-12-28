@@ -89,6 +89,13 @@ export function soundAvailable(options: readonly VideoOption[], resolution: stri
   return options.some((option) => option.resolution === resolution && option.withAudio);
 }
 
+/** What turning the sound on adds to this choice, from the catalogue; 0 when it adds nothing. */
+export function soundExtraOf(options: readonly VideoOption[], choice: VideoChoice): number {
+  const silent = findVideoOption(options, { ...choice, withAudio: false });
+  const withSound = findVideoOption(options, { ...choice, withAudio: true });
+  return silent && withSound ? withSound.sparks - silent.sparks : 0;
+}
+
 /** The exact row for a choice — `null` when the catalogue does not sell it. */
 export function findVideoOption(
   options: readonly VideoOption[],

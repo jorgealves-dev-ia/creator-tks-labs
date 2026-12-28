@@ -1,6 +1,6 @@
 # Plano · O vídeo que nasce do texto
 
-> **Status: a parte 1 virou a base do bloco «Criar um clipe»** (27/12/2026). O dono aprovou os [módulos do Arsenal](plano-modulos.md), e
+> **Status: a parte 1 virou a base do bloco «Criar um vídeo»** (27/12/2026). O dono aprovou os [módulos do Arsenal](plano-modulos.md), e
 > o Gerar Vídeo não muda: **o §1 abaixo foi substituído**. O código pronto saiu do Gerar Vídeo e está guardado em
 > `scratchpad/trabalho/modulos/base-criar-um-clipe/`; ele entra na fase 3 daquele plano. As partes 2 e 3 não começaram.
 
@@ -22,7 +22,7 @@ Dois blocos obrigariam a pessoa a adivinhar qual usar.
 
 | Parte | O que entrega | Situação |
 |---|---|---|
-| **1** | gerar só com texto; a fala entre aspas no idioma original; os Ajustes de provador só com imagem | guardada, para «Criar um clipe» |
+| **1** | gerar só com texto; a fala entre aspas no idioma original; os Ajustes de provador só com imagem | guardada, para «Criar um vídeo» |
 | **2** | o Muse Video 2 (Meta, pela fal), com texto, imagem e fala | desenho com a equipe |
 | **3** | Ajustes para todo tipo de vídeo: animais, bonecos 3D, paisagens | sem data: no bloco novo, quem diz o tipo é o texto |
 
@@ -38,7 +38,7 @@ Dois blocos obrigariam a pessoa a adivinhar qual usar.
 - **Sem imagem, estilo e ação do provador não entram.** As receitas de hoje descrevem uma imagem de partida. O botão Ajustes some, a
   escolha guardada fica em pausa e volta quando a imagem volta. O servidor recusa quem mandar assim mesmo.
 - **O que está entre aspas não é traduzido.** Vale para `"…"`, `“…”` e `«…»`, com ou sem imagem. O trecho sai do texto antes da tradução
-  e volta igual; **desde 27/12, só em «Criar um clipe»**; se o tradutor perder a marca, o pedido é recusado, sem cobrança. O pedido leva uma frase curta pedindo que as palavras
+  e volta igual; **desde 27/12, só em «Criar um vídeo»**; se o tradutor perder a marca, o pedido é recusado, sem cobrança. O pedido leva uma frase curta pedindo que as palavras
   entre aspas fiquem como foram escritas.
 - **A falha apareceu num vídeo de verdade** (26/12, 12:01, Veo 3.1 Fast, 670 ⚡): o dono escreveu a fala em português, entre aspas, e o
   pedido saiu do site com «Forget what has passed. Look, I am doing something new!».

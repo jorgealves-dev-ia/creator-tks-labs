@@ -14,6 +14,9 @@ function sparks(n: number): string {
   return n.toLocaleString("pt-BR");
 }
 
+/** O nome do bloco novo mora só aqui: trocar aqui troca em toda a tela. */
+const CLIP_BLOCK = "Criar um vídeo";
+
 export const t = {
   app: {
     name: "Creator TKS Labs",
@@ -414,6 +417,7 @@ export const t = {
     arsenal: {
       close: "Fechar o Arsenal",
       product: { title: "Mostrar um produto", hint: "Crie vídeos para vender seu produto." },
+      clip: { title: CLIP_BLOCK, hint: "Descreva a cena ou anime uma imagem." },
       story: { title: "Contar uma história", hint: "Planeje e junte várias cenas em um vídeo." },
       galleryOnPhone: "Galeria e bibliotecas",
     },
@@ -434,7 +438,7 @@ export const t = {
     // prometendo "storyboard" com o bloco de Roteiro desenhado três centímetros
     // acima dela. Duas vezes o mesmo defeito é sinal de que o rodapé precisa
     // encolher para o que ainda não existe **de verdade** — e hoje isso é a voz.
-    sidebarComingSoon: "A voz chega numa fase futura.",
+    sidebarComingSoon: "A voz da personagem chega numa fase futura.",
     status: {
       idle: "Pronto",
       generating: "Gerando",
@@ -1566,8 +1570,8 @@ export const t = {
     },
     prompt: {
       title: "Input de Prompt",
-      hint: "Ligue num Gerar Imagem ou num Gerar Vídeo. O texto entra junto com o que estiver escrito no bloco.",
-      outputHandle: "Liga a um Gerar Imagem ou a um Gerar Vídeo",
+      hint: `Ligue num Gerar Imagem, num Gerar Vídeo ou no bloco «${CLIP_BLOCK}». O texto entra junto com o que estiver escrito no bloco.`,
+      outputHandle: `Liga a um Gerar Imagem, a um Gerar Vídeo ou ao bloco «${CLIP_BLOCK}»`,
       remove: "Tirar este input do canvas (o texto sai junto)",
       /** No bloco que recebe: o texto que chegou pelo fio. */
       fromCard: "Do Input de Prompt",
@@ -1788,6 +1792,116 @@ export const t = {
     /** No cartão Resultado: com que estilo a imagem nasceu. */
     cardPrefix: "Estilo:",
   },
+  /** «Criar um vídeo» (por dentro, `clip`): o que é só dele. O resto vem de `videoNode`. Frases: partes/imagem.md (Iris) e partes/motor.md. */
+  clipNode: {
+    title: CLIP_BLOCK,
+    remove: "Remover bloco",
+    emptyResult: "O vídeo aparece aqui",
+    needInput: "Ligue um texto ou uma imagem.",
+    ready: "Pronto para gerar.",
+    waitingImage: "Aguardando a imagem.",
+    imageGone: "Imagem indisponível. Escolha outra.",
+    needSpeech: "Falta a fala.",
+    motion: {
+      waiting: "Esperando o vídeo do movimento.",
+      noPicture: "Falta a imagem.",
+      ready: "Imagem e movimento prontos.",
+      stillNeeded: "Obrigatória: é ela que copia o movimento.",
+      paused: "Com o movimento ligado, a fala e os Ajustes ficam de fora. Voltam quando o fio sair.",
+    },
+    generatingHint:
+      "Um vídeo leva de 1 a 5 minutos, conforme o modelo e a duração. Pode fechar a aba: o resultado fica salvo.",
+    fromCard: "card conectado",
+    soundForVoice: "Som ligado: a voz do modelo precisa dele.",
+    mentionRefused: "Neste bloco o @ não funciona, nem no texto nem na fala. Na fala, escreva “arroba”.",
+    errors: {
+      prompt_too_long: "O texto e a fala juntos ficaram longos demais. Encurte um deles. Nada foi cobrado.",
+      missing_reference: "A imagem ou o vídeo do movimento não foi encontrado. Ligue de novo. Nada foi cobrado.",
+      mention_not_supported:
+        "Neste bloco o @ não funciona, nem no texto nem na fala. Na fala, escreva “arroba”. Nada foi cobrado.",
+    },
+    voice: {
+      title: "Voz e fala",
+      dialogNote: "De onde vem a voz deste vídeo.",
+      chosen: "do modelo",
+      none: "Sem fala",
+      noneHint: "Só a cena.",
+      noneQuoted: "O que está entre aspas no texto continua no pedido.",
+      model: "A voz do modelo",
+      modelHint: "O próprio modelo fala, junto com o som da cena.",
+      turnsSoundOn: "Liga o som.",
+      turnsSoundOnFor: (sparks: number) => `Liga o som: mais ${sparks} ⚡.`,
+      noSound: "Este modelo não gera som. Escolha outro modelo.",
+      varies: "A voz muda a cada vídeo, e a fala pode não sair.",
+      textLabel: "O que a voz diz",
+      tooLong: "A fala passou de 1.000 caracteres. Encurte para gerar.",
+      speakerLabel: "Quem fala",
+      speakers: { on_camera: "Alguém na cena", narrator: "Narrador" },
+      speakerHints: {
+        on_camera: "Alguém que aparece no vídeo diz a frase.",
+        narrator: "Uma voz de fora da cena diz a frase.",
+      },
+    },
+    line: {
+      noSound: "Este modelo não gera som. Troque de modelo ou escolha «Sem fala».",
+      empty: "Escreva o que a voz diz, com palavras ou números.",
+      quotes: "A fala usa os três tipos de aspas. Tire um deles.",
+      broken: "Há um caractere quebrado no texto ou na fala. Apague e escreva de novo.",
+      translated: "Este modelo traduz a fala em português para inglês. Para manter o português, troque de modelo.",
+      long: "A fala talvez não caiba. Encurte ou aumente a duração.",
+      both: "O que está entre aspas no texto continua no pedido. A fala de «Voz e fala» também vai.",
+      bothLong: "O que está entre aspas no texto continua no pedido. A fala de «Voz e fala» também vai. Se ambos forem fala, talvez não caibam.",
+    },
+    adjust: {
+      dialogNote: "Sem escolher, o texto decide.",
+      camera: "Câmera",
+      cameraAuto: "Automática",
+      cameras: {
+        still: "Parada",
+        handheld: "Na mão",
+        push_in: "Aproxima",
+        pull_back: "Afasta",
+        orbit: "Gira em volta",
+        follow: "Acompanha",
+      },
+      pace: "Ritmo",
+      auto: "Automático",
+      paces: { calm: "Calmo", natural: "Natural", lively: "Animado" },
+      look: "Visual",
+      looks: { realistic: "Realista", animation_3d: "Animação 3D", drawing: "Desenho" },
+      lookFromPicture: "Com imagem ligada, o visual é o dela.",
+    },
+    animateImage: "Vamos animar a imagem.",
+    imageAndText: "Imagem e texto prontos.",
+    needsImage: "Ligue uma imagem ou escolha outro modelo.",
+    speech: {
+      owns: "Se for fala, pode não sair.",
+      off: "Se for fala, ligue o som para ouvi-la.",
+      none: "Se for fala, escolha um modelo com som.",
+      translated: "Se for fala em português, este modelo traduz para inglês.",
+      long: "Se for fala, talvez não caiba. Encurte ou aumente a duração.",
+    },
+    lockedSound: "O som vem do próprio modelo e não dá para desligar.",
+    modelNeedsImage: "precisa de uma imagem",
+    badQuotes: "Confira as aspas: abra e feche cada fala.",
+    alreadySent: "O envio anterior já tinha chegado. Nada foi enviado de novo.",
+    cropWarning: (ratio: string) => `A imagem vai ser recortada para ${ratio}.`,
+    ratioDropped: (ratio: string) => `${ratio} indisponível. Vamos usar a proporção da imagem.`,
+    queueFull: (n: number) => `${n} vídeos já estão na fila deste bloco.`,
+    pendingClick: "Há um envio sem resposta. Tocar em gerar usa o mesmo pedido: ele não é enviado duas vezes. Se o primeiro não chegou, valem as opções e o preço de agora.",
+    unansweredState: "Envio sem resposta",
+    priceState: "Preço mudou",
+    priceStale: "O preço deste modelo mudou. Recarregue a página para ver o novo.",
+    retryRefused: (reason: string) => `Esta tentativa foi recusada. ${reason}`,
+    pendingOnly: "O envio anterior continua sem confirmação.",
+    ratioUnavailable: (ratio: string) => `${ratio} indisponível.`,
+    textOut: "Texto fora deste pedido",
+    ownRatios: (ratios: readonly string[]) =>
+      `Este modelo entrega ${new Intl.ListFormat("pt-BR", { type: "disjunction" }).format(ratios)}. Outra proporção pode ser recortada.`,
+    noStorage: "O navegador não deixou anotar este pedido, então nada foi enviado. Recarregue a página e tente de novo.",
+    stillTitle: "Imagem de partida",
+    stillOptional: "Opcional. Sem imagem, o vídeo nasce do texto.",
+  },
   videoNode: {
     title: "Gerar Vídeo",
     configTitle: "Configuração",
@@ -1811,7 +1925,8 @@ export const t = {
       soundLabel: "Som do modelo",
       soundOn: "Ligado — o modelo gera o som da cena",
       soundOff: "Desligado — o clipe sai sem som",
-      soundUnavailable: "Este modelo gera o clipe sem som",
+      soundUnavailable: "Este modelo gera o vídeo sem som",
+      soundOwn: "O som vem do próprio modelo. A fala pode não sair.",
       soundSamePrice: "mesmo preço",
       soundHint: "É o som ambiente que o próprio modelo cria. A voz da personagem é outra etapa.",
       summarySound: "com som",
@@ -1821,6 +1936,7 @@ export const t = {
       modelDialogNote: "Cada modelo tem as suas qualidades, durações e preços. A escolha vale para este bloco.",
       modelFrom: (sparks: number) => `a partir de ${sparks} ⚡`,
       tagSound: "som do modelo",
+      tagAlwaysSound: "som sempre ligado",
       tagSecondView: "aceita a imagem de costas",
       tagRange: (primeiro: string, ultimo: string) =>
         primeiro === ultimo ? primeiro : `${primeiro} a ${ultimo}`,
@@ -1829,7 +1945,7 @@ export const t = {
         "Este modelo segue a proporção da imagem de partida. Para entregar outra, a imagem é recortada antes de ir, sem esticar e procurando manter o assunto.",
       soundShort: "Som",
       soundTipOn: "Ligado: o modelo cria o som ambiente da cena.",
-      soundTipOff: "Desligado: o clipe sai sem som.",
+      soundTipOff: "Desligado: o vídeo sai sem som.",
       soundTipExtra: (sparks: number) => `Ligar soma ${sparks} ⚡.`,
       soundTipSame: "Ligar não muda o preço.",
       soundTipVoice: "A voz da personagem é outra etapa.",
@@ -1994,6 +2110,14 @@ export const t = {
         "O endereço de retorno do provedor não está configurado, então o vídeo sairia sem ter como voltar. Nada foi enviado e nada foi cobrado.",
       insufficient_balance: "Sparks insuficientes para este vídeo.",
       no_source_image: "Conecte uma imagem de partida antes de gerar.",
+      no_prompt: "Ligue um texto dizendo o que aparece no vídeo, ou ligue uma imagem.",
+      needs_image: "Este modelo precisa de uma imagem. Ligue uma ou escolha outro modelo. Nada foi cobrado.",
+      quotes_unclear: "Confira as aspas: abra e feche cada fala. Nada foi cobrado.",
+      speech_needs_sound:
+        "Este pedido tem fala, e o vídeo sairia sem som. Ligue o som ou escolha um modelo com som. Nada foi cobrado.",
+      look_with_image: "Com imagem ligada, o visual é o dela. Recarregue a página e tente de novo. Nada foi cobrado.",
+      price_changed: "O preço deste modelo mudou. Nada foi enviado nem cobrado. Recarregue a página para ver o novo.",
+      maybe_sent: "Este pedido pode já ter saído. Veja se o vídeo aparece aqui antes de gerar de novo.",
       missing_reference: "A imagem conectada não foi encontrada. Reconecte o card.",
       mention_not_supported:
         "Neste bloco a personagem entra pela imagem, não pelo @. Tire a menção do texto.",

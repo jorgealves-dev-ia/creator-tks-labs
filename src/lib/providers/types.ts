@@ -181,6 +181,9 @@ export type ImageGenerationProvider = {
 // Video generation — the fourth capability, and the first asynchronous one
 // ---------------------------------------------------------------------------
 
+/** Where a clip born from text alone is asked for (docs/plano-video-texto.md §3). */
+export type TextRoute = { endpoint: string; aspectRatios: readonly string[] };
+
 /**
  * What a video generation is asked for.
  *
@@ -198,8 +201,8 @@ export type VideoGenerationInput = {
   motionVideo?: string;
   /** The compiled prompt, already in English. Adapters never translate. */
   prompt: string;
-  /** The still the motion starts from. */
-  image: ImagePayload;
+  /** The still the motion starts from. `null` = the clip is born from the text alone. */
+  image: ImagePayload | null;
   /** Priced by the catalogue, never chosen by the adapter. */
   durationSeconds: number;
   /**
@@ -277,6 +280,12 @@ export type VideoGenerationProvider = {
    * request shape of each route, so it is asked here and never listed elsewhere.
    */
   secondViewMention(modelSlug: string): string | null;
+  /**
+   * The sibling route that needs no picture, and the proportions it takes — or
+   * `null` for a model that only animates one. Same price per second as the
+   * picture's route: that is what lets the catalogue keep a single row.
+   */
+  textRoute(modelSlug: string): TextRoute | null;
   /** Enqueues and returns immediately. Never waits for the video. */
   submitVideo(request: {
     model: { slug: string };

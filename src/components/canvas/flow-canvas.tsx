@@ -23,6 +23,7 @@ import { useImageGestures, type GestureStatus } from "@/components/canvas/use-im
 import { CharacterNode } from "@/components/nodes/character-node";
 import { GeneratorNode } from "@/components/nodes/generator-node";
 import { VideoGeneratorNode } from "@/components/nodes/video-generator-node";
+import { ClipGeneratorNode } from "@/components/nodes/clip-generator-node";
 import { InputImageNode } from "@/components/nodes/input-image-node";
 import { InputProductNode } from "@/components/nodes/input-product-node";
 import { InputPoseNode } from "@/components/nodes/input-pose-node";
@@ -71,6 +72,7 @@ const nodeTypes: NodeTypes = {
   product: LegacyProductNode,
   generator: GeneratorNode,
   "video-generator": VideoGeneratorNode,
+  "clip-generator": ClipGeneratorNode,
   storyboard: StoryboardNode,
   machine: MachineNode,
   result: ResultNode,

@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "scene": "Animate the supplied image while preserving its visual identity",
+  "directions": "Use the following directions only where they fit the scene as described",
+  "camera": {
+    "still": "Keep the camera fixed",
+    "handheld": "Use a handheld camera",
+    "push_in": "Move the camera closer to the subject",
+    "pull_back": "Move the camera away from the subject",
+    "orbit": "Move the camera in an arc around the subject",
+    "follow": "Track the moving subject"
+  },
+  "pace": {
+    "calm": "Use a calm rhythm",
+    "natural": "Let the action unfold at a natural pace",
+    "lively": "Use a lively rhythm"
+  },
+  "look": {
+    "realistic": "Give the scene a photorealistic look",
+    "animation_3d": "Render the scene as 3D animation",
+    "drawing": "Give the scene a hand-drawn look"
+  },
+  "speaker": {
+    "on_camera": "The person or character on screen says this in its original language, with matching lip movements: {speech}",
+    "narrator": "An off-screen narrator delivers this line as voice-over in its original language: {speech}"
+  }
+}

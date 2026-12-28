@@ -26,6 +26,7 @@ import {
 } from "@/lib/canvas/back-view";
 import type { PortRefusal } from "@/lib/canvas/ports";
 import { isPromptSource, takesPrompt } from "@/lib/canvas/prompt-cards";
+import { CLIP_TARGET, feedsClip } from "@/lib/canvas/clip";
 import type { SceneDirective } from "@/lib/storyboard/scene-prompt";
 import {
   imageChoiceOf,
@@ -634,6 +635,33 @@ function syncInputInto(nodes: Node[], edges: readonly Edge[], input: Node): Node
  * guardada, não como ela entra.
  */
 const VIDEO_TARGET = "video-generator";
+
+/**
+ * The picture «Criar um clipe» starts from, read from the wire and the card every
+ * time and never copied into the block: the LAST picture wire, then its first
+ * photo. `undefined` = no picture wire, the video is born from the text;
+ * `null` = a wire whose card is still empty, and the block waits.
+ */
+export function clipPicture(
+  nodes: readonly Node[],
+  edges: readonly Edge[],
+  blockId: string,
+): string | null | undefined {
+  for (let index = edges.length - 1; index >= 0; index -= 1) {
+    if (edges[index].target !== blockId) continue;
+
+    const source = nodes.find((node) => node.id === edges[index].source);
+
+    if (!source || !feedsClip(source)) continue;
+
+    return (
+      inputReferences(source)[0]?.assetId ??
+      (typeof source.data.assetId === "string" && source.data.assetId ? source.data.assetId : null)
+    );
+  }
+
+  return undefined;
+}
 
 /**
  * The picture a card hands to the «De costas» entrance (E5c): the photo marked as
@@ -1563,7 +1591,9 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
             : requested;
 
       if (origin?.type === "input-motion") {
-        if (!toVideo || state.edges.some(edge => edge.target === requested.target &&
+        const takesMotion = toVideo || state.nodes.find((node) => node.id === requested.target)?.type === CLIP_TARGET;
+
+        if (!takesMotion || state.edges.some(edge => edge.target === requested.target &&
           state.nodes.some(n => n.id === edge.source && n.type === "input-motion"))) return state;
         return {edges:addEdge({...requested,targetHandle:null},state.edges),revision:state.revision+1,
           saveStatus:"dirty" as const,notice:null};
@@ -1578,6 +1608,38 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
         return {
           nodes: state.nodes,
           edges: addEdge(connection, state.edges),
+          revision: state.revision + 1,
+          saveStatus: "dirty" as const,
+          notice: null,
+        };
+      }
+
+      // «Criar um clipe» keeps no copy, so the wire is all there is to do: one
+      // picture at a time, and the newest wins even while its card is empty.
+      if (state.nodes.find((node) => node.id === connection.target)?.type === CLIP_TARGET) {
+        // Products, scenes, poses and sheets become a picture first; a video is not one.
+        if (!feedsClip(origin)) {
+          return {
+            notice: {
+              nodeId: connection.target,
+              reason: "wrong_port" as const,
+              dropped: "partida" as const,
+              right: null,
+              card: origin?.type ?? "",
+            },
+          };
+        }
+
+        const others = state.edges.filter(
+          (edge) =>
+            edge.target === connection.target &&
+            edge.source !== connection.source &&
+            feedsClip(state.nodes.find((node) => node.id === edge.source)),
+        );
+
+        return {
+          edges: addEdge(connection, state.edges.filter((edge) => !others.includes(edge))),
+          ...(others.length > 0 ? { removeuArestaNestaSessao: true } : {}),
           revision: state.revision + 1,
           saveStatus: "dirty" as const,
           notice: null,
@@ -2052,7 +2114,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     const downstream = card
       ? state.nodes.find(
           (node) =>
-            node.type === VIDEO_TARGET &&
+            node.type === video.type &&
             state.edges.some((edge) => edge.source === card.id && edge.target === node.id),
         )
       : undefined;
@@ -2105,7 +2167,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
 
     nextNodes.push({
       id: chapterId,
-      type: VIDEO_TARGET,
+      type: video.type,
       position: freePosition(nextNodes, {
         x: inputPosition.x + INPUT_NODE_WIDTH + 72,
         y: video.position.y,
@@ -2126,8 +2188,8 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
         // pelo store **não passa pelo `onConnect`**, então nada preencheria o
         // still sozinho. É o mesmo cuidado que faz `addChainedGenerator`
         // escrever as `references` explicitamente.
-        sourceAssetId: assetId,
-        sourceNodeId: inputId,
+        // The clip reads its picture from the wire: nothing to copy.
+        ...(video.type === VIDEO_TARGET ? { sourceAssetId: assetId, sourceNodeId: inputId } : {}),
       },
     });
 
@@ -2157,7 +2219,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
 
       if (!generator) return state;
 
-      if(type==="input-motion" && (generator.type!==VIDEO_TARGET ||
+      if(type==="input-motion" && ((generator.type!==VIDEO_TARGET && generator.type!==CLIP_TARGET) ||
         state.edges.some(edge=>edge.target===generatorId && state.nodes.some(n=>n.id===edge.source && n.type==="input-motion")))) return state;
 
       // O card nasce à esquerda do bloco, com a largura DELE: o de Produto e o de

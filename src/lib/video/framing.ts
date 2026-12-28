@@ -37,6 +37,21 @@ export function resolveFraming(native: readonly string[], chosen: string | null)
   return null;
 }
 
+/** A proporção em que nasce um vídeo só de texto: não há imagem para seguir, e o feed é vertical. */
+export const TEXT_DEFAULT_RATIO = "9:16";
+
+/** Só com texto: vale a escolhida, se a rota a aceita; nunca recorte, porque não há o que recortar. */
+export function textFraming(ratios: readonly string[], chosen: string | null): Framing | null {
+  return chosen !== null && ratios.includes(chosen) ? { kind: "native", ratio: chosen } : null;
+}
+
+/** O que a tela mostra e manda: a escolha da pessoa quando a rota a aceita, senão a vertical. */
+export function textRatio(ratios: readonly string[], chosen: string | null): string {
+  if (chosen !== null && ratios.includes(chosen)) return chosen;
+
+  return ratios.includes(TEXT_DEFAULT_RATIO) ? TEXT_DEFAULT_RATIO : ratios[0];
+}
+
 /** «9:16» → 0,5625. `null` para o que não é uma proporção. */
 export function ratioValue(ratio: string): number | null {
   const match = /^(\d{1,2}):(\d{1,2})$/.exec(ratio);

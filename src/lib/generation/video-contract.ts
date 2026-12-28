@@ -27,7 +27,7 @@ export type VideoGenerationRequest = {
   /** Em qual fluxo do cliente (C2). Nulo só no código de antes — cai no primeiro. */
   workflowId: string | null;
   nodeId: string;
-  /** Opcional — o Kling anima a imagem mesmo sem direção de cena. */
+  /** Opcional com imagem — o modelo a anima mesmo sem direção. Obrigatório sem ela. */
   prompt: string;
   modelId: string;
   /** A imagem de partida, que chega **por fio**, de um Input ou de um Resultado. */
@@ -47,7 +47,7 @@ export type VideoGenerationRequest = {
   resolution?: string;
   /** O som nativo do modelo. Ausente = desligado. Com som pode custar mais: o catálogo diz. */
   withAudio?: boolean;
-  /** A proporção escolhida (`9:16`). Ausente ou nula = a da imagem de partida. */
+  /** A proporção escolhida (`9:16`). Ausente ou nula = a da imagem de partida; sem imagem, obrigatória. */
   aspectRatio?: string | null;
   /**
    * De qual ficha de cena este clipe é — Ciclo 3 · Fase 3.
@@ -68,6 +68,58 @@ export type VideoGenerationRequest = {
   style?: VideoStyleChoice | null;
   fittingAction?: import("@/lib/styles/fitting-motion").FittingAction;
 };
+
+/**
+ * O pedido de «Criar um clipe». A imagem vai dentro de `clip`, e só ali; nula, o vídeo nasce do
+ * texto, que passa a ser obrigatório, como a proporção.
+ *
+ * `clickId` é novo a cada clique, e a tela nunca reenvia sozinha. **`error` e `maybe_sent` deixam o
+ * número incerto** — `error` é também o que `requestVideoGeneration` devolve quando a resposta se
+ * perde. O toque seguinte repete o MESMO número, e nenhuma outra recusa o encerra: ele acaba com
+ * `ok`, ou com um segundo `maybe_sent` dois minutos ou mais depois do primeiro. Na primeira
+ * tentativa, qualquer outra resposta o encerra.
+ */
+export type ClipGenerationRequest = Pick<
+  VideoGenerationRequest,
+  "projectId" | "nodeId" | "prompt" | "modelId" | "durationSeconds" | "resolution" | "withAudio" | "aspectRatio"
+> & {
+  workflowId: string;
+  clip: {
+    clickId: string;
+    expectedSparks: number;
+    sourceAssetId: string | null;
+    directions?: ClipDirections;
+    speech?: ClipSpeech;
+    /**
+     * O trecho do Input de Movimento. Pede imagem de partida, um modelo que copia movimento e o
+     * som desligado; `directions` e `speech` ficam de fora. O preço é o de `expectedSparks`.
+     */
+    motionClip?: { id: string };
+  };
+};
+
+/** Os «Ajustes» de «Criar um clipe»: só chaves. A frase de cada uma é do servidor (src/config/clip-phrases.json). */
+export const CLIP_CAMERAS = ["still", "handheld", "push_in", "pull_back", "orbit", "follow"] as const;
+export const CLIP_PACES = ["calm", "natural", "lively"] as const;
+export const CLIP_LOOKS = ["realistic", "animation_3d", "drawing"] as const;
+export const CLIP_SPEAKERS = ["on_camera", "narrator"] as const;
+
+/** Ausente = «Automático», que não acrescenta nada. `look` só sem imagem: com ela, o visual é o dela. */
+export type ClipDirections = {
+  camera?: (typeof CLIP_CAMERAS)[number];
+  pace?: (typeof CLIP_PACES)[number];
+  look?: (typeof CLIP_LOOKS)[number];
+};
+
+/**
+ * A fala do campo próprio, na voz do modelo. Vai como a pessoa escreveu, sem aspas em volta e sem
+ * tradução; soma-se às aspas do texto, não as troca. Pede som: `withAudio`, ou um modelo que já o
+ * traz (`ownsItsSound`). Não vale como cena: sem texto e sem imagem, é `no_prompt`.
+ */
+export type ClipSpeech = { text: string; speaker: (typeof CLIP_SPEAKERS)[number] };
+
+/** Teto do campo de fala. O pedido inteiro, com a fala e os ajustes, cabe em 2.500. */
+export const CLIP_SPEECH_LIMIT = 1000;
 
 export type VideoGenerationFailure =
   | "invalid"
@@ -98,8 +150,22 @@ export type VideoGenerationFailure =
    */
   | "webhook_url_invalid"
   | "insufficient_balance"
-  /** Sem imagem no fio. O Kling é image-to-video: sem still não há o que animar. */
+  /** O pedido só faz sentido com uma imagem de partida, e ela não veio. */
   | "no_source_image"
+  /** Sem imagem e sem texto: não há de onde o vídeo nascer. */
+  | "no_prompt"
+  /** O modelo só parte de uma imagem, e o pedido veio só com texto. */
+  | "needs_image"
+  /** Aspas aninhadas ou sem fechar: não dá para saber o que é fala. Nada foi traduzido. */
+  | "quotes_unclear"
+  /** Há fala, e este pedido sai sem som: chave desligada, ou modelo que não tem. */
+  | "speech_needs_sound"
+  /** O Visual foi marcado com uma imagem ligada, e o visual é o dela. */
+  | "look_with_image"
+  /** O preço do catálogo não é mais o do botão. Nada foi enviado. */
+  | "price_changed"
+  /** Outro pedido já gastou este clique, e a geração dele ainda não apareceu. */
+  | "maybe_sent"
   | "missing_reference"
   /**
    * Há um `@` no prompt. O Kling recebe **uma** imagem, e ela já é a personagem
@@ -135,6 +201,8 @@ export type VideoGenerationResult =
       sparksToCharge: number;
       balanceSparks: number;
     }
+  /** Só de «Criar um clipe»: este clique já tinha virado esta geração, em qualquer estado. */
+  | { ok: true; generationId: string; alreadySent: true }
   | {
       ok: false;
       reason: VideoGenerationFailure;
@@ -170,7 +238,7 @@ export const VIDEO_RECONCILE_ENDPOINT = "/api/generations/video/reconcile";
  * caixinha que chamou, e não uma exceção para desenrolar.
  */
 export async function requestVideoGeneration(
-  request: VideoGenerationRequest,
+  request: VideoGenerationRequest | ClipGenerationRequest,
 ): Promise<VideoGenerationResult> {
   try {
     const response = await fetch(VIDEO_GENERATE_ENDPOINT, {

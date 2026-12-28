@@ -341,6 +341,7 @@ function ShortcutList({ onClose }: { onClose: () => void }) {
 const BLOCKS: readonly { kind: NodeKind; label: string }[] = [
   { kind: "generator", label: t.generation.node.title },
   { kind: "video-generator", label: t.videoNode.title },
+  { kind: "clip-generator", label: t.clipNode.title },
   { kind: "storyboard", label: t.storyboardNode.title },
   { kind: "machine", label: t.machineNode.title },
 ];

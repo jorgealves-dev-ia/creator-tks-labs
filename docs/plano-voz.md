@@ -11,6 +11,27 @@
 > clipe mudo pago — os testes pagos dos três modelos de vídeo esperam o áudio pronto.** Então a voz vem antes deles. A
 > matéria-prima é a [`notas-voz.md`](notas-voz.md) (02/09: *voz é identidade*) e a leitura das páginas da fal na A0
 > (14/12). No [`ROADMAP.md`](ROADMAP.md) §4 é a linha 📌 «Voz e sincronia labial — não pode ficar de lado».
+>
+> **28/12/2026 · o dono pediu o lugar da voz já preparado no bloco novo** ([plano dos módulos](plano-modulos.md) §3), com dois caminhos:
+> **a narração que o próprio modelo cria**, e **uma voz à parte com sincronia labial**. Isto abre o que o §4.1 fechava: o som do modelo passa
+> a ser uma opção de fala, e não só ruído de cena. **Aprovado no mesmo
+> dia:** a voz do modelo entra já no bloco novo, com um campo para a fala. A voz à parte vem depois, com ok próprio. A equipe tinha
+> proposto começar por «Dar voz» num vídeo pronto; a nota seguinte trocou a ordem. O clique único, com as três contas somadas, espera o saldo reservado da B3. Preços da fala e da sincronia
+> relidos na fal em 28/12, sem mudança desde 14/12.
+>
+> **28/12, mais tarde · a voz escolhida pode ir no mesmo pedido do vídeo.** O dono perguntou, e as páginas da fal confirmam para quatro
+> modelos, todos pela rota `reference-to-video`: o **Kling 4.0** recebe até três vozes (`voice_ids`, criadas de um áudio de 5 a 30 s por
+> US$ 0,007 cada), e os **Seedance 2.5, 2.5 Flash e 2.0** recebem um áudio de referência (`audio_urls`), sem dizer se copiam a voz. O Kling 4.0
+> Flash não aceita vozes, e as páginas do Veo e do Kling 4.5 não têm esse campo. **O dono pediu o desenho no mesmo dia, sem código:** nesses modelos a voz vai
+> junto, num envio e num preço só; nos outros, fala e sincronia depois do vídeo; e «Dar voz» serve para trocar a voz de um vídeo pronto.
+> O código espera o ok dele no desenho. A página do
+> Kling 4.0 na fal lista o português entre as línguas da fala; para os outros não achamos confirmação. Só um clipe de verdade prova.
+>
+> **28/12 · de onde vêm as vozes do Kling 4.0.** A política de uso da ElevenLabs (09/10/2026, seção 12) proíbe usar o que ela gera para
+> desenvolver, treinar ou melhorar outro modelo de IA: então **o áudio dela não serve de amostra** para criar uma voz no Kling. Ela continua
+> valendo como áudio final, no narrador e na sincronia. Para a amostra, a proposta é a voz criada por descrição
+> (`fal-ai/qwen-3-tts/voice-design/1.7b`, modelo aberto, US$ 0,09 por mil caracteres), com as três vozes prontas em português do Kokoro como
+> alternativa. A qualidade só se sabe ouvindo. Quando o sistema abrir para clientes, a ElevenLabs pede termos próprios para embutir as vozes.
 
 ---
 
@@ -290,7 +311,7 @@ razão.
 | o quê | por quê | onde |
 |---|---|---|
 | **Som nativo dos modelos de vídeo** | uma voz por clipe, que não se escolhe | desligado; **som ambiente** pode voltar como fase própria |
-| **A voz própria do Kling** (`voice_ids`) | prende a fala a um fabricante | fora |
+| **A voz própria do Kling** (`voice_ids`) | prende a fala a um fabricante | fora até o dono decidir: reaberta em 28/12, no cabeçalho |
 | **Avatar falante** (imagem + áudio → a pessoa falando, sem vídeo antes; Kling AI Avatar, 5 s ≈ 210 ⚡) | é um **formato** — selfie, review | frente 2, Estilos de vídeo (resposta 8.4) |
 | **Take com voz nativa** (Seedance, `[Audio1]`) | é o desenho do Modo Take | [`notas-modo-take.md`](notas-modo-take.md) |
 | **Diálogo entre duas personagens** | uma voz por vez primeiro | depois da V4 |
