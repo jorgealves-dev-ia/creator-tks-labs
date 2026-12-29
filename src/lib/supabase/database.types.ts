@@ -1169,6 +1169,7 @@ export type Database = {
           asset_id: string
           choices: NonNullable<Json>
           created_at: string
+          delivered_at: string | null
           id: string
           publish_id: string | null
           reason: string | null
@@ -1182,6 +1183,7 @@ export type Database = {
           asset_id: string
           choices: NonNullable<Json>
           created_at?: string
+          delivered_at?: string | null
           id: string
           publish_id?: string | null
           reason?: string | null
@@ -1194,6 +1196,7 @@ export type Database = {
           asset_id?: string
           choices?: NonNullable<Json>
           created_at?: string
+          delivered_at?: string | null
           id?: string
           publish_id?: string | null
           reason?: string | null

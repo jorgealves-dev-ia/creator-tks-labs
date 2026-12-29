@@ -528,9 +528,60 @@ export const t = {
       "not-a-video": "Só dá para publicar vídeo.",
       "preview-expired": "A prévia venceu ou já foi usada. Confira o vídeo de novo.",
       "account-changed": "O @ desta conta mudou no TikTok. Confira acima e publique de novo.",
+      "needs-permission":
+        "Esta conta ainda não tem permissão para publicar direto. Ligue de novo e deixe tudo marcado no TikTok.",
       "too-long": "O vídeo é mais longo do que esta conta aceita.",
       "private-off": "Esta conta não permite publicar em privado agora.",
       "already-sent": "Este vídeo já foi para esta conta.",
+    },
+    /** «Como enviar»: as duas saídas. */
+    how: "Como enviar",
+    direct: { name: "Publicar direto", note: "Vai daqui para o TikTok, com legenda e opções." },
+    /** O que muda no rascunho; o que não está aqui é igual ao direto. */
+    draft: {
+      button: "Enviar como rascunho",
+      note: "Você termina e publica no aplicativo do TikTok.",
+      goes: "O vídeo vai para a Caixa de entrada do aplicativo do TikTok. Lá você escreve a legenda, termina de editar e decide se publica.",
+      ai: "Antes de publicar no TikTok, identifique o conteúdo realista criado por IA.",
+      directWorks: "Publicar direto continua funcionando.",
+      twin: "Duas contas aparecem iguais. Desligue uma delas para enviar o rascunho com segurança.",
+      to: (who: string) => `Rascunho para ${who}`,
+      youPublish:
+        "Quem publica é você: no aplicativo, abra a Caixa de entrada dessa conta e toque no aviso para editar e publicar.",
+      noNotice: "Não achou o aviso? Baixe o vídeo e publique pelo aplicativo do TikTok.",
+      refusals: {
+        "needs-permission":
+          "Esta conta ainda não tem permissão para rascunhos. Ligue de novo e deixe tudo marcado no TikTok.",
+      },
+      status: {
+        processing: "O TikTok está recebendo o vídeo",
+        delivered: "Rascunho enviado ao TikTok.",
+        published: () => "Publicado pelo aplicativo do TikTok.",
+        unknown: "Não sabemos se o rascunho chegou. Veja a Caixa de entrada no TikTok.",
+      },
+      statusNote: { published: "" },
+      steps: { sending: "Enviando o vídeo", processing: "TikTok recebendo", published: "No aplicativo" },
+      failed: {
+        later:
+          "O TikTok não aceitou o rascunho agora. Confira os rascunhos na Caixa de entrada do TikTok ou tente mais tarde.",
+      },
+      unsure: "Não dá para saber se o envio saiu. Veja a Caixa de entrada no TikTok.",
+      notSent: "O envio não saiu: nada foi enviado.",
+      cardStatus: {
+        sending: "rascunho a caminho",
+        processing: "rascunho a caminho",
+        delivered: "rascunho no aplicativo",
+        published: "publicado",
+        failed: "rascunho não foi enviado",
+        blocked: "recusado",
+        unknown: "sem confirmação",
+      },
+      cardStage: {
+        sending: "rascunho a caminho",
+        lost: "sem confirmação",
+        unsure: "sem confirmação",
+        "not-sent": "rascunho não foi enviado",
+      },
     },
     status: {
       sending: "Enviando para o TikTok…",
@@ -579,6 +630,7 @@ export const t = {
     cardStatus: {
       sending: "enviando",
       processing: "processando",
+      delivered: "rascunho no aplicativo",
       published: "publicado",
       failed: "não foi publicado",
       blocked: "recusado",
@@ -642,7 +694,7 @@ export const t = {
       lostTitle: "O que você perde",
       lost: "Nenhum projeto seu vai poder publicar nela, e o histórico de publicações desta conta é apagado daqui.",
       keptTitle: "O que continua",
-      kept: "Os vídeos já publicados ficam no TikTok, e os seus vídeos ficam aqui.",
+      kept: "Os vídeos já publicados ficam no TikTok, e os seus vídeos ficam aqui. Um rascunho que já chegou ao aplicativo pode continuar lá. Se você ligar a conta outra vez, confira no TikTok antes de reenviar um vídeo.",
       footnote: "Se o desligamento não for concluído, os dados continuam guardados.",
       confirm: "Desligar",
       cancel: "Cancelar",

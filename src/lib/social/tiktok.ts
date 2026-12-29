@@ -17,6 +17,7 @@ export type TikTok = {
 };
 
 export const PUBLISH_SCOPE = "video.publish";
+export const DRAFT_SCOPE = "video.upload";
 export const CALLBACK_PATH = "/api/auth/tiktok/callback";
 const TIMEOUT_MS = 10_000;
 const INIT_TIMEOUT_MS = 20_000;
@@ -58,7 +59,7 @@ export function buildAuthorizeUrl(tiktok: TikTok, state: string): string {
   url.search = new URLSearchParams({
     client_key: tiktok.clientKey,
     response_type: "code",
-    scope: `user.info.basic,${PUBLISH_SCOPE}`,
+    scope: `user.info.basic,${PUBLISH_SCOPE},${DRAFT_SCOPE}`,
     redirect_uri: tiktok.redirectUri,
     state,
     // Always show which account is being authorized.
@@ -163,12 +164,15 @@ const blocked = (reason: Extract<PostState, { status: "blocked" }>["reason"]): P
  * Closed lists, read on 25/12/2026. Only what TikTok says to fix or try again is `failed`, which
  * lets the same video go again; «Don't retry», and any code that is not here, is `blocked`.
  * https://developers.tiktok.com/doc/content-posting-api-reference-direct-post
+ * https://developers.tiktok.com/docs/en/content-posting-api-reference-upload-video
  */
 const INIT_ENDS = new Map<string | null, PostState>([
   ["unaudited_client_can_only_post_to_private_accounts", failed("public-account")],
   ["rate_limit_exceeded", failed("later")],
   ["reached_active_user_cap", failed("later")],
   ["spam_risk_too_many_posts", failed("later")],
+  // Five drafts of the last 24 hours still waiting for the person.
+  ["spam_risk_too_many_pending_share", failed("later")],
   ["access_token_invalid", failed("login")],
   ["scope_not_authorized", failed("login")],
   ["url_ownership_unverified", failed("delivery")],
@@ -205,15 +209,22 @@ export type PostInfo = {
 
 const startedSchema = z.object({ data: z.object({ publish_id: z.string().min(1) }) });
 
-/** The one call that publishes. TikTok then fetches the video at `videoUrl` by itself. */
+/**
+ * The one call that sends. TikTok then fetches the video at `videoUrl` by itself. Without
+ * `postInfo` it is a draft, which takes nothing but the video.
+ */
 export async function startPost(
   tiktok: TikTok,
   accessToken: string,
-  postInfo: PostInfo,
+  postInfo: PostInfo | null,
   videoUrl: string,
 ): Promise<PostState & { publish_id?: string }> {
-  const body = { post_info: postInfo, source_info: { source: "PULL_FROM_URL", video_url: videoUrl } };
-  const reply = await postJson(tiktok, "/v2/post/publish/video/init/", accessToken, body, INIT_TIMEOUT_MS);
+  const path = postInfo ? "/v2/post/publish/video/init/" : "/v2/post/publish/inbox/video/init/";
+  const body = {
+    ...(postInfo && { post_info: postInfo }),
+    source_info: { source: "PULL_FROM_URL", video_url: videoUrl },
+  };
+  const reply = await postJson(tiktok, path, accessToken, body, INIT_TIMEOUT_MS);
   // Silence, or an error of theirs, says nothing about whether the post was created.
   if (!reply || reply.status >= 500) return { status: "unknown", reason: null };
   if (reply.error || !reply.ok) return INIT_ENDS.get(reply.error) ?? blocked("other");
@@ -240,6 +251,7 @@ export async function readPost(tiktok: TikTok, accessToken: string, publishId: s
   const { status, fail_reason } = answer.data.data;
   if (status === "PUBLISH_COMPLETE") return { status: "published", reason: null };
   if (status === "FAILED") return FAIL_REASONS.get(fail_reason) ?? blocked("other");
+  if (status === "SEND_TO_USER_INBOX") return { status: "delivered", reason: null };
   return { status: "processing", reason: null };
 }
 

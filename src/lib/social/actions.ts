@@ -8,13 +8,14 @@ import { z } from "zod";
 import { chooseAccount, loadAccount, unlink } from "./accounts";
 import { enter, ownsClient } from "./entry";
 import { originSchema, writeLinkCookie } from "./link-cookie";
-import { checkTicket, consult, copiesOf, openCopy, publish, refreshPost } from "./publish";
-import { buildAuthorizeUrl } from "./tiktok";
+import { checkTicket, consult, copiesOf, draft, openCopy, publish, refreshPost } from "./publish";
+import { buildAuthorizeUrl, DRAFT_SCOPE, PUBLISH_SCOPE } from "./tiktok";
 import type {
   AccountsResult,
   CheckSendResult,
   ChooseResult,
   CreatorResult,
+  DraftInput,
   OpenPublishResult,
   PostStatusResult,
   PublishInput,
@@ -32,6 +33,7 @@ const creatorSchema = z.object({ accountId: z.uuid() });
 const statusSchema = z.object({ postId: z.uuid() });
 const copySchema = z.string().max(1000);
 const checkSchema = z.object({ copy: copySchema });
+const draftSchema: z.ZodType<DraftInput> = z.object({ accountId: z.uuid(), copy: copySchema });
 const publishSchema: z.ZodType<PublishInput> = z
   .object({
     accountId: z.uuid(),
@@ -58,7 +60,7 @@ export async function readTikTokAccounts(): Promise<AccountsResult> {
   const { data, error } = await entry.supabase
     .from("social_accounts")
     .select(
-      "id, display_name, username, status, delete_by, created_at, project_social_accounts (projects (id, name))",
+      "id, display_name, username, status, scopes, delete_by, created_at, project_social_accounts (projects (id, name))",
     )
     .match({ user_id: entry.userId, environment: entry.tiktok.environment })
     .order("created_at");
@@ -73,6 +75,8 @@ export async function readTikTokAccounts(): Promise<AccountsResult> {
       status: z.enum(["active", "needs_login", "revoking"]).parse(row.status),
       deleteBy: row.delete_by,
       linkedAt: row.created_at,
+      canPublish: row.scopes.includes(PUBLISH_SCOPE),
+      canDraft: row.scopes.includes(DRAFT_SCOPE),
       projects: row.project_social_accounts.map((choice) => choice.projects),
     })),
   };
@@ -148,6 +152,16 @@ export async function publishVideo(input: PublishInput): Promise<PublishResult> 
   if (typeof entry === "string") return { ok: false, reason: entry };
 
   return publish(entry, parsed.data);
+}
+
+/** The click of a draft: at most one video, in the inbox of the account's app. It never publishes. */
+export async function sendDraft(input: DraftInput): Promise<PublishResult> {
+  const parsed = draftSchema.safeParse(input);
+  if (!parsed.success) return NOT_FOUND;
+  const entry = await enter("publish");
+  if (typeof entry === "string") return { ok: false, reason: entry };
+
+  return draft(entry, parsed.data);
 }
 
 export async function readPostStatus(input: z.input<typeof statusSchema>): Promise<PostStatusResult> {

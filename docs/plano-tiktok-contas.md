@@ -1012,7 +1012,7 @@ Lido em 26/12 com o ok do dono, só leitura: nada foi salvo, enviado nem mudado,
    dá para tirar», ora «tire», ora «explique no texto». **Perguntado ao
    suporte humano em 26/12, com o ok do dono. Respondido em 29/12, por e-mail:** a permissão vem sempre com o produto, não há exceção para
    quem não a usa, e explicar no texto «não substitui a demonstração do seu uso». **O TKS precisa enviar rascunho de verdade e mostrar isso
-   no vídeo**, o que muda a decisão 2 do §10. Obra aprovada pelo dono em 29/12 (§16); o texto abaixo tem de ser refeito com ela.
+   no vídeo**, o que muda a decisão 2 do §10. Feito no mesmo dia (§16), e o texto abaixo já é o novo.
 2. **A conta do avaliador.** Hoje só a conta dona liga o TikTok, e não há cadastro aberto. Se o avaliador pedir acesso, é
    preciso ter uma conta de teste que chegue a essa tela, com um vídeo pronto e sem Sparks para gastar. Desenhar junto com a
    blindagem ([plano](plano-blindagem-saas.md)), porque é a primeira pessoa de fora a entrar.
@@ -1029,39 +1029,43 @@ Lido em 26/12 com o ok do dono, só leitura: nada foi salvo, enviado nem mudado,
 
 ### O roteiro
 
-Uma tomada só, sem narração, devagar, com dois segundos parados em cada tela.
+Uma tomada só, sem narração, devagar, com dois segundos parados em cada tela. **Desde 29/12, entre os passos 7 e 8:** num segundo vídeo,
+**Enviar como rascunho**, esperar «Rascunho enviado ao TikTok.» e, com a tela do celular aparecendo, abrir a Caixa de entrada, tocar no aviso e
+parar no editor, sem publicar.
 
 | | o clique | o que precisa aparecer |
 |---|---|---|
 | 1 | abrir `creatortkslabs.shop` | o endereço na barra, e Termos e Privacidade na página |
 | 2 | Entrar, e abrir o projeto | o login do TKS (a senha fica escondida) e o canvas |
-| 3 | no vídeo pronto, **Publicar no TikTok** e depois **Ligar conta do TikTok** | a tela do TikTok com o nome do app e **as duas permissões** |
+| 3 | no vídeo pronto, **Publicar no TikTok** e depois **Ligar conta do TikTok** | a tela do TikTok com o nome do app e **as três permissões** |
 | 4 | autorizar | a volta ao TKS com o nome da conta |
 | 5 | **Publicar no TikTok** de novo | a prévia, a conta, a legenda editada, «Quem pode ver» escolhido à mão, comentários, dueto, costura e aviso de marca |
 | 6 | publicar | as três etapas até o check verde |
 | 7 | **Abrir no TikTok** | o post no perfil, com o cadeado |
 | 8 | voltar, contas do TikTok, **Desligar** | a conta sai da lista |
 
-### O texto do pedido (em inglês, 865 de 1.000 caracteres)
+### O texto do pedido (em inglês, 921 de 1.000 caracteres)
+
+Refeito em 29/12 com o rascunho.
 
 ```text
-Creator TKS Labs is a web studio where creators make product videos with AI and post them to their own TikTok account.
+Creator TKS Labs is a web studio to make AI product videos and send them to the user's TikTok.
 
-Login Kit (user.info.basic): the user clicks "Ligar conta do TikTok" and authorizes on TikTok. We show the account name so the user knows which account will receive the post. The user can disconnect at any time ("Desligar").
+Login Kit (user.info.basic): the user clicks "Ligar conta do TikTok" and authorizes on TikTok. We show the account name, so they know where videos go. "Desligar" disconnects it.
 
-Content Posting API, Direct Post (video.publish): on a finished video the user clicks "Publicar no TikTok", sees a preview, edits the caption, and chooses who can view it, comments, Duet, Stitch and content disclosure. Nothing is preselected. We send the video only after the user clicks to publish, and show the status until TikTok confirms.
+Content Posting API, Direct Post (video.publish), to post without leaving the studio: on a finished video the user clicks "Publicar no TikTok", previews it, edits the caption and picks who can view, comments, Duet, Stitch and content disclosure. None of these is preselected; only the AI-generated label starts on. We send only after the publish click, then show the status.
 
-video.upload is bundled with the Content Posting API. We do not request it at login and do not use it.
+Content Posting API, draft upload (video.upload): in the same window the user can choose "Enviar como rascunho" instead. After a click, only the video is sent to their TikTok inbox, for those who prefer to add the caption and post there.
 
-The interface is in Portuguese. A test account is available on request.
+The interface is in Portuguese.
 ```
 
-A última linha só entra quando a conta do avaliador existir. A frase do `video.upload` depende da resposta do suporte.
+«A test account is available on request.» só entra no fim se a conta do avaliador existir e chegar à janela de publicar.
 
 ## 16. Enviar como rascunho (29/12/2026)
 
-**🟡 Em construção.** Ok do dono em 29/12/2026: «Pode construir. A equipe faz e testa o rascunho; publicar no site espera outro ok seu». O ok cobre
-código e teste. Aplicar a migration e pôr no ar esperam outro.
+**🟡 Pronto e no ar em 29/12/2026, com o ok do dono («Pode publicar»); aberto até o primeiro rascunho no TikTok de verdade.** Ok para construir em 29/12/2026: «Pode construir. A equipe faz e testa o rascunho; publicar no site espera outro ok seu». Ele
+não cobria a migration nem o ar, que tiveram o segundo ok.
 
 **O que é:** no vídeo pronto, a pessoa escolhe entre publicar direto e enviar como rascunho. No rascunho, o vídeo chega à caixa de entrada do
 aplicativo do TikTok, e ela escreve a legenda e publica por lá.
@@ -1076,4 +1080,17 @@ O que o TikTok diz, lido em 29/12 ([envio](https://developers.tiktok.com/docs/en
 - **`SEND_TO_USER_INBOX`** quer dizer que o aviso chegou ao aplicativo. **`PUBLISH_COMPLETE`**, que a pessoa abriu o aviso e publicou.
 - **Não achado:** quanto tempo o rascunho dura, e se antes da auditoria ele fica preso no privado.
 
-O que o código de hoje faz errado para esse caso: `readPost` lê `SEND_TO_USER_INBOX` como «processando», e o login pede só `video.publish`.
+### Como ficou
+
+- **Na janela:** «Como enviar», com Publicar direto já marcado e Enviar como rascunho. Trocar de um para o outro apaga as escolhas; nenhum vira o outro sozinho.
+- **O login pede as três permissões.** A conta ligada antes segue publicando direto; o rascunho pede «Ligar de novo». Ao religar, só a de rascunho pode faltar, e
+  nunca as duas de envio: sem isso, voltar ao código anterior travaria quem precisasse ligar outra vez.
+- **«Chegou ao aplicativo» mora em `delivered_at`**, e não num estado novo: o código anterior recusa estado que não conhece e derrubaria o estúdio inteiro.
+- **Uma vez por conta, por qualquer dos dois caminhos.** Quem perdeu o aviso baixa o vídeo e publica pelo aplicativo.
+- **A cópia do vídeo não sai quando o aviso chega:** o TikTok não diz que ali já terminou de baixar.
+
+**Provado contra um TikTok de mentira:** servidor 244 de 244 e tela 26 de 26, com 178 erros plantados e pegos; o pedido do envio direto igual byte a byte; o código
+anterior funcionando com rascunhos já gravados. **No banco de produção**, em 29/12: a trava 47 de 47, com tudo desfeito no fim, e os números iguais antes e depois
+(1 post, 1 conta, 783 gerações, 149 lançamentos, 7.495 ⚡).
+
+**Sem prova:** o TikTok de verdade, a tela dele com três permissões, quanto o rascunho dura, e o que acontece com quem apaga o aviso.

@@ -19,10 +19,20 @@ import {
   readPostStatus,
   readTikTokAccounts,
   readTikTokCreator,
+  sendDraft,
 } from "@/lib/social/actions";
-import type { AccountsResult, TikTokPost } from "@/lib/social/types";
+import type { AccountsResult, LinkedAccount, PostState, TikTokPost } from "@/lib/social/types";
 
 const copy = t.tiktokPublish;
+/** The words of a draft: the direct ones, with what changes. */
+const DRAFT = {
+  ...copy,
+  ...copy.draft,
+  status: { ...copy.status, ...copy.draft.status },
+  statusNote: { ...copy.statusNote, ...copy.draft.statusNote },
+  failed: { ...copy.failed, ...copy.draft.failed },
+};
+const wordsOf = (draft: boolean) => (draft ? DRAFT : copy);
 /** Every «no» of every action. A reason added on the server without a sentence fails the typecheck. */
 const REFUSALS = { ...t.tiktokAccounts.refusals, ...copy.refusals };
 
@@ -35,7 +45,7 @@ const ASSUMED = {
 };
 
 /** A send whose answer the screen does not have. Kept by video, and lost on reload on purpose. */
-type Send = { accountId: string; copy: string; stage: "sending" | "lost" | "unsure" | "not-sent" };
+type Send = { accountId: string; copy: string; draft: boolean; stage: "sending" | "lost" | "unsure" | "not-sent" };
 
 const useTikTok = create<{ posts: TikTokPost[]; sends: Record<string, Send | undefined> }>(() => ({
   posts: [],
@@ -45,13 +55,23 @@ const useTikTok = create<{ posts: TikTokPost[]; sends: Record<string, Send | und
 /** The posts the page read: one read for every card. */
 export const seedTikTokPosts = (posts: TikTokPost[]) => useTikTok.setState({ posts });
 
-const underWay = (post: TikTokPost) => post.status === "sending" || post.status === "processing";
+/** How far a send has gone: it never goes back. A new state without a number fails the typecheck. */
+const RANK: Record<PostState["status"], 0 | 1 | 2> = {
+  sending: 0,
+  processing: 0,
+  delivered: 1,
+  published: 2,
+  failed: 2,
+  blocked: 2,
+  unknown: 2,
+};
+const underWay = (post: TikTokPost) => RANK[post.status] === 0;
 
 const keep = (post: TikTokPost) =>
   useTikTok.setState((state) => {
     const known = state.posts.find((other) => other.id === post.id);
-    // A late answer never takes back an end already read.
-    if (known && !underWay(known) && underWay(post)) return state;
+    // A late answer never takes back what was already read.
+    if (known && RANK[post.status] < RANK[known.status]) return state;
     return { posts: [post, ...state.posts.filter((other) => other.id !== post.id)] };
   });
 
@@ -89,25 +109,36 @@ function useFollow(post: TikTokPost | undefined, every: number, limit = Infinity
   }, [id, since, every, limit]);
 }
 
+/** A draft already in the app is asked about once, when the window shows it. */
+function askIfDelivered(post: TikTokPost | undefined) {
+  if (post?.status !== "delivered") return;
+  void readPostStatus({ postId: post.id })
+    .then((result) => {
+      if (result.ok) keep(result.post);
+    })
+    .catch(() => {});
+}
+
 type PublishInput = Parameters<typeof publishVideo>[0];
+type DraftInput = Parameters<typeof sendDraft>[0];
 type Published = Awaited<ReturnType<typeof publishVideo>>;
 
 /**
  * One click, one call. It lives outside the window, so closing or losing the card changes
  * nothing. After 60 s without an answer the window is released; it is never sent again.
  */
-async function send(assetId: string, input: PublishInput): Promise<Extract<Published, { ok: false }> | null> {
+async function send(assetId: string, input: PublishInput | DraftInput): Promise<Extract<Published, { ok: false }> | null> {
   const mine = () => sendOf(assetId)?.copy === input.copy;
   const lose = () => {
     if (mine() && sendOf(assetId)?.stage === "sending") setSend(assetId, { ...sent, stage: "lost" });
   };
 
-  const sent: Send = { accountId: input.accountId, copy: input.copy, stage: "sending" };
+  const sent: Send = { accountId: input.accountId, copy: input.copy, draft: !("privacy" in input), stage: "sending" };
   setSend(assetId, sent);
   const timer = setTimeout(lose, 60_000);
 
   try {
-    const result = await publishVideo(input);
+    const result = await ("privacy" in input ? publishVideo(input) : sendDraft(input));
     // A post is a fact, however late it comes.
     if (result.ok) keep(result.post);
     else if (result.reason === "already-sent") keep(result.post);
@@ -161,6 +192,16 @@ const latest = (posts: TikTokPost[], assetId: string, accountId?: string) =>
 
 const handle = (username: string | null) => (username ? `@${username}` : copy.unnamed);
 
+const linked = (account: LinkedAccount) =>
+  `${accountName(account)} · ${t.tiktokAccounts.linkedAt(formatDayAndTime(account.linkedAt))}`;
+
+/** In the list: when the name is missing or repeats, the hour it was linked tells them apart. */
+const called = (account: LinkedAccount, all: LinkedAccount[]) => {
+  const name = accountName(account);
+  const alike = all.some((other) => other.id !== account.id && accountName(other) === name);
+  return alike || !(account.displayName || account.username) ? linked(account) : name;
+};
+
 /** «12 s», «11 min 40 s». */
 function length(seconds: number) {
   const total = Math.ceil(seconds);
@@ -169,12 +210,14 @@ function length(seconds: number) {
 
 /** «TikTok @conta · processando · 25/12/2026, 14:02», or nothing before the first try. */
 function cardLine(send: Send | undefined, post: TikTokPost | undefined) {
-  if (send) return { busy: send.stage === "sending", done: false, text: copy.card(copy.cardStage[send.stage]) };
+  if (send) {
+    return { busy: send.stage === "sending", done: false, text: copy.card(wordsOf(send.draft).cardStage[send.stage]) };
+  }
   if (!post) return null;
   return {
     busy: underWay(post),
-    done: post.status === "published",
-    text: copy.card(handle(post.username), copy.cardStatus[post.status], formatDayAndTime(post.checkedAt)),
+    done: post.status === "published" || post.status === "delivered",
+    text: copy.card(handle(post.username), wordsOf(post.draft).cardStatus[post.status], formatDayAndTime(post.checkedAt)),
   };
 }
 
@@ -207,7 +250,7 @@ type Step = (typeof STEPS)[number];
  * The video and where it is. No percentage: TikTok gives none. The sentence drawn below says the
  * same to a screen reader.
  */
-function Progress({ at, videoUrl }: { at: Step; videoUrl: string }) {
+function Progress({ at, videoUrl, steps }: { at: Step; videoUrl: string; steps: Record<Step, string> }) {
   const now = STEPS.indexOf(at);
   const over = at === "published";
 
@@ -239,7 +282,7 @@ function Progress({ at, videoUrl }: { at: Step; videoUrl: string }) {
             ) : (
               <span className="size-5 shrink-0 rounded-full border-2 border-line-strong" />
             )}
-            {copy.steps[step]}
+            {steps[step]}
           </li>
         ))}
       </ol>
@@ -393,6 +436,10 @@ function PublishWindow({
   const [preview, setPreview] = useState<Opened | null>(null);
   /** The answer about one account, or the «no» the click got: another account's is not shown. */
   const [consulted, setConsulted] = useState<{ accountId: string; result: Consulted | Refused } | null>(null);
+  /** «Como enviar». Direct until the person says otherwise: nothing else changes it. */
+  const [draft, setDraft] = useState(false);
+  /** The same, for what is read after an answer arrives. */
+  const drafting = useRef(false);
   const [choices, setChoices] = useState(CHOICES);
   const [caption, setCaption] = useState(ASSUMED.caption);
   const [aiLabel, setAiLabel] = useState(true);
@@ -434,10 +481,12 @@ function PublishWindow({
   async function consult(id: string) {
     const mine = ++turn.current;
     setConsulted(null);
+    // A draft asks nothing about the account: TikTok only answers who can publish.
+    if (drafting.current) return;
     const result = await readTikTokCreator({ accountId: id }).catch(
       (): Consulted => ({ ok: false, reason: "failed" }),
     );
-    if (mine !== turn.current) return;
+    if (mine !== turn.current || drafting.current) return;
     setConsulted({ accountId: id, result });
     if (!result.ok) return;
     // What the account no longer offers is unticked for real, not just hidden.
@@ -486,6 +535,7 @@ function PublishWindow({
 
     // Nothing to copy with no account that can publish, a send without an answer, or a post there.
     const there = id ? latest(useTikTok.getState().posts, assetId, id) : undefined;
+    if (!pending) askIfDelivered(there);
     if (!active.length || pending || (there && there.status !== "failed")) return setLoading(false);
 
     const opened = await (running ?? openCopy(assetId));
@@ -504,8 +554,19 @@ function PublishWindow({
     setRefused(null);
     if (!ASSUMED.switchOnlyThisVideo && projectId && id) void chooseTikTokAccount({ projectId, accountId: id });
     if (!id) return;
+    askIfDelivered(latest(posts, assetId, id));
     if (preview?.ok) void consult(id);
     else void load(id);
+  }
+
+  /** Changing how it goes clears what was chosen and asked, as changing the account does. */
+  function pick(next: boolean) {
+    drafting.current = next;
+    setDraft(next);
+    setChoices(CHOICES);
+    setConsulted(null);
+    setRefused(null);
+    if (!next && accountId && preview?.ok) void consult(accountId);
   }
 
   /**
@@ -528,7 +589,7 @@ function PublishWindow({
     setRefused(notice.text);
   }
 
-  async function publish(input: PublishInput) {
+  async function publish(input: PublishInput | DraftInput) {
     setRefused(null);
     const at = turn.current;
     const result = await send(assetId, input);
@@ -536,7 +597,9 @@ function PublishWindow({
     if (at !== turn.current) return;
 
     // A ticket that passed the checks is spent: the next try asks for a new preview.
-    if (!result || result.reason === "already-sent" || result.reason === "preview-expired") setPreview(null);
+    // «needs-permission» may come after the ticket was spent: the next try opens the video again.
+    const spent = ["already-sent", "preview-expired", "needs-permission"];
+    if (!result || spent.includes(result.reason)) setPreview(null);
     if (!result) return;
     if (result.reason === "account-changed") {
       // Said before asking again: changing the account meanwhile takes the sentence away.
@@ -569,7 +632,7 @@ function PublishWindow({
 
   const account = list?.find((entry) => entry.id === accountId);
   /** On its way or published: there is no account to choose here any more. */
-  const settled = post !== undefined && (underWay(post) || post.status === "published");
+  const settled = post !== undefined && (RANK[post.status] < 2 || post.status === "published");
   const elsewhere = list?.some((entry) => entry.status === "active" && entry.id !== accountId) ?? false;
   const info = creator?.ok ? creator.creator : null;
   const video = preview?.ok ? preview.video : null;
@@ -578,22 +641,40 @@ function PublishWindow({
   // No button without a copy to send, or for an account TikTok refuses.
   const canSend = video !== null && !(creator && !creator.ok);
   const ownBrand = commercial && choices.ownBrand;
+  const words = wordsOf(draft);
+  const refusals = draft ? { ...REFUSALS, ...copy.draft.refusals } : REFUSALS;
+  /** As we last knew: the server, and TikTok after it, have the last word. */
+  const allowed =
+    !(account && !(draft ? account.canDraft : account.canPublish)) &&
+    !(creator && !creator.ok && creator.reason === "needs-permission");
+  // The stored name of the account: a draft does not ask TikTok for it.
+  const who =
+    info ?? (draft && account ? { nickname: account.displayName, username: account.username, avatarUrl: "" } : null);
 
-  const locked = !accountId
-    ? copy.lock.account
-    : !info || !video
-      ? copy.checkingAccount
-      : video.seconds > info.maxSeconds
-        ? copy.lock.tooLong(length(video.seconds), length(info.maxSeconds))
-        : !options.includes("SELF_ONLY")
-          ? copy.lock.noPrivate
-          : !choices.privacy
-            ? copy.lock.privacy
-            : choices.privacy !== "SELF_ONLY"
-              ? copy.lock.onlyPrivate
-              : commercial && !ownBrand
-                ? copy.lock.brand
-                : null;
+  /** Two accounts without @ that read the same in the list, even with the hour they were linked. */
+  const twin =
+    account !== undefined &&
+    !account.username &&
+    (list ?? []).some(
+      (other) =>
+        other.id !== account.id &&
+        other.status === "active" &&
+        !other.username &&
+        called(other, list ?? []) === called(account, list ?? []),
+    );
+
+  /** Why the button is off. A draft only needs one account that can be told apart. */
+  const blocker = () => {
+    if (!accountId) return copy.lock.account;
+    if (draft) return twin ? copy.draft.twin : null;
+    if (!info || !video) return copy.checkingAccount;
+    if (video.seconds > info.maxSeconds) return copy.lock.tooLong(length(video.seconds), length(info.maxSeconds));
+    if (!options.includes("SELF_ONLY")) return copy.lock.noPrivate;
+    if (!choices.privacy) return copy.lock.privacy;
+    if (choices.privacy !== "SELF_ONLY") return copy.lock.onlyPrivate;
+    return commercial && !ownBrand ? copy.lock.brand : null;
+  };
+  const locked = blocker();
 
   const relinkButton = (
     <Act
@@ -603,24 +684,43 @@ function PublishWindow({
     />
   );
 
-  const progress = (at: Step, text: string) => (
+  const progress = (at: Step, text: string, of: typeof copy | typeof DRAFT) => (
     <>
-      <Progress at={at} videoUrl={videoUrl} />
-      <Say ref={status} text={text} note={copy.statusNote[at]} />
+      <Progress at={at} videoUrl={videoUrl} steps={of.steps} />
+      <Say ref={status} text={text} note={of.statusNote[at]} />
     </>
   );
 
+  /** Where a draft went, when no account picker is on the screen to say it. */
+  const destination = (id: string) => {
+    const to = list?.find((entry) => entry.id === id);
+    return to ? (
+      <p className="text-sm font-medium text-ink">{copy.draft.to(to.username ? `@${to.username}` : linked(to))}</p>
+    ) : null;
+  };
+
   /** A send without an answer: no account picker and no «Publicar» until the server says. */
-  const pending = (stage: Send["stage"]) => {
-    if (stage === "sending") return progress("sending", copy.status.sending);
+  const pending = ({ stage, draft: asDraft, accountId: to }: Send) => {
+    const said = wordsOf(asDraft);
+    const where = asDraft ? destination(to) : null;
+    if (stage === "sending") {
+      return (
+        <>
+          {where}
+          {progress("sending", said.status.sending, said)}
+        </>
+      );
+    }
     if (stage === "not-sent") {
       return (
         <>
-          <Say ref={status} text={copy.notSent} />
+          {where}
+          <Say ref={status} text={said.notSent} />
           <Act
             label={copy.openAgain}
             onClick={() => {
               setSend(assetId);
+              if (asDraft !== draft) pick(asDraft);
               void load(accountId);
             }}
           />
@@ -629,7 +729,8 @@ function PublishWindow({
     }
     return (
       <>
-        <Say ref={status} text={stage === "lost" ? copy.lost : copy.unsure} />
+        {where}
+        <Say ref={status} text={stage === "lost" ? copy.lost : said.unsure} />
         <Act label={checking ? copy.checking : copy.check} disabled={checking} onClick={() => void checkNow()} />
         {stage === "lost" ? (
           <>
@@ -641,24 +742,42 @@ function PublishWindow({
     );
   };
 
+  /** What is said of a post. A new state without a sentence fails the typecheck. */
+  const sentence = (of: TikTokPost): ReactNode => {
+    const said = wordsOf(of.draft);
+    switch (of.status) {
+      case "sending":
+      case "processing":
+        return progress(of.status, said.status[of.status], said);
+      case "published":
+        return progress("published", said.status.published(handle(of.username)), said);
+      case "delivered":
+        return (
+          <>
+            {progress("published", copy.draft.status.delivered, said)}
+            <p className="rounded-lg border border-accent bg-accent-soft px-3 py-2 text-sm font-medium leading-relaxed text-ink">
+              {copy.draft.youPublish}
+            </p>
+            <p className="text-[11px] leading-snug text-ink-muted">{copy.draft.noNotice}</p>
+            <p className="leading-relaxed text-ink-muted">{copy.draft.ai}</p>
+            <p className="leading-relaxed text-ink-faint">{copy.neverAgain}</p>
+          </>
+        );
+      case "failed":
+        return <Say ref={status} text={said.failed[of.reason]} />;
+      case "blocked":
+        return <Say ref={status} text={`${copy.blocked[of.reason]} ${copy.neverAgain}`} />;
+      case "unknown":
+        return <Say ref={status} text={said.status.unknown} />;
+      default:
+        return of satisfies never;
+    }
+  };
+
   const state = (of: TikTokPost): ReactNode => (
     <>
-      {of.status === "published" ? (
-        progress(of.status, copy.status.published(handle(of.username)))
-      ) : of.status === "sending" || of.status === "processing" ? (
-        progress(of.status, copy.status[of.status])
-      ) : (
-        <Say
-          ref={status}
-          text={
-            of.status === "failed"
-              ? copy.failed[of.reason]
-              : of.status === "blocked"
-                ? `${copy.blocked[of.reason]} ${copy.neverAgain}`
-                : copy.status.unknown
-          }
-        />
-      )}
+      {of.draft && settled ? destination(of.accountId) : null}
+      {sentence(of)}
       {settled ? (
         <div className="flex flex-wrap gap-2">
           {/* The profile: TikTok gives no address for a private video. */}
@@ -691,6 +810,8 @@ function PublishWindow({
           label={copy.retry}
           onClick={() => {
             setRetried(of.id);
+            // Tried again the way it went.
+            if (of.draft !== draft) pick(of.draft);
             if (!preview?.ok && !loading) void load(accountId);
           }}
         />
@@ -717,11 +838,21 @@ function PublishWindow({
       );
     }
 
+    if (!allowed) {
+      return (
+        <>
+          <p role="status" className="text-sm leading-relaxed text-ink">{refusals["needs-permission"]}</p>
+          {draft && account?.canPublish ? <p className="text-ink-muted">{copy.draft.directWorks}</p> : null}
+          {relinkButton}
+        </>
+      );
+    }
+
     return (
       <>
         {creator && !creator.ok ? (
           <div {...REFUSAL} className="space-y-2 leading-relaxed text-ink-muted focus:outline-none">
-            <p>{REFUSALS[creator.reason]}</p>
+            <p>{refusals[creator.reason]}</p>
             {creator.reason === "needs-login" ? (
               relinkButton
             ) : (
@@ -746,6 +877,13 @@ function PublishWindow({
           </>
         )}
 
+        {draft ? (
+          <>
+            <p className="text-sm leading-relaxed text-ink">{copy.draft.goes}</p>
+            <p className="leading-relaxed text-ink-muted">{copy.draft.ai}</p>
+          </>
+        ) : (
+          <>
         <label className="block text-ink-muted">
           {copy.caption}
           <textarea
@@ -834,12 +972,15 @@ function PublishWindow({
         ) : null}
 
         <p className="text-ink-faint">{copy.minutes}</p>
+          </>
+        )}
         {/* Above the button: below it, the reason stayed out of sight with the button in view. */}
         {canSend && locked ? (
           <p id="tiktok-locked" className="text-ink">
             {locked}
           </p>
         ) : null}
+        {draft ? null : (
         <p className="text-ink-muted">
           {copy.consent}{" "}
           <a
@@ -852,6 +993,7 @@ function PublishWindow({
           </a>{" "}
           {copy.consentEnd}
         </p>
+        )}
 
         {canSend ? (
           <span className="block" title={locked ?? undefined}>
@@ -860,7 +1002,9 @@ function PublishWindow({
               disabled={locked !== null}
               aria-describedby={locked ? "tiktok-locked" : undefined}
               onClick={() => {
-                if (!info || !preview?.ok) return;
+                if (!preview?.ok) return;
+                if (draft) return void publish({ accountId, copy: preview.copy });
+                if (!info) return;
                 void publish({
                   accountId,
                   copy: preview.copy,
@@ -876,7 +1020,7 @@ function PublishWindow({
                 });
               }}
             >
-              {copy.button}
+              {words.button}
             </Button>
           </span>
         ) : null}
@@ -885,7 +1029,7 @@ function PublishWindow({
   };
 
   const body = () => {
-    if (sent) return pending(sent.stage);
+    if (sent) return pending(sent);
     if (!accounts) return <p className="text-ink-muted">{copy.checkingAccount}</p>;
     if (!accounts.ok) {
       return (
@@ -924,26 +1068,26 @@ function PublishWindow({
                 <option value="">—</option>
                 {accounts.accounts.map((entry) => (
                   <option key={entry.id} value={entry.id} disabled={entry.status !== "active"}>
-                    {accountName(entry)}
+                    {called(entry, accounts.accounts)}
                     {entry.status === "active" ? "" : ` · ${t.tiktokAccounts.status[entry.status]}`}
                   </option>
                 ))}
               </select>
             </label>
             {/* Who receives it, as TikTok answers now. */}
-            {info ? (
+            {who && (who.nickname || who.username) ? (
               <p className="flex items-center gap-2 text-ink">
-                {info.avatarUrl ? (
+                {who.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={info.avatarUrl}
+                    src={who.avatarUrl}
                     alt=""
                     className="size-7 shrink-0 rounded-full"
                     onError={(event) => (event.currentTarget.hidden = true)}
                   />
                 ) : null}
                 <span className="min-w-0 truncate">
-                  {info.nickname} <span className="text-ink-muted">{info.username ? `@${info.username}` : ""}</span>
+                  {who.nickname} <span className="text-ink-muted">{who.username ? `@${who.username}` : ""}</span>
                 </span>
               </p>
             ) : null}
@@ -953,6 +1097,32 @@ function PublishWindow({
               </p>
             ) : null}
           </div>
+        )}
+
+        {post ? null : (
+          <fieldset className="space-y-2" disabled={saving || trip.leaving}>
+            <legend className="mb-1 text-ink-muted">{copy.how}</legend>
+            {[false, true].map((way) => (
+              <label
+                key={String(way)}
+                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 ${
+                  draft === way ? "border-accent bg-accent-soft" : "border-line"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="tiktok-how"
+                  className="size-4 shrink-0 accent-accent"
+                  checked={draft === way}
+                  onChange={() => pick(way)}
+                />
+                <span>
+                  <span className="block text-sm font-medium text-ink">{way ? copy.draft.button : copy.direct.name}</span>
+                  <span className="block text-ink-muted">{way ? copy.draft.note : copy.direct.note}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
         )}
 
         {refused ? <p {...REFUSAL} className="text-warning focus:outline-none">{refused}</p> : null}
@@ -967,7 +1137,12 @@ function PublishWindow({
     // Outside the card on the page, but still its child for React: nothing reaches it.
     <div className="nodrag nowheel" onClick={stop} onKeyDown={stop} onPointerDown={stop}>
       <TripDialog leaving={sent?.stage === "sending" || trip.leaving} title={copy.title} onClose={close}>
-        <div ref={home} tabIndex={-1} className="space-y-3 text-xs focus:outline-none">
+        <div
+          ref={home}
+          tabIndex={-1}
+          // A draft gets the finger-sized buttons of its design.
+          className={`space-y-3 text-xs focus:outline-none ${(sent ?? post ?? { draft }).draft ? "max-sm:[&_button]:min-h-11" : ""}`}
+        >
           {body()}
         </div>
       </TripDialog>

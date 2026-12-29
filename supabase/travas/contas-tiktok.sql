@@ -1,13 +1,13 @@
 -- ---------------------------------------------------------------------------
--- T4a · C1b e P2 — AS TRAVAS DAS CONTAS DO TIKTOK. Executadas, não avaliadas.
+-- T4a · C1b, P2 e RASCUNHO — AS TRAVAS DAS CONTAS DO TIKTOK. Executadas, não avaliadas.
 -- ---------------------------------------------------------------------------
 --
 -- ⚠  RODE O ARQUIVO INTEIRO. O `begin;` e o `rollback;` são o que faz isto não
 --    deixar rastro. As pessoas, os projetos, os vídeos e as contas de teste nascem
 --    e morrem na mesma transação; nenhuma linha de gente de verdade é lida ou mudada.
 --
--- Confere as migrations `20261224161205_contas_tiktok.sql`, `20261224181204_religar_contas_tiktok.sql`
--- e `20261225172724_conta_tiktok_da_pessoa.sql`: quem pode o quê (condição 1 da blindagem), gravar a
+-- Confere as migrations `20261224161205_contas_tiktok.sql`, `20261224181204_religar_contas_tiktok.sql`,
+-- `20261225172724_conta_tiktok_da_pessoa.sql` e `20261229120000_rascunho_tiktok.sql`: quem pode o quê (condição 1 da blindagem), gravar a
 -- conta, a conta que cada projeto escolhe, reservar, desligar, o limite de tentativas e as exclusões. NÃO confere reservar × desligar AO MESMO TEMPO: isso pede duas conexões.
 -- ---------------------------------------------------------------------------
 
@@ -421,6 +421,56 @@ begin
   insert into resultado (trava, obtive, esperado) values ('regra 4 · excluir a pessoa, uma sem escolha e outra com', x, 'ok 1 0 0 PB:simulated:loja | ok 1 0 0');
 end; $$;
 
+-- ---------------------------------------------------------------------------
+-- Rascunho — a conta vale com publicar ou enviar rascunho, e religar só pode perder o rascunho (§16).
+-- ---------------------------------------------------------------------------
+do $$
+declare
+  ana uuid := gen_random_uuid(); video uuid := gen_random_uuid(); conta uuid; caso text[]; x text := ''; situacao text;
+  b text := 'user.info.basic'; p text := 'video.publish'; u text := 'video.upload';
+begin
+  insert into auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  values (ana, 'authenticated', 'authenticated', ana || '@trava.invalid', '{}', '{}', now(), now());
+
+  foreach x in array array[p, u, concat_ws(' ', p, u), ''] loop
+    conta := gen_random_uuid();
+    perform public.save_social_account(conta, ana, 'simulated', 'nova-' || x, string_to_array(concat_ws(' ', b, nullif(x, '')), ' '), 'a', 'r', now(), now(), false);
+    situacao := concat_ws(' ', situacao, (select status from public.social_accounts where id = conta));
+  end loop;
+  insert into resultado (trava, obtive, esperado) values
+    ('rascunho · conta nova: só publicar, só rascunho, as duas, nenhuma', situacao, 'active active active revoking');
+
+  -- [o que tinha, o que voltou]: recusado, nem as permissões nem os tokens mudam.
+  x := '';
+  foreach caso slice 1 in array array[
+    [concat_ws(' ', b, p, u), concat_ws(' ', b, p)], [concat_ws(' ', b, u), concat_ws(' ', b, p)], [concat_ws(' ', b, p), concat_ws(' ', b, p, u)],
+    [concat_ws(' ', b, p, u), concat_ws(' ', b, u)], [concat_ws(' ', b, p), concat_ws(' ', b, u)], [concat_ws(' ', b, u), b],
+    [concat_ws(' ', b, p, u), concat_ws(' ', p, u)], [concat_ws(' ', b, p, u, 'video.list'), concat_ws(' ', b, p, u)]] loop
+    conta := gen_random_uuid();
+    perform public.save_social_account(conta, ana, 'simulated', conta::text, string_to_array(caso[1], ' '), 'velho', 'r', now(), now(), false);
+    update public.social_accounts set status = 'needs_login' where id = conta and status = 'active';
+    perform public.save_social_account(conta, ana, 'simulated', conta::text, string_to_array(caso[2], ' '), 'novo', 'r', now(), now(), true);
+    x := concat_ws(' ', nullif(x, ''), (select case
+        when a.status = 'active' and a.scopes = string_to_array(caso[2], ' ') and t.access_token = 'novo' then 'gravou'
+        when a.status = 'needs_login' and a.scopes = string_to_array(caso[1], ' ') and t.access_token = 'velho' then 'recusou'
+        else 'misturou' end
+      from public.social_accounts a join public.social_account_tokens t on t.account_id = a.id where a.id = conta));
+  end loop;
+  insert into resultado (trava, obtive, esperado) values
+    ('rascunho · religar: perder só o rascunho passa; publicar, o básico, qualquer outra ou as duas de envio, não', x,
+     'gravou gravou gravou recusou recusou recusou recusou recusou');
+
+  insert into public.assets (id, user_id, kind, source, storage_path, mime_type) values (video, ana, 'video', 'upload', 't/' || video, 'video/mp4');
+  update public.social_accounts set status = 'active' where id = conta;
+  perform public.reserve_social_post(video, ana, 'simulated', conta, video, '{"draft": true}');
+  x := (select status || ' ' || (delivered_at is null) from public.social_posts where id = video);
+  -- Já no aplicativo: segue «processing», e nem rascunho nem publicação do mesmo vídeo.
+  x := x || ' ' || pg_temp.tenta('service_role', ana, format('update public.social_posts set status = ''processing'', delivered_at = now() where id = %L', video));
+  x := x || ' ' || pg_temp.reserva(ana, 'simulated', conta, video) || ' ' || pg_temp.tenta('authenticated', ana, 'update public.social_posts set delivered_at = null');
+  insert into resultado (trava, obtive, esperado) values
+    ('rascunho · o aviso chegou: o servidor grava a hora, a pessoa não, e o vídeo não sai de novo', x, 'sending true ok 1 duplicate 42501');
+end; $$;
+
 -- O relatório é uma exceção: é ela que desfaz tudo, mesmo sem o `rollback;`.
 do $$
 declare
@@ -433,7 +483,7 @@ begin
            E'\n' order by n)
     into v_total, v_ok, v_rel from resultado;
 
-  raise exception E'\n\n RELATORIO DAS TRAVAS — T4a C1b e P2 (contas do TikTok)\n Este "erro" E o relatorio. Nada foi gravado: ele tambem e o rollback.\n\n%\n\n TOTAL %  ·  OK %  ·  FALHA %\n',
+  raise exception E'\n\n RELATORIO DAS TRAVAS — T4a C1b, P2 e rascunho (contas do TikTok)\n Este "erro" E o relatorio. Nada foi gravado: ele tambem e o rollback.\n\n%\n\n TOTAL %  ·  OK %  ·  FALHA %\n',
     v_rel, v_total, v_ok, v_total - v_ok;
 end;
 $$;

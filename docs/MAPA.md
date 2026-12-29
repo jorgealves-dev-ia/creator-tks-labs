@@ -45,7 +45,7 @@
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
-| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | Desligar a conta no TikTok de verdade, a gravação da demonstração e o pedido de revisão (C5). |
+| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | Mandar um rascunho e desligar a conta no TikTok de verdade, a gravação da demonstração e o pedido de revisão (C5). |
 | [Blindagem para abrir como SaaS](#blindagem-saas) | ⏳ na fila | B1 (login), partes 2 e 3, e B2 (um não vê o outro); ninguém de fora entra antes da B7. |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
@@ -1353,11 +1353,11 @@
 <a id="tiktok-contas"></a>
 ### Contas do TikTok — 🟡 parcial
 
-*Ligar a conta e publicar privado* · camadas: Futuro · frente: [`docs/plano-tiktok-contas.md`](plano-tiktok-contas.md)
+*Ligar, publicar privado ou mandar rascunho* · camadas: Futuro · frente: [`docs/plano-tiktok-contas.md`](plano-tiktok-contas.md)
 
-**O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok da pessoa, escolher qual delas cada projeto usa, publicar um vídeo como privado, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
+**O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok da pessoa, escolher qual delas cada projeto usa, publicar um vídeo como privado, ou mandá-lo como rascunho para a pessoa terminar no aplicativo do TikTok, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
 
-**Como usar.** Só para a conta dona: o botão TikTok no canvas, ao lado do nome do projeto; «Ver as contas» na tela Conta, que não depende de ter projeto; ou a escolha da conta em «Novo projeto», que tem «Escolher depois». No canvas, «Usar neste projeto» troca a conta do projeto. Excluir um projeto não desliga a conta: «Desligar», na janela, vale para todos os projetos que a usam. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível. Para publicar: no Resultado de um vídeo, «Publicar no TikTok»; conferir a conta e a prévia, escolher «Somente eu» e clicar. Um clique envia no máximo um vídeo; a janela mostra as três etapas, e o cartão acompanha sozinho por até 1 hora e ganha um check verde quando publica.
+**Como usar.** Só para a conta dona: o botão TikTok no canvas, ao lado do nome do projeto; «Ver as contas» na tela Conta, que não depende de ter projeto; ou a escolha da conta em «Novo projeto», que tem «Escolher depois». No canvas, «Usar neste projeto» troca a conta do projeto. Excluir um projeto não desliga a conta: «Desligar», na janela, vale para todos os projetos que a usam. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível. Para publicar: no Resultado de um vídeo, «Publicar no TikTok»; conferir a conta e a prévia, escolher «Somente eu» e clicar. Um clique envia no máximo um vídeo; a janela mostra as três etapas, e o cartão acompanha sozinho por até 1 hora e ganha um check verde quando publica. Para mandar como rascunho, na mesma janela: vai só o vídeo, para a Caixa de entrada do TikTok, e quem escreve a legenda e publica é a pessoa, no aplicativo. Conta ligada antes do rascunho pede para ligar de novo, sem desligar.
 
 - A C1a está no ar desde 24/12/2026: a entrega do vídeo pela /midia e os cabeçalhos do site, provadas em produção.
 - A C1b está no banco de produção desde 24/12/2026: as quatro tabelas, a cifra dos tokens e o limite de tentativas, provados lá.
@@ -1367,9 +1367,10 @@
 - Suposições até o dono responder: «Trocar» vale só para aquele vídeo, e a legenda abre vazia.
 - Antes de post público ou de outra pessoa usar, três pontos se reabrem: o espaço das cópias, o limite de aberturas e a retomada depois de recarregar (§8 do plano).
 - As chaves do TikTok só entram na Vercel com a versão nova confirmada no ar.
+- O rascunho (§16 do plano) foi provado em 29/12/2026, em memória, contra um TikTok de mentira. A migration dele está no banco de produção desde o mesmo dia, com 47 de 47 regras provadas lá. Com o TikTok de verdade, ainda não.
 
 **Falta:**
-- Desligar a conta no TikTok de verdade, a gravação da demonstração e o pedido de revisão (C5).
+- Mandar um rascunho e desligar a conta no TikTok de verdade, a gravação da demonstração e o pedido de revisão (C5).
 
 **Ligações:** ← **Publicação** (a primeira fatia) · ← **Resultado** (publicar o vídeo) · → **Projetos** (cada projeto escolhe uma conta)
 

@@ -9,7 +9,11 @@ export type LinkedAccount = {
   status: "active" | "needs_login" | "revoking";
   /** Only while `revoking`: when the data must be gone. */
   deleteBy: string | null;
+  /** The first time: linking again does not change it. */
   linkedAt: string;
+  /** What the person let us do in TikTok, as we last knew: it may still say no. */
+  canPublish: boolean;
+  canDraft: boolean;
   /** The projects that chose it. Unlinking leaves all of them without an account. */
   projects: { id: string; name: string }[];
 };
@@ -54,8 +58,9 @@ export type UnlinkResult =
  * - `denied`: the person, or TikTok, said no
  * - `expired`: more than ten minutes, or an answer that was already used
  * - `too-many`: over the limit; nothing was linked
- * - `missing-permission`: publishing, or a permission it already had, was left out. A new
- *   account is in the list as `revoking`: finish unlinking it, then link again
+ * - `missing-permission`: neither publishing nor sending drafts was allowed, or a permission it
+ *   already had, other than drafts, was left out. A new account is in the list as `revoking`:
+ *   finish unlinking it, then link again
  * - `other-account`: «Ligar de novo» came back with a different account, or the one expected is
  *   no longer here. TikTok keeps the new access: same instruction as `unconfirmed`
  * - `revoking`: finish unlinking first
@@ -98,13 +103,14 @@ export type VideoProblem = "format" | "codec" | "size" | "fps" | "duration";
 
 /**
  * - `sending`: on its way, for two minutes at most
+ * - `delivered`: only a draft. TikTok told the person, in its app, to finish and publish it
  * - `failed`: nothing was published, and another click may try again, with a new preview
  * - `blocked`: refused for good
  * - `unknown`: TikTok did not answer. It may still appear
- * The last two, and `published`, keep this video from going again to this account while it is linked.
+ * Only `failed` lets this video go again to this account while it is linked, as a post or as a draft.
  */
 export type PostState =
-  | { status: "sending" | "processing" | "published" | "unknown"; reason: null }
+  | { status: "sending" | "processing" | "delivered" | "published" | "unknown"; reason: null }
   | { status: "failed"; reason: "public-account" | "later" | "login" | "video" | "delivery" | "other" }
   | { status: "blocked"; reason: "spam" | "banned" | "access-removed" | "other" };
 
@@ -113,6 +119,8 @@ export type TikTokPost = PostState & {
   assetId: string;
   accountId: string;
   username: string | null;
+  /** Sent as a draft: the person publishes it, or not, in TikTok's app. */
+  draft: boolean;
   createdAt: string;
   /** When the state was last heard from TikTok, or written here. */
   checkedAt: string;
@@ -126,12 +134,13 @@ export type OpenPublishResult =
   | Refused<SocialRefusal | "not-a-video">;
 
 /**
- * Why an account cannot publish now. Nothing was sent.
+ * Why an account cannot publish, or send a draft, now. Nothing was sent.
+ * - `needs-permission`: linked without the permission for this. Linking again asks for it
  * - `later`: over TikTok's limit
  * - `banned`: TikTok does not let it publish
  * - `no-answer`: TikTok did not answer, or not in a way we can read
  */
-export type CreatorRefusal = "needs-login" | "revoking" | "later" | "banned" | "no-answer";
+export type CreatorRefusal = "needs-login" | "needs-permission" | "revoking" | "later" | "banned" | "no-answer";
 
 export type CreatorResult = { ok: true; creator: TikTokCreator } | Refused<SocialRefusal | CreatorRefusal>;
 
@@ -152,6 +161,10 @@ export type PublishInput = {
   aiLabel: boolean;
 };
 
+/** Only the video goes: caption, audience and the AI label are chosen in TikTok's app. */
+export type DraftInput = Pick<PublishInput, "accountId" | "copy">;
+
+/** Of a post and of a draft. */
 export type PublishResult =
   /** The click was sent, or may have been: `post.status` tells. */
   | { ok: true; post: TikTokPost }

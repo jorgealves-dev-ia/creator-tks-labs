@@ -9701,4 +9701,6 @@ vier depois será «assinar», com o checkout.
 O suporte do TikTok respondeu que a permissão `video.upload` vem sempre com a Content Posting API e tem de aparecer funcionando no vídeo de demonstração; dizer no
 texto que não é usada não basta. Isso derruba a decisão 2 do plano (só publicar direto), e o dono aprovou construir o rascunho ([plano, §16](plano-tiktok-contas.md)).
 
+- **O estado novo não entrou na lista de estados.** O código anterior recusa o que não conhece, e um rascunho gravado impediria voltar atrás. Ficou numa coluna à parte.
+- **Religar pode perder a permissão de rascunho, e só ela.** Muda uma regra que era de propósito; publicar e o básico continuam sem poder se perder.
 - **Lição:** uma permissão que vem de brinde também precisa de tela. A pergunta ao suporte, feita três dias antes, custou menos que uma recusa.

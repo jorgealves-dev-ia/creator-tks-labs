@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Entry } from "./entry";
 import { seal, unseal } from "./seal";
 import {
+  DRAFT_SCOPE,
   PUBLISH_SCOPE,
   readDisplayName,
   readTikTok,
@@ -36,7 +37,7 @@ export function loadAccount({ admin, userId, tiktok }: Entry, accountId: string)
   return admin
     .from("social_accounts")
     .select(
-      "id, status, delete_by, social_account_tokens (access_token, refresh_token, access_expires_at)",
+      "id, status, scopes, delete_by, social_account_tokens (access_token, refresh_token, access_expires_at)",
     )
     .match({ id: accountId, user_id: userId, environment: tiktok.environment })
     .maybeSingle();
@@ -118,7 +119,7 @@ export async function completeLink(
   }
 
   // Stored as `revoking`, with its token: «Tentar de novo» in the list takes the access away.
-  if (!scopes.includes(PUBLISH_SCOPE)) return "missing-permission";
+  if (!scopes.includes(PUBLISH_SCOPE) && !scopes.includes(DRAFT_SCOPE)) return "missing-permission";
 
   // Only «Ligar» chooses, and never over a choice already made. The login is done either way:
   // when this fails, the list shows the account without the project.

@@ -11,10 +11,11 @@ import { loadAccount, openAccessToken } from "./accounts";
 import { takeOnce } from "./attempts";
 import type { Entry } from "./entry";
 import { type SocialEnvironment, seal, unseal } from "./seal";
-import { type PostInfo, readCreator, readPost, readTikTok, startPost } from "./tiktok";
+import { DRAFT_SCOPE, type PostInfo, PUBLISH_SCOPE, readCreator, readPost, readTikTok, startPost } from "./tiktok";
 import type {
   CheckSendResult,
   CreatorRefusal,
+  DraftInput,
   OpenPublishResult,
   PostState,
   PostStatusResult,
@@ -26,7 +27,8 @@ import type {
 } from "./types";
 
 /**
- * Publishing a video, private, to a linked account. docs/plano-tiktok-contas.md §6.5.
+ * Publishing a video, private, to a linked account (docs/plano-tiktok-contas.md §6.5), or sending
+ * it there as a draft (§16).
  *
  * What is shown is what is sent: opening the window makes a copy that only this server can
  * write, and both the preview and TikTok read that copy. A ticket ties it to who opened it, and
@@ -205,16 +207,18 @@ async function markChecked({ admin, userId, tiktok }: Entry, accountId: string, 
     .match({ id: accountId, user_id: userId, environment: tiktok.environment });
 }
 
-/** An access token and what the account allows now, or why it cannot publish. */
-export async function consult(
+/** An access token of an account that allowed this, or why there is none. */
+async function openAccess(
   entry: Entry,
   accountId: string,
-): Promise<{ token: string; creator: TikTokCreator } | SocialRefusal | CreatorRefusal> {
+  scope: string,
+): Promise<{ token: string } | SocialRefusal | CreatorRefusal> {
   const { data: account, error } = await loadAccount(entry, accountId);
   if (error) return "failed";
   if (!account) return "not-found";
   if (account.status === "revoking") return "revoking";
   if (account.status === "needs_login") return "needs-login";
+  if (!account.scopes.includes(scope)) return "needs-permission";
 
   const token = await openAccessToken(entry, account);
   if (!token) {
@@ -222,6 +226,17 @@ export async function consult(
     const { data: after } = await loadAccount(entry, accountId);
     return after?.status === "needs_login" ? "needs-login" : "no-answer";
   }
+  return { token };
+}
+
+/** An access token and what the account allows now, or why it cannot publish. */
+export async function consult(
+  entry: Entry,
+  accountId: string,
+): Promise<{ token: string; creator: TikTokCreator } | SocialRefusal | CreatorRefusal> {
+  const access = await openAccess(entry, accountId, PUBLISH_SCOPE);
+  if (typeof access === "string") return access;
+  const { token } = access;
 
   const creator = await readCreator(entry.tiktok, token);
   if (typeof creator === "string") return creator;
@@ -232,7 +247,7 @@ export async function consult(
 // -- The posts ----------------------------------------------------------------
 
 const stateSchema: z.ZodType<PostState> = z.discriminatedUnion("status", [
-  z.object({ status: z.enum(["sending", "processing", "published", "unknown"]), reason: z.null() }),
+  z.object({ status: z.enum(["sending", "processing", "delivered", "published", "unknown"]), reason: z.null() }),
   z.object({
     status: z.literal("failed"),
     reason: z.enum(["public-account", "later", "login", "video", "delivery", "other"]),
@@ -244,21 +259,35 @@ const postsOf = (client: Entry["supabase"], userId: string, environment: SocialE
   client
     .from("social_posts")
     .select(
-      "id, asset_id, account_id, status, reason, publish_id, created_at, updated_at, social_accounts!inner (username)",
+      "id, asset_id, account_id, status, reason, publish_id, delivered_at, choices, created_at, updated_at, social_accounts!inner (username)",
     )
     .eq("user_id", userId)
     .eq("social_accounts.environment", environment);
 
 type PostRow = NonNullable<Awaited<ReturnType<typeof postsOf>>["data"]>[number];
 
+/** What a draft keeps as the choice made: everything else is chosen in TikTok's app. */
+const DRAFT = { draft: true };
+const isDraft = (choices: unknown) => z.object({ draft: z.literal(true) }).safeParse(choices).success;
+
+/**
+ * `delivered` is not a status of the table: the row stays `processing`, with the hour in
+ * `delivered_at`. Code from before the drafts refuses a status it does not know, and would take
+ * the whole studio down if it had to come back.
+ */
+function statusOf(row: PostRow): string {
+  if (row.status === "sending" && Date.parse(row.created_at) < ago(SENDING_SECONDS)) return "unknown";
+  return row.status === "processing" && row.delivered_at ? "delivered" : row.status;
+}
+
 function toPost(row: PostRow): TikTokPost {
-  const cut = row.status === "sending" && Date.parse(row.created_at) < ago(SENDING_SECONDS);
   return {
-    ...stateSchema.parse({ status: cut ? "unknown" : row.status, reason: row.reason }),
+    ...stateSchema.parse({ status: statusOf(row), reason: row.reason }),
     id: row.id,
     assetId: row.asset_id,
     accountId: row.account_id,
     username: row.social_accounts.username,
+    draft: isDraft(row.choices),
     createdAt: row.created_at,
     checkedAt: row.updated_at,
   };
@@ -281,9 +310,15 @@ export async function loadTikTokPosts(userId: string): Promise<TikTokPost[]> {
 async function settle(
   entry: Entry,
   id: string,
-  from: PostState["status"],
-  to: PostState & { publish_id?: string },
+  from: "sending" | "processing",
+  state: PostState & { publish_id?: string },
 ): Promise<TikTokPost | null> {
+  // First of all: neither the table nor the copy may see `delivered`. TikTok does not say that it
+  // has already fetched the video by then, so the copy stays.
+  const to =
+    state.status === "delivered"
+      ? { status: "processing", delivered_at: new Date().toISOString() }
+      : state;
   const write = () => entry.admin.from("social_posts").update(to).match({ id, user_id: entry.userId, status: from });
   // Safe to write again: if the first one did go in, the state is no longer `from`.
   if ((await write()).error) await write();
@@ -293,9 +328,8 @@ async function settle(
   return data && toPost(data);
 }
 
-/** The click. The order is the protection: ask, check, spend the ticket, reserve, and only then send. */
+/** A post: ask and check, and only then `deliver`. */
 export async function publish(entry: Entry, input: PublishInput): Promise<PublishResult> {
-  const { admin, userId, tiktok } = entry;
   const { accountId } = input;
   const ticket = openTicket(entry, input.copy);
   if (!ticket || ticket.expiresAt <= Date.now()) return refuse("preview-expired");
@@ -307,15 +341,6 @@ export async function publish(entry: Entry, input: PublishInput): Promise<Publis
   if (!creator.privacyOptions.includes(input.privacy)) return refuse("private-off");
   if (ticket.seconds > creator.maxSeconds) return refuse("too-long");
 
-  const path = pathOf(entry, ticket);
-  const { data: signed } = await bucketOf(entry).createSignedUrl(path, DELIVERY_SECONDS);
-  if (!signed) return refuse("preview-expired");
-  // TikTok only fetches from our own domain, where `/midia` stands for this folder.
-  const videoUrl = new URL(`/midia${path.slice(ROOT.length)}`, tiktok.redirectUri);
-  videoUrl.search = new URL(signed.signedUrl).search;
-
-  if (!(await spend(entry, ticket))) return refuse("preview-expired");
-
   const postInfo: PostInfo = {
     title: input.caption,
     privacy_level: input.privacy,
@@ -326,13 +351,48 @@ export async function publish(entry: Entry, input: PublishInput): Promise<Publis
     brand_organic_toggle: input.commercial && input.ownBrand,
     is_aigc: input.aiLabel,
   };
+  return deliver(entry, ticket, { accountId, token, username: creator.username, postInfo });
+}
+
+/** A draft: the account's answers are not asked, because TikTok gives them only to who can publish. */
+export async function draft(entry: Entry, { accountId, copy }: DraftInput): Promise<PublishResult> {
+  const ticket = openTicket(entry, copy);
+  if (!ticket || ticket.expiresAt <= Date.now()) return refuse("preview-expired");
+
+  const access = await openAccess(entry, accountId, DRAFT_SCOPE);
+  if (typeof access === "string") return refuse(access);
+  return deliver(entry, ticket, { accountId, token: access.token, username: null, postInfo: null });
+}
+
+/** The order is the protection: spend the ticket, reserve, and only then send. */
+async function deliver(
+  entry: Entry,
+  ticket: Ticket,
+  { accountId, token, username, postInfo }: {
+    accountId: string;
+    token: string;
+    username: string | null;
+    /** `null` is a draft. */
+    postInfo: PostInfo | null;
+  },
+): Promise<PublishResult> {
+  const { admin, userId, tiktok } = entry;
+  const path = pathOf(entry, ticket);
+  const { data: signed } = await bucketOf(entry).createSignedUrl(path, DELIVERY_SECONDS);
+  if (!signed) return refuse("preview-expired");
+  // TikTok only fetches from our own domain, where `/midia` stands for this folder.
+  const videoUrl = new URL(`/midia${path.slice(ROOT.length)}`, tiktok.redirectUri);
+  videoUrl.search = new URL(signed.signedUrl).search;
+
+  if (!(await spend(entry, ticket))) return refuse("preview-expired");
+
   const { data: reserved } = await admin.rpc("reserve_social_post", {
     p_post_id: ticket.id,
     p_user_id: userId,
     p_environment: tiktok.environment,
     p_account_id: accountId,
     p_asset_id: ticket.assetId,
-    p_choices: postInfo,
+    p_choices: postInfo ?? DRAFT,
   });
   if (reserved === "duplicate") {
     const { data: sent } = await postsOf(admin, userId, tiktok.environment)
@@ -343,27 +403,32 @@ export async function publish(entry: Entry, input: PublishInput): Promise<Publis
   }
   if (reserved && reserved !== "reserved") return refuse("not-found");
 
+  // A draft reads the account again: linking it in another tab may have just left this permission out.
+  const access = reserved && !postInfo ? await openAccess(entry, accountId, DRAFT_SCOPE) : { token };
+  const refused = typeof access === "string";
   // Without an answer nothing is sent, and a reservation that did go in is closed here, or it
   // would hold the video.
-  const outcome: Parameters<typeof settle>[3] = reserved
-    ? await startPost(tiktok, token, postInfo, videoUrl.href)
+  const outcome: Parameters<typeof settle>[3] = reserved && !refused
+    ? await startPost(tiktok, access.token, postInfo, videoUrl.href)
     : { status: "failed", reason: "other" };
   const post = await settle(entry, ticket.id, "sending", outcome);
+  if (refused) return refuse(access);
   if (post) return { ok: true, post };
   // Our database does not confirm what is stored: never a refusal, which would offer another send.
   const now = new Date().toISOString();
   const { id, assetId } = ticket;
-  const { username } = creator;
-  return { ok: true, post: { status: "unknown", reason: null, id, assetId, accountId, username, createdAt: now, checkedAt: now } };
+  const draft = postInfo === null;
+  return { ok: true, post: { status: "unknown", reason: null, id, assetId, accountId, username, draft, createdAt: now, checkedAt: now } };
 }
 
-/** Asks TikTok about a post on its way. Without an answer, it comes back as it was. */
+/** Asks TikTok about a post on its way, or a draft in the app. Without an answer, it comes back as it was. */
 export async function refreshPost(entry: Entry, postId: string): Promise<PostStatusResult> {
   const { data: row, error } = await findPost(entry, postId);
   if (error) return refuse("failed");
   if (!row) return refuse("not-found");
   const post = toPost(row);
-  if (post.status !== "processing" || !row.publish_id) return { ok: true, post };
+  // By the row, where a draft already in the app is still `processing`.
+  if (row.status !== "processing" || !row.publish_id) return { ok: true, post };
 
   const { data: account } = await loadAccount(entry, post.accountId);
   const token = account && (await openAccessToken(entry, account));
