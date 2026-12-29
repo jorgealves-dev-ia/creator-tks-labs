@@ -9717,5 +9717,6 @@ O dono testou no aparelho e achou a faixa de abas mal colocada, solta abaixo do 
 
 A página inicial dizia «O estúdio está em fase de testes», e as regras de revisão do TikTok recusam aplicativo em teste. A página aparece no começo do vídeo de demonstração. O dono decidiu que o TKS já saiu dos testes, e a frase virou «O acesso ao estúdio é por convite. Quem já tem conta entra com e-mail e senha.»
 
+- **Os Termos (itens 1 e 7) e o Sobre mudaram logo depois,** com o ok do dono: a frase tinha ficado lá e apareceu na primeira gravação. Frase que muda numa página se procura no site inteiro.
 - **O convite fica escrito, porque é verdade.** O risco de o TikTok ler o TKS como ferramenta de uso próprio continua, e o texto do pedido não o esconde.
 - **O vídeo é só do site no computador.** As regras não pedem versão de celular; o celular entra apenas para mostrar o rascunho chegando ao aplicativo do TikTok.

@@ -19,7 +19,7 @@ export const TERMS: LegalDocument = {
       title: "1. O serviço",
       paragraphs: [
         "O Creator TKS Labs é um canvas onde você liga cards (personagem, produto, cenário, texto) a blocos de geração, e modelos de inteligência artificial de terceiros criam imagens e vídeos a partir disso.",
-        "O serviço está em fase de testes, com acesso por convite. Funcionalidades podem mudar, entrar ou sair sem aviso prévio enquanto durar essa fase.",
+        "O acesso ao serviço é por convite. Funcionalidades podem mudar, entrar ou sair sem aviso prévio.",
       ],
     },
     {
@@ -62,7 +62,7 @@ export const TERMS: LegalDocument = {
       title: "7. Limites",
       paragraphs: [
         "Os modelos de IA podem produzir resultados imprecisos ou diferentes do pedido. Confira tudo antes de publicar: a responsabilidade pelo que é publicado é de quem publica.",
-        "O serviço é oferecido como está, na fase de testes. Na medida permitida pela lei, não respondemos por perdas indiretas decorrentes do uso.",
+        "O serviço é oferecido como está. Na medida permitida pela lei, não respondemos por perdas indiretas decorrentes do uso.",
       ],
     },
     {

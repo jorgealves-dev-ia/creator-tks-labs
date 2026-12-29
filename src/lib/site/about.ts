@@ -17,7 +17,7 @@ export const ABOUT: LegalDocument = {
       title: "O que é",
       paragraphs: [
         "Um estúdio de criação de imagens e vídeos com inteligência artificial para vendedores e afiliados do TikTok Shop. A pessoa liga a personagem, o produto e o cenário num canvas, aprova o resultado e publica no próprio perfil.",
-        "O serviço está em fase de testes, com acesso por convite.",
+        "O acesso ao serviço é por convite.",
       ],
     },
     {
