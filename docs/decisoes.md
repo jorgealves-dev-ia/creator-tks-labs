@@ -9712,3 +9712,10 @@ O dono testou no aparelho e achou a faixa de abas mal colocada, solta abaixo do 
 - **Um botão, e não abas lado a lado:** entre o Arsenal e a bússola cabe um nome. Com a lista, um fluxo ou dez ocupam o mesmo lugar.
 - **A bússola não fechava porque o toque finge ser mouse:** o navegador simula o ponteiro entrando e nunca simula a saída. Agora só o mouse de verdade abre ao passar.
 - **Um lápis para renomear, só no celular:** dois toques não são um gesto que se descubra.
+
+## 29/12/2026 — O TKS saiu da fase de testes, e a página inicial diz isso
+
+A página inicial dizia «O estúdio está em fase de testes», e as regras de revisão do TikTok recusam aplicativo em teste. A página aparece no começo do vídeo de demonstração. O dono decidiu que o TKS já saiu dos testes, e a frase virou «O acesso ao estúdio é por convite. Quem já tem conta entra com e-mail e senha.»
+
+- **O convite fica escrito, porque é verdade.** O risco de o TikTok ler o TKS como ferramenta de uso próprio continua, e o texto do pedido não o esconde.
+- **O vídeo é só do site no computador.** As regras não pedem versão de celular; o celular entra apenas para mostrar o rascunho chegando ao aplicativo do TikTok.

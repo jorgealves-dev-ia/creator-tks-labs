@@ -104,8 +104,8 @@ export const t = {
       ],
     },
     cta: {
-      title: "O estúdio está em fase de testes.",
-      text: "Por enquanto, o acesso é por convite.",
+      title: "O acesso ao estúdio é por convite.",
+      text: "Quem já tem conta entra com e-mail e senha.",
       button: "Entrar",
     },
     legal: {
