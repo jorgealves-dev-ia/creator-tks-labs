@@ -28,13 +28,14 @@ import { cardPicture, useCanvasStore } from "@/lib/canvas/store";
 import { ClipPictures } from "@/components/nodes/clip-pictures";
 import { citedImageNumbers } from "@/lib/video/image-citations";
 import { PROMPT_MAX_LENGTH } from "@/lib/generation/capacity";
+import { gatherPictures } from "@/lib/generation/clip-pictures";
 import { useGenerationTick } from "@/lib/generation/generation-feed";
 import { listNodeVideos, type VideoJobRow } from "@/lib/generation/history";
 import { findMentions } from "@/lib/generation/mentions";
 import { videoFrameState } from "@/lib/generation/progress";
 import { durationLabel, estimateFor, videoTimeKey } from "@/lib/generation/timing";
 import { refreshGenerationTimes, useGenerationTimes } from "@/lib/generation/timing-store";
-import { reconcileVideo, requestVideoGeneration, type VideoGenerationFailure, CLIP_MUSIC_LIMIT, CLIP_NOTE_LIMIT, CLIP_SPEECH_LIMIT, type ClipDirections, type ClipSpeech } from "@/lib/generation/video-contract";
+import { CLIP_REFERENCES_PROMPT_LIMIT, VIDEO_PROMPT_LIMIT, reconcileVideo, requestVideoGeneration, type VideoGenerationFailure, CLIP_MUSIC_LIMIT, CLIP_CARDS_LIMIT, CLIP_NOTE_LIMIT, CLIP_SPEECH_LIMIT, type ClipDirections, type ClipSpeech } from "@/lib/generation/video-contract";
 import { t } from "@/lib/i18n/pt-BR";
 import { holdQuoted } from "@/lib/prompt/quoted";
 import { useBalance } from "@/lib/sparks/balance-store";
@@ -232,8 +233,6 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   // ── More pictures than the model takes: nothing is dropped and nothing changes by itself ──
   const limit = canRole ? (model?.referenceImages ?? 1) : 1;
   const over = roled && model !== null && photos > limit;
-  /** The server takes 38 cards in one request, repeated photos included. */
-  const tooManyCards = roled && pictures.length > 38;
   const clash = roled && model !== null && first !== undefined && photos > 1 && !model.referenceFirstScene;
   /** A model with no reference route takes no picture as a guide, not even one. */
   const noRefs = roled && model !== null && !over && !model.referenceAspectRatios;
@@ -290,9 +289,51 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   // A model that reads no words gets none, and the block says so.
   const readsText = !copying || motionModel(model?.slug)?.readsText !== false;
   const sentPrompt = readsText ? prompt : "";
+  /** The cards of the photo that opens the video: their instructions go as the first frame's. A movement takes none. */
+  const openers = copying || !picture ? [] : roled ? [first!] : sent.filter((entry) => entry.assetId === picture);
+  const sourceNotes = openers.flatMap((entry) => entry.note || []);
+  /** The number the first scene travels with. */
+  const opener = (first ?? openers[0])?.number;
+  /** The server takes so many cards in one request, repeated photos included, and so many notes of one photo. */
+  const tooManyCards = (roled ? pictures.length : sourceNotes.length) > CLIP_CARDS_LIMIT;
+  /** What the request says of the pictures. The button is off while any of them is empty. */
+  const pictured = {
+    ...(roled
+      ? {
+          references: others.map((entry) => ({
+            assetId: entry.assetId!,
+            number: entry.number,
+            ...(entry.role && entry.role !== "first" ? { role: entry.role } : {}),
+            ...(entry.note ? { note: entry.note } : {}),
+          })),
+        }
+      : {}),
+    ...((roled && first) || sourceNotes.length > 0 ? { sourceNumber: opener! } : {}),
+    ...(sourceNotes.length > 0 ? { sourceNotes } : {}),
+  };
+  /** The cards whose instruction goes. */
+  const noted = copying ? [] : (roled ? sent : openers).filter((entry) => entry.note);
+  /** What the server would refuse in each. With no reference it knows the first scene by one number only. */
+  const badNotes = noted.flatMap(({ number, source, note }) => {
+    const say = findMentions(note).length > 0
+      ? own.note.mention(number)
+      : holdQuoted(note) === null
+        ? own.note.quotes(number)
+        : citedImageNumbers(note).some((n) => n !== opener && openers.some((entry) => entry.number === n))
+          ? own.note.samePhoto(openers.map((entry) => entry.number), opener!)
+          : null;
+
+    return say ? [{ number, source, say }] : [];
+  });
+  /** The words as written, in Portuguese: past the limit already, the server would only refuse them later. */
+  const letters = [sentPrompt, speechOn ? speechText : "", music, ...gatherPictures(pictured.references ?? [], picture ? { assetId: picture, notes: sourceNotes } : null).notes.map((note) => note.pt)]
+    .reduce((total, words) => total + words.length, 0);
+  const tooLong = letters > (roled ? CLIP_REFERENCES_PROMPT_LIMIT : VIDEO_PROMPT_LIMIT);
+  /** A movement takes no instruction of the picture's card, and the block says which one stays out. */
+  const unsaid = copying ? sent.filter((entry) => entry.note).map((entry) => entry.number) : [];
   /** Numbers with no picture. Alone, a sheet numbers its own frames; any other card is one picture. */
   const missing = pictures.length > 1 || (pictures.length === 1 && sent[0]!.role !== "storyboard")
-    ? [...new Set([sentPrompt, ...others.map((entry) => entry.note)].flatMap(citedImageNumbers))].filter((n) => !numbers.includes(n)).sort((a, b) => a - b)
+    ? [...new Set([sentPrompt, ...noted.map((entry) => entry.note)].flatMap(citedImageNumbers))].filter((n) => !numbers.includes(n)).sort((a, b) => a - b)
     : [];
   const cited = missing.length > 0 ? missing : undefined;
   /** The pictures the text names, shown so a number that means something else is seen. Never blocks. */
@@ -496,8 +537,12 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
                 ? "quotes"
                 : lineBlock
                   ? "line"
+              : badNotes.length > 0
+                ? "note"
               : sentPrompt.length > PROMPT_MAX_LENGTH
                 ? "too_long"
+                : tooLong
+                  ? "long"
                 : live.length >= MAX_LIVE_VIDEOS
                   ? "queue_full"
                   : noBalance
@@ -511,7 +556,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const notice = unanswered ? own.unansweredState : blocked === "price" ? own.priceState : null;
   /** What keeps the pictures from going, named in the header instead of «Falta algo». */
   const pictureTitle =
-    blocked === "over" ? own.roles.overState : blocked === "clash" ? own.roles.clashState : blocked === "no_refs" ? own.roles.unfitState : blocked === "cited" ? own.roles.citedState(cited!) : null;
+    blocked === "over" ? own.roles.overState : blocked === "clash" ? own.roles.clashState : blocked === "no_refs" ? own.roles.unfitState : blocked === "cited" ? own.roles.citedState(cited!)
+      : blocked === "note" ? own.note.check(badNotes[0]!.number) : blocked === "long" ? own.note.longState : null;
   /** A model that cannot take these pictures: the swap shows its price, the button none. */
   const unfit = blocked === "over" || blocked === "clash" || blocked === "no_refs";
   const picturesStopped = Boolean(over || clash || noRefs || tooManyCards || empty || (marked && copying)) || cited !== undefined;
@@ -565,18 +611,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
         clickId: click.clickId,
         expectedSparks: price,
         sourceAssetId: picture ?? null,
-        // The button is off while any of them is empty.
-        ...(roled
-          ? {
-              references: others.map((entry) => ({
-                assetId: entry.assetId!,
-                number: entry.number,
-                ...(entry.role && entry.role !== "first" ? { role: entry.role } : {}),
-                ...(entry.note ? { note: entry.note } : {}),
-              })),
-              ...(first ? { sourceNumber: first.number } : {}),
-            }
-          : {}),
+        ...pictured,
         ...(motionClip ? { motionClip: { id: motionClip.clipId } } : {}),
         ...(adjustments > 0 ? { directions } : {}),
         ...(speechOn ? { speech: { text: speechText, speaker } } : {}),
@@ -608,7 +643,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
         const said = mine ?? copy.errors[reason === "error" ? "maybe_sent" : reason] ?? copy.errors.error;
         // A number used before may already be a charged send, settled or not: nothing is said about the charge.
         setMessage(
-          click.use > 1 && reason !== "error" && reason !== "maybe_sent"
+          click.use > 1 && reason !== "too_slow" && reason !== "error" && reason !== "maybe_sent"
             ? own.retryRefused(said.replace(/[\s—]*nada foi[^.!?]*cobrado[^.!?]*[.!?]/i, "").replace(/([^.!?])$/, "$1."))
             : said,
         );
@@ -820,6 +855,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
             <p role="alert" className="text-[11px] leading-snug text-warning" data-bad-quotes>{own.badQuotes}</p>
           ) : blocked === "line" ? (
             <p role="alert" className="text-[11px] leading-snug text-warning" data-line-block>{lineBlock}</p>
+          ) : blocked === "note" ? null : blocked === "long" ? (
+            <p role="alert" className="text-[11px] leading-snug text-warning" data-long>{own.note.tooLong}</p>
           ) : blocked === "needs_image" ? (
             <p className="text-[11px] leading-snug text-warning" data-needs-image>{own.needsImage}</p>
           ) : blocked === "queue_full" ? (
@@ -940,18 +977,21 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
             <ClipPictures
               pictures={pictures}
               choose={canRole || marked}
-              copies={new Set(repeated.map((entry) => entry.source))}
+              flagged={new Set([...repeated, ...(blocked === "note" ? badNotes : [])].map((entry) => entry.source))}
               newest={pictures.find((entry) => entry.source === cards.at(-1)!.source)!.number}
-              problem={empty?.number}
+              problem={empty?.number ?? (blocked === "note" ? badNotes[0]!.number : undefined)}
               onRole={setRole}
             />
           ) : null}
+          {/* Under the thumbnails: beside the scene's text they would seem to be about the Prompt card. */}
+          {blocked === "note" ? [...new Set(badNotes.map((entry) => entry.say))].map((say) => <p key={say} role="alert" className="text-[11px] leading-snug text-warning" data-note-block>{say}</p>) : null}
           {firstCut && !picturesStopped && !imageGone ? (
             <p role="status" className="text-[11px] leading-snug text-warning" data-first-cut>
               {(firstCut === "sure" ? own.roles.firstCut : own.roles.firstMaybeCut)(first!.number, aspectRatio!)}
             </p>
           ) : null}
           {manyMotion ? <p role="alert" className="text-[11px] leading-snug text-warning" data-board-block>{boardBlock}</p> : null}
+          {unsaid.length > 0 ? <p className="text-[11px] leading-snug text-ink-muted" data-unsaid-note>{(readsText ? own.note.movement : own.note.model)(unsaid)}</p> : null}
           {sheet ? (
             <p className="text-[11px] leading-snug text-ink-muted" data-board-hint>{own.board.hint}</p>
           ) : pictures.length === 1 && canRole ? (
@@ -971,7 +1011,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
               ) : null}
             </div>
           ) : null}
-          {tooManyCards && !over ? <p role="alert" className="text-[11px] leading-snug text-warning" data-too-many-cards>{own.roles.tooManyCards(pictures.length, 38)}</p> : null}
+          {tooManyCards && !over ? <p role="alert" className="text-[11px] leading-snug text-warning" data-too-many-cards>{own.roles.tooManyCards(pictures.length, CLIP_CARDS_LIMIT)}</p> : null}
           {repeated.length > 0 ? (
             <div role="status" className="text-[11px] leading-snug text-warning" data-repeated>
               {repeatedPhotos.map((asset) => {

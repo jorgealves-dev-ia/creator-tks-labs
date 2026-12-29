@@ -1816,8 +1816,27 @@ export const t = {
     fromCard: "card conectado",
     soundForVoice: "Som ligado: a voz do modelo precisa dele.",
     mentionRefused: "Neste bloco o @ não funciona, nem no texto nem na fala. Na fala, escreva “arroba”.",
+    /** As instruções dos cards de imagem, e o texto somado. */
+    note: {
+      check: (n: number) => `Confira a imagem ${n}`,
+      mention: (n: number) => `No card da imagem ${n}, tire o @ da instrução.`,
+      quotes: (n: number) => `No card da imagem ${n}, feche as aspas da instrução.`,
+      samePhoto: (numbers: readonly number[], use: number) => `As imagens ${new Intl.ListFormat("pt-BR").format(numbers.map(String))} são a mesma foto. Na instrução, use imagem ${use}.`,
+      movement: (numbers: readonly number[]) =>
+        numbers.length === 1
+          ? `A instrução do card da imagem ${numbers[0]} não entra com o Movimento. Escreva no texto.`
+          : `As instruções dos cards das imagens ${new Intl.ListFormat("pt-BR").format(numbers.map(String))} não entram com o Movimento. Escreva no texto.`,
+      model: (numbers: readonly number[]) =>
+        numbers.length === 1
+          ? `A instrução do card da imagem ${numbers[0]} não entra com este modelo.`
+          : `As instruções dos cards das imagens ${new Intl.ListFormat("pt-BR").format(numbers.map(String))} não entram com este modelo.`,
+      longState: "Texto longo demais",
+      tooLong: "O texto, a fala, a trilha e a instrução do card não cabem juntos. Encurte um deles.",
+    },
+    /** A dica da entrada de imagem, que no Gerar Vídeo é outra. */
+    picturePort: { name: "Imagens", hint: "Ligue um Resultado ou um Input de Imagem. O modelo define o limite de fotos." },
     errors: {
-      prompt_too_long: "O texto, a fala e a trilha juntos ficaram longos demais. Encurte um deles. Nada foi cobrado.",
+      prompt_too_long: "O texto, a fala, a trilha e a instrução do card juntos ficaram longos demais. Encurte um deles. Nada foi cobrado.",
       motion_image_size:
         "A imagem é pequena demais ou não abre. Envie uma com 300 pixels ou mais no menor lado, ou troque de modelo. Nada foi cobrado.",
       missing_reference: "A imagem ou o vídeo do movimento não foi encontrado. Ligue de novo. Nada foi cobrado.",
@@ -2197,6 +2216,7 @@ export const t = {
         "Este pedido tem fala ou trilha, e o vídeo sairia sem som. Ligue o som ou escolha um modelo com som. Nada foi cobrado.",
       look_with_image: "Com imagem ligada, o visual é o dela. Recarregue a página e tente de novo. Nada foi cobrado.",
       price_changed: "O preço deste modelo mudou. Nada foi enviado nem cobrado. Recarregue a página para ver o novo.",
+      too_slow: "Demorou demais para preparar o vídeo, e nada foi enviado nem cobrado. Tente de novo.",
       maybe_sent: "Este pedido pode já ter saído. Veja se o vídeo aparece aqui antes de gerar de novo.",
       missing_reference: "A imagem conectada não foi encontrada. Reconecte o card.",
       mention_not_supported:

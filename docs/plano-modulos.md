@@ -107,7 +107,7 @@ desenho simples e sem texto.
 
 **Situação:** 🟡 **a entrega 1, a folha, foi para o ar em 28/12**, com o ok do dono, e fica aberta até o primeiro vídeo pago, que é um clique dele. A entrega 2, várias imagens no mesmo vídeo, foi para o ar no mesmo dia, à noite, com o ok dele, e também fica aberta até o primeiro vídeo pago.
 
-**A entrega 2, como o dono definiu em 28/12, à noite:** a pessoa duplica o Input de Imagem, liga e pronto, sem bloco novo. **O limite é o do modelo escolhido, não quatro**: até 10 no Kling 4.0, no 4.0 Flash e no Seedance 2.5 Flash; até 30 no Seedance 2.5; até 9 no Kling 4.5 Preview e no Seedance 2.0, com o mesmo preço do catálogo (páginas da fal, lidas em 28/12). O Veo 3.1 e o Fast têm a rota, mas a página não diz o máximo: ficam para depois. O papel de cada imagem vira ajuda opcional. Toda imagem ligada entra no vídeo: se passar do limite, o botão apaga e diz por quê. Testada no navegador do dono em 28/12, sem gerar nada: três fotos e uma repetida, duplicando o card; os papéis, os avisos, a troca de modelo e o número fixo ao desligar uma imagem, também depois de recarregar. O banco terminou igual. Sem ver nesse teste: a largura de celular, que a equipe provou à parte. **Ficou para a entrega 3:** os Inputs de Produto e de Cenário ligados ao bloco; o Veo 3.1 com várias imagens; «imagens 1,2 e 3» com a vírgula colada; a recusa que fala da instrução do card quando o problema está nela; o card duplicado, que nasce por cima do bloco; e a dica da entrada, que ainda fala de uma imagem só.
+**A entrega 2, como o dono definiu em 28/12, à noite:** a pessoa duplica o Input de Imagem, liga e pronto, sem bloco novo. **O limite é o do modelo escolhido, não quatro**: até 10 no Kling 4.0, no 4.0 Flash e no Seedance 2.5 Flash; até 30 no Seedance 2.5; até 9 no Kling 4.5 Preview e no Seedance 2.0, com o mesmo preço do catálogo (páginas da fal, lidas em 28/12). O Veo 3.1 e o Fast têm a rota, mas a página não diz o máximo: ficam para depois. O papel de cada imagem vira ajuda opcional. Toda imagem ligada entra no vídeo: se passar do limite, o botão apaga e diz por quê. Testada no navegador do dono em 28/12, sem gerar nada: três fotos e uma repetida, duplicando o card; os papéis, os avisos, a troca de modelo e o número fixo ao desligar uma imagem, também depois de recarregar. O banco terminou igual. Sem ver nesse teste: a largura de celular, que a equipe provou à parte. **Ficou para a entrega 3 (§3c):** os Inputs de Produto e de Cenário ligados ao bloco; o Veo 3.1 com várias imagens; «imagens 1,2 e 3» com a vírgula colada; a recusa que fala da instrução do card quando o problema está nela; o card duplicado, que nasce por cima do bloco; e a dica da entrada, que ainda fala de uma imagem só.
 
 - **O preço bate com o catálogo** nas páginas da rota de referência dos quatro modelos. Sem migration e sem função de cobrança nova.
 - **O pedido de quem não usa a folha não mudou:** 2.058 do bloco e 931 do Gerar Vídeo e da Máquina iguais, fora o número da versão das frases.
@@ -120,6 +120,45 @@ desenho simples e sem texto.
   como primeira cena. Agora o papel fica, e o botão apaga com o motivo.
 - **Para conferir com o painel da fal,** vale `prompt_compiled.structure.endpoint`, a rota que foi de fato. `params.endpoint` guarda a rota de imagem do modelo.
 - **Sem prova:** que os modelos sigam bem a folha e ignorem a margem, a fala em português nessa rota, a trilha e o som do Kling 4.0 Flash nela.
+
+### 3c. A entrega 3: Produto e Cenário ligados, e texto maior *(aprovada pelo dono em 28/12, à noite)*
+
+«Pode construir / A equipe faz a A e depois a B; nada vai ao ar nem gasta Sparks». Cada parte vai ao ar com um ok novo. Telas e desenho do servidor em
+`scratchpad/trabalho/entrega-3/` (`desenho.html`, `servidor.md`, `frases.md`). **Banco e cobrança: nada muda.** Gerar Vídeo, Gerar Imagem, Estilos e Máquina também não.
+
+**Situação:** 🟡 parte A testada no navegador do dono e no ar em 29/12, com o ok dele, aberta até o primeiro vídeo pago; a parte B começa agora, com o servidor já
+revisado em cópia.
+
+**Provado na parte A, sem gastar:** prazo do clique 37 de 37 e nenhum segundo envio nas ordens sorteadas, com o erro plantado pego; texto longo 19 de 19; 931
+pedidos antigos iguais, byte a byte; as 626 e a mira do lote verdes; telas 24 de 24, com 59 erros plantados e pegos; tipos, lint, mapa e build limpos. **No navegador do dono, sem gerar nada:** o botão acende com 2.500 letras e apaga com 2.501; com duas
+imagens de referência, 3.100 passam; «@», aspas abertas e a mesma foto apagam o botão e dizem o card; o Movimento diz qual instrução não vai; a cópia de Imagem, Produto e
+Movimento nasce embaixo e a dos blocos, ao lado; o fluxo reabre igual. O projeto de teste foi excluído, e o banco terminou igual, inclusive os 13 fluxos.
+
+**Parte A, primeiro:**
+- **Limite de texto:** pedido com imagens de referência ou folha passa de 2.500 para **20.000 letras**. Uma imagem só como Primeira cena, só texto e Movimento seguem em
+  2.500. Pelo esquema da fal, os dois Kling 4.0 aceitam 26.000 e o Kling 4.5 Preview, 52.000. Os três Seedance não declaram: ali, 20.000 é regra da casa.
+- **A tradução vai em partes** acima de 4.000 letras, ao mesmo tempo. Uma parte que falha recusa tudo, sem cobrar.
+- **A instrução do card da Primeira cena vai junto do pedido.** Sem instrução escrita, o pedido sai igual, byte a byte. Com Movimento ela não vai, e a tela diz.
+- **Antes do clique,** a tela diz qual card tem «@» ou aspas abertas na instrução.
+- **Citações:** «imagens 1,2 e 3» e «imagens 3 a 1» são entendidas.
+- **O card de entrada duplicado nasce embaixo do original,** no primeiro espaço vazio, e a vista acompanha sem mudar o zoom. Os blocos não mudam.
+- **O prazo do clique:** a rota sobe para 300 s, e o servidor desiste se passar de 90 s antes de gravar a linha, ou se ela só for confirmada depois de 120 s. Nada é
+  enviado nem cobrado. A espera da tela continua em 120 s. Uma prova lê as duas constantes e fica vermelha se a relação quebrar.
+- **O saldo é lido antes da tradução.** Quem decide continua sendo a função do banco.
+
+**Parte B, Produto e Cenário:**
+- **Vão como referência, também sozinhos.** O Produto não abre menu; o Cenário escolhe entre «Cenário» e «Primeira cena». O Input de Imagem marcado «Produto», sozinho,
+  continua sendo a Primeira cena.
+- **O que a referência pede:** o texto da cena, um modelo que a aceite e uma proporção escolhida. O som fica ligado. O bloco abre no Veo 3.1 Lite, que não a aceita, e a tela
+  oferece o Kling 4.0 Flash com o preço: 420 ⚡ em 6 s, contra 225 ⚡ do Veo com o Cenário como Primeira cena.
+- **Um número por card.** «imagem 2» é a primeira foto do Produto (a Frente, se marcada). Cada foto diferente conta no limite do modelo; a quantidade não muda o preço.
+- **O texto do Produto:** a descrição; sem ela, o nome. As aspas e o «@» saem do pedido, e o card fica intacto. A geração grava o original e o enviado.
+- **A mesma foto em dois lugares vai uma vez,** e a tela diz qual card vale. Produto duplicado manda a descrição uma vez só.
+- **Foto pequena depois do recorte:** a tela diz qual imagem é, antes do botão.
+
+**O Veo 3.1 fica fora das várias imagens:** o Google só confirma até 3 imagens de uma única pessoa ou de um único produto.
+
+**Sem prova:** o tempo da tradução de um texto longo; se os modelos obedecem a um texto de 16 mil letras; se juntam bem as fotos de um produto e respeitam os lados.
 
 A base já existe: é a parte 1 do [vídeo que nasce do texto](plano-video-texto.md). Ela mudava o Gerar Vídeo; em 27/12 saiu de lá e ficou
 guardada em `scratchpad/trabalho/modulos/base-criar-um-clipe/`. O Gerar Vídeo do disco voltou a ser, byte a byte, o que está no ar.

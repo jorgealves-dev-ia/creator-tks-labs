@@ -9671,3 +9671,17 @@ A equipe tinha desenhado até quatro imagens no «Criar um vídeo», uma por pap
 - **O número da imagem é do card e não muda** quando outra sai. Sem isso, «imagem 3» no texto passaria a ser outra foto num vídeo pago. A tela mostra quais imagens o texto cita, para a pessoa ver antes do clique o que o sistema entendeu.
 - **Achado na revisão:** o Input de Imagem aceita 400 letras de instrução, e o bloco enviava só 300, sem avisar. Agora vai inteira.
 - **Lição:** um limite nosso precisa dizer de onde vem. Este vinha do número de papéis, e não de quem gera o vídeo.
+
+## 28/12/2026 · O teto da rota não sobe sozinho
+
+Com várias imagens e texto longo, preparar o pedido leva mais tempo, e a rota de vídeo precisava de mais que 60 s. A tela solta o número do clique depois de 120 s, e essa
+conta só valia porque a rota acabava antes. Subir só a rota abriria a porta para o mesmo clique virar dois vídeos pagos.
+
+- **O prazo fica no servidor.** Ele desiste se passar de 90 s antes de gravar a linha, ou se ela só for confirmada depois de 120 s. Aumentar a espera na tela não
+  protegeria uma aba antiga, que continua com o código de antes.
+- **As duas conferências são necessárias.** Só com a primeira, a busca de ordens achou 672 casos ruins em 607 mil; com as duas, nenhum.
+- **O limite de texto é de quem junta imagens:** 20.000 letras, no lugar de um teto único de 2.500, que era do Kling 2.1 e dos dois Kling 3.0. Subir só o número não bastava: a
+  resposta da tradução também tinha teto, e o pedido longo seria recusado sempre. Agora ela vai em partes.
+- **Produto e Cenário entram como referência, também sozinhos.** É o que se espera de quem liga um produto para aparecer na cena, e não para abrir o vídeo com a foto dele.
+- **Lição:** duas constantes que dependem uma da outra precisam de uma prova que leia as duas. O comentário avisava, e mesmo assim a proposta de subir uma só passou pela
+  primeira leitura.

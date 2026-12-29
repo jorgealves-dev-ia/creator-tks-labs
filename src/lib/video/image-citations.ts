@@ -24,7 +24,10 @@ const NEXT = /\s*,\s+(e\s+|ou\s+)?|\s+(e|ou)\s+/iuy;
 const GLUED = /[-–—]\d/y;
 /** The sentence ends here, pauses, or goes on to another number. */
 const CLOSED = /\s*(?:$|[.,;:!?)\]…\n])|\s+[-–—]\s|\s+(?:e|ou)\s+\d/iuy;
-const UNIT = /\s+(?:segundos?|minutos?|horas?|dias?|anos?|metros?|cent[íi]metros?)(?![\p{L}])/iuy;
+const UNIT = /\s+(?:segundos?|minutos?|horas?|dias?|anos?|metros?|cent[íi]metros?|vezes)(?![\p{L}])/iuy;
+/** «1,2 e 3», «1,2,3»: a comma with no space is a list only with a joint or a second comma; «2,5» alone is a decimal. */
+const TIGHT =
+  /[1-9]\d?(?:(?:\s*,\s*[1-9]\d?)+\s+(?:e|ou)\s+[1-9]\d?|(?:\s*,\s*[1-9]\d?){2,})(?![\p{L}\p{N}_%°])(?!\s*[/x×:]\s*\d)(?![.,]\d)/iuy;
 
 function at(pattern: RegExp, text: string, index: number) {
   pattern.lastIndex = index;
@@ -47,6 +50,12 @@ function readItem(text: string, start: number, plural: boolean, joined: boolean)
   const to = plural ? at(TO, text, first.end) : null;
   const last = to && readNumber(text, first.end + to[0].length);
 
+  // «3 a 1», in words only: with a dash it may be a score or a ratio.
+  if (last && last.value < first.value && /[aé]/i.test(to[0]) && !at(UNIT, text, last.end)) {
+    const numbers = Array.from({ length: first.value - last.value + 1 }, (_, index) => first.value - index);
+    return { start, end: last.end, numbers, joined };
+  }
+
   if (last && last.value > first.value && !at(GLUED, text, last.end) && !(of > 0 && at(UNIT, text, last.end))) {
     // «imagens 1 - 3 pessoas»: a dash with spaces may open a caption.
     if (!/^\s+[-–—]/.test(to[0]) || at(CLOSED, text, last.end)) {
@@ -60,6 +69,14 @@ function readItem(text: string, start: number, plural: boolean, joined: boolean)
 
 /** Reads all that looks like a list, then keeps what is certainly one. */
 function readList(text: string, start: number, plural: boolean): Item[] {
+  const tight = plural ? at(TIGHT, text, start)?.[0] : undefined;
+  if (tight && /\d\s*,\d/.test(tight) && !at(UNIT, text, start + tight.length)) {
+    return [...tight.matchAll(/\d+/g)].map((digits) => {
+      const from = start + digits.index;
+      return { start: from, end: from + digits[0].length, numbers: [Number(digits[0])], joined: false };
+    });
+  }
+
   const first = readItem(text, start, plural, false);
   if (!first) return [];
 

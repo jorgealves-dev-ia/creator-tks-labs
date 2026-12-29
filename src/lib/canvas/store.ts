@@ -10,6 +10,7 @@ import {
 } from "@xyflow/react";
 import { create } from "zustand";
 
+import { freeSpotBelow, sizeOf } from "@/lib/canvas/arrange";
 import { readProductPhotos, sideOfPhoto, type ProductSide } from "@/lib/canvas/product-sides";
 import {
   columnEffects,
@@ -2603,10 +2604,13 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
             type: source.type,
             // Beside the original, never on top of it: a clone that lands under
             // the block it came from looks exactly like a click that did nothing.
-            position: freePosition(state.nodes, {
-              x: source.position.x + width + 40,
-              y: source.position.y,
-            }),
+            // An input card goes below, to the first empty place of its column: beside it sits the block it feeds.
+            position: source.type?.startsWith("input-")
+              ? freeSpotBelow(source.position, sizeOf(source), state.nodes.map((node) => ({ ...node.position, ...sizeOf(node) })))
+              : freePosition(state.nodes, {
+                  x: source.position.x + width + 40,
+                  y: source.position.y,
+                }),
             data,
           },
         ],

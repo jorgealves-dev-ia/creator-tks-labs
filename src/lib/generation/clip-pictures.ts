@@ -12,10 +12,10 @@ export type ClipPicture = { assetId: string; numbers: number[]; role: ClipRefere
 
 export const FIRST_FRAME_EN = "the first frame";
 
-export function gatherPictures(cards: readonly ClipReference[], first: { assetId: string; number?: number } | null) {
+export function gatherPictures(cards: readonly ClipReference[], first: { assetId: string; number?: number; notes?: readonly string[] } | null) {
   const pictures: ClipPicture[] = [];
   const places = new Map<number, string>();
-  const notes: { place: string; pt: string }[] = [];
+  const notes = [...new Set(first?.notes)].filter(Boolean).map((pt) => ({ place: FIRST_FRAME_EN, pt }));
   let repeated = false;
 
   const seat = (number: number, place: string) => {

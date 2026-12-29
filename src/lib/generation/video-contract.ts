@@ -101,8 +101,10 @@ export type ClipGenerationRequest = Pick<
      * em dois cards vai duas vezes, e o servidor a envia uma.
      */
     references?: ClipReference[];
-    /** O número do card da primeira cena, quando ela vai junto com `references`. */
+    /** O número do card da primeira cena, quando ela vai junto com `references` ou com `sourceNotes`. */
     sourceNumber?: number;
+    /** As instruções dos cards da primeira cena, sozinha ou com outras. Pedem `sourceNumber`, para «imagem 2» ser conferida. */
+    sourceNotes?: string[];
     /** A trilha, em português. Vai traduzida, e só em vídeo com som. */
     music?: string;
   };
@@ -135,6 +137,20 @@ export const CLIP_MUSIC_LIMIT = 300;
 /** Teto de cards num pedido, repetidos incluídos. Quantas fotos cabem é de cada modelo: `referenceImages`. */
 export const CLIP_CARDS_LIMIT = 38;
 export const CLIP_NOTE_LIMIT = 400;
+/**
+ * The shortest text ceiling among the video models of the catalogue.
+ *
+ * Read from fal's own schemas on 15/12/2026: Kling 2.1 and the two Kling 3.0 stop
+ * at 2500 characters; the others take from 20 000 up. One ceiling for every model
+ * rather than one per model: the same choice must not say less on a cheaper one.
+ */
+export const VIDEO_PROMPT_LIMIT = 2500;
+
+/**
+ * Teto do pedido nas rotas que juntam imagens. Regra da CASA, abaixo do que a fal declara (Kling 4.0 e
+ * Flash, 26.000; Kling 4.5 Preview, 52.000); os três Seedance não declaram teto.
+ */
+export const CLIP_REFERENCES_PROMPT_LIMIT = 20_000;
 
 /**
  * Um card de imagem ligado. `number` é o do card, fixo, e é por ele que o texto a cita («imagem 2»).
@@ -195,6 +211,8 @@ export type VideoGenerationFailure =
   | "speech_needs_sound"
   /** O Visual foi marcado com uma imagem ligada, e o visual é o dela. */
   | "look_with_image"
+  /** A preparação passou do prazo do clique. Recusa certa: nada foi enviado, e o toque seguinte é um pedido novo. */
+  | "too_slow"
   /** O preço do catálogo não é mais o do botão. Nada foi enviado. */
   | "price_changed"
   /** Outro pedido já gastou este clique, e a geração dele ainda não apareceu. */

@@ -93,7 +93,7 @@ export function composeClip(input: {
     pace && phrases.pace[pace],
   ].filter((sentence) => typeof sentence === "string");
   // The sheet tells the story by itself: with pictures consulted, no scene is made up.
-  const scene = input.sceneEn ?? (consults ? "" : added.length > 0 ? closed(phrases.scene) : input.defaultEn);
+  const scene = input.sceneEn ?? (consults ? "" : added.length + pictures.length > 0 ? closed(phrases.scene) : input.defaultEn);
   const kept = input.hasQuoted || line ? [QUOTED_AS_WRITTEN_EN] : [];
 
   return {

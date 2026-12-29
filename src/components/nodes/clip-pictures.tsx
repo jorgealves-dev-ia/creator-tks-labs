@@ -37,7 +37,7 @@ function Thumb({ assetId, size }: { assetId: string | null; size: string }) {
 export function ClipPictures({
   pictures,
   choose,
-  copies,
+  flagged,
   newest,
   problem,
   onRole,
@@ -46,7 +46,7 @@ export function ClipPictures({
   /** Whether there are roles to choose now. */
   choose: boolean;
   /** The pictures that repeat another one. */
-  copies: ReadonlySet<string>;
+  flagged: ReadonlySet<string>;
   /** The number of the newest wire, and of the picture with a problem: their page is shown when they change. */
   newest: number;
   problem: number | undefined;
@@ -101,7 +101,7 @@ export function ClipPictures({
               onClick={(event) => tap(entry.source, event.currentTarget)}
               aria-label={`${own.roles.name(entry.number)}: ${roleName(entry.role)}`}
               className={`nodrag flex min-w-0 flex-col items-center gap-0.5 rounded-lg border py-1 enabled:hover:border-line-strong ${
-                copies.has(entry.source) || !entry.assetId ? "border-warning" : "border-line"
+                flagged.has(entry.source) || !entry.assetId ? "border-warning" : "border-line"
               }`}
               data-picture={entry.number}
             >

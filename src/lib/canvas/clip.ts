@@ -19,8 +19,9 @@ import { type ClipReference } from "@/lib/generation/video-contract";
 export const CLIP_TARGET = "clip-generator";
 
 /** A second `maybe_sent`, from a tap this long after the first, ends the number: whoever spent it is long gone. */
-// It holds because the video route's `maxDuration` is 60 s: if one goes up, so does the other.
-const RELEASE_AFTER_MS = 120_000;
+// It depends on the server, which reads it too: a video goes to the provider only if its row was confirmed before
+// this much time from its mark (video-generate.ts). It may only go down: a tab already open keeps the number it had.
+export const RELEASE_AFTER_MS = 120_000;
 
 /** Where a number lives: the flow and the block, and nothing else is written (the armour's condition 4). */
 export const clickSlot = (flowId: string | null, nodeId: string) => `${flowId}.${nodeId}`;
@@ -84,8 +85,9 @@ export function settleClick(slot: string, click: ClipClick, reason: string | nul
       firstMaybe.set(click.clickId, uses.get(click.clickId) === click.use ? (click.since ?? now) : now);
       return;
     }
-  } else if (reason !== null && (uses.get(click.clickId) ?? 1) > 1) {
+  } else if (reason !== null && reason !== "too_slow" && (uses.get(click.clickId) ?? 1) > 1) {
     // A refusal says nothing about another request that carried the number and may be out there.
+    // `too_slow` does: only the request that took the mark can send, and it is the one that gave up.
     return;
   }
 

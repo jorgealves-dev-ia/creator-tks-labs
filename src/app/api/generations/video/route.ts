@@ -24,8 +24,11 @@ import { runVideoSubmission } from "@/lib/generation/video-generate";
  * inline como data URI, e subir alguns megabytes para a fal leva mais do que os
  * dez segundos do padrão. É o teto de "enfileirar", não o de "gerar" — a geração
  * acontece do lado deles e volta pelo webhook.
+ *
+ * 300 para a função não cair entre a linha gravada e o protocolo da fal. Quem limita
+ * o clique é o prazo do servidor (`CLICK_ROW_MS`), não este número.
  */
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   let body: unknown;

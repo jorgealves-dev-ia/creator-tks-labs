@@ -32,6 +32,38 @@ export type TranslateItemsResult =
  */
 export const MAX_TRANSLATION_ITEMS = 40;
 
+/** Uma resposta da tradução vai até 2.000 tokens, umas 7.000 letras: acima disto, o pedido vai em partes. */
+const LOT_LETTERS = 4000;
+
+/** Como `translateItems`, em partes ao mesmo tempo quando o texto é longo ou passa de 40 trechos. Curto, é a mesma ida só. */
+export async function translateInLots(
+  supabase: SupabaseServerClient,
+  items: readonly TranslationItem[],
+): Promise<TranslateItemsResult> {
+  const lots: TranslationItem[][] = [[]];
+  let letters = 0;
+
+  for (const item of items) {
+    letters += item.text.length;
+    const lot = lots.at(-1)!;
+    if (lot.length === MAX_TRANSLATION_ITEMS || (letters > LOT_LETTERS && lot.length > 0)) {
+      lots.push([]);
+      letters = item.text.length;
+    }
+    lots.at(-1)!.push(item);
+  }
+
+  const answers = await Promise.all(lots.map((lot) => translateItems(supabase, lot)));
+  const translations: Record<string, string> = {};
+
+  for (const answer of answers) {
+    if (!answer.ok) return answer;
+    Object.assign(translations, answer.translations);
+  }
+
+  return { ok: true, translations };
+}
+
 export async function translateItems(
   supabase: SupabaseServerClient,
   items: readonly TranslationItem[],

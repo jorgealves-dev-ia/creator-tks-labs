@@ -1,8 +1,10 @@
 "use client";
 
+import { useReactFlow, useStoreApi } from "@xyflow/react";
 import { useState } from "react";
 
 import { NodeIcon, type NodeKind } from "@/components/nodes/node-icons";
+import { sizeOf } from "@/lib/canvas/arrange";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { t } from "@/lib/i18n/pt-BR";
 
@@ -63,6 +65,33 @@ export function NodeHeader({
   onRemove,
   duplicateDisabledReason,
 }: NodeHeaderProps) {
+  const { getNode, getViewport, setCenter } = useReactFlow();
+  const flow = useStoreApi();
+
+  /** An input card is born below; when that is off screen the view goes to it, at the same zoom. */
+  function duplicate() {
+    // Read before the copy exists: it is born with no measured size, and it is as big as this one.
+    const original = getNode(nodeId);
+    const count = useCanvasStore.getState().nodes.length;
+
+    useCanvasStore.getState().duplicateNode(nodeId);
+
+    const { nodes } = useCanvasStore.getState();
+    const made = nodes.length > count ? nodes.at(-1)! : null;
+
+    if (!original || !made?.type?.startsWith("input-")) return;
+
+    const { x, y, zoom } = getViewport();
+    const pane = flow.getState();
+    const size = sizeOf(original);
+    const left = made.position.x * zoom + x;
+    const top = made.position.y * zoom + y;
+
+    if (left >= 0 && top >= 0 && left + size.width * zoom <= pane.width && top + size.height * zoom <= pane.height) return;
+
+    void setCenter(made.position.x + size.width / 2, made.position.y + size.height / 2, { zoom, duration: 300 });
+  }
+
   const [confirming, setConfirming] = useState(false);
 
   function remove() {
@@ -119,7 +148,7 @@ export function NodeHeader({
               disabled={duplicateDisabledReason !== undefined}
               title={duplicateDisabledReason ?? copy.duplicate}
               aria-label={copy.duplicate}
-              onClick={() => useCanvasStore.getState().duplicateNode(nodeId)}
+              onClick={duplicate}
               className={ACTION_CLASS}
             >
               <svg viewBox="0 0 14 14" className="size-3" aria-hidden>

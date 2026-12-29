@@ -83,6 +83,7 @@ export function BlockPorts({
           top={portTop(index)}
           filled={taken.has(spec.id)}
           muted={muted?.[spec.id] === true}
+          own={blockType === "clip-generator" && spec.id === "partida" ? t.clipNode.picturePort : undefined}
           state={lit === null ? "quieta" : lit === spec.id ? "acesa" : "apagada"}
         />
       ))}
@@ -97,6 +98,7 @@ function Port({
   filled,
   muted,
   state,
+  own,
 }: {
   nodeId: string;
   spec: PortSpec;
@@ -104,8 +106,10 @@ function Port({
   filled: boolean;
   muted: boolean;
   state: "quieta" | "acesa" | "apagada";
+  /** Another name and sentence for this port, on this block only. */
+  own?: { name: string; hint: string };
 }) {
-  const name = copy.names[spec.id];
+  const name = own?.name ?? copy.names[spec.id];
   const color = muted ? "var(--color-line-strong)" : TONE_STROKE[spec.tone];
   // The name shows while the port is empty, and for every port while a card is
   // being dragged — that is when somebody is asking where it goes.
@@ -184,7 +188,7 @@ function Port({
               {name}
             </span>
           </span>
-          <span className="mt-1 block text-xs text-ink-muted">{copy.hints[spec.id]}</span>
+          <span className="mt-1 block text-xs text-ink-muted">{own?.hint ?? copy.hints[spec.id]}</span>
         </span>
       </div>
     </div>

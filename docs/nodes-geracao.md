@@ -344,6 +344,7 @@ Um bloco à parte do Gerar Vídeo, que continua sendo o de produto. Cria um víd
 escolhida em uma linha, botão com o preço.
 
 - **Três entradas:** Input de Prompt; imagens, por Input de Imagem ou Resultado; e Input de Movimento. O bloco lê as imagens dos fios na hora, sem cópia.
+  Aqui a entrada de imagem se chama «Imagens» e tem dica própria; no Gerar Vídeo ela não mudou.
 - **A barra é a mesma do Gerar Vídeo** (`video-config.tsx`), com entradas opcionais que só este bloco usa: modelo apagado com o motivo, som
   travado com o aviso e as proporções oferecidas. Sem elas, a barra do Gerar Vídeo sai igual.
 - **Nasce** em Veo 3.1 Lite, 720p, 6 s, com som *(decisão do dono)*.
@@ -357,9 +358,16 @@ escolhida em uma linha, botão com o preço.
 - **O número da imagem é do card e não muda.** Ligar ou desligar outra não troca o das que ficam; um número livre vai para a próxima. No texto, «imagem 2»
   é a foto daquele número: o servidor troca a citação pelo lugar dela no pedido (`image-citations.ts`, a mesma regra na tela e no servidor). A tela mostra
   as imagens que o texto cita, e um número sem imagem apaga o botão. Entre aspas é fala, nunca citação.
+  «imagens 1,2 e 3» e «imagens 3 a 1» são listas; «2,5» e «16-9» continuam texto.
+- **O tamanho do texto:** com imagens de referência ou folha, até 20.000 letras; nos outros casos, 2.500. Somam-se a cena, a fala, a trilha e as instruções. A
+  tela apaga o botão quando o português já passa; o que só estoura em inglês é recusado pelo servidor, sem cobrar. Acima de 4.000 letras, a tradução vai em
+  partes, e uma que falhe recusa tudo.
+- **Duplicar um card de entrada** põe a cópia embaixo dele, no primeiro espaço vazio, e a vista vai até ela sem mudar o zoom. Vale para todos os Inputs do
+  canvas; os blocos continuam copiando para o lado.
 - **O papel da imagem é opcional.** Sozinha e sem escolha, ela é a «Primeira cena», e o vídeo começa nela. Com outras, é «Referência», e a pessoa pode
   dizer que é Personagem, Produto, Cenário, Storyboard (uma só) ou a Primeira cena, que só os dois Kling 4.0 combinam com outras. A marca «Produto» ou
-  «Cenário» do Input já vale. A instrução do card vai junto, até 400 letras.
+  «Cenário» do Input já vale. A instrução do card vai junto, até 400 letras, também a da Primeira cena. Com Movimento ela não vai, e a tela diz.
+  «@», aspas abertas ou o número errado da mesma foto numa instrução apagam o botão, e a tela diz em qual card.
 - **A mesma foto em dois cards** conta e viaja uma vez, com um papel só: a escolha feita no bloco, depois a marca do card. A tela diz qual vale.
 - **Com referências**, a imagem vai inteira, pela rota de referência; o som sai sempre, e a proporção é escolhida. Só a Primeira cena é recortada para a
   proporção, com aviso antes do clique. No Storyboard, as escolhas de modelo e formato ficam à parte, e o texto pode ficar vazio. **O bloco nunca troca o
@@ -375,7 +383,11 @@ escolhida em uma linha, botão com o preço.
 - **Um clique, um vídeo.** Cada clique leva um número, anotado antes do envio. Sem resposta, o toque seguinte usa o mesmo número. O número acaba de
   três jeitos: o vídeo entrou; uma recusa, se ele só foi usado uma vez; ou um toque feito pelo menos dois minutos depois do primeiro «pode já ter
   saído», que ouve de novo a mesma resposta. Uma recusa não encerra um número já repetido, porque outro envio com ele pode estar a caminho. Resposta
-  perdida ou toques ao mesmo tempo recomeçam a conta. Os dois minutos dependem do limite de 60 s da rota de vídeo: se um subir, o outro sobe junto.
+  perdida ou toques ao mesmo tempo recomeçam a conta. Os dois minutos dependem do prazo do servidor:
+  nada vai à fal se a linha não foi confirmada em 120 s desde a marca do clique. A espera da aba nunca pode ser menor que esse prazo. A prova lê as duas
+  constantes (`rodar-prazo.sh`, no scratchpad) e roda antes de mexer em `RELEASE_AFTER_MS` ou `CLICK_ROW_MS`.
+- **O prazo do clique:** a rota tem até 300 s, mas o servidor desiste se passar de 90 s antes de gravar a linha, ou se ela só for confirmada depois de 120 s.
+  Nada é enviado nem cobrado, a tela diz isso e o número acaba. O saldo é lido antes da tradução; quem decide continua sendo a função do banco.
 - **Preço que mudou:** a escolha recusada fica apagada e sem número até vir o preço novo ou a pessoa trocar.
 
 ## 4. O seletor de referências (a Galeria)

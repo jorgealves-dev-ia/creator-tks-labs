@@ -1,5 +1,6 @@
 import "server-only";
 
+import { VIDEO_PROMPT_LIMIT } from "@/lib/generation/video-contract";
 import { STYLE_MENU, type VideoStyleChoice } from "@/lib/styles/menu";
 import { STYLE_RECIPES, type StyleCatalogue } from "@/lib/styles/recipes";
 
@@ -20,14 +21,7 @@ import { STYLE_RECIPES, type StyleCatalogue } from "@/lib/styles/recipes";
  * of always, byte for byte.
  */
 
-/**
- * The shortest text ceiling among the video models of the catalogue.
- *
- * Read from fal's own schemas on 15/12/2026: Kling 2.1 and the two Kling 3.0 stop
- * at 2500 characters; the others take from 20 000 up. One ceiling for every model
- * rather than one per model: the same choice must not say less on a cheaper one.
- */
-export const VIDEO_PROMPT_LIMIT = 2500;
+export { VIDEO_PROMPT_LIMIT };
 
 /** The pace of the house timeline: one gesture every two seconds or so. */
 const SECONDS_PER_BEAT = 2;

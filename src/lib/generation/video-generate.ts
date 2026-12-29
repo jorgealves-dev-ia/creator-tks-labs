@@ -14,6 +14,7 @@ import {
   CLIP_LOOKS,
   CLIP_MUSIC_LIMIT,
   CLIP_NOTE_LIMIT,
+  CLIP_REFERENCES_PROMPT_LIMIT,
   CLIP_PACES,
   CLIP_REFERENCE_ROLES,
   CLIP_SPEAKERS,
@@ -26,10 +27,10 @@ import { gatherPictures } from "@/lib/generation/clip-pictures";
 import { completeVideoGeneration, withoutAddresses } from "@/lib/generation/video-complete";
 import { findMentions } from "@/lib/generation/mentions";
 import { buildSceneMotion } from "@/lib/storyboard/scene-prompt";
-import { ownsItsSound } from "@/lib/canvas/clip";
+import { ownsItsSound, RELEASE_AFTER_MS } from "@/lib/canvas/clip";
 import { closed, composeClip, quoteSpeech } from "@/lib/prompt/clip";
 import { hasWordsOutsideQuotes, holdQuoted, restoreQuoted } from "@/lib/prompt/quoted";
-import { translateItems } from "@/lib/prompt/translator";
+import { translateInLots } from "@/lib/prompt/translator";
 import { claimOnce } from "@/lib/social/attempts";
 import { isProviderConfigured } from "@/lib/providers/keys";
 import { findVideoProvider } from "@/lib/providers/registry";
@@ -135,6 +136,8 @@ const requestSchema = z.object({
         .max(CLIP_CARDS_LIMIT)
         .optional(),
       sourceNumber: z.number().int().min(1).max(999).optional(),
+      /** O que a pessoa escreveu no card da primeira cena, sozinha ou com outras. */
+      sourceNotes: z.array(z.string().trim().max(CLIP_NOTE_LIMIT)).min(1).max(CLIP_CARDS_LIMIT).optional(),
       music: z.string().trim().max(CLIP_MUSIC_LIMIT).regex(/[\p{L}\p{N}]/u).optional(),
     })
     .optional(),
@@ -173,12 +176,19 @@ const requestSchema = z.object({
  * cena, é a instrução de não mudar nada.
  */
 /**
- * The clock of the action — `maxDuration = 60` in the route. What the Diretor
+ * The clock of the action, tighter than the route's `maxDuration` of 300. What the Diretor
  * may use is what is left after keeping the fal submission's own ceiling
  * (`SUBMIT_TIMEOUT_MS`, 20 s, in fal-queue.ts) and a margin for the database.
  */
 const ACTION_BUDGET_MS = 60_000;
 const RESERVED_AFTER_DIRECTOR_MS = 25_000;
+
+/**
+ * On the clock of a click, which starts before its mark: past this the row is not even asked for. The
+ * screen lets a number go `RELEASE_AFTER_MS` after the first `maybe_sent`, so nothing goes to the provider
+ * unless its row was confirmed before that too: the tap finds the row, or no video ever left.
+ */
+const CLICK_ROW_MS = 90_000;
 
 /** For how long a click without a generation is refused. With one, the row itself answers. */
 const CLICK_SECONDS = 24 * 60 * 60;
@@ -228,12 +238,14 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   }
   // Caractere nulo ou emoji cortado ao meio: o banco o recusaria já com o clique gasto.
   const references = clip?.references;
-  const written = [request.prompt, clip?.speech?.text ?? "", clip?.music ?? "", ...(references ?? []).map((card) => card.note ?? "")];
+  const written = [request.prompt, clip?.speech?.text ?? "", clip?.music ?? "", ...(clip?.sourceNotes ?? []), ...(references ?? []).map((card) => card.note ?? "")];
   if (clip && written.some((text) => !text.isWellFormed() || text.includes("\0"))) return fail("invalid");
-  if (clip?.sourceNumber !== undefined && (!references || sourceAssetId === null)) return fail("invalid");
+  if (clip?.sourceNumber !== undefined && ((!references && !clip.sourceNotes) || sourceAssetId === null)) return fail("invalid");
+  if (clip?.sourceNotes && (sourceAssetId === null || clip.motionClip)) return fail("invalid");
+  const promptLimit = references ? CLIP_REFERENCES_PROMPT_LIMIT : VIDEO_PROMPT_LIMIT;
   const { pictures, places, notes, repeated } = gatherPictures(
     references ?? [],
-    sourceAssetId === null ? null : { assetId: sourceAssetId.toLowerCase(), number: clip?.sourceNumber },
+    sourceAssetId === null ? null : { assetId: sourceAssetId.toLowerCase(), number: clip?.sourceNumber, notes: clip?.sourceNotes },
   );
   // Um número por card, uma folha só (duas contariam duas histórias num vídeo), e alguma imagem além da primeira cena.
   if (repeated || (references && pictures.length === 0) || pictures.filter((picture) => picture.role === "storyboard").length > 1) return fail("invalid");
@@ -418,11 +430,12 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // e volta como o lugar dela no pedido. Nunca entre aspas, nem com uma folha sozinha: ali «imagem 2» pode
   // ser um quadro dela.
   const citable = references !== undefined && (references.length > 1 || sourceAssetId !== null || !toldBySheet);
-  const citing = (text: string) => (citable ? holdImageCitations(text) : { text, numbers: [] });
+  // Sozinha, a primeira cena só tem conferida a nota do card: a cena segue como sempre.
+  const citing = (text: string, inNote = false) => (citable || (inNote && !references) ? holdImageCitations(text) : { text, numbers: [] });
   const parts = [
     { id: "cena", held, cited: citing(held.text) },
     { id: "trilha", held: heldMusic, cited: { text: heldMusic.text, numbers: [] } },
-    ...heldNotes.map((note, index) => ({ id: `nota-${index + 1}`, held: note!, cited: citing(note!.text) })),
+    ...heldNotes.map((note, index) => ({ id: `nota-${index + 1}`, held: note!, cited: citing(note!.text, true) })),
   ].map(({ id, held, cited }) => ({ id, quoted: held.quoted, text: cited?.text ?? null, numbers: cited?.numbers ?? [] }));
 
   if (parts.some((part) => part.text === null)) return fail("invalid");
@@ -430,7 +443,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   /** O trecho com as citações e as aspas de volta nos lugares, ou `null` se alguma se perdeu. */
   const settle = (text: string, { numbers, quoted }: { numbers: readonly number[]; quoted: readonly string[] }) => {
-    const placed = citable ? restoreImageCitations(text, numbers, (number) => places.get(number) ?? "") : text;
+    const placed = citable || numbers.length > 0 ? restoreImageCitations(text, numbers, (number) => places.get(number) ?? "") : text;
 
     return placed === null ? null : restoreQuoted(placed, quoted);
   };
@@ -565,12 +578,21 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
         })
     : null;
   const [scenePlaced, musicPlaced, ...notesPlaced] = parts.map((part) => settle(part.text ?? "", part) ?? "");
-  if (writeClip && writeClip(scenePlaced, musicPlaced, notesPlaced).text.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
+  if (writeClip && writeClip(scenePlaced, musicPlaced, notesPlaced).text.length > promptLimit) return fail("prompt_too_long");
+
+  // 4c-ter. Sem saldo, nem o clique nem a tradução são gastos. É só uma leitura: quem decide é o passo 6.
+  if (clip) {
+    const { data: wallet, error: walletError } = await supabase.from("wallets").select("balance_cents").eq("user_id", userId).maybeSingle();
+
+    if (walletError) return fail("error");
+    if ((wallet?.balance_cents ?? 0) < price.sparks * CENTS_PER_SPARK) return fail("insufficient_balance");
+  }
 
   // 4d. Um clique, um envio. A marca é gasta antes da tradução, então clique repetido não
   //     traduz nem envia. `maybe_sent` afirma que ela JÁ estava gasta; banco que não respondeu
   //     é `error`, porque a tela conta os dois minutos a partir do primeiro `maybe_sent`. O
   //     ambiente é fixo e o nome é próprio: nunca bate com as marcas do TikTok, na mesma tabela.
+  const markedAt = performance.now();
   if (clip) {
     const mark = await claimOnce(userId, "live", `clip:${clip.clickId}`, CLICK_SECONDS);
 
@@ -583,7 +605,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const sent = parts.flatMap(({ text, ...part }) => (text ? [{ ...part, text }] : []));
   const translatable = sent.filter((item) => !clip || hasWordsOutsideQuotes(item.text));
   // Numa ida só, a cena, a trilha e as notas.
-  const translation = await translateItems(supabase, translatable.map(({ id, text }) => ({ id, text })));
+  const translation = await translateInLots(supabase, translatable.map(({ id, text }) => ({ id, text })));
 
   if (!translation.ok) return fail("translation_failed");
 
@@ -684,7 +706,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const composed = directed && directed.ok ? directed : house;
 
   const promptText = guide?.phoneGaze ? selfieDirection(plain) : composed ? composed.text : plain;
-  if ((clip || guide?.phoneGaze) && promptText.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
+  if ((clip || guide?.phoneGaze) && promptText.length > promptLimit) return fail("prompt_too_long");
 
   const promptCompiled = {
     text: promptText,
@@ -720,7 +742,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
           }
         : textOnly
           ? { partida: "texto" as const }
-          : { fonte_asset_id: sourceAssetId }),
+          : { fonte_asset_id: sourceAssetId, ...(notes.length > 0 ? { notas: notes.map(({ place, pt }, index) => ({ imagem: place, pt, en: notesEn[index] })) } : {}) }),
       ...(backAssetId ? { costas_asset_id: backAssetId } : {}),
       duracao_segundos: request.durationSeconds,
       resolucao: price.resolution,
@@ -755,6 +777,9 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // Por último, para a hora do endereço contar daqui.
   const referenceImages = await addressPictures(supabase, consulted.pictures);
   if (!referenceImages) return fail("missing_reference");
+
+  // 5d. Tarde demais para este clique. Só quem tem a marca grava a linha, então a recusa é certa.
+  if (clip && performance.now() - markedAt > CLICK_ROW_MS) return fail("too_slow");
 
   // 6. A linha, antes da chamada. Ela também confere saldo, projeto e preço —
   //    e **não cobra nada**.
@@ -802,6 +827,20 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     return fail(SUBMIT_ERROR_CODES[submitError?.code ?? ""] ?? "error");
   }
 
+  // 6a. A confirmação chegou tarde: a tela já pode ter soltado o número. Fecha sem enviar.
+  const withdraw = async (reason: "too_slow" | "price_changed", detail: string) => {
+    const closed = await completeVideoGeneration({
+      generationId: generation.id,
+      providerJobId: null,
+      outcome: { state: "failed", detail, refused: false },
+    }).catch(() => null);
+
+    return fail(closed?.kind === "failed" ? reason : "error");
+  };
+  if (clip && performance.now() - markedAt >= RELEASE_AFTER_MS) {
+    return withdraw("too_slow", "Demorou demais antes do envio. Nada foi cobrado.");
+  }
+
   // 6b. Em «Criar um clipe», o preço é relido com a linha já gravada. Uma troca de preço recusa
   //     quando há vídeo na fila: ou ela vê esta linha, ou nós vemos o preço novo — e aí nada sai.
   if (clip) {
@@ -815,13 +854,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       .maybeSingle();
 
     if (now?.sparks !== clip.expectedSparks) {
-      const closed = await completeVideoGeneration({
-        generationId: generation.id,
-        providerJobId: null,
-        outcome: { state: "failed", detail: "O preço mudou antes do envio. Nada foi cobrado.", refused: false },
-      }).catch(() => null);
-
-      return fail(closed?.kind === "failed" ? "price_changed" : "error");
+      return withdraw("price_changed", "O preço mudou antes do envio. Nada foi cobrado.");
     }
   }
 
