@@ -825,6 +825,20 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // 5d. Tarde demais para este clique. Só quem tem a marca grava a linha, então a recusa é certa.
   if (clip && performance.now() - markedAt > CLICK_ROW_MS) return fail("too_slow");
 
+  // 5e. Uma cena tem um vídeo em andamento por vez. Lido por último, depois da tradução.
+  if (request.scene) {
+    const { data: live, error: liveError } = await supabase
+      .from("generations")
+      .select("id")
+      .eq("scene_id", request.scene.id)
+      .eq("media_kind", "video")
+      .in("status", ["queued", "running"])
+      .limit(1);
+
+    if (liveError) return fail("error");
+    if (live.length > 0) return fail("scene_busy");
+  }
+
   // 6. A linha, antes da chamada. Ela também confere saldo, projeto e preço —
   //    e **não cobra nada**.
   const { data: generation, error: submitError } = await supabase.rpc(

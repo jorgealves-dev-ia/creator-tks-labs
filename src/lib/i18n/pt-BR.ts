@@ -2304,6 +2304,9 @@ export const t = {
         "A foto não serve para este modelo: ela é pequena ou comprida demais. Use uma foto maior, outra proporção ou outro modelo. Nada foi cobrado.",
       /** A ficha apontada sumiu do roteiro entre o clique e o pedido. */
       unknown_scene: "Essa cena não está mais no roteiro. Recarregue a página.",
+      scene_busy:
+        "Esta cena já tem um vídeo em andamento. Este pedido não foi enviado, e nada foi cobrado. " +
+        "Se o vídeo não chegar, toque em «Verificar agora» na cena.",
       /**
        * Presente e errada custa o mesmo que ausente — com a diferença de que
        * não avisa. Medido em 28/08/2026: quatro clipes pagos, zero entregas.
@@ -2704,6 +2707,9 @@ export const t = {
     // ── D7 · reanimar ──────────────────────────────────────────────────────
     reanimarBotao: (n: number) => (n === 1 ? "Reanimar 1 cena" : `Reanimar ${n} cenas`),
     reanimarCusto: (total: number) => `por ${sparks(total)} ⚡`,
+    reanimarSemSaldo: (faltam: number, n: number, total: number, daParaDesmarcar: boolean) =>
+      `Faltam ${sparks(faltam)} ⚡ para refazer ${n === 1 ? "1 cena" : `as ${n} cenas`} (${sparks(total)} ⚡).` +
+      (daParaDesmarcar ? " Desmarque cenas para continuar." : ""),
     /**
      * O ↻ do vídeo — a segunda metade da D7, 29/08/2026.
      *

@@ -9736,3 +9736,9 @@ Enquanto o TikTok avalia, o dono quer «todo o fluxo de gerações, com todos os
 - **A Máquina vai escolher modelo, qualidade e som** (fase A1 do [catálogo aberto](plano-catalogo-aberto.md)). O dono autorizou construir e testar sem gastar; publicar pede outro ok. A escolha e o preço ficam presos no clique, e o servidor recusa preço diferente do autorizado.
 - **Os botões de vídeo da Máquina esperam a conferência do endereço de retorno.** Um segundo toque durante a conferência não faz nada. Vale para «Animar» e «Reanimar», com 13 de 13 gestos no componente de verdade, e as simulações do teto, da mira e da cadeia verdes.
 - **Trava de botão, sozinha, não basta:** `disabled` só vale depois que a tela redesenha. A trava que conta é a que muda na hora.
+
+## 29/12/2026 — A Máquina confere o saldo ao refazer, e não repete cena em andamento
+
+- **O «Reanimar» compara o saldo com o total**, como o «Animar» já fazia. Se não cobre, apaga e diz quantos Sparks faltam.
+- **Uma cena, um vídeo em andamento.** Antes de gravar o pedido, o servidor procura vídeo da mesma cena na fila ou gerando, e recusa se achar. A pergunta mora no servidor porque recarregar a página apaga a memória da tela.
+- **A obra de modelo, qualidade e som na Máquina espera.** O desenho está pronto, e o dono pediu para segurar: ele tem algo a dizer antes.

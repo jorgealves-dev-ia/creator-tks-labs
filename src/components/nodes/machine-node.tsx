@@ -485,6 +485,8 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
     saldo: balance,
     catalogoPronto: videoModel !== null,
   });
+  /** Quanto falta para refazer todas as pedidas. Saldo que ainda não chegou não é zero. */
+  const faltamReanimar = balance === null ? 0 : Math.max(0, plano.totalReanimar - balance);
   const emVooVideo = cenas.filter((cena) => cena.video === "gerando").length;
   // ── O CONTADOR DO CABEÇALHO — conserto A, 29/08/2026 ────────────────────
   //
@@ -1143,7 +1145,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
                     <button
                       type="button"
                       onClick={reanimarLote}
-                      disabled={loteAlvo !== null || conferindoRetorno}
+                      disabled={loteAlvo !== null || conferindoRetorno || faltamReanimar > 0}
                       title={copy.reanimarHint}
                       className="nodrag h-9 w-full rounded-lg border border-line text-xs font-medium
                                  text-ink transition-colors hover:border-line-strong
@@ -1152,7 +1154,17 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
                       {copy.reanimarBotao(plano.reanimar.length)}
                     </button>
                     <p className="mt-1 text-[11px] text-ink-faint">
-                      {copy.reanimarCusto(plano.totalReanimar)}
+                      {faltamReanimar > 0
+                        ? copy.reanimarSemSaldo(
+                            faltamReanimar,
+                            plano.reanimar.length,
+                            plano.totalReanimar,
+                            plano.reanimar.length > 1 &&
+                              plano.reanimar.some(
+                                (linha) => marcadas.has(linha.cena.id) && !linha.desatualizado,
+                              ),
+                          )
+                        : copy.reanimarCusto(plano.totalReanimar)}
                     </p>
                   </div>
                 ) : null}

@@ -252,6 +252,8 @@ export type VideoGenerationFailure =
    * em vez de uma mensagem de constraint que ninguém consegue ler.
    */
   | "unknown_scene"
+  /** A cena já tem um vídeo na fila ou em andamento. Nada foi enviado. */
+  | "scene_busy"
   | "translation_failed"
   /** O texto a mais não coube no teto do provedor junto com o estilo. */
   | "prompt_too_long"
