@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-28** · 75 peças · 124 ligações · 4 jornadas.
+**Atualizado em 2026-12-28** · 75 peças · 127 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -244,7 +244,7 @@
 
 - A chave nasce desligada: sem ela, a referência fica conectada mas muda.
 
-**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (referência pelo fio)
+**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (referência pelo fio) · → **Criar um vídeo** (primeira cena ou referência)
 
 **Código:** `src/components/nodes/input-image-node.tsx` · `src/components/nodes/use-input-picture.ts` · `src/lib/canvas/picker-upload.ts` · `src/lib/canvas/pasted-address.ts`
 
@@ -268,7 +268,7 @@
 **Falta:**
 - A blusa VESTIDA pela personagem — aberta, sem clique marcado
 
-**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · ← **Do produto à venda** (o produto em alta) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Máquina** (o slot do produto)
+**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · ← **Do produto à venda** (o produto em alta) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Criar um vídeo** (fotos + descrição) · → **Máquina** (o slot do produto)
 
 **Código:** `src/components/nodes/input-product-node.tsx` · `src/components/nodes/legacy-product-node.tsx` · `src/lib/generation/product-text.ts` · `src/lib/product-reading/product-context.ts`
 
@@ -324,7 +324,7 @@
 
 - Com ele ligado, o cenário do Estilo se cala e o motor não põe espelho sozinho.
 
-**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (o lugar) · → **Máquina** (o lugar)
+**Ligações:** ← **Prateleira de tipos** (cria o card) · → **Gerar Imagem** (o lugar) · → **Máquina** (o lugar) · → **Criar um vídeo** (o lugar)
 
 **Código:** `src/components/nodes/input-scene-node.tsx`
 
@@ -534,7 +534,7 @@
 
 **O que é.** O bloco que cria um vídeo a partir de um texto, de uma imagem ou dos dois. A imagem é lida do fio na hora, sem cópia no bloco. Enviamos o texto entre aspas sem traduzir. O modelo pode mudar o idioma. Cada clique leva um número: um clique, um vídeo.
 
-**Como usar.** No Arsenal, «Criar um vídeo». Ligar um Input de Prompt, um Input de Imagem ou um Resultado de imagem, escolher o modelo, conferir o preço no botão e gerar. Em «Voz e trilha» se escolhe a voz do modelo e o que ela diz; em «Ajustes», a câmera, o ritmo e, sem imagem, o visual. Um Input de Movimento ligado ao bloco, junto com uma imagem, copia o movimento do trecho; aí a fala e os Ajustes ficam de fora. Junto da imagem se diz o que ela é: «Primeira cena» ou «Storyboard», a folha com a sequência, que o vídeo anima sem mostrar. «Trilha sonora», na mesma janela da fala, é opcional. «Continuar» cria outro vídeo a partir do último quadro.
+**Como usar.** No Arsenal, «Criar um vídeo». Ligar um Input de Prompt, um Input de Imagem, de Produto ou de Cenário, ou um Resultado de imagem, escolher o modelo, conferir o preço no botão e gerar. Em «Voz e trilha» se escolhe a voz do modelo e o que ela diz; em «Ajustes», a câmera, o ritmo e, sem imagem, o visual. Um Input de Movimento ligado ao bloco, junto com uma imagem, copia o movimento do trecho; aí a fala e os Ajustes ficam de fora. Junto da imagem se diz o que ela é: «Primeira cena» ou «Storyboard», a folha com a sequência, que o vídeo anima sem mostrar. «Trilha sonora», na mesma janela da fala, é opcional. «Continuar» cria outro vídeo a partir do último quadro.
 
 - Fase 3 dos módulos. No ar em 28/12, testada no navegador do dono sem gerar nada. Falta o primeiro vídeo pago.
 - Nasce em Veo 3.1 Lite, 720p, 6 s, com som (dono, 28/12); com essa rota desligada, no primeiro modelo que aceita só texto.
@@ -542,7 +542,7 @@
 **Falta:**
 - O primeiro vídeo pago
 
-**Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (a imagem de partida) · ← **Continuar pelo último quadro** (outro vídeo) · ← **Input de Movimento · Motion Control** (o movimento) · → **Resultado** (o vídeo) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira)
+**Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (a imagem de partida) · ← **Input de Imagem** (primeira cena ou referência) · ← **Input de Produto** (fotos + descrição) · ← **Input de Cenário** (o lugar) · ← **Continuar pelo último quadro** (outro vídeo) · ← **Input de Movimento · Motion Control** (o movimento) · → **Resultado** (o vídeo) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira)
 
 **Código:** `src/components/nodes/clip-generator-node.tsx` · `src/components/nodes/clip-dialogs.tsx` · `src/lib/canvas/clip.ts` · `src/lib/prompt/quoted.ts` · `src/lib/prompt/clip.ts` · `src/config/clip-phrases.json` · `src/lib/social/attempts.ts` · `src/lib/generation/video-generate.ts` · `src/lib/generation/video-contract.ts` · `src/lib/providers/fal.ts` · `src/components/canvas/node-sidebar.tsx` · `src/lib/canvas/ports.ts` · `src/app/api/generations/video/route.ts`
 

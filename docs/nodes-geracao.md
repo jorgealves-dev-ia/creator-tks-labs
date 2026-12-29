@@ -343,14 +343,15 @@ Um bloco à parte do Gerar Vídeo, que continua sendo o de produto. Cria um víd
 `clip-generator`. A ordem, de cima para baixo: cabeçalho com o estado, resultado, texto recebido, avisos, barra, imagem de partida, a fala
 escolhida em uma linha, botão com o preço.
 
-- **Três entradas:** Input de Prompt; imagens, por Input de Imagem ou Resultado; e Input de Movimento. O bloco lê as imagens dos fios na hora, sem cópia.
+- **Três entradas:** Input de Prompt; imagens, por Input de Imagem, de Produto ou de Cenário, ou por Resultado; e Input de Movimento. O bloco lê as imagens dos fios na hora, sem cópia.
   Aqui a entrada de imagem se chama «Imagens» e tem dica própria; no Gerar Vídeo ela não mudou.
 - **A barra é a mesma do Gerar Vídeo** (`video-config.tsx`), com entradas opcionais que só este bloco usa: modelo apagado com o motivo, som
   travado com o aviso e as proporções oferecidas. Sem elas, a barra do Gerar Vídeo sai igual.
 - **Nasce** em Veo 3.1 Lite, 720p, 6 s, com som *(decisão do dono)*.
 - **Proporção com imagem:** se o modelo tem proporções próprias, o bloco oferece só as dele, mais «Da imagem». Se não tem, a imagem é recortada antes
   do envio. A regra lê o catálogo e vale também no servidor.
-- **A foto respeita o limite de cada modelo**, numa lista no código (`CLIP_PICTURES`, em `video-generate.ts`), lida nas páginas da fal. Pesada demais, a casa a diminui; pequena demais depois do recorte, o pedido é recusado antes do clique contar.
+- **A foto respeita o limite de cada modelo**, numa lista no código (`pictureLimits`, em `lib/video/framing.ts`), lida nas páginas da fal e usada pela tela e pelo servidor. Pesada demais, a casa a
+  diminui; pequena demais depois do recorte, a tela apaga o botão e diz qual é a imagem, e o servidor confere de novo, sem cobrar.
 - **Várias imagens** *(28/12, decisão do dono)*: o gesto é duplicar o Input de Imagem e ligar; o bloco mostra todas, dez por página. **O limite é o do
   modelo escolhido**, lido do código do fornecedor (`REFERENCE_ROUTES`, em `fal.ts`): 30 no Seedance 2.5; 10 no Kling 4.0, no 4.0 Flash e no Seedance 2.5
   Flash; 9 no Kling 4.5 Preview e no Seedance 2.0; uma nos outros. **Imagem ligada é imagem usada:** se passar do limite, o botão apaga, a tela diz por
@@ -366,9 +367,19 @@ escolhida em uma linha, botão com o preço.
   canvas; os blocos continuam copiando para o lado.
 - **O papel da imagem é opcional.** Sozinha e sem escolha, ela é a «Primeira cena», e o vídeo começa nela. Com outras, é «Referência», e a pessoa pode
   dizer que é Personagem, Produto, Cenário, Storyboard (uma só) ou a Primeira cena, que só os dois Kling 4.0 combinam com outras. A marca «Produto» ou
-  «Cenário» do Input já vale. A instrução do card vai junto, até 400 letras, também a da Primeira cena. Com Movimento ela não vai, e a tela diz.
+  «Cenário» do Input já vale. O Input de Produto é sempre Produto e não tem menu; o de Cenário é Cenário, mesmo sozinho, até a pessoa escolher Primeira cena. A instrução do card vai junto, até 400 letras, também a da Primeira cena. Com Movimento ela não vai, e a tela diz.
   «@», aspas abertas ou o número errado da mesma foto numa instrução apagam o botão, e a tela diz em qual card.
 - **A mesma foto em dois cards** conta e viaja uma vez, com um papel só: a escolha feita no bloco, depois a marca do card. A tela diz qual vale.
+- **Input de Produto ligado** *(entrega 3, parte B)*: entram todas as fotos dele, até cinco, com a Frente primeiro. Cada foto diferente conta no limite do
+  modelo, e a tela diz quantas são do Produto. O card tem um número só, e «imagem 2» é a primeira foto dele. Não precisa de papel nem de instrução.
+- **O que o Produto diz:** a descrição; sem ela, o nome; sem os dois, só o pedido de manter forma, cores, rótulo e proporções. O inglês da leitura só vale com o
+  texto idêntico e sem palavra de público. É guia visual, nunca fala: aspas e «@» saem, e a aspa depois de um número vira «polegadas» (`withoutQuotes`). O card
+  não muda, e a tela conta o que saiu. Se não couber com o texto e a fala, o pedido é recusado, sem cortar nem cobrar.
+- **A foto de um Produto é do Produto.** Em outro card, conta uma vez, como Produto; em dois Produtos, é do de menor número. Se for também a Primeira cena, abre o
+  vídeo e continua citada no Produto. A tela diz cada caso. Produto cuja única foto já é a Primeira cena, sem outra imagem, apaga o botão.
+- **Produto ou Cenário sozinho é referência**, não Primeira cena: o vídeo precisa de texto, sai com som, e a proporção se escolhe. Se o modelo não usa
+  referência, o botão apaga e a tela oferece a troca com o preço. O Produto não copia movimento.
+- **O que fica gravado na geração:** as fotos e os lados, a descrição como foi escrita, o texto enviado e de onde veio o inglês.
 - **Com referências**, a imagem vai inteira, pela rota de referência; o som sai sempre, e a proporção é escolhida. Só a Primeira cena é recortada para a
   proporção, com aviso antes do clique. No Storyboard, as escolhas de modelo e formato ficam à parte, e o texto pode ficar vazio. **O bloco nunca troca o
   papel sozinho:** com um Movimento ligado, ou sem modelo que sirva, o botão apaga e diz o que fazer; os fios são relidos no clique.

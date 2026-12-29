@@ -15,6 +15,17 @@
  * segunda chance de as duas discordarem.
  */
 
+/** What each route asks of a starting picture, read in fal's pages on 28/12/2026. Veo says 8 MB: ours stops a little before. */
+const PICTURE_LIMITS: readonly { route: RegExp; minImageSide: number; maxImageBytes?: number }[] = [
+  { route: /^kling\/v4/, minImageSide: 300, maxImageBytes: 30_000_000 },
+  { route: /^fal-ai\/kling-video\/v3\//, minImageSide: 300 },
+  { route: /^bytedance\/seedance-/, minImageSide: 0, maxImageBytes: 30_000_000 },
+  { route: /^fal-ai\/veo3\.1/, minImageSide: 0, maxImageBytes: 7_500_000 },
+];
+
+/** O que o modelo aceita de uma foto: a tela avisa antes do botão, e o servidor confere de novo. */
+export const pictureLimits = (slug: string) => PICTURE_LIMITS.find(({ route }) => route.test(slug)) ?? null;
+
 /** As proporções que a casa sabe recortar, em qualquer modelo. */
 export const REFRAME_RATIOS = ["9:16", "16:9", "1:1", "3:4", "4:3"] as const;
 

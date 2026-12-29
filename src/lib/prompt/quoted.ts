@@ -57,6 +57,22 @@ export function restoreQuoted(translated: string, quoted: readonly string[]): st
   return order.length === quoted.length && order.every((index, place) => index === place) ? text : null;
 }
 
+/** A pair around words. After a number it is a measure, and the passage may be anywhere. */
+const PAIR = /(?<!\d)"(?=\S)([^"]*?\S)"|“([^“”]*)”|«([^«»]*)»/g;
+
+/**
+ * The text of a product card, which is never spoken: the marks around words leave and the words stay,
+ * the mark after a number becomes the measure it is, and any other leaves with the `@`.
+ */
+export function withoutQuotes(text: string, inches: "polegadas" | "inches" = "polegadas"): string {
+  return text
+    .replace(PAIR, (_, straight, curly, angled) => straight ?? curly ?? angled)
+    .replace(/(\d)\s?["”″](?=([\p{L}\d])?)/gu, (_, digit, next) => `${digit} ${inches}${next ? " " : ""}`)
+    .replace(/["“”«»″@]/g, "")
+    .replace(/ {2,}/g, " ")
+    .trim();
+}
+
 /** Is anything left to translate, once the quoted passages are out? */
 export function hasWordsOutsideQuotes(held: string): boolean {
   return /\p{L}/u.test(held.replace(ANY_MARK, ""));

@@ -1,3 +1,4 @@
+import type { ProductSide } from "@/lib/canvas/product-sides";
 import type { VideoStyleChoice } from "@/lib/styles/menu";
 
 /**
@@ -137,6 +138,8 @@ export const CLIP_MUSIC_LIMIT = 300;
 /** Teto de cards num pedido, repetidos incluídos. Quantas fotos cabem é de cada modelo: `referenceImages`. */
 export const CLIP_CARDS_LIMIT = 38;
 export const CLIP_NOTE_LIMIT = 400;
+/** Quantas fotos um Input de Produto leva: o teto do próprio card. */
+export const CLIP_PRODUCT_PHOTOS = 5;
 /**
  * The shortest text ceiling among the video models of the catalogue.
  *
@@ -162,11 +165,26 @@ export type ClipReference = {
   number?: number;
   role?: (typeof CLIP_REFERENCE_ROLES)[number];
   note?: string;
+  /**
+   * Presente num Input de Produto, que fala por si: sem `role` nem `note`. `assetId` é a primeira foto
+   * dele, a Frente quando marcada, e é ela que «imagem 2» cita; as outras vão em `photos`. A foto que
+   * está em dois Produtos é do de menor número.
+   */
+  product?: {
+    side?: ProductSide;
+    photos?: { assetId: string; side?: ProductSide }[];
+    name?: string;
+    description?: string;
+    /** A leitura que escreveu a descrição: o inglês dela só vale com o texto idêntico. */
+    readingId?: string;
+  };
 };
 
 export type VideoGenerationFailure =
   | "invalid"
   | "motion_image_size"
+  /** Recortada para a proporção do vídeo, a primeira cena ficou menor do que o modelo aceita. */
+  | "crop_too_small"
   /** Há mais fotos diferentes do que o modelo aceita. */
   | "too_many_images"
   /** O texto ou uma nota cita um número que não tem imagem ligada. */

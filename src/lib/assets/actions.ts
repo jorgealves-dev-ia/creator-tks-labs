@@ -39,7 +39,8 @@ const schema = z.array(z.uuid()).max(MAX_IDS);
  * regra da faxina de egress, e o porquê de `thumb` nunca ser nulo está em
  * `signing.ts`.
  */
-export type SignedAssetUrls = Record<string, SignedAsset>;
+/** With the size of the original, when the row has it. */
+export type SignedAssetUrls = Record<string, SignedAsset & { width?: number | null; height?: number | null }>;
 
 export async function signAssetUrls(input: unknown): Promise<SignedAssetUrls> {
   const parsed = schema.safeParse(input);
@@ -57,7 +58,7 @@ export async function signAssetUrls(input: unknown): Promise<SignedAssetUrls> {
 
   const { data: assets } = await supabase
     .from("assets")
-    .select("id, storage_path")
+    .select("id, storage_path, width, height")
     .in("id", parsed.data);
 
   if (!assets || assets.length === 0) {
@@ -73,7 +74,7 @@ export async function signAssetUrls(input: unknown): Promise<SignedAssetUrls> {
     assets.flatMap((asset) => {
       const pair = signed.get(asset.storage_path);
 
-      return pair ? [[asset.id, pair] as const] : [];
+      return pair ? [[asset.id, { ...pair, width: asset.width, height: asset.height }] as const] : [];
     }),
   );
 }

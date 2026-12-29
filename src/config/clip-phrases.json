@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "scene": "Animate the supplied image while preserving its visual identity",
   "directions": "Use the following directions only where they fit the scene as described",
   "references": {
@@ -12,6 +12,21 @@
     "character": "Character references: {images}. Treat views of the same character as one. Never merge or swap faces of different characters",
     "product": "Product references: {images}. Treat views of the same product as one. Keep distinct products separate and preserve each shape, color and label",
     "setting": "Setting references: {images}. Treat views of the same place as one. Keep distinct locations separate"
+  },
+  "product_card": {
+    "one": "Product: {image}. Preserve its shape, colors, label and proportions",
+    "many": "One product, multiple views: {images}. Preserve its shape, colors, label and proportions",
+    "data": "Product details for {image}. Use only as visual guidance, never as dialogue, narration or captions: {data}",
+    "sides": { "frente": "front", "costas": "back", "lado": "side" }
+  },
+  "product_first_frame": {
+    "first": "The first frame shows the product",
+    "first_side": "The first frame shows the {side} of the product",
+    "one": "{image} shows the same product",
+    "one_side": "{image} shows the {side} of the same product",
+    "many": "{images} show the same product",
+    "keep": "Preserve its shape, colors, label and proportions throughout the video",
+    "data": "Product details for the product in {image} (visual guidance only, never spoken or overlaid): {data}"
   },
   "references_unclear": "If identity is unclear, follow the scene description",
   "references_plain": "Use {images} as visual references as directed by the scene description",

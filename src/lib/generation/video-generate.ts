@@ -6,6 +6,8 @@ import { clipPath, inspectMotion, motionSeconds, selfieDirection } from "@/lib/v
 import { motionImage } from "@/lib/video/motion-image";
 import { motionModel } from "@/lib/video/motion-models";
 
+import { PRODUCT_SIDES } from "@/lib/canvas/product-sides";
+import { PRODUCT_DESCRIPTION_MAX, PRODUCT_NAME_MAX } from "@/lib/product-reading/limits";
 import { openImage } from "@/lib/assets/open-image";
 import { loadImagePayloads, readImageFile } from "@/lib/generation/asset-payloads";
 import {
@@ -16,6 +18,7 @@ import {
   CLIP_NOTE_LIMIT,
   CLIP_REFERENCES_PROMPT_LIMIT,
   CLIP_PACES,
+  CLIP_PRODUCT_PHOTOS,
   CLIP_REFERENCE_ROLES,
   CLIP_SPEAKERS,
   CLIP_SPEECH_LIMIT,
@@ -23,13 +26,15 @@ import {
   type VideoGenerationFailure,
   type VideoGenerationResult,
 } from "@/lib/generation/video-contract";
+import { loadProductReadings } from "@/lib/generation/canvas-generate";
 import { gatherPictures } from "@/lib/generation/clip-pictures";
+import { planReferenceTexts } from "@/lib/generation/product-text";
 import { completeVideoGeneration, withoutAddresses } from "@/lib/generation/video-complete";
 import { findMentions } from "@/lib/generation/mentions";
 import { buildSceneMotion } from "@/lib/storyboard/scene-prompt";
 import { ownsItsSound, RELEASE_AFTER_MS } from "@/lib/canvas/clip";
 import { closed, composeClip, quoteSpeech } from "@/lib/prompt/clip";
-import { hasWordsOutsideQuotes, holdQuoted, restoreQuoted } from "@/lib/prompt/quoted";
+import { hasWordsOutsideQuotes, holdQuoted, restoreQuoted, withoutQuotes } from "@/lib/prompt/quoted";
 import { translateInLots } from "@/lib/prompt/translator";
 import { claimOnce } from "@/lib/social/attempts";
 import { isProviderConfigured } from "@/lib/providers/keys";
@@ -48,7 +53,7 @@ import { runDirector, type DirectorOutcome } from "@/lib/styles/director";
 import { FITTING_ACTIONS, fittingMotionIssue } from "@/lib/styles/fitting-motion";
 import { composeFittingMotion } from "@/lib/styles/compose-fitting-motion";
 import { videoStyleSchema } from "@/lib/styles/menu";
-import { resolveFraming, textFraming } from "@/lib/video/framing";
+import { pictureLimits, resolveFraming, textFraming } from "@/lib/video/framing";
 import { holdImageCitations, restoreImageCitations } from "@/lib/video/image-citations";
 import { reframeToRatio } from "@/lib/video/reframe";
 import { defaultResolution, findVideoOption, type VideoOption } from "@/lib/video/video-options";
@@ -130,7 +135,20 @@ const requestSchema = z.object({
             number: z.number().int().min(1).max(999).optional(),
             role: z.enum(CLIP_REFERENCE_ROLES).optional(),
             note: z.string().trim().max(CLIP_NOTE_LIMIT).optional(),
-          }),
+            /** O Input de Produto: a primeira foto é `assetId`, e as palavras dele não são nota nem citação. */
+            product: z
+              .strictObject({
+                side: z.enum(PRODUCT_SIDES).optional(),
+                photos: z
+                  .array(z.strictObject({ assetId: z.uuid().toLowerCase(), side: z.enum(PRODUCT_SIDES).optional() }))
+                  .max(CLIP_PRODUCT_PHOTOS - 1)
+                  .optional(),
+                name: z.string().max(PRODUCT_NAME_MAX).optional(),
+                description: z.string().max(PRODUCT_DESCRIPTION_MAX).optional(),
+                readingId: z.uuid().optional(),
+              })
+              .optional(),
+          }).refine((card) => !card.product || (!card.role && !card.note)),
         )
         .min(1)
         .max(CLIP_CARDS_LIMIT)
@@ -196,14 +214,6 @@ const CLICK_SECONDS = 24 * 60 * 60;
 /** The copies that say who the person is, front and back. The start frame stays whole. */
 const IDENTITY_COPY = { longEdge: 1536, quality: 90 };
 
-/** What each route asks of a starting picture, read in fal's pages on 28/12/2026. Veo says 8 MB: ours stops a little before. */
-const CLIP_PICTURES = [
-  { route: /^kling\/v4/, minImageSide: 300, maxImageBytes: 30_000_000 },
-  { route: /^fal-ai\/kling-video\/v3\//, minImageSide: 300 },
-  { route: /^bytedance\/seedance-/, minImageSide: 0, maxImageBytes: 30_000_000 },
-  { route: /^fal-ai\/veo3\.1/, minImageSide: 0, maxImageBytes: 7_500_000 },
-];
-
 /**
  * Quanto de foto vai dentro de um pedido com várias. É o maior conjunto que a fal já aceitou de nós:
  * 13,26 MB em três fotos, no GPT Image 2, em 19/12/2026, pela porta direta. Ela não publica limite.
@@ -239,11 +249,12 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   // Caractere nulo ou emoji cortado ao meio: o banco o recusaria já com o clique gasto.
   const references = clip?.references;
   const written = [request.prompt, clip?.speech?.text ?? "", clip?.music ?? "", ...(clip?.sourceNotes ?? []), ...(references ?? []).map((card) => card.note ?? "")];
-  if (clip && written.some((text) => !text.isWellFormed() || text.includes("\0"))) return fail("invalid");
+  const described = (references ?? []).flatMap(({ product }) => [product?.name ?? "", product?.description ?? ""]);
+  if (clip && [...written, ...described].some((text) => !text.isWellFormed() || text.includes("\0"))) return fail("invalid");
   if (clip?.sourceNumber !== undefined && ((!references && !clip.sourceNotes) || sourceAssetId === null)) return fail("invalid");
   if (clip?.sourceNotes && (sourceAssetId === null || clip.motionClip)) return fail("invalid");
   const promptLimit = references ? CLIP_REFERENCES_PROMPT_LIMIT : VIDEO_PROMPT_LIMIT;
-  const { pictures, places, notes, repeated } = gatherPictures(
+  const { pictures, places, notes, products, repeated } = gatherPictures(
     references ?? [],
     sourceAssetId === null ? null : { assetId: sourceAssetId.toLowerCase(), number: clip?.sourceNumber, notes: clip?.sourceNotes },
   );
@@ -432,18 +443,28 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const citable = references !== undefined && (references.length > 1 || sourceAssetId !== null || !toldBySheet);
   // Sozinha, a primeira cena só tem conferida a nota do card: a cena segue como sempre.
   const citing = (text: string, inNote = false) => (citable || (inNote && !references) ? holdImageCitations(text) : { text, numbers: [] });
+  // O texto de cada Produto, pela mesma regra do Gerar Imagem: o inglês da leitura só com o português
+  // idêntico, comparado antes da limpeza; sem descrição, o nome. Ali «foto 3» não é citação nem aspas são fala.
+  const cards = products.map((card) => ({ instrucao: card.description ?? "", groupId: String(card.number), groupLabel: card.name ?? "", inputType: "input-product", readingId: card.readingId ?? null }));
+  const plan = planReferenceTexts(cards, await loadProductReadings(supabase, cards));
+  const productText = products.map((_, index) => {
+    const { pt = "", en = null, origem = null } = plan.products.get(index) ?? {};
+    return { pt, origem, asked: withoutQuotes(pt), read: en === null ? null : withoutQuotes(en, "inches") };
+  });
+
   const parts = [
     { id: "cena", held, cited: citing(held.text) },
     { id: "trilha", held: heldMusic, cited: { text: heldMusic.text, numbers: [] } },
     ...heldNotes.map((note, index) => ({ id: `nota-${index + 1}`, held: note!, cited: citing(note!.text, true) })),
-  ].map(({ id, held, cited }) => ({ id, quoted: held.quoted, text: cited?.text ?? null, numbers: cited?.numbers ?? [] }));
+    ...productText.flatMap(({ asked, read }, index) => (read === null ? [{ id: `produto-${index + 1}`, held: { text: asked, quoted: [] }, cited: { text: asked, numbers: null } }] : [])),
+  ].map(({ id, held, cited }) => ({ id, quoted: held.quoted, text: cited?.text ?? null, numbers: cited ? cited.numbers : [] }));
 
   if (parts.some((part) => part.text === null)) return fail("invalid");
-  if (parts.some((part) => part.numbers.some((number) => !places.has(number)))) return fail("image_not_found");
+  if (parts.some((part) => part.numbers?.some((number) => !places.has(number)))) return fail("image_not_found");
 
   /** O trecho com as citações e as aspas de volta nos lugares, ou `null` se alguma se perdeu. */
-  const settle = (text: string, { numbers, quoted }: { numbers: readonly number[]; quoted: readonly string[] }) => {
-    const placed = citable || numbers.length > 0 ? restoreImageCitations(text, numbers, (number) => places.get(number) ?? "") : text;
+  const settle = (text: string, { numbers, quoted }: { numbers: readonly number[] | null; quoted: readonly string[] }) => {
+    const placed = numbers && (citable || numbers.length > 0) ? restoreImageCitations(text, numbers, (number) => places.get(number) ?? "") : text;
 
     return placed === null ? null : restoreQuoted(placed, quoted);
   };
@@ -549,7 +570,13 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     const fitted =
       sourceImage && (await (motionRoute ? motionImage(sourceImage, motionRoute) : fitPicture(sourceImage, model.slug)));
 
-    if (!fitted) return fail("motion_image_size");
+    if (!fitted) {
+      const least = (motionRoute ?? pictureLimits(model.slug))?.minImageSide ?? 0;
+      const fits = (size: string) => Math.min(...size.split("x").map(Number)) >= least;
+
+      // Só quando foi o recorte que a encolheu: a que já veio pequena não melhora com outro formato.
+      return fail(clip && reframed && fits(reframed.de) && !fits(reframed.para) ? "crop_too_small" : "motion_image_size");
+    }
 
     sourceImage = fitted;
   }
@@ -564,7 +591,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   //     cabe com a cena em português é recusado aqui, antes de gastar o clique e a tradução.
   const quotedKept = parts.reduce((sum, part) => sum + part.quoted.length, 0);
   const writeClip = clip
-    ? (scene: string, musicEn: string, notesEn: readonly string[]) =>
+    ? (scene: string, musicEn: string, notesEn: readonly string[], productsEn: readonly string[]) =>
         composeClip({
           sceneEn: scenePt === "" ? null : scene,
           defaultEn: guide ? "" : DEFAULT_MOTION_EN,
@@ -572,13 +599,14 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
           directions: clip.directions,
           speech: clip.speech,
           references: pictures.map((picture) => picture.role),
+          products: products.map(({ photos }, index) => ({ photos, data: productsEn[index] })),
           firstFrame: references !== undefined && sourceAssetId !== null,
           notes: notes.map(({ place }, index) => ({ place, en: notesEn[index] })),
           musicEn,
         })
     : null;
   const [scenePlaced, musicPlaced, ...notesPlaced] = parts.map((part) => settle(part.text ?? "", part) ?? "");
-  if (writeClip && writeClip(scenePlaced, musicPlaced, notesPlaced).text.length > promptLimit) return fail("prompt_too_long");
+  if (writeClip && writeClip(scenePlaced, musicPlaced, notesPlaced, productText.map(({ asked, read }) => read ?? asked)).text.length > promptLimit) return fail("prompt_too_long");
 
   // 4c-ter. Sem saldo, nem o clique nem a tradução são gastos. É só uma leitura: quem decide é o passo 6.
   if (clip) {
@@ -622,9 +650,11 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   sceneEn = english.get("cena") ?? sceneEn;
   const musicEn = english.get("trilha") ?? "";
   const notesEn = notes.map((_, index) => english.get(`nota-${index + 1}`) ?? "");
+  // O tradutor pode devolver aspas ou @ que o português não tinha.
+  const productsEn = productText.map(({ read }, index) => read ?? withoutQuotes(english.get(`produto-${index + 1}`) ?? "", "inches"));
 
   // 5a. «Criar um clipe»: o mesmo pedido do passo 4c-bis, agora com a cena em inglês.
-  const asked = writeClip ? writeClip(sceneEn, musicEn, notesEn) : null;
+  const asked = writeClip ? writeClip(sceneEn, musicEn, notesEn, productsEn) : null;
   if (asked) sceneEn = asked.scene;
 
   // 5b. O estilo, quando a pessoa marcou um: o pedido inteiro é montado aqui, da
@@ -737,6 +767,20 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
               ...("path" in consulted.pictures[index] ? { por_endereco: true } : {}),
             })),
             ...(sourceAssetId ? { primeira_cena_asset_id: sourceAssetId } : {}),
+            // As fotos com o lado e o lugar, o que o card dizia, o que foi ao modelo e de onde veio o inglês.
+            ...(products.length > 0
+              ? {
+                  produtos: products.map(({ number, photos, name, description, readingId }, index) => ({
+                    numero: number,
+                    fotos: photos.map(({ assetId, side, place }) => ({ asset_id: assetId, lado: side ?? null, lugar: place })),
+                    nome: name ?? "",
+                    descricao: description ?? "",
+                    enviado: productsEn[index],
+                    origem: productText[index].origem,
+                    leitura_id: readingId ?? null,
+                  })),
+                }
+              : {}),
             ...(notes.length > 0 ? { notas: notes.map(({ place, pt }, index) => ({ imagem: place, pt, en: notesEn[index] })) } : {}),
             ...(reframed ? { enquadramento: { modo: "recorte" as const, ...reframed } } : {}),
           }
@@ -949,7 +993,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
 /** A imagem como a rota a aceita, ou `null`. `ceiling`: um teto menor que o da rota. A leve sai byte a byte. */
 function fitPicture(image: ImagePayload, slug: string, ceiling = Infinity): Promise<ImagePayload | null> | ImagePayload {
-  const picture = CLIP_PICTURES.find(({ route }) => route.test(slug));
+  const picture = pictureLimits(slug);
   if (!picture) return image;
 
   const { minImageSide } = picture;

@@ -13,7 +13,8 @@
  * `maybe_sent` — and the next tap reuses it. It never sends by itself.
  */
 
-import { type ClipReference } from "@/lib/generation/video-contract";
+import { PRODUCT_SIDES, readProductPhotos, sideOfPhoto, type ProductSide } from "@/lib/canvas/product-sides";
+import { CLIP_PRODUCT_PHOTOS, type ClipReference } from "@/lib/generation/video-contract";
 
 /** The type of the block in the graph. Its own, never `video-generator`. */
 export const CLIP_TARGET = "clip-generator";
@@ -156,11 +157,15 @@ export function clipNumbers(saved: unknown, sources: readonly string[]): number[
 }
 
 /** A picture alone and unmarked is the first scene; among others it is a reference, with or without a role. */
-export function clipRoles(data: Record<string, unknown>, cards: readonly { source: string; kind: string }[]): ClipPictureRole[] {
+export function clipRoles(data: Record<string, unknown>, cards: readonly { source: string; kind: string; type?: string }[]): ClipPictureRole[] {
   const { references, firstScene } = data as { references?: ClipRole[]; firstScene?: string | null };
 
-  return cards.map(({ source, kind }) => {
+  return cards.map(({ source, kind, type }) => {
+    // A product is a reference by itself, and has no menu.
+    if (type === "input-product") return "product";
     if (firstScene === source) return "first";
+    // A scenery is the setting until its menu says «Primeira cena», even alone.
+    if (type === "input-scene") return "setting";
     const marked = references?.find((entry) => entry.source === source);
 
     // Alone, the card's own mark changes nothing: a saved flow opens as it was.
@@ -214,8 +219,34 @@ export function speechWarning(input: {
   return words.length > input.seconds * 2 ? "long" : null;
 }
 
-/** The two cards whose wire brings a picture (partes/imagem.md): an Input de Imagem, or an image result. */
-export const CLIP_PICTURE_CARDS = ["input-image", "result"];
+/** The cards whose wire brings a picture (partes/imagem.md): an Input de Imagem, an image result, a Produto and a Cenário. */
+export const CLIP_PICTURE_CARDS = ["input-image", "result", "input-product", "input-scene"];
+
+export type ClipProductCard = { photos: { assetId: string; side?: ProductSide }[]; name: string; description: string; readingId: string };
+
+/** A product card's photos as the request wants them: the front, else the first, then the other marked ones. */
+export function productPhotos(data: { assetIds?: unknown; sides?: unknown }): ClipProductCard["photos"] {
+  const { assetIds, sides } = readProductPhotos(data);
+  const head = sides.frente ?? assetIds[0];
+  const order = head === undefined ? [] : [head, ...PRODUCT_SIDES.flatMap((side) => sides[side] ?? []), ...assetIds];
+
+  return [...new Set(order)].slice(0, CLIP_PRODUCT_PHOTOS).map((assetId) => {
+    const side = sideOfPhoto(sides, assetId);
+
+    return side ? { assetId, side } : { assetId };
+  });
+}
+
+/** What the request says of a product, under its first photo. An empty field is not sent. */
+export function productRequest({ photos: [head, ...others], name, description, readingId }: ClipProductCard) {
+  return {
+    ...(head?.side ? { side: head.side } : {}),
+    ...(others.length > 0 ? { photos: others } : {}),
+    ...(name ? { name } : {}),
+    ...(description ? { description } : {}),
+    ...(readingId ? { readingId } : {}),
+  };
+}
 
 export function feedsClip(node: { type?: string; data: Record<string, unknown> } | undefined): boolean {
   return node !== undefined && CLIP_PICTURE_CARDS.includes(node.type ?? "") && node.data.kind !== "video";

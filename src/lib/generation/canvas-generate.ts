@@ -744,7 +744,7 @@ async function loadProductNames(
  * the same reason: in doubt, the words in the field win. The row's text is
  * `jsonb`, validated like data from anywhere else.
  */
-async function loadProductReadings(
+export async function loadProductReadings(
   supabase: Supabase,
   references: readonly { inputType: string | null; readingId: string | null }[],
 ): Promise<Map<string, ProductReadingText>> {

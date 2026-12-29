@@ -11,7 +11,8 @@ const own = t.clipNode;
 const PER_PAGE = 10;
 const ROLES: readonly ClipPictureRole[] = ["first", "storyboard", "character", "product", "setting", null];
 
-export type ClipPicture = { source: string; number: number; assetId: string | null; role: ClipPictureRole };
+/** `shots` is a product's number of photos; `menu` is what the card can be, when not everything. */
+export type ClipPicture = { source: string; number: number; assetId: string | null; role: ClipPictureRole; shots?: number; menu?: readonly ClipPictureRole[] };
 
 /** The full name of a role, as the menu and the single row say it. */
 const roleName = (role: ClipPictureRole): string =>
@@ -75,14 +76,16 @@ export function ClipPictures({
     setOpen(source);
   };
 
-  const single = pictures.length === 1 ? pictures[0]! : null;
+  // A product alone is a tile: the row has no place for its photos.
+  const single = pictures.length === 1 && pictures[0]!.shots === undefined ? pictures[0]! : null;
+  const fixed = (entry: ClipPicture) => !choose || entry.menu?.length === 0;
 
   return (
     <>
       {single ? (
         <button
           type="button"
-          disabled={!choose}
+          disabled={fixed(single)}
           onClick={(event) => tap(single.source, event.currentTarget)}
           className="nodrag flex min-h-[50px] w-full items-center gap-2 rounded-lg border border-line bg-surface p-1.5 text-left enabled:hover:border-line-strong"
           data-picture={single.number}
@@ -97,7 +100,7 @@ export function ClipPictures({
             <button
               key={entry.source}
               type="button"
-              disabled={!choose}
+              disabled={fixed(entry)}
               onClick={(event) => tap(entry.source, event.currentTarget)}
               aria-label={`${own.roles.name(entry.number)}: ${roleName(entry.role)}`}
               className={`nodrag flex min-w-0 flex-col items-center gap-0.5 rounded-lg border py-1 enabled:hover:border-line-strong ${
@@ -108,7 +111,10 @@ export function ClipPictures({
               <span className="relative">
                 <Thumb assetId={entry.assetId} size="block size-10" />
                 <span className="absolute left-0 top-0 rounded-br bg-black/80 px-1 text-[10px] font-semibold leading-4 text-white">{entry.number}</span>
-                {choose ? <span className="absolute right-0 top-0 rounded-bl bg-black/80 px-0.5 text-[9px] leading-4 text-white" aria-hidden>▾</span> : null}
+                {fixed(entry) ? null : <span className="absolute right-0 top-0 rounded-bl bg-black/80 px-0.5 text-[9px] leading-4 text-white" aria-hidden>▾</span>}
+                {entry.shots !== undefined && entry.shots > 1 ? (
+                  <span className="absolute inset-x-0 bottom-0 rounded-b bg-black/80 text-center text-[9px] leading-4 text-white" data-shots>{own.product.shots(entry.shots)}</span>
+                ) : null}
               </span>
               <span className="line-clamp-2 w-full break-words text-center text-[12.5px] leading-[17px] tracking-tight text-ink" data-picture-role>
                 {own.roles.short[entry.role ?? "none"]}
@@ -140,7 +146,7 @@ export function ClipPictures({
         <PopMenu anchor={anchor} label={own.roles.menuTitle(chosen.number)} sheetOnPhone focusChecked onClose={() => setOpen(null)}>
           <p className="px-2.5 py-1.5 text-xs font-medium text-ink">{own.roles.menuTitle(chosen.number)}</p>
           <div className="[&>button]:min-h-11" data-role-menu>
-            {ROLES.map((role) => (
+            {(chosen.menu ?? ROLES).map((role) => (
               <MenuItem
                 key={role ?? "none"}
                 active={chosen.role === role}

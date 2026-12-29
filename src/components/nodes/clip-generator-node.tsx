@@ -20,8 +20,9 @@ import { WiredPromptNote } from "@/components/nodes/wired-prompt-note";
 import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
 import { type LastFrameFailure } from "@/lib/assets/last-frame";
 import { useBusyNodes } from "@/lib/canvas/busy-nodes";
+import type { SignedAssetUrls } from "@/lib/assets/actions";
 import { signAssets } from "@/lib/assets/sign-batch";
-import { BOARD_SLUG, BORN_CLIP, bornClipModel, clipNumbers, clipRoles, clipSources, sharedRole, type ClipPictureRole, hasPendingClick, ownsItsSound, clickSlot, settleClick, speechWarning, takeClick, translatesSpeech, watchClicks, type ClipRole } from "@/lib/canvas/clip";
+import { BOARD_SLUG, BORN_CLIP, bornClipModel, clipNumbers, clipRoles, clipSources, sharedRole, type ClipPictureRole, productPhotos, productRequest, type ClipProductCard, hasPendingClick, ownsItsSound, clickSlot, settleClick, speechWarning, takeClick, translatesSpeech, watchClicks, type ClipRole } from "@/lib/canvas/clip";
 import { openingVideos } from "@/lib/canvas/opening";
 import { wiredPrompt } from "@/lib/canvas/prompt-cards";
 import { cardPicture, useCanvasStore } from "@/lib/canvas/store";
@@ -37,9 +38,9 @@ import { durationLabel, estimateFor, videoTimeKey } from "@/lib/generation/timin
 import { refreshGenerationTimes, useGenerationTimes } from "@/lib/generation/timing-store";
 import { CLIP_REFERENCES_PROMPT_LIMIT, VIDEO_PROMPT_LIMIT, reconcileVideo, requestVideoGeneration, type VideoGenerationFailure, CLIP_MUSIC_LIMIT, CLIP_CARDS_LIMIT, CLIP_NOTE_LIMIT, CLIP_SPEECH_LIMIT, type ClipDirections, type ClipSpeech } from "@/lib/generation/video-contract";
 import { t } from "@/lib/i18n/pt-BR";
-import { holdQuoted } from "@/lib/prompt/quoted";
+import { holdQuoted, withoutQuotes } from "@/lib/prompt/quoted";
 import { useBalance } from "@/lib/sparks/balance-store";
-import { REFRAME_RATIOS, textRatio, sameRatio } from "@/lib/video/framing";
+import { REFRAME_RATIOS, cropSize, pictureLimits, textRatio, sameRatio } from "@/lib/video/framing";
 import { clipSchema } from "@/lib/video/motion-control-model";
 import { motionModel } from "@/lib/video/motion-models";
 import { resolveVideoChoice, soundAvailable, soundExtraOf } from "@/lib/video/video-options";
@@ -110,6 +111,12 @@ const isLive = (job: VideoJobRow) => job.status === "queued" || job.status === "
 const ratiosOf = (model: { aspectRatios: readonly string[] }): readonly string[] =>
   model.aspectRatios.length > 0 ? model.aspectRatios : REFRAME_RATIOS;
 
+/** A scenery is the setting, or the scene the video starts in. */
+const SCENE_MENU: readonly ClipPictureRole[] = ["setting", "first"];
+
+/** The photos a wired card brings: a product's, or its one. */
+const shots = (card: { assetId: string | null; product?: ClipProductCard }) => card.product?.photos.map((photo) => photo.assetId) ?? (card.assetId ? [card.assetId] : []);
+
 export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGeneratorNodeType>) {
   const providers = useVideoCatalog();
   const projectId = useCanvasStore((state) => state.projectId);
@@ -138,23 +145,43 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
     useShallow((state) =>
       clipSources(state.nodes, state.edges, id).map((card) => {
         const node = state.nodes.find((entry) => entry.id === card);
-        const note = typeof node?.data.instrucao === "string" ? node.data.instrucao.trim().slice(0, CLIP_NOTE_LIMIT) : "";
+        const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+        // On a product card the field is its description, never an instruction.
+        const product: ClipProductCard | undefined =
+          node?.type === "input-product"
+            ? { photos: productPhotos(node.data), name: text(node.data.nome), description: text(node.data.instrucao), readingId: text(node.data.readingId) }
+            : undefined;
+        const note = product ? "" : text(node?.data.instrucao).slice(0, CLIP_NOTE_LIMIT);
+        const assetId = product ? (product.photos[0]?.assetId ?? null) : cardPicture(state.nodes, card) || null;
 
-        return JSON.stringify({ source: card, assetId: cardPicture(state.nodes, card) || null, kind: String(node?.data.kind ?? ""), note });
+        return JSON.stringify({ source: card, assetId, type: node?.type, kind: String(node?.data.kind ?? ""), note, product });
       }),
     ),
   );
-  const cards = wired.map((entry) => JSON.parse(entry) as { source: string; assetId: string | null; kind: string; note: string });
+  const cards = wired.map((entry) => JSON.parse(entry) as { source: string; assetId: string | null; type?: string; kind: string; note: string; product?: ClipProductCard });
   const numbers = clipNumbers(data.numbers, cards.map((card) => card.source));
   const roles = clipRoles(data, cards);
   const pictures = cards.map((card, i) => ({ ...card, number: numbers[i]!, role: roles[i]!, chosen: data.firstScene === card.source || (data.references ?? []).some((entry) => entry.source === card.source) })).sort((a, b) => a.number - b.number);
   // Alone and unmarked it is the first scene, as before; anything else goes as references.
   /** What goes in the request: the tiles keep each card's own mark, a repeated photo is sent with one. */
-  const sent = pictures.map((entry) => (entry.assetId ? { ...entry, role: sharedRole(pictures, entry.assetId) } : entry));
-  // The card whose choice won, when the photo of the first scene is on two.
-  const first = sent.find((entry) => entry.role === "first" && entry.chosen) ?? sent.find((entry) => entry.role === "first");
+  const hasProduct = pictures.some((entry) => entry.product);
+  /** The photos a product shows: another card with one of them counts as the product's, unless it opens the video. */
+  const owned = new Set(pictures.flatMap((entry) => (entry.product ? shots(entry) : [])));
+  const sent = pictures.map((entry) => {
+    if (!entry.assetId) return entry;
+    // A product's photo is the product's, unless a card asks to open the video with it.
+    const role = !owned.has(entry.assetId)
+      ? sharedRole(pictures, entry.assetId)
+      : pictures.some((other) => other.assetId === entry.assetId && other.role === "first") ? ("first" as const) : ("product" as const);
+
+    return { ...entry, role };
+  });
+  // The card that asked to open the video, when its photo is on more than one.
+  const first = sent.find((entry) => entry.role === "first" && entry.source === data.firstScene) ?? sent.find((entry) => entry.role === "first");
   /** A first scene that every card shows is one picture: it goes the usual way, with no reference. */
-  const marked = pictures.length > 0 && !(first && sent.every((entry) => entry.assetId === first.assetId));
+  const marked = pictures.length > 0 && !(first && pictures.every((entry) => entry.assetId === first.assetId && shots(entry).every((photo) => photo === first.assetId)));
+  /** The only photo of the product already opens the video: nothing would be left to consult. */
+  const onlyFirst = !marked && hasProduct;
   const picture = pictures.length === 0 ? undefined : marked ? (first?.assetId ?? null) : pictures[0]!.assetId;
   const textOnly = pictures.length === 0;
   const movementWires = (state: ReturnType<typeof useCanvasStore.getState>) =>
@@ -181,11 +208,12 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   /** What goes as a guide: all of them but the first scene. */
   const others = roled ? sent.filter((entry) => entry.number !== first?.number) : [];
   // The same photo on two cards goes once: the count is of photos.
-  const photos = new Set(pictures.map((entry) => entry.assetId ?? entry.source)).size;
-  const repeated = pictures.filter((entry, i) => entry.assetId && pictures.findIndex((other) => other.assetId === entry.assetId) < i);
+  const photos = new Set(pictures.flatMap((entry) => (entry.assetId ? shots(entry) : [entry.source]))).size;
+  // A product's photo on another card has its own line, unless it opens the video.
+  const repeated = pictures.filter((entry, i) => entry.assetId && !entry.product && (!owned.has(entry.assetId) || entry.assetId === first?.assetId) && pictures.findIndex((other) => !other.product && other.assetId === entry.assetId) < i);
   const repeatedPhotos = [...new Set(repeated.map((entry) => entry.assetId!))];
   const empty = roled ? pictures.find((entry) => entry.assetId === null) : undefined;
-  const imageGone = useMissingPicture((roled ? pictures.map((entry) => entry.assetId) : [picture]).filter(Boolean).join(","));
+  const imageGone = useMissingPicture((roled ? pictures.flatMap(shots) : [picture]).filter(Boolean).join(","));
   const waiting = roled ? empty !== undefined : picture === null;
   const chosen = sheet ? { durationSeconds: data.durationSeconds, resolution: data.resolution, ...data.board } : data;
   // As with the line: no letter and no digit is an empty field.
@@ -228,11 +256,28 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const price = option?.sparks ?? 0;
   /** The server cuts the first scene to the chosen format when other pictures go with it: its own rule. */
   const firstShape = usePictureShape(roled ? (first?.assetId ?? null) : null);
+  const cropNumber = roled ? first?.number : pictures[0]?.number;
+  /** The smallest side the model takes, and the picture the server would cut to fit the format. */
+  const minSide = model ? (pictureLimits(model.slug)?.minImageSide ?? 0) : 0;
+  const cropSource = minSide > 0 && !copying && aspectRatio && picture && (roled || model!.aspectRatios.length === 0) ? picture : null;
+  /** Only when the cut is what makes it small: one that was already small is refused as before. */
+  const cutsSmall = (size: { width: number; height: number } | null) => {
+    const cut = size && !sameRatio(size.width, size.height, aspectRatio!) ? cropSize(size.width, size.height, aspectRatio!) : null;
+
+    return cut !== null && Math.min(size!.width, size!.height) >= minSide && Math.min(cut.width, cut.height) < minSide;
+  };
+  // The size kept with the asset only releases. When it would stop the button, or there is none, the original is
+  // measured: the thumbnail is 512 px at most, and would make any cut look small.
+  const asset = useSignedAsset(cropSource);
+  const kept = asset?.width && asset.height ? { width: asset.width, height: asset.height } : null;
+  const cropSmall = cutsSmall(useImageShape(asset && (!kept || cutsSmall(kept)) ? asset.full : null));
   // While the photo is not measured the button may already be on: the cut must not come as a surprise.
   const firstCut = !(roled && first && aspectRatio) ? null : !firstShape ? "maybe" : sameRatio(firstShape.width, firstShape.height, aspectRatio) ? null : "sure";
   // ── More pictures than the model takes: nothing is dropped and nothing changes by itself ──
   const limit = canRole ? (model?.referenceImages ?? 1) : 1;
-  const over = roled && model !== null && photos > limit;
+  const hasScenery = cards.some((card) => card.type === "input-scene");
+  // A product or a scenery on a model that takes no reference: the model is what is wrong, not the count.
+  const over = roled && model !== null && photos > limit && (Boolean(model.referenceAspectRatios) || !(hasProduct || hasScenery));
   const clash = roled && model !== null && first !== undefined && photos > 1 && !model.referenceFirstScene;
   /** A model with no reference route takes no picture as a guide, not even one. */
   const noRefs = roled && model !== null && !over && !model.referenceAspectRatios;
@@ -277,7 +322,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const soundNote = copying
     ? copy.config.motionSoundTip
     // Over the limit, the line about the pictures would contradict the warning.
-    : over && lockedSound === own.roles.sound
+    : noRefs || (over && lockedSound === own.roles.sound)
       ? null
       : (lockedSound ?? (option && !canSound && !speechOn ? copy.config.soundUnavailable : null));
   const directions: ClipDirections = {
@@ -303,8 +348,12 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
           references: others.map((entry) => ({
             assetId: entry.assetId!,
             number: entry.number,
-            ...(entry.role && entry.role !== "first" ? { role: entry.role } : {}),
-            ...(entry.note ? { note: entry.note } : {}),
+            ...(entry.product
+              ? { product: productRequest(entry.product) }
+              : {
+                  ...(entry.role && entry.role !== "first" ? { role: entry.role } : {}),
+                  ...(entry.note ? { note: entry.note } : {}),
+                }),
           })),
         }
       : {}),
@@ -325,9 +374,47 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
 
     return say ? [{ number, source, say }] : [];
   });
+  // The photo of the first scene whose note cites the other card: its line already says it is one.
+  const samePhoto = own.note.samePhoto(openers.map((entry) => entry.number), opener!);
+  const repeatedSaid = repeatedPhotos.filter((asset) => asset !== picture || !((tooManyCards && !roled) || badNotes.some((entry) => entry.say === samePhoto)
+    // A product's photo that opens the video: a Storyboard card has its own line, and any other needs this one.
+    || (roled && owned.has(asset) && pictures.every((entry) => entry.assetId !== asset || entry.product || entry.role === "first" || entry.role === "storyboard"))));
+  /** The request's pictures as the server will seat them: whose photo is whose, and which text goes. */
+  const gathered = gatherPictures(pictured.references ?? [], picture ? { assetId: picture, number: opener, notes: sourceNotes } : null);
+  const described = gathered.products.map((product) => product.description || product.name || "");
   /** The words as written, in Portuguese: past the limit already, the server would only refuse them later. */
-  const letters = [sentPrompt, speechOn ? speechText : "", music, ...gatherPictures(pictured.references ?? [], picture ? { assetId: picture, notes: sourceNotes } : null).notes.map((note) => note.pt)]
+  const letters = [sentPrompt, speechOn ? speechText : "", music, ...gathered.notes.map((note) => note.pt), ...described]
     .reduce((total, words) => total + words.length, 0);
+  /** A card whose photo a product also shows, and a product that cannot say its text. Never blocks. */
+  const productNotes = !roled ? [] : pictures.flatMap((entry) => {
+    const ownerOf = (photo: string) => pictures.find((other) => other.product && shots(other).includes(photo))!.number;
+
+    if (!entry.product) {
+      if (!entry.assetId || !owned.has(entry.assetId)) return [];
+      if (entry.assetId !== first?.assetId) return [{ source: entry.source, say: own.product.shared(entry.number, ownerOf(entry.assetId), entry.role === "storyboard") }];
+
+      return entry.role === "storyboard" ? [{ source: entry.source, say: own.product.opens(entry.number, first.number) }] : [];
+    }
+    const text = entry.product.description || entry.product.name;
+
+    if (!text || !entry.assetId || gathered.products.some((product) => product.number === entry.number)) return [];
+    const twin = pictures.find((other) => other.product && other.number < entry.number && gathered.products.some((product) => product.number === other.number && (product.description || product.name)) && shots(other).length === shots(entry).length && shots(entry).every((photo) => shots(other).includes(photo)));
+
+    if (twin) {
+      return (twin.product!.description || twin.product!.name) === text ? [] : [{ source: entry.source, say: own.product.twins(twin.number, entry.number) }];
+    }
+
+    return [{ source: entry.source, say: own.product.lost(entry.number, [...new Set(shots(entry).map(ownerOf))].sort((a, b) => a - b), Boolean(entry.product.description)) }];
+  });
+  /** The products whose text the server will clean of marks and `@`, and what of that each one has. */
+  const cleaned = gathered.products.flatMap(({ number, description, name }) => {
+    const text = description || name || "";
+    const sent = withoutQuotes(text);
+    if (sent === text.replace(/ {2,}/g, " ")) return [];
+    const inches = sent.split("polegadas").length - text.split("polegadas").length;
+
+    return [{ number, named: !description, at: text.includes("@"), inches: inches > 0, quotes: (text.match(/["“”«»″]/g)?.length ?? 0) > inches }];
+  });
   const tooLong = letters > (roled ? CLIP_REFERENCES_PROMPT_LIMIT : VIDEO_PROMPT_LIMIT);
   /** A movement takes no instruction of the picture's card, and the block says which one stays out. */
   const unsaid = copying ? sent.filter((entry) => entry.note).map((entry) => entry.number) : [];
@@ -340,8 +427,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const citing = roled && pictures.length > 1 && cited === undefined ? citedImageNumbers(prompt).sort((a, b) => a - b) : [];
 
   /** The sentence of the header (imagem.md): what the block has in hand. */
-  const stateLine = marked && copying
-    ? own.motion.clash
+  const stateLine = (marked || hasProduct) && copying
+    ? hasProduct ? own.product.motionState : own.motion.clash
     : copying
     ? !motionClip
       ? own.motion.waiting
@@ -486,7 +573,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
         : own.ratioDropped(data.aspectRatio)
       : model!.aspectRatios.length > 0
         ? aspectRatio ? null : own.ownRatios(offered)
-        : aspectRatio
+        : aspectRatio && !cropSmall
           ? own.cropWarning(aspectRatio)
           : null;
   const noBalance = price > 0 && balance !== null && balance < price;
@@ -507,7 +594,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const choiceKey = model && option ? [model.id, option.seconds, option.resolution, option.withAudio, price].join("|") : "";
   const priceStale = refused.has(choiceKey);
   const why = sheetMarked ? own.board : own.roles;
-  const boardBlock = !marked || roled ? null : copying ? (pictures.length > 1 ? own.roles.noMotionMany : why.noMotion) : sold.length > 0 ? why.unavailable : null;
+  const boardBlock = copying && hasProduct ? own.product.noMotion : !marked || roled ? null : copying ? (pictures.length > 1 ? own.roles.noMotionMany : why.noMotion) : sold.length > 0 ? why.unavailable : null;
   const blocked = boardBlock
     ? "board"
     : motionIssue
@@ -518,6 +605,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
         ? "waiting"
         : imageGone
           ? "gone"
+          : onlyFirst
+          ? "only_first"
           : over || tooManyCards
           ? "over"
           : clash
@@ -543,6 +632,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
                 ? "too_long"
                 : tooLong
                   ? "long"
+                : cropSmall
+                  ? "crop"
                 : live.length >= MAX_LIVE_VIDEOS
                   ? "queue_full"
                   : noBalance
@@ -556,11 +647,12 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const notice = unanswered ? own.unansweredState : blocked === "price" ? own.priceState : null;
   /** What keeps the pictures from going, named in the header instead of «Falta algo». */
   const pictureTitle =
-    blocked === "over" ? own.roles.overState : blocked === "clash" ? own.roles.clashState : blocked === "no_refs" ? own.roles.unfitState : blocked === "cited" ? own.roles.citedState(cited!)
-      : blocked === "note" ? own.note.check(badNotes[0]!.number) : blocked === "long" ? own.note.longState : null;
+    blocked === "over" ? (tooManyCards && !roled ? own.roles.notesState : own.roles.overState) : blocked === "clash" ? own.roles.clashState : blocked === "no_refs" ? own.roles.unfitState : blocked === "cited" ? own.roles.citedState(cited!)
+      : blocked === "note" ? own.note.check(badNotes[0]!.number) : blocked === "long" ? own.note.longState
+      : blocked === "only_first" ? own.product.onlyFirstState : blocked === "crop" ? own.product.cropState : null;
   /** A model that cannot take these pictures: the swap shows its price, the button none. */
   const unfit = blocked === "over" || blocked === "clash" || blocked === "no_refs";
-  const picturesStopped = Boolean(over || clash || noRefs || tooManyCards || empty || (marked && copying)) || cited !== undefined;
+  const picturesStopped = Boolean(over || clash || noRefs || tooManyCards || empty || onlyFirst || ((marked || hasProduct) && copying)) || cited !== undefined;
   const manyMotion = blocked === "board" && copying && pictures.length > 1;
 
   /** `null` is «Primeira cena»: that card alone counts, and the roles of the others are kept. */
@@ -634,7 +726,9 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
       const mine =
         reason === "prompt_too_long" || reason === "mention_not_supported" || (reason === "missing_reference" && copying) || (reason === "motion_image_size" && roled)
           ? own.errors[reason]
-          : null;
+          : reason === "crop_too_small" && aspectRatio && cropNumber !== undefined
+            ? own.product.crop(aspectRatio, cropNumber, true)
+            : null;
       if (reason === "price_changed") {
         setRefused((all) => new Map(all).set(choiceKey, click.use > 1));
         setMessage(null);
@@ -856,7 +950,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
           ) : blocked === "line" ? (
             <p role="alert" className="text-[11px] leading-snug text-warning" data-line-block>{lineBlock}</p>
           ) : blocked === "note" ? null : blocked === "long" ? (
-            <p role="alert" className="text-[11px] leading-snug text-warning" data-long>{own.note.tooLong}</p>
+            <p role="alert" className="text-[11px] leading-snug text-warning" data-long>{described.some(Boolean) ? own.product.tooLong : own.note.tooLong}</p>
           ) : blocked === "needs_image" ? (
             <p className="text-[11px] leading-snug text-warning" data-needs-image>{own.needsImage}</p>
           ) : blocked === "queue_full" ? (
@@ -963,21 +1057,21 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
 
         <section className="space-y-1.5">
           <p className={`text-[10px] font-medium uppercase tracking-wide ${pictures.length > 1 ? "text-ink-muted" : "text-ink-faint"}`}>
-            {pictures.length > 1 ? own.roles.title(photos, limit) : sheetMarked ? own.board.storyboard : own.stillTitle}
+            {hasProduct && !onlyFirst ? (blocked === "no_refs" || copying ? own.product.cards(pictures.length, photos) : own.product.count(pictures.length, photos, limit)) : pictures.length > 1 ? own.roles.title(photos, limit) : sheetMarked ? own.board.storyboard : own.stillTitle}
           </p>
           {pictures.length === 0 ? (
             <p className="rounded-lg border border-dashed border-line px-2 py-3 text-center text-[11px] text-ink-faint">
               {fromText ? own.stillOptional : copying ? own.motion.stillNeeded : own.waitingImage}
             </p>
           ) : null}
-          {pictures.length > 1 && !picturesStopped ? (
-            <p className="text-[11px] leading-snug text-ink-muted" data-all-go>{pictures.length === 2 && !first ? own.roles.twoGo : own.roles.allGo}</p>
+          {(pictures.length > 1 || hasProduct) && !picturesStopped && pictures.some((entry) => !entry.product) ? (
+            <p className="text-[11px] leading-snug text-ink-muted" data-all-go>{hasProduct ? own.product.hint : pictures.length === 2 && !first ? own.roles.twoGo : own.roles.allGo}</p>
           ) : null}
           {pictures.length > 0 ? (
             <ClipPictures
-              pictures={pictures}
+              pictures={pictures.map((entry) => ({ ...entry, shots: entry.product?.photos.length, menu: entry.product ? [] : entry.type === "input-scene" ? SCENE_MENU : undefined }))}
               choose={canRole || marked}
-              flagged={new Set([...repeated, ...(blocked === "note" ? badNotes : [])].map((entry) => entry.source))}
+              flagged={new Set([...repeated, ...productNotes, ...(onlyFirst ? pictures : []), ...(over && hasProduct ? pictures.filter((entry) => entry.product) : []), ...(blocked === "note" ? badNotes : [])].map((entry) => entry.source))}
               newest={pictures.find((entry) => entry.source === cards.at(-1)!.source)!.number}
               problem={empty?.number ?? (blocked === "note" ? badNotes[0]!.number : undefined)}
               onRole={setRole}
@@ -985,7 +1079,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
           ) : null}
           {/* Under the thumbnails: beside the scene's text they would seem to be about the Prompt card. */}
           {blocked === "note" ? [...new Set(badNotes.map((entry) => entry.say))].map((say) => <p key={say} role="alert" className="text-[11px] leading-snug text-warning" data-note-block>{say}</p>) : null}
-          {firstCut && !picturesStopped && !imageGone ? (
+          {firstCut && !cropSmall && !picturesStopped && !imageGone ? (
             <p role="status" className="text-[11px] leading-snug text-warning" data-first-cut>
               {(firstCut === "sure" ? own.roles.firstCut : own.roles.firstMaybeCut)(first!.number, aspectRatio!)}
             </p>
@@ -994,13 +1088,21 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
           {unsaid.length > 0 ? <p className="text-[11px] leading-snug text-ink-muted" data-unsaid-note>{(readsText ? own.note.movement : own.note.model)(unsaid)}</p> : null}
           {sheet ? (
             <p className="text-[11px] leading-snug text-ink-muted" data-board-hint>{own.board.hint}</p>
-          ) : pictures.length === 1 && canRole ? (
+          ) : pictures.length === 1 && canRole && !hasProduct && cards[0]!.type !== "input-scene" ? (
             <p className="text-[11px] leading-snug text-ink-muted" data-first-hint={marked ? undefined : true}>{marked ? own.roles.hint : own.board.firstHint}</p>
           ) : null}
           {empty ? <p role="alert" className="text-[11px] leading-snug text-warning" data-missing>{own.roles.missing(empty.number)}</p> : null}
           {over || clash || noRefs ? (
             <div role="alert" className="space-y-1 text-[11px] leading-snug text-warning" data-over>
-              <p>{over ? own.roles.over(photos, limit, model!.displayName, Boolean(swap)) : clash ? own.roles.firstClash(first!.number, model!.displayName, Boolean(swap)) : own.roles.noRefs(model!.displayName, Boolean(swap))}</p>
+              <p>{over
+                ? hasProduct
+                  ? own.product.over(photos, owned.size, pictures.filter((entry) => entry.product).map((entry) => entry.number), limit, model!.displayName, Boolean(swap))
+                  : own.roles.over(photos, limit, model!.displayName, Boolean(swap))
+                : clash
+                  ? own.roles.firstClash(first!.number, model!.displayName, Boolean(swap))
+                  : hasProduct || hasScenery
+                    ? own.product.noRefs(model!.displayName, hasProduct, hasScenery, Boolean(swap))
+                    : own.roles.noRefs(model!.displayName, Boolean(swap))}</p>
               {swap && swapPrice !== undefined ? (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-ink">{own.roles.offer(swap.displayName, swapPrice)}</span>
@@ -1011,12 +1113,17 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
               ) : null}
             </div>
           ) : null}
-          {tooManyCards && !over ? <p role="alert" className="text-[11px] leading-snug text-warning" data-too-many-cards>{own.roles.tooManyCards(pictures.length, CLIP_CARDS_LIMIT)}</p> : null}
-          {repeated.length > 0 ? (
+          {tooManyCards && !over ? <p role="alert" className="text-[11px] leading-snug text-warning" data-too-many-cards>{roled ? own.roles.tooManyCards(pictures.length, CLIP_CARDS_LIMIT) : own.roles.tooManyNotes(sourceNotes.length, CLIP_CARDS_LIMIT)}</p> : null}
+          {roled && prompt === "" && (hasProduct || hasScenery) && !picturesStopped ? <p className="text-[11px] leading-snug text-ink-muted" data-reference-text>{own.product.noText}</p> : null}
+          {onlyFirst && !copying ? <p role="alert" className="text-[11px] leading-snug text-warning" data-only-first>{own.product.onlyFirst}</p> : null}
+          {cropSmall && !picturesStopped ? <p role="alert" className="text-[11px] leading-snug text-warning" data-crop>{own.product.crop(aspectRatio!, cropNumber!)}</p> : null}
+          {[...new Set(productNotes.map((entry) => entry.say))].map((say) => <p key={say} role="status" className="text-[11px] leading-snug text-warning" data-product-note>{say}</p>)}
+          {cleaned.map((entry) => <p key={entry.number} className="text-[11px] leading-snug text-ink-muted" data-cleaned>{own.product.cleaned(entry)}</p>)}
+          {repeatedSaid.length > 0 ? (
             <div role="status" className="text-[11px] leading-snug text-warning" data-repeated>
-              {repeatedPhotos.map((asset) => {
-                const copies = pictures.filter((entry) => entry.assetId === asset);
-                const role = own.roles.short[sharedRole(pictures, asset) ?? "none"];
+              {repeatedSaid.map((asset) => {
+                const copies = pictures.filter((entry) => !entry.product && entry.assetId === asset);
+                const role = own.roles.short[sent.find((entry) => entry.assetId === asset)!.role ?? "none"];
                 const marked = copies.some((entry) => entry.chosen || entry.role !== null);
 
                 return <p key={asset}>{own.roles.same(copies.map((entry) => entry.number), role, marked)}</p>;
@@ -1132,7 +1239,29 @@ function BarButton({ mark, label, value, off, onClick }: { mark: string; label: 
 
 /** Width and height of a wired picture, read off its miniature, which keeps the proportion. */
 function usePictureShape(assetId: string | null) {
-  const url = useInputPicture(assetId);
+  return useImageShape(useInputPicture(assetId));
+}
+
+/** The addresses of a picture and, when the row has it, the size of the original. */
+function useSignedAsset(assetId: string | null) {
+  const [signed, setSigned] = useState<{ assetId: string; asset: SignedAssetUrls[string] } | null>(null);
+
+  useEffect(() => {
+    if (!assetId) return;
+    let cancelled = false;
+    void signAssets([assetId]).then((urls) => {
+      if (!cancelled && urls[assetId]) setSigned({ assetId, asset: urls[assetId] });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [assetId]);
+
+  return signed?.assetId === assetId ? signed.asset : null;
+}
+
+/** Null until the picture loads, and for good when it does not. */
+function useImageShape(url: string | null | undefined) {
   const [shape, setShape] = useState<{ url: string; width: number; height: number } | null>(null);
 
   useEffect(() => {

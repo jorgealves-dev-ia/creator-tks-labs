@@ -126,13 +126,20 @@ desenho simples e sem texto.
 «Pode construir / A equipe faz a A e depois a B; nada vai ao ar nem gasta Sparks». Cada parte vai ao ar com um ok novo. Telas e desenho do servidor em
 `scratchpad/trabalho/entrega-3/` (`desenho.html`, `servidor.md`, `frases.md`). **Banco e cobrança: nada muda.** Gerar Vídeo, Gerar Imagem, Estilos e Máquina também não.
 
-**Situação:** 🟡 parte A testada no navegador do dono e no ar em 29/12, com o ok dele, aberta até o primeiro vídeo pago; a parte B começa agora, com o servidor já
-revisado em cópia.
+**Situação:** 🟡 parte A testada no navegador do dono e no ar em 29/12, com o ok dele, e a parte B também, no mesmo dia. As duas ficam abertas até o primeiro
+vídeo pago.
 
 **Provado na parte A, sem gastar:** prazo do clique 37 de 37 e nenhum segundo envio nas ordens sorteadas, com o erro plantado pego; texto longo 19 de 19; 931
 pedidos antigos iguais, byte a byte; as 626 e a mira do lote verdes; telas 24 de 24, com 59 erros plantados e pegos; tipos, lint, mapa e build limpos. **No navegador do dono, sem gerar nada:** o botão acende com 2.500 letras e apaga com 2.501; com duas
 imagens de referência, 3.100 passam; «@», aspas abertas e a mesma foto apagam o botão e dizem o card; o Movimento diz qual instrução não vai; a cópia de Imagem, Produto e
 Movimento nasce embaixo e a dos blocos, ao lado; o fluxo reabre igual. O projeto de teste foi excluído, e o banco terminou igual, inclusive os 13 fluxos.
+
+**Provado na parte B, sem gastar:** servidor 72 de 72 nos casos dela, 271 de 271 nos do bloco e 194 de 194 nos da folha; 931 pedidos antigos iguais, byte a byte; as 626 e a mira
+do lote verdes; prazo do clique 37 de 37, com o erro plantado pego; telas 33 de 33, com 104 erros plantados e pegos; pedidos sem Produto nem Cenário iguais aos da parte A; as
+barras do Gerar Vídeo iguais; tipos, lint, mapa e build limpos. **No navegador do dono, sem gerar nada:** o Produto
+com 2 e com 5 fotos, a troca do Veo para o Kling 4.0 Flash com o preço, o Cenário como referência e como Primeira cena, a mesma foto em dois cards, o Produto duplicado, 12 fotos num
+limite de 10, a foto pequena demais em 16:9, as aspas e o «@» da descrição, e o Movimento recusado; o fluxo reabriu igual. O projeto de teste foi excluído, e o banco terminou igual,
+inclusive os 13 fluxos. **Sem prova:** o que os modelos fazem com as fotos de um produto.
 
 **Parte A, primeiro:**
 - **Limite de texto:** pedido com imagens de referência ou folha passa de 2.500 para **20.000 letras**. Uma imagem só como Primeira cena, só texto e Movimento seguem em
@@ -154,7 +161,10 @@ Movimento nasce embaixo e a dos blocos, ao lado; o fluxo reabre igual. O projeto
 - **Um número por card.** «imagem 2» é a primeira foto do Produto (a Frente, se marcada). Cada foto diferente conta no limite do modelo; a quantidade não muda o preço.
 - **O texto do Produto:** a descrição; sem ela, o nome. As aspas e o «@» saem do pedido, e o card fica intacto. A geração grava o original e o enviado.
 - **A mesma foto em dois lugares vai uma vez,** e a tela diz qual card vale. Produto duplicado manda a descrição uma vez só.
-- **Foto pequena depois do recorte:** a tela diz qual imagem é, antes do botão.
+- **Foto pequena depois do recorte:** a tela diz qual imagem é, e o botão fica apagado. No desenho ele aparecia aceso, mas o servidor recusaria o clique.
+- **Ajuste de tela, sem pressa:** o Cenário sozinho, como referência, ainda aparece sob o título «Imagem de partida».
+- **Ficou para depois:** foto muito comprida (3 por 1) sozinha no Kling, sem escolher o formato, ainda acende o botão, e o servidor recusa sem cobrar; e a medida
+  de uma foto WebP com rotação gravada no arquivo pode sair virada.
 
 **O Veo 3.1 fica fora das várias imagens:** o Google só confirma até 3 imagens de uma única pessoa ou de um único produto.
 

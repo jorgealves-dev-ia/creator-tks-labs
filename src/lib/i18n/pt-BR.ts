@@ -1821,7 +1821,7 @@ export const t = {
       check: (n: number) => `Confira a imagem ${n}`,
       mention: (n: number) => `No card da imagem ${n}, tire o @ da instrução.`,
       quotes: (n: number) => `No card da imagem ${n}, feche as aspas da instrução.`,
-      samePhoto: (numbers: readonly number[], use: number) => `As imagens ${new Intl.ListFormat("pt-BR").format(numbers.map(String))} são a mesma foto. Na instrução, use imagem ${use}.`,
+      samePhoto: (numbers: readonly number[], use: number) => `As imagens ${new Intl.ListFormat("pt-BR").format(numbers.map(String))} são a mesma foto. Na instrução, use imagem ${use}. A foto entra uma só vez, como Primeira cena.`,
       movement: (numbers: readonly number[]) =>
         numbers.length === 1
           ? `A instrução do card da imagem ${numbers[0]} não entra com o Movimento. Escreva no texto.`
@@ -1833,8 +1833,51 @@ export const t = {
       longState: "Texto longo demais",
       tooLong: "O texto, a fala, a trilha e a instrução do card não cabem juntos. Encurte um deles.",
     },
+    product: {
+      hint: "Todas as imagens entram no pedido. Toque nas imagens com seta para mudar o papel.",
+      count: (cards: number, photos: number, limit: number) => `${cards} ${cards === 1 ? "card" : "cards"} · ${photos} de ${limit} fotos`,
+      cards: (cards: number, photos: number) => `${cards} ${cards === 1 ? "card" : "cards"} · ${photos} ${photos === 1 ? "foto" : "fotos"}`,
+      shots: (n: number) => `${n} fotos`,
+      noRefs: (model: string, product: boolean, scenery: boolean, swap: boolean) => {
+        const what = product && scenery ? "o Produto e o Cenário" : product ? "o Produto" : "o Cenário";
+
+        return `O ${model} não usa imagem de referência. ${swap ? `Troque de modelo para ${what} ${product && scenery ? "entrarem" : "entrar"}.` : `Desligue ${what}.`}`;
+      },
+      over: (have: number, fromProduct: number, numbers: readonly number[], limit: number, model: string, swap: boolean) => {
+        const where = numbers.length === 1 ? `do Produto, a imagem ${numbers[0]}` : `dos Produtos, imagens ${new Intl.ListFormat("pt-BR").format(numbers.map(String))}`;
+        const extra = have - limit;
+
+        return `Você ligou ${have} imagens (${fromProduct} ${fromProduct === 1 ? "é" : "são"} ${where}), e o ${model} aceita até ${limit}. ${swap ? "Troque de modelo, desligue" : "Desligue"} ${extra === 1 ? "uma ou tire uma foto" : `${extra} ou tire fotos`} do Produto.`;
+      },
+      noText: "Com imagens de referência, o vídeo sai sempre com som, e a proporção se escolhe.",
+      motionState: "Confira o Movimento",
+      noMotion: "O Produto não copia movimento. Desligue o Movimento ou use um Input de Imagem.",
+      onlyFirst: "A foto do Produto já é a Primeira cena. Desligue um dos dois ou ligue outra imagem.",
+      onlyFirstState: "Confira o Produto",
+      shared: (n: number, product: number, storyboard: boolean) =>
+        storyboard
+          ? `A imagem ${n} já entra como Produto pela imagem ${product}. Para usá-la como Storyboard, retire essa foto do Produto.`
+          : `A foto da imagem ${n} também está no Produto (imagem ${product}). Conta uma vez, como Produto.`,
+      opens: (n: number, first: number) => `A imagem ${n} é a mesma foto da imagem ${first}, que abre o vídeo. Ela não vai como Storyboard.`,
+      twins: (kept: number, other: number) => `As imagens ${kept} e ${other} são o mesmo Produto, com descrições diferentes. Vale a da imagem ${kept}.`,
+      lost: (n: number, donors: readonly number[], description: boolean) =>
+        `Todas as fotos do Produto da imagem ${n} já entram ${donors.length === 1 ? `pela imagem ${donors[0]}` : `pelas imagens ${new Intl.ListFormat("pt-BR").format(donors.map(String))}`}. ${description ? "A descrição" : "O nome"} da imagem ${n} não vai.`,
+      cleaned: ({ number, named, at, quotes, inches }: { number: number; named: boolean; at: boolean; quotes: boolean; inches: boolean }) => {
+        const marks = [at ? "o @" : "", quotes ? "as aspas" : ""].filter(Boolean).join(" e ");
+        const done = [
+          marks ? `retiramos ${marks} ${named ? "do nome" : "da descrição"}` : "",
+          inches ? "trocamos as aspas após o número por polegadas" : "",
+        ].filter(Boolean).join(" e ");
+
+        return `Imagem ${number} · No pedido, ${done}. O card não muda.`;
+      },
+      tooLong: "O texto, a fala e a descrição do Produto não cabem juntos. Encurte um deles.",
+      crop: (ratio: string, n: number, refused = false) =>
+        `No formato ${ratio}, a imagem ${n} fica pequena demais. Escolha outro formato ou uma foto maior.${refused ? " Nada foi cobrado." : ""}`,
+      cropState: "Foto pequena",
+    },
     /** A dica da entrada de imagem, que no Gerar Vídeo é outra. */
-    picturePort: { name: "Imagens", hint: "Ligue um Resultado ou um Input de Imagem. O modelo define o limite de fotos." },
+    picturePort: { name: "Imagens", hint: "Ligue um Resultado ou um Input de Imagem, Produto ou Cenário. O modelo define o limite de fotos." },
     errors: {
       prompt_too_long: "O texto, a fala, a trilha e a instrução do card juntos ficaram longos demais. Encurte um deles. Nada foi cobrado.",
       motion_image_size:
@@ -1935,6 +1978,8 @@ export const t = {
       firstCut: (n: number, ratio: string) => `A imagem ${n} será cortada para caber em ${ratio}.`,
       firstMaybeCut: (n: number, ratio: string) => `Se a imagem ${n} tiver outra proporção, será cortada para caber em ${ratio}.`,
       tooManyCards: (have: number, limit: number) => `Há ${have} cards ligados, com fotos repetidas, e cabem até ${limit}. Desligue ${have - limit} ${have - limit === 1 ? "repetida" : "repetidas"}.`,
+      tooManyNotes: (have: number, limit: number) => `Há ${have} instruções para a mesma foto. Cabem ${limit}. Apague ${have - limit}.`,
+      notesState: "Limite de instruções",
       upTo: (limit: number) => `Até ${limit} imagens`,
       one: "1 imagem",
     },
@@ -2217,6 +2262,7 @@ export const t = {
       look_with_image: "Com imagem ligada, o visual é o dela. Recarregue a página e tente de novo. Nada foi cobrado.",
       price_changed: "O preço deste modelo mudou. Nada foi enviado nem cobrado. Recarregue a página para ver o novo.",
       too_slow: "Demorou demais para preparar o vídeo, e nada foi enviado nem cobrado. Tente de novo.",
+      crop_too_small: "Recortada para este formato, a foto da Primeira cena fica pequena demais para este modelo. Escolha outro formato ou uma foto maior. Nada foi cobrado.",
       maybe_sent: "Este pedido pode já ter saído. Veja se o vídeo aparece aqui antes de gerar de novo.",
       missing_reference: "A imagem conectada não foi encontrada. Reconecte o card.",
       mention_not_supported:
