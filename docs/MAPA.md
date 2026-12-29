@@ -45,7 +45,7 @@
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
-| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | Mandar um rascunho e desligar a conta no TikTok de verdade, a gravação da demonstração e o pedido de revisão (C5). |
+| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | A resposta do TikTok ao pedido de avaliação (C5). Até lá, só a conta dona liga, e o post sai como privado. |
 | [Blindagem para abrir como SaaS](#blindagem-saas) | ⏳ na fila | B1 (login), partes 2 e 3, e B2 (um não vê o outro); ninguém de fora entra antes da B7. |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
@@ -1367,10 +1367,11 @@
 - Suposições até o dono responder: «Trocar» vale só para aquele vídeo, e a legenda abre vazia.
 - Antes de post público ou de outra pessoa usar, três pontos se reabrem: o espaço das cópias, o limite de aberturas e a retomada depois de recarregar (§8 do plano).
 - As chaves do TikTok só entram na Vercel com a versão nova confirmada no ar.
-- O rascunho (§16 do plano) foi provado em 29/12/2026, em memória, contra um TikTok de mentira. A migration dele está no banco de produção desde o mesmo dia, com 47 de 47 regras provadas lá. Com o TikTok de verdade, ainda não.
+- O rascunho (§16 do plano) foi provado em 29/12/2026, em memória, contra um TikTok de mentira. A migration dele está no banco de produção desde o mesmo dia, com 47 de 47 regras provadas lá. Com o TikTok de verdade, no mesmo dia: o vídeo chegou ao aplicativo.
+- O pedido de avaliação foi enviado em 29/12/2026 e está em análise (§15 do plano).
 
 **Falta:**
-- Mandar um rascunho e desligar a conta no TikTok de verdade, a gravação da demonstração e o pedido de revisão (C5).
+- A resposta do TikTok ao pedido de avaliação (C5). Até lá, só a conta dona liga, e o post sai como privado.
 
 **Ligações:** ← **Publicação** (a primeira fatia) · ← **Resultado** (publicar o vídeo) · → **Projetos** (cada projeto escolhe uma conta)
 

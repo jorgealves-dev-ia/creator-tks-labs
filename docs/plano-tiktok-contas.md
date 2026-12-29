@@ -5,10 +5,10 @@
 > provada. ✅ C2 provada na tela, em localhost, e no banco de produção; no ar com o
 > commit `9a4bb7b`, e sem as chaves até a C4. ✅ C3 provada na tela, em localhost,
 > em 26/12, contra um TikTok de mentira, e no ar desde o commit `553d59b`; as chaves já estão na Vercel.
-> Da C4 falta só desligar a conta**. O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
+> C4 fechada em 29/12, com a conta desligada no TikTok de verdade. **🟡 C5: o pedido foi enviado em 29/12/2026 e está *In review*.** O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
 >
-> **✅ 26/12/2026, 12:18: o primeiro post de verdade saiu**, como «Somente eu», pelo clique do dono. Para fechar a C4 falta só
-> desligar a conta, o que cabe na gravação da C5. O resultado está no §9, e as melhorias da janela, no §14.
+> **✅ 26/12/2026, 12:18: o primeiro post de verdade saiu**, como «Somente eu», pelo clique do dono. A conta foi
+> desligada em 29/12, na gravação da C5. O resultado está no §9, e as melhorias da janela, no §14.
 >
 > **🟡 25/12/2026: o dono aprovou o desenho das telas, e o §13 muda parte deste plano.** Antes da C3 entram a **P1** (o nome
 > «Projeto») e a **P2** (a conta do TikTok passa a ser da pessoa, e cada projeto escolhe a sua). O estado de cada uma está no §13.
@@ -983,6 +983,18 @@ perfil, porque de um vídeo privado o TikTok não devolve o endereço.
 
 Lido em 26/12 com o ok do dono, só leitura: nada foi salvo, enviado nem mudado, e nenhuma chave foi aberta. O que vem do
 **assistente de IA** de cada portal está marcado como 🤖: é pista, não documento.
+
+### O envio (29/12/2026)
+
+**Enviado para avaliação pelo dono, com o clique dele, e recebido: o portal mostra *In review*.** O aviso do portal diz que as avaliações estão
+demorando mais que o normal, sem dar prazo.
+
+- **O que foi:** a cópia do Sandbox para a *Production*, o texto abaixo (921 caracteres) e um vídeo de 3 min 56 s, 6 MB, com legendas curtas em inglês.
+- **O vídeo mostra as três permissões** com o TikTok de verdade: ligar a conta, publicar direto como «Somente eu», mandar o rascunho e ele chegando
+  ao aplicativo, e desligar. Depois da gravação, o banco tinha 0 contas, 0 tokens e 0 posts, e nenhum Spark saiu na gravação.
+- **Editado para esconder dado pessoal:** e-mail, favoritos do navegador e avisos do celular. Os cortes tiraram esperas e a verificação do TikTok.
+- **Enquanto avaliam, o formulário fica travado;** «Recall» retira o pedido. Se recusarem, o motivo vem no portal.
+- **O portal pede ainda, no envio, um motivo de até 120 caracteres.**
 
 ### O que cada portal pede
 

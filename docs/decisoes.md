@@ -9720,3 +9720,11 @@ A página inicial dizia «O estúdio está em fase de testes», e as regras de r
 - **Os Termos (itens 1 e 7) e o Sobre mudaram logo depois,** com o ok do dono: a frase tinha ficado lá e apareceu na primeira gravação. Frase que muda numa página se procura no site inteiro.
 - **O convite fica escrito, porque é verdade.** O risco de o TikTok ler o TKS como ferramenta de uso próprio continua, e o texto do pedido não o esconde.
 - **O vídeo é só do site no computador.** As regras não pedem versão de celular; o celular entra apenas para mostrar o rascunho chegando ao aplicativo do TikTok.
+
+## 29/12/2026 — O pedido de avaliação foi enviado ao TikTok
+
+O dono clicou, e o portal mostra *In review*. O que foi enviado está no [plano, §15](plano-tiktok-contas.md).
+
+- **O pedido só diz o que é verdade no dia, e não cita número de usuários.** «Beta» ficou de fora: cairia na mesma regra que recusa aplicativo em teste. Se perguntarem, o acesso é por convite.
+- **Legendas em inglês no vídeo.** A tela é em português, e o avaliador pode não ler.
+- **O arquivo enviado tem 6 MB,** e não 13, porque a ferramenta que anexa pelo navegador para em 10 MB.
