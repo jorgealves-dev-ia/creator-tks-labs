@@ -1368,7 +1368,7 @@
 - Antes de post público ou de outra pessoa usar, três pontos se reabrem: o espaço das cópias, o limite de aberturas e a retomada depois de recarregar (§8 do plano).
 - As chaves do TikTok só entram na Vercel com a versão nova confirmada no ar.
 - O rascunho (§16 do plano) foi provado em 29/12/2026, em memória, contra um TikTok de mentira. A migration dele está no banco de produção desde o mesmo dia, com 47 de 47 regras provadas lá. Com o TikTok de verdade, no mesmo dia: o vídeo chegou ao aplicativo.
-- O pedido de avaliação foi enviado em 29/12/2026 e está em análise (§15 do plano).
+- O TikTok aprovou o app em 29/12/2026. A auditoria, que libera o post público, foi pedida no mesmo dia (§15 do plano).
 
 **Falta:**
 - A resposta do TikTok ao pedido de avaliação (C5). Até lá, só a conta dona liga, e o post sai como privado.

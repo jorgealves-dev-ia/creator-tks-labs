@@ -9746,3 +9746,7 @@ Enquanto o TikTok avalia, o dono quer «todo o fluxo de gerações, com todos os
 ## 29/12/2026 — A emenda refeita junto espera o vídeo novo
 
 Ao refazer uma cena e a emenda dela no mesmo clique, a emenda podia partir do último quadro do vídeo antigo, e nascia desatualizada. **O lote agora guarda quais clipes está trocando, e nenhuma emenda parte de um deles.** A pergunta deixou de depender do instante em que o banco mostra a cena de cima «gerando».
+
+## 29/12/2026 — O TikTok aprovou o app
+
+Aprovado horas depois do envio. A aprovação libera o login e as permissões; **o post público ainda pede a auditoria**, um pedido à parte. O dono trocou as chaves do Sandbox pelas de produção e mandou pedir a auditoria no mesmo dia, sem esperar o teste do rascunho, porque a resposta leva de 2 a 4 semanas. O rascunho continua sendo o teste que falta: ele responde se dá para publicar como público pelo aplicativo enquanto a auditoria não sai.

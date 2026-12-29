@@ -984,6 +984,17 @@ perfil, porque de um vídeo privado o TikTok não devolve o endereço.
 Lido em 26/12 com o ok do dono, só leitura: nada foi salvo, enviado nem mudado, e nenhuma chave foi aberta. O que vem do
 **assistente de IA** de cada portal está marcado como 🤖: é pista, não documento.
 
+### A aprovação (29/12/2026)
+
+**✅ Aprovado às 15:33 do mesmo dia**, por e-mail e no portal, que mostra *Live*. O que falta para o vídeo sair público, relido nas páginas oficiais:
+
+- **As chaves: trocadas pelo dono em 29/12**, com o site publicado de novo às 19:14. A `SOCIAL_TOKEN_KEY` não mudou, e nenhuma conta estava ligada na hora. **Sem prova ainda:** ligar uma conta com as chaves novas.
+- **A auditoria: pedida em 29/12**, em <https://developers.tiktok.com/application/content-posting-api>, com o ok do dono para as três declarações. **Resposta em 2 a 4 semanas**, pela página *Manage apps*. Até ela, vale o §2: «Somente eu», conta privada, até 5 contas em 24 horas.
+  - **O que foi:** a descrição do TKS, o objetivo do app, uso diário «menos de 100» (o teto do dia sai daí), o mesmo vídeo da avaliação e a lista das respostas do TikTok que o banco guarda.
+  - **O que o texto diz do uso:** começo de operação, acesso por convite, uso diário muito baixo e plano de abrir por assinatura. Diz também que hoje a publicação direta sai só como privada.
+- **Para o público, muda código também:** hoje a tela e o servidor só aceitam «Somente eu». E o pior caso do §9 precisa ser reescrito antes.
+- **O rascunho pode ser o atalho.** As páginas escrevem a trava do privado para a publicação direta, e não dizem que ela vale para rascunho. **Não provado:** só um rascunho enviado com as chaves novas responde.
+
 ### O envio (29/12/2026)
 
 **Enviado para avaliação pelo dono, com o clique dele, e recebido: o portal mostra *In review*.** O aviso do portal diz que as avaliações estão
