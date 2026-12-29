@@ -9704,3 +9704,11 @@ texto que não é usada não basta. Isso derruba a decisão 2 do plano (só publ
 - **O estado novo não entrou na lista de estados.** O código anterior recusa o que não conhece, e um rascunho gravado impediria voltar atrás. Ficou numa coluna à parte.
 - **Religar pode perder a permissão de rascunho, e só ela.** Muda uma regra que era de propósito; publicar e o básico continuam sem poder se perder.
 - **Lição:** uma permissão que vem de brinde também precisa de tela. A pergunta ao suporte, feita três dias antes, custou menos que uma recusa.
+
+## 29/12/2026 — No celular, os fluxos descem para a linha de baixo
+
+O dono testou no aparelho e achou a faixa de abas mal colocada, solta abaixo do cabeçalho, e a bússola que abria e não fechava mais. Decisão dele: os fluxos vão para baixo, entre o Arsenal e a bússola, num botão só que abre a lista para cima, com o «+» ao lado; e a bússola passa a abrir na vertical.
+
+- **Um botão, e não abas lado a lado:** entre o Arsenal e a bússola cabe um nome. Com a lista, um fluxo ou dez ocupam o mesmo lugar.
+- **A bússola não fechava porque o toque finge ser mouse:** o navegador simula o ponteiro entrando e nunca simula a saída. Agora só o mouse de verdade abre ao passar.
+- **Um lápis para renomear, só no celular:** dois toques não são um gesto que se descubra.

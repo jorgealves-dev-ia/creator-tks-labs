@@ -1064,7 +1064,7 @@ The interface is in Portuguese.
 
 ## 16. Enviar como rascunho (29/12/2026)
 
-**🟡 Pronto e no ar em 29/12/2026, com o ok do dono («Pode publicar»); aberto até o primeiro rascunho no TikTok de verdade.** Ok para construir em 29/12/2026: «Pode construir. A equipe faz e testa o rascunho; publicar no site espera outro ok seu». Ele
+**✅ No ar em 29/12/2026, com o ok do dono («Pode publicar»), e provado no mesmo dia com o TikTok de verdade:** o dono ligou de novo, mandou um rascunho pelo celular, o aviso chegou em 34 s e o vídeo abriu no aplicativo, sem publicar. Ok para construir em 29/12/2026: «Pode construir. A equipe faz e testa o rascunho; publicar no site espera outro ok seu». Ele
 não cobria a migration nem o ar, que tiveram o segundo ok.
 
 **O que é:** no vídeo pronto, a pessoa escolhe entre publicar direto e enviar como rascunho. No rascunho, o vídeo chega à caixa de entrada do
@@ -1093,4 +1093,4 @@ O que o TikTok diz, lido em 29/12 ([envio](https://developers.tiktok.com/docs/en
 anterior funcionando com rascunhos já gravados. **No banco de produção**, em 29/12: a trava 47 de 47, com tudo desfeito no fim, e os números iguais antes e depois
 (1 post, 1 conta, 783 gerações, 149 lançamentos, 7.495 ⚡).
 
-**Sem prova:** o TikTok de verdade, a tela dele com três permissões, quanto o rascunho dura, e o que acontece com quem apaga o aviso.
+**Sem prova:** a tela do TikTok com as três permissões juntas (ao ligar de novo, ela só mostrou a que faltava), quanto o rascunho dura, e o que acontece com quem apaga o aviso.

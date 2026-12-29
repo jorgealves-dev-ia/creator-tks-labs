@@ -294,6 +294,8 @@ estimativa de tempo. Na borda esquerda, as entradas; na direita, **a saída «Co
   de entrada um pouco transparentes em repouso.
 - **Onde o card nasce (T1j):** o input clicado no Arsenal nasce à esquerda do Gerar Imagem, na ordem das portas,
   descendo até achar espaço; nasce solto. «Reorganizar», na bússola, arruma o fluxo inteiro nessa ordem.
+- **No celular (29/12/2026):** Arsenal, fluxos e bússola dividem uma linha só, embaixo. «Fluxo 1 ▴» abre a lista para cima, com renomear e excluir, e o «+»
+  fica ao lado; a bússola também abre para cima. No toque, um toque abre e outro fecha, e tocar fora fecha. No computador, nada mudou.
 - **A folha vai uma vez (T1j):** com a `@` no prompt e um card de Character Sheet da mesma folha ligado, a imagem ia
   duas vezes (como 1, a âncora, e de novo no fim, com outra frase de identidade). O compilador manda a da menção e
   registra a cópia em `structure.referencias_repetidas`; o «Ver prompt» diz «Imagem repetida».

@@ -546,8 +546,8 @@ export function NodeSidebar() {
         type="button"
         aria-haspopup="dialog"
         onClick={() => sheetRef.current?.showModal()}
-        className="absolute bottom-3 left-3 z-10 flex h-11 max-[400px]:bottom-16 items-center gap-2 rounded-xl border
-                   border-line-strong bg-surface px-4 text-sm font-medium text-ink shadow-lg
+        className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 z-10 flex h-11 items-center gap-2
+                   rounded-xl border border-line-strong bg-surface px-3 text-sm font-medium text-ink shadow-lg
                    shadow-black/30 md:hidden"
       >
         {ARSENAL_GLYPH}

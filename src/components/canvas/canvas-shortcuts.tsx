@@ -65,8 +65,21 @@ export function CanvasToolbox({ flash }: { flash: string | null }) {
   const [pinned, setPinned] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [mapOn, toggleMap] = useMapPreference();
+  /** The compass was pressed with a finger or a pen: there is no hover to close it. */
+  const finger = useRef(false);
+
+  function closeAll() {
+    setHovered(false);
+    setPinned(false);
+    setListOpen(false);
+  }
 
   useEffect(() => {
+    // Touching anywhere outside the box closes it. The mouse closes it by leaving.
+    function onPointer(event: PointerEvent) {
+      if (event.pointerType !== "mouse" && !(event.target as Element).closest("[data-toolbox]")) closeAll();
+    }
+
     function onKey(event: KeyboardEvent) {
       if (isTypingTarget(event.target)) return;
 
@@ -80,8 +93,12 @@ export function CanvasToolbox({ flash }: { flash: string | null }) {
     }
 
     document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer, true);
 
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer, true);
+    };
   }, []);
 
   const expanded = hovered || pinned || listOpen;
@@ -108,7 +125,8 @@ export function CanvasToolbox({ flash }: { flash: string | null }) {
   return (
     <>
       {flash ? (
-        <Panel position="bottom-center" className="!mb-4">
+        // On a phone the bottom line is taken: the word goes above it.
+        <Panel position="bottom-center" className="!mb-4 max-md:!mb-20">
           <span
             role="status"
             data-history-flash
@@ -126,13 +144,20 @@ export function CanvasToolbox({ flash }: { flash: string | null }) {
           pannable
           zoomable
           ariaLabel={copy.toolbox.map}
-          className="!bottom-16 !right-4 !m-0 !rounded-lg !border !border-line !bg-surface"
+          // On a phone the compass opens upwards: the map stays to its left.
+          className="!bottom-16 !right-4 !m-0 !rounded-lg !border !border-line !bg-surface max-md:!right-16
+                     max-md:!bottom-[calc(4rem+env(safe-area-inset-bottom))]
+                     max-md:[@media(max-height:480px)]:!right-28"
           maskColor="rgba(10, 10, 14, 0.7)"
           nodeColor="#3a3a48"
         />
       ) : null}
 
-      <Panel position="bottom-right" className="!bottom-4 !right-4 !m-0">
+      <Panel
+        data-toolbox
+        position="bottom-right"
+        className="!bottom-4 !right-4 !m-0 max-md:!right-3 max-md:!bottom-[calc(11px+env(safe-area-inset-bottom))]"
+      >
         {listOpen ? (
           <div className="absolute bottom-full right-0 mb-2">
             <ShortcutList onClose={() => setListOpen(false)} />
@@ -143,30 +168,52 @@ export function CanvasToolbox({ flash }: { flash: string | null }) {
           role="toolbar"
           aria-label={copy.toolbox.label}
           data-canvas-toolbox={expanded ? "aberta" : "fechada"}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onFocus={() => setHovered(true)}
+          // A touch also fakes a mouse entering and a focus, and neither ever leaves:
+          // only the real mouse hovers, and only the keyboard's focus opens.
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") setHovered(true);
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") setHovered(false);
+          }}
+          onFocus={(event) => {
+            if (event.target.matches(":focus-visible")) setHovered(true);
+          }}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget as globalThis.Node | null)) setHovered(false);
           }}
           className="flex flex-row-reverse items-center gap-1 rounded-xl border border-line bg-surface/90 p-1
-                     shadow-lg shadow-black/35 backdrop-blur-sm"
+                     shadow-lg shadow-black/35 backdrop-blur-sm max-md:p-0"
         >
           <button
             type="button"
-            onClick={() => setPinned((current) => !current)}
+            onPointerDown={(event) => {
+              finger.current = event.pointerType !== "mouse";
+            }}
+            onClick={(event) => {
+              // `detail` is 0 on a click from the keyboard.
+              if (finger.current && event.detail > 0 && expanded) closeAll();
+              else setPinned((current) => !current);
+            }}
             aria-expanded={expanded}
             aria-label={copy.toolbox.label}
             title={copy.toolbox.label}
             data-toolbox-compass
-            className={`flex size-8 items-center justify-center rounded-lg transition-colors
+            className={`flex size-8 items-center justify-center rounded-lg transition-colors max-md:size-11
                         hover:bg-surface-hover hover:text-ink ${expanded ? "text-ink" : "text-ink-muted"}`}
           >
             <CompassIcon spinning={expanded} />
           </button>
 
           {expanded ? (
-            <>
+            // On a phone the tools stand above the compass, in two columns on a
+            // short screen; the shortcut list takes their place.
+            <div
+              className={`contents max-md:absolute max-md:bottom-full max-md:right-0 max-md:mb-2 max-md:grid
+                          max-md:rounded-xl max-md:border max-md:border-line max-md:bg-surface max-md:shadow-lg
+                          max-md:shadow-black/35 max-md:[@media(max-height:480px)]:w-max
+                          max-md:[@media(max-height:480px)]:grid-cols-2 ${listOpen ? "max-md:hidden" : ""}`}
+            >
               <ToolButton label={copy.toolbox.zoomIn} onClick={() => void zoomIn({ duration: 200 })} data="zoom-in">
                 <path d="M8 3.5v9M3.5 8h9" />
               </ToolButton>
@@ -221,7 +268,7 @@ export function CanvasToolbox({ flash }: { flash: string | null }) {
                   </span>
                 )}
               </span>
-            </>
+            </div>
           ) : null}
         </div>
       </Panel>
@@ -254,7 +301,7 @@ function ToolButton({
         aria-pressed={pressed}
         data-toolbox-button={data}
         className={`flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-surface-hover
-                    hover:text-ink ${pressed ? "bg-accent/15 text-ink" : "text-ink-muted"}`}
+                    max-md:size-11 hover:text-ink ${pressed ? "bg-accent/15 text-ink" : "text-ink-muted"}`}
       >
         <svg
           viewBox="0 0 16 16"
@@ -309,7 +356,8 @@ function ShortcutList({ onClose }: { onClose: () => void }) {
       aria-label={copy.title}
       data-shortcut-list
       className="w-[22rem] rounded-xl border border-line bg-surface-raised p-3 shadow-lg
-                 shadow-black/40"
+                 shadow-black/40 max-md:max-h-[calc(100dvh-9.5rem)] max-md:w-[min(22rem,calc(100vw-1.5rem))]
+                 max-md:overflow-y-auto"
     >
       <div className="mb-2 flex items-center">
         <p className="flex-1 text-xs font-medium text-ink">{copy.title}</p>

@@ -78,9 +78,11 @@ export function StudioHeader({
   return (
     <header
       data-studio-header
+      // No blur on a phone: it would make this bar the frame of the flows' `fixed`
+      // line at the bottom of the screen (`FlowTabs`).
       className="absolute inset-x-3 top-3 z-20 flex h-14 items-center gap-3 rounded-xl
                  border border-line bg-surface/70 px-3 shadow-lg shadow-black/30
-                 backdrop-blur-xl"
+                 max-md:bg-surface/95 md:backdrop-blur-xl"
     >
       {/* A chama é o caminho de volta ao vestíbulo. Era enfeite (`aria-hidden`)
           enquanto o canvas era a única tela; virou navegação no dia em que

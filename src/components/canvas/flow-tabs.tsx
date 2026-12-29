@@ -44,9 +44,10 @@ const copy = t.studio.flows;
  *   recusa assim mesmo (WF001), se alguém tentar por fora.
  * - **A bolinha** de cada fluxo (resposta 8.1 do dono): gerando, gerado, erro —
  *   ao vivo, pelo mesmo canal que mantém a do cliente.
- * - **No celular** a barra não tem lugar: a faixa inteira, abas e «+», fica
- *   pendurada embaixo dela, à direita do Arsenal, e some enquanto ele está
- *   aberto (senão cobriria os itens dele).
+ * - **No celular** (29/12/2026) os fluxos moram na linha de baixo, entre o
+ *   Arsenal e a bússola: um botão com o fluxo aberto, que abre a lista para
+ *   cima, e o «+». A barra de cima não desfoca ali, senão o `fixed` daqui seria
+ *   medido por ela, e não pela tela.
  */
 export function FlowTabs({
   projectId,
@@ -57,7 +58,12 @@ export function FlowTabs({
   flows: FlowTabData[];
   activeId: string;
 }) {
-  const [confirming, setConfirming] = useState(false);
+  // The flow being deleted, not a yes/no: the bar survives the change of flow,
+  // and the question must not reopen over the next one.
+  const [confirming, setConfirming] = useState<string | null>(null);
+  /** The phone's list of flows. */
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [creating, startCreating] = useTransition();
   const [failed, setFailed] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -65,19 +71,33 @@ export function FlowTabs({
   const canDelete = flows.length > 1;
   const active = flows.find((flow) => flow.id === activeId);
 
-  // No celular a faixa é estreita, e o fluxo recém-criado nasce no fim dela.
+  // With many flows the list scrolls, and the open one must be in sight.
   useEffect(() => {
-    if (!window.matchMedia("(max-width: 767px)").matches) return;
-    navRef.current
-      ?.querySelector("[aria-current]")
-      ?.parentElement?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [activeId]);
+    if (!open) return;
+    navRef.current?.querySelector("[aria-current]")?.parentElement?.scrollIntoView({ block: "nearest" });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open && !confirming) return;
+    function onPointer(event: PointerEvent) {
+      const root = rootRef.current;
+      // With the mouse, the confirmation waits for «Cancelar», as it always did.
+      if (!root || root.contains(event.target as Node) || (!open && event.pointerType === "mouse")) return;
+      // Hiding the list does not blur the name being typed, and the blur is what saves it.
+      if (root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      setOpen(false);
+      if (event.pointerType !== "mouse") setConfirming(null);
+    }
+    document.addEventListener("pointerdown", onPointer, true);
+    return () => document.removeEventListener("pointerdown", onPointer, true);
+  }, [open, confirming]);
 
   // `detail` 2 é o segundo clique (ou toque) de um duplo: o primeiro pode já ter
   // aberto o fluxo novo, e `creating` voltou a falso. No teclado é 0.
   function addFlow(event: MouseEvent) {
     if (creating || event.detail > 1) return;
-    setConfirming(false);
+    setOpen(false);
+    setConfirming(null);
     setFailed(null);
     startCreating(async () => {
       try {
@@ -95,14 +115,38 @@ export function FlowTabs({
   // de rolagem (validação de tela de 11/12/2026).
   return (
     <div
-      className="relative flex min-w-0 items-center max-md:absolute max-md:left-0 max-md:top-28
-                 max-md:max-w-full max-md:rounded-lg max-md:bg-surface
-                 max-md:[.arsenal-sheet[open]~header_&]:invisible"
+      ref={rootRef}
+      className="relative flex min-w-0 items-center max-md:pointer-events-none max-md:fixed
+                 max-md:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-md:left-[7.75rem]
+                 max-md:right-[4.25rem] max-md:justify-center max-md:*:pointer-events-auto"
     >
+      <button
+        type="button"
+        onClick={() => {
+          setConfirming(null);
+          setOpen((current) => !current);
+        }}
+        aria-expanded={open}
+        data-flows-trigger
+        className="flex h-11 min-w-0 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3
+                   text-sm text-ink shadow-lg shadow-black/30 md:hidden"
+      >
+        <FlowDot projectId={projectId} workflowId={activeId} />
+        <span className="truncate">{active?.name}</span>
+        <span aria-hidden className={`text-ink-muted transition-transform ${open ? "rotate-180" : ""}`}>
+          ▴
+        </span>
+      </button>
+
       <nav
         ref={navRef}
         aria-label={copy.nav}
-        className="flex min-w-0 items-center gap-1 overflow-x-auto"
+        className={`flex min-w-0 items-center gap-1 overflow-x-auto max-md:fixed max-md:inset-x-3
+                    max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:mx-auto
+                    max-md:max-h-[calc(100dvh-9rem)] max-md:max-w-80 max-md:flex-col max-md:items-stretch
+                    max-md:overflow-x-hidden max-md:overflow-y-auto max-md:rounded-xl max-md:border
+                    max-md:border-line-strong max-md:bg-surface max-md:p-1 max-md:shadow-2xl
+                    max-md:shadow-black/50 ${open ? "" : "max-md:hidden"}`}
       >
         {flows.map((flow) =>
           flow.id === activeId ? (
@@ -113,19 +157,23 @@ export function FlowTabs({
               canDelete={canDelete}
               onAskDelete={() => {
                 setFailed(null);
-                setConfirming(true);
+                setOpen(false);
+                setConfirming(flow.id);
               }}
             />
           ) : (
             <Link
               key={flow.id}
               href={`/studio?p=${projectId}&f=${flow.id}`}
-              onClick={() => setFailed(null)}
+              onClick={() => {
+                setFailed(null);
+                setOpen(false);
+              }}
               className="flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm
-                       text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
+                       text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink max-md:h-11"
             >
               <FlowDot projectId={projectId} workflowId={flow.id} />
-              <span className="max-w-40 truncate">{flow.name}</span>
+              <span className="max-w-40 truncate max-md:max-w-none">{flow.name}</span>
             </Link>
           ),
         )}
@@ -145,7 +193,7 @@ export function FlowTabs({
         title={creating ? copy.adding : copy.add}
         className="ml-1 flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border
                    border-line-strong px-2 text-ink transition-colors hover:bg-surface-hover
-                   aria-disabled:cursor-wait"
+                   aria-disabled:cursor-wait max-md:bg-surface"
       >
         {creating ? (
           <span className="text-xs">{copy.adding}</span>
@@ -166,8 +214,9 @@ export function FlowTabs({
       {failed ? (
         <div
           role="alert"
-          className="fixed inset-x-3 top-16 max-md:top-40 z-30 mx-auto flex max-w-80 items-start gap-2 rounded-xl
-                     border border-negative/40 bg-surface p-3 shadow-2xl shadow-black/50"
+          className="fixed inset-x-3 top-16 z-30 mx-auto flex max-w-80 items-start gap-2 rounded-xl
+                     border border-negative/40 bg-surface p-3 shadow-2xl shadow-black/50 max-md:top-auto
+                     max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))]"
         >
           <p className="text-xs leading-relaxed text-ink">{failed}</p>
           <button
@@ -176,18 +225,19 @@ export function FlowTabs({
               setFailed(null);
               addRef.current?.focus();
             }}
-            className="min-h-6 rounded px-1.5 text-xs text-ink-muted hover:bg-surface-hover hover:text-ink"
+            className="min-h-6 rounded px-1.5 text-xs text-ink-muted hover:bg-surface-hover hover:text-ink
+                       max-md:min-h-11"
           >
             {copy.dismiss}
           </button>
         </div>
       ) : null}
 
-      {confirming && active ? (
+      {active && confirming === active.id ? (
         <ConfirmDeleteFlow
           projectId={projectId}
           flow={active}
-          onCancel={() => setConfirming(false)}
+          onCancel={() => setConfirming(null)}
         />
       ) : null}
     </div>
@@ -242,8 +292,9 @@ function ActiveFlow({
           onKeyDown={(event) => {
             if (event.key === "Escape") setMode("idle");
           }}
+          // 16 px on a phone: below that, iOS zooms the page into the field.
           className="h-8 w-40 rounded-lg border border-accent bg-surface-raised px-2.5
-                     text-sm text-ink focus:outline-none"
+                     text-sm text-ink focus:outline-none max-md:h-11 max-md:w-full max-md:text-base"
         />
       </form>
     );
@@ -252,7 +303,7 @@ function ActiveFlow({
   return (
     <div
       className="flex h-8 shrink-0 items-center gap-2 rounded-lg border border-line-strong
-                 bg-surface-raised pl-2.5 pr-1"
+                 bg-surface-raised pl-2.5 pr-1 max-md:h-11 max-md:pr-0"
     >
       <FlowDot projectId={projectId} workflowId={flow.id} />
       <span
@@ -262,17 +313,28 @@ function ActiveFlow({
         onDoubleClick={() => pressed.current && setMode("renaming")}
         title={`${flow.name} — ${copy.renameHint}`}
         aria-current="page"
-        className="max-w-40 cursor-default truncate text-sm text-ink"
+        className="max-w-40 cursor-default truncate text-sm text-ink max-md:min-w-0 max-md:max-w-none max-md:flex-1"
       >
         {flow.name}
       </span>
+      {/* A finger has no discoverable double click: the phone gets a button. */}
+      <button
+        type="button"
+        onClick={() => setMode("renaming")}
+        title={copy.rename}
+        className="flex size-11 shrink-0 items-center justify-center rounded-lg text-lg text-ink-muted md:hidden"
+      >
+        <span aria-hidden>✎</span>
+        <span className="sr-only">{copy.rename}</span>
+      </button>
       {canDelete ? (
         <button
           type="button"
           onClick={onAskDelete}
           title={copy.remove.action}
           className="flex size-5 items-center justify-center rounded text-xs text-ink-faint
-                       transition-colors hover:bg-negative/15 hover:text-negative"
+                       transition-colors hover:bg-negative/15 hover:text-negative max-md:size-11
+                       max-md:shrink-0 max-md:text-lg"
         >
           <span aria-hidden>×</span>
           <span className="sr-only">{copy.remove.action}</span>
@@ -304,8 +366,10 @@ function ConfirmDeleteFlow({
     <div
       role="alertdialog"
       aria-label={remove.title}
-      className="absolute left-0 top-10 z-30 w-72 rounded-xl border max-md:top-14 max-md:w-64 border-negative/40
-                 bg-surface p-3 shadow-2xl shadow-black/50"
+      className="absolute left-0 top-10 z-30 w-72 rounded-xl border border-negative/40 bg-surface p-3
+                 shadow-2xl shadow-black/50 max-md:fixed max-md:inset-x-3 max-md:top-auto
+                 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:mx-auto
+                 max-md:max-h-[calc(100dvh-9rem)] max-md:w-auto max-md:max-w-72 max-md:overflow-y-auto"
     >
       <p className="text-xs font-medium text-ink">
         {remove.title} <span className="text-ink-muted">«{flow.name}»</span>
@@ -347,7 +411,8 @@ function ConfirmDeleteFlow({
           onClick={onCancel}
           autoFocus
           className="rounded-lg px-2.5 py-1 text-[11px] text-ink-muted transition-colors
-                     hover:bg-surface-hover hover:text-ink disabled:opacity-50"
+                     hover:bg-surface-hover hover:text-ink disabled:opacity-50 max-md:min-h-11 max-md:px-4
+                     max-md:text-sm"
         >
           {remove.cancel}
         </button>
@@ -356,7 +421,8 @@ function ConfirmDeleteFlow({
           type="submit"
           disabled={busy}
           className="rounded-lg bg-negative px-2.5 py-1 text-[11px] font-medium text-white
-                     transition-opacity hover:opacity-90 disabled:opacity-50"
+                     transition-opacity hover:opacity-90 disabled:opacity-50 max-md:min-h-11 max-md:px-4
+                     max-md:text-sm"
         >
           {busy ? remove.working : remove.confirm}
         </button>
