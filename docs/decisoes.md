@@ -9742,3 +9742,7 @@ Enquanto o TikTok avalia, o dono quer «todo o fluxo de gerações, com todos os
 - **O «Reanimar» compara o saldo com o total**, como o «Animar» já fazia. Se não cobre, apaga e diz quantos Sparks faltam.
 - **Uma cena, um vídeo em andamento.** Antes de gravar o pedido, o servidor procura vídeo da mesma cena na fila ou gerando, e recusa se achar. A pergunta mora no servidor porque recarregar a página apaga a memória da tela.
 - **A obra de modelo, qualidade e som na Máquina espera.** O desenho está pronto, e o dono pediu para segurar: ele tem algo a dizer antes.
+
+## 29/12/2026 — A emenda refeita junto espera o vídeo novo
+
+Ao refazer uma cena e a emenda dela no mesmo clique, a emenda podia partir do último quadro do vídeo antigo, e nascia desatualizada. **O lote agora guarda quais clipes está trocando, e nenhuma emenda parte de um deles.** A pergunta deixou de depender do instante em que o banco mostra a cena de cima «gerando».

@@ -328,6 +328,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
   const [tentadas, setTentadas] = useState<ReadonlySet<string>>(new Set());
   /** As cenas que o dono mandou refazer (D7). Vazio no lote comum. */
   const [reanimando, setReanimando] = useState<ReadonlySet<string>>(new Set());
+  const [clipesTrocados, setClipesTrocados] = useState<ReadonlySet<string>>(new Set());
   const [pausaDaAba, setPausaDaAba] = useState(false);
   const [avisoVideo, setAvisoVideo] = useState<string | null>(null);
   const [verificando, setVerificando] = useState<string | null>(null);
@@ -471,6 +472,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
     cenas,
     precoDaDuracao,
     reanimando: loteAlvo === null ? undefined : reanimando,
+    clipesTrocados: loteAlvo === null ? undefined : clipesTrocados,
     jaTentadas: loteAlvo === null ? undefined : tentadas,
     // R2.4 · a mira, 31/08/2026 — o lote em curso é uma lista FECHADA.
     //
@@ -594,6 +596,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
     submetidasNoLote.current = 0;
     setTentadas(new Set());
     setReanimando(new Set());
+    setClipesTrocados(new Set());
     setLoteAlvo(new Set(plano.lote.map((linha) => linha.cena.id)));
   }
 
@@ -602,6 +605,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
     setPausaDaAba(false);
 
     const alvos = new Set(plano.reanimar.map((linha) => linha.cena.id));
+    const trocados = new Set(plano.reanimar.flatMap((linha) => linha.cena.videoAssetId ?? []));
 
     if (alvos.size === 0) return;
     if (!(await retornoResponde())) return;
@@ -616,6 +620,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
     // no render seguinte: `reanimando` diz QUAIS voltam ao lote apesar de terem
     // clipe, e `loteAlvo` diz que existe um lote autorizado.
     setReanimando(alvos);
+    setClipesTrocados(trocados);
     setLoteAlvo(alvos);
   }
 

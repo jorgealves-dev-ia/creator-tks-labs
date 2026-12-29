@@ -242,6 +242,8 @@ export function planoDeVideo(input: {
    * que existe, olha para quem vai produzir um neste lote.
    */
   reanimando?: ReadonlySet<string>;
+  /** Os clipes que este lote está trocando: uma emenda nunca parte de um deles. */
+  clipesTrocados?: ReadonlySet<string>;
   /**
    * As cenas que **este lote em curso** já submeteu.
    *
@@ -294,6 +296,7 @@ export function planoDeVideo(input: {
       anteriorNoLote,
       precoDaDuracao: input.precoDaDuracao,
       reanimando: input.reanimando,
+      clipesTrocados: input.clipesTrocados,
       jaTentadas: input.jaTentadas,
       autorizadas: input.autorizadas,
     });
@@ -379,6 +382,7 @@ function situacaoDaCena(input: {
   anteriorNoLote: boolean;
   precoDaDuracao: ((segundos: number) => number | null) | null;
   reanimando: ReadonlySet<string> | undefined;
+  clipesTrocados: ReadonlySet<string> | undefined;
   jaTentadas: ReadonlySet<string> | undefined;
   /** O lote em curso, quando há um. R2.4 — ver `motivo: "fora_do_lote"`. */
   autorizadas: ReadonlySet<string> | undefined;
@@ -483,6 +487,7 @@ function situacaoDaCena(input: {
   const clipePronto =
     input.emendaDe.video === "pronto" &&
     input.emendaDe.videoAssetId !== null &&
+    !input.clipesTrocados?.has(input.emendaDe.videoAssetId) &&
     !input.anteriorNoLote;
 
   return {
