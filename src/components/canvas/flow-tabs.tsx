@@ -124,6 +124,7 @@ export function FlowTabs({
         type="button"
         onClick={() => {
           setConfirming(null);
+          setFailed(null);
           setOpen((current) => !current);
         }}
         aria-expanded={open}
@@ -168,6 +169,7 @@ export function FlowTabs({
               onClick={() => {
                 setFailed(null);
                 setOpen(false);
+                setConfirming(null);
               }}
               className="flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm
                        text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink max-md:h-11"

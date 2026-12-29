@@ -210,6 +210,7 @@ export function CanvasToolbox({ flash }: { flash: string | null }) {
             // short screen; the shortcut list takes their place.
             <div
               className={`contents max-md:absolute max-md:bottom-full max-md:right-0 max-md:mb-2 max-md:grid
+                          max-md:after:absolute max-md:after:inset-x-0 max-md:after:top-full max-md:after:h-2
                           max-md:rounded-xl max-md:border max-md:border-line max-md:bg-surface max-md:shadow-lg
                           max-md:shadow-black/35 max-md:[@media(max-height:480px)]:w-max
                           max-md:[@media(max-height:480px)]:grid-cols-2 ${listOpen ? "max-md:hidden" : ""}`}
