@@ -333,6 +333,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
   const [verificando, setVerificando] = useState<string | null>(null);
   /** O portão está conferindo se o endereço de retorno responde. */
   const [conferindoRetorno, setConferindoRetorno] = useState(false);
+  const conferindo = useRef(false);
   /**
    * As cenas que o dono marcou para refazer o clipe — D7, segunda metade.
    *
@@ -766,6 +767,9 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
    * aconteceu, porque o conserto de cada um é diferente.
    */
   async function retornoResponde(): Promise<boolean> {
+    if (conferindo.current) return false;
+
+    conferindo.current = true;
     setConferindoRetorno(true);
 
     try {
@@ -777,6 +781,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
 
       return false;
     } finally {
+      conferindo.current = false;
       setConferindoRetorno(false);
     }
   }
@@ -1138,7 +1143,7 @@ export function MachineNode({ id, data, selected }: NodeProps<MachineNodeType>) 
                     <button
                       type="button"
                       onClick={reanimarLote}
-                      disabled={loteAlvo !== null}
+                      disabled={loteAlvo !== null || conferindoRetorno}
                       title={copy.reanimarHint}
                       className="nodrag h-9 w-full rounded-lg border border-line text-xs font-medium
                                  text-ink transition-colors hover:border-line-strong

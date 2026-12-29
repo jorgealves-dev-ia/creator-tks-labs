@@ -9728,3 +9728,11 @@ O dono clicou, e o portal mostra *In review*. O que foi enviado está no [plano,
 - **O pedido só diz o que é verdade no dia, e não cita número de usuários.** «Beta» ficou de fora: cairia na mesma regra que recusa aplicativo em teste. Se perguntarem, o acesso é por convite.
 - **Legendas em inglês no vídeo.** A tela é em português, e o avaliador pode não ler.
 - **O arquivo enviado tem 6 MB,** e não 13, porque a ferramenta que anexa pelo navegador para em 10 MB.
+
+## 29/12/2026 — As gerações passam na frente do login, e a Máquina ganha uma trava
+
+Enquanto o TikTok avalia, o dono quer «todo o fluxo de gerações, com todos os modelos prontos de ponta a ponta». O resto da B1 espera, e fecha antes de abrir o TKS a outras pessoas.
+
+- **A Máquina vai escolher modelo, qualidade e som** (fase A1 do [catálogo aberto](plano-catalogo-aberto.md)). O dono autorizou construir e testar sem gastar; publicar pede outro ok. A escolha e o preço ficam presos no clique, e o servidor recusa preço diferente do autorizado.
+- **Os botões de vídeo da Máquina esperam a conferência do endereço de retorno.** Um segundo toque durante a conferência não faz nada. Vale para «Animar» e «Reanimar», com 13 de 13 gestos no componente de verdade, e as simulações do teto, da mira e da cadeia verdes.
+- **Trava de botão, sozinha, não basta:** `disabled` só vale depois que a tela redesenha. A trava que conta é a que muda na hora.
