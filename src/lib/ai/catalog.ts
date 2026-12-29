@@ -236,6 +236,13 @@ export async function loadCatalog(
             capability === "video_gen"
               ? (findVideoProvider(provider.slug)?.referenceRoute(model.slug)?.aspectRatios ?? null)
               : null,
+          referenceImages:
+            capability === "video_gen"
+              ? (findVideoProvider(provider.slug)?.referenceRoute(model.slug)?.maxImages ?? null)
+              : null,
+          referenceFirstScene:
+            capability === "video_gen" &&
+            (findVideoProvider(provider.slug)?.referenceRoute(model.slug)?.firstFrame ?? false),
           jobs: reader.jobs(model),
         })),
     }))
@@ -300,6 +307,8 @@ export async function loadProductReadingCatalog(
           secondView: false,
           textAspectRatios: null,
           referenceAspectRatios: null,
+          referenceImages: null,
+          referenceFirstScene: false,
           jobs: [],
         })),
     }))

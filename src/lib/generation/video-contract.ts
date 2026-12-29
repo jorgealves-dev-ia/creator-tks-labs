@@ -96,10 +96,13 @@ export type ClipGenerationRequest = Pick<
      */
     motionClip?: { id: string };
     /**
-     * «Storyboard»: as imagens que o vídeo consulta em vez de partir de uma. Com elas, `sourceAssetId`
-     * vai nula e a proporção é obrigatória. A ordem da lista é a de @Image1, @Image2 no pedido.
+     * As imagens que o vídeo consulta. Com elas a proporção é obrigatória, e `sourceAssetId` só vai
+     * junto na rota que aceita a primeira cena (`referenceFirstScene`); senão, é nula. A mesma foto
+     * em dois cards vai duas vezes, e o servidor a envia uma.
      */
     references?: ClipReference[];
+    /** O número do card da primeira cena, quando ela vai junto com `references`. */
+    sourceNumber?: number;
     /** A trilha, em português. Vai traduzida, e só em vídeo com som. */
     music?: string;
   };
@@ -129,14 +132,31 @@ export type ClipSpeech = { text: string; speaker: (typeof CLIP_SPEAKERS)[number]
 /** Teto do campo de fala. O pedido inteiro, com a fala e os ajustes, cabe em 2.500. */
 export const CLIP_SPEECH_LIMIT = 1000;
 export const CLIP_MUSIC_LIMIT = 300;
-export const CLIP_REFERENCES_LIMIT = 10;
+/** Teto de cards num pedido, repetidos incluídos. Quantas fotos cabem é de cada modelo: `referenceImages`. */
+export const CLIP_CARDS_LIMIT = 38;
+export const CLIP_NOTE_LIMIT = 400;
 
-/** Uma imagem de consulta e o que ela é. No máximo um `storyboard` por pedido, e nenhuma repetida. */
-export type ClipReference = { assetId: string; role: (typeof CLIP_REFERENCE_ROLES)[number] };
+/**
+ * Um card de imagem ligado. `number` é o do card, fixo, e é por ele que o texto a cita («imagem 2»).
+ * Sem `role`, é uma referência comum. `note` é a instrução do card, em português. Uma folha
+ * (`storyboard`) por pedido.
+ */
+export type ClipReference = {
+  assetId: string;
+  number?: number;
+  role?: (typeof CLIP_REFERENCE_ROLES)[number];
+  note?: string;
+};
 
 export type VideoGenerationFailure =
   | "invalid"
   | "motion_image_size"
+  /** Há mais fotos diferentes do que o modelo aceita. */
+  | "too_many_images"
+  /** O texto ou uma nota cita um número que não tem imagem ligada. */
+  | "image_not_found"
+  /** As que precisaram mudar não couberam juntas no pedido, nem menores. */
+  | "images_too_heavy"
   | "unauthenticated"
   | "not_configured"
   /**

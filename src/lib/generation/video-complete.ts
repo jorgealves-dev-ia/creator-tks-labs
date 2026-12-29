@@ -46,6 +46,10 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
  * geração nova; aqui a mesma geração pode chegar trinta e uma vezes.
  */
 
+/** O erro como se guarda e se mostra: sem endereço nenhum, nem o escrito com %. */
+export const withoutAddresses = (text: string) =>
+  text.replace(/https?(?::|%(?:25)*3a)(?:\\?\/|%(?:25)*2f){2}[^\s"'<>]*/gi, "[endereço]");
+
 /** O que a conclusão respondeu, para quem chamou saber o que dizer. */
 export type VideoCompletion =
   | { kind: "succeeded"; assetId: string; sparksCharged: number }
@@ -234,7 +238,7 @@ async function finish(
     p_provider_job_id: input.providerJobId ?? "",
     p_status: input.status,
     p_result_asset_id: input.resultAssetId,
-    p_error_message: input.errorMessage?.slice(0, 500),
+    p_error_message: input.errorMessage && withoutAddresses(input.errorMessage).slice(0, 500),
   });
 
   if (error || !data) {

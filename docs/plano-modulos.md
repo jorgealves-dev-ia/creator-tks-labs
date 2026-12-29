@@ -105,7 +105,9 @@ desenho simples e sem texto.
   reaproveitar.
 - **A voz da ElevenLabs com sincronia labial é opção para depois** ([plano da voz](plano-voz.md)).
 
-**Situação:** 🟡 **a entrega 1, a folha, foi para o ar em 28/12**, com o ok do dono, e fica aberta até o primeiro vídeo pago, que é um clique dele. A entrega 2 põe até quatro imagens com papel próprio na tela; o servidor já aceita dez.
+**Situação:** 🟡 **a entrega 1, a folha, foi para o ar em 28/12**, com o ok do dono, e fica aberta até o primeiro vídeo pago, que é um clique dele. A entrega 2, várias imagens no mesmo vídeo, foi para o ar no mesmo dia, à noite, com o ok dele, e também fica aberta até o primeiro vídeo pago.
+
+**A entrega 2, como o dono definiu em 28/12, à noite:** a pessoa duplica o Input de Imagem, liga e pronto, sem bloco novo. **O limite é o do modelo escolhido, não quatro**: até 10 no Kling 4.0, no 4.0 Flash e no Seedance 2.5 Flash; até 30 no Seedance 2.5; até 9 no Kling 4.5 Preview e no Seedance 2.0, com o mesmo preço do catálogo (páginas da fal, lidas em 28/12). O Veo 3.1 e o Fast têm a rota, mas a página não diz o máximo: ficam para depois. O papel de cada imagem vira ajuda opcional. Toda imagem ligada entra no vídeo: se passar do limite, o botão apaga e diz por quê. Testada no navegador do dono em 28/12, sem gerar nada: três fotos e uma repetida, duplicando o card; os papéis, os avisos, a troca de modelo e o número fixo ao desligar uma imagem, também depois de recarregar. O banco terminou igual. Sem ver nesse teste: a largura de celular, que a equipe provou à parte. **Ficou para a entrega 3:** os Inputs de Produto e de Cenário ligados ao bloco; o Veo 3.1 com várias imagens; «imagens 1,2 e 3» com a vírgula colada; a recusa que fala da instrução do card quando o problema está nela; o card duplicado, que nasce por cima do bloco; e a dica da entrada, que ainda fala de uma imagem só.
 
 - **O preço bate com o catálogo** nas páginas da rota de referência dos quatro modelos. Sem migration e sem função de cobrança nova.
 - **O pedido de quem não usa a folha não mudou:** 2.058 do bloco e 931 do Gerar Vídeo e da Máquina iguais, fora o número da versão das frases.

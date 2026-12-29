@@ -7,21 +7,23 @@ import { motionImage } from "@/lib/video/motion-image";
 import { motionModel } from "@/lib/video/motion-models";
 
 import { openImage } from "@/lib/assets/open-image";
-import { loadImagePayload, loadImagePayloads } from "@/lib/generation/asset-payloads";
+import { loadImagePayloads, readImageFile } from "@/lib/generation/asset-payloads";
 import {
   CLIP_CAMERAS,
+  CLIP_CARDS_LIMIT,
   CLIP_LOOKS,
   CLIP_MUSIC_LIMIT,
+  CLIP_NOTE_LIMIT,
   CLIP_PACES,
   CLIP_REFERENCE_ROLES,
-  CLIP_REFERENCES_LIMIT,
   CLIP_SPEAKERS,
   CLIP_SPEECH_LIMIT,
   FAL_WEBHOOK_PATH,
   type VideoGenerationFailure,
   type VideoGenerationResult,
 } from "@/lib/generation/video-contract";
-import { completeVideoGeneration } from "@/lib/generation/video-complete";
+import { gatherPictures } from "@/lib/generation/clip-pictures";
+import { completeVideoGeneration, withoutAddresses } from "@/lib/generation/video-complete";
 import { findMentions } from "@/lib/generation/mentions";
 import { buildSceneMotion } from "@/lib/storyboard/scene-prompt";
 import { ownsItsSound } from "@/lib/canvas/clip";
@@ -32,7 +34,7 @@ import { claimOnce } from "@/lib/social/attempts";
 import { isProviderConfigured } from "@/lib/providers/keys";
 import { findVideoProvider } from "@/lib/providers/registry";
 import { reducedCopy } from "@/lib/assets/reduced-copy";
-import { ProviderError, providerErrorDetail, type ImagePayload } from "@/lib/providers/types";
+import { ProviderError, providerErrorDetail, type ImagePayload, type PictureAddress } from "@/lib/providers/types";
 import { CENTS_PER_SPARK } from "@/lib/sparks";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -46,6 +48,7 @@ import { FITTING_ACTIONS, fittingMotionIssue } from "@/lib/styles/fitting-motion
 import { composeFittingMotion } from "@/lib/styles/compose-fitting-motion";
 import { videoStyleSchema } from "@/lib/styles/menu";
 import { resolveFraming, textFraming } from "@/lib/video/framing";
+import { holdImageCitations, restoreImageCitations } from "@/lib/video/image-citations";
 import { reframeToRatio } from "@/lib/video/reframe";
 import { defaultResolution, findVideoOption, type VideoOption } from "@/lib/video/video-options";
 
@@ -118,14 +121,20 @@ const requestSchema = z.object({
         .optional(),
       /** O trecho do Input de Movimento. O preço dele é o `expectedSparks` de cima. */
       motionClip: z.strictObject({ id: z.uuid() }).optional(),
-      /** As imagens de consulta, na ordem de @Image1, @Image2. */
+      /** Os cards de imagem ligados, na ordem de @Image1, @Image2. Foto repetida é uma imagem só (clip-pictures.ts). */
       references: z
-        .array(z.strictObject({ assetId: z.uuid().toLowerCase(), role: z.enum(CLIP_REFERENCE_ROLES) }))
+        .array(
+          z.strictObject({
+            assetId: z.uuid().toLowerCase(),
+            number: z.number().int().min(1).max(999).optional(),
+            role: z.enum(CLIP_REFERENCE_ROLES).optional(),
+            note: z.string().trim().max(CLIP_NOTE_LIMIT).optional(),
+          }),
+        )
         .min(1)
-        .max(CLIP_REFERENCES_LIMIT)
-        .refine((list) => new Set(list.map((item) => item.assetId)).size === list.length)
-        .refine((list) => list.filter((item) => item.role === "storyboard").length <= 1)
+        .max(CLIP_CARDS_LIMIT)
         .optional(),
+      sourceNumber: z.number().int().min(1).max(999).optional(),
       music: z.string().trim().max(CLIP_MUSIC_LIMIT).regex(/[\p{L}\p{N}]/u).optional(),
     })
     .optional(),
@@ -185,6 +194,15 @@ const CLIP_PICTURES = [
   { route: /^fal-ai\/veo3\.1/, minImageSide: 0, maxImageBytes: 7_500_000 },
 ];
 
+/**
+ * Quanto de foto vai dentro de um pedido com várias. É o maior conjunto que a fal já aceitou de nós:
+ * 13,26 MB em três fotos, no GPT Image 2, em 19/12/2026, pela porta direta. Ela não publica limite.
+ */
+const SAFE_EMBED_BYTES = 13_000_000;
+const PICTURES_AT_ONCE = 3;
+const ADDRESS_SECONDS = 60 * 60;
+const TYPE_BY_ENDING: Readonly<Record<string, string>> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+
 const DEFAULT_MOTION_EN =
   "Animate this image with natural, subtle motion, keeping the subject, framing and scene unchanged.";
 
@@ -209,10 +227,16 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     return fail("invalid");
   }
   // Caractere nulo ou emoji cortado ao meio: o banco o recusaria já com o clique gasto.
-  if (clip && [request.prompt, clip.speech?.text ?? "", clip.music ?? ""].some((text) => !text.isWellFormed() || text.includes("\0"))) return fail("invalid");
   const references = clip?.references;
-  // Consultar imagens e partir de uma são pedidos diferentes.
-  if (references && sourceAssetId !== null) return fail("invalid");
+  const written = [request.prompt, clip?.speech?.text ?? "", clip?.music ?? "", ...(references ?? []).map((card) => card.note ?? "")];
+  if (clip && written.some((text) => !text.isWellFormed() || text.includes("\0"))) return fail("invalid");
+  if (clip?.sourceNumber !== undefined && (!references || sourceAssetId === null)) return fail("invalid");
+  const { pictures, places, notes, repeated } = gatherPictures(
+    references ?? [],
+    sourceAssetId === null ? null : { assetId: sourceAssetId.toLowerCase(), number: clip?.sourceNumber },
+  );
+  // Um número por card, uma folha só (duas contariam duas histórias num vídeo), e alguma imagem além da primeira cena.
+  if (repeated || (references && pictures.length === 0) || pictures.filter((picture) => picture.role === "storyboard").length > 1) return fail("invalid");
   const textOnly = sourceAssetId === null && !references;
   const supabase = await createSupabaseServerClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -241,9 +265,9 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // Copiar um movimento pede alguém para copiá-lo: sem imagem é recusa, nunca «só texto».
   if (clip?.motionClip && textOnly) return fail("no_source_image");
-  if (clip?.motionClip && (clip.directions || clip.speech || clip.music)) return fail("invalid");
+  if (clip?.motionClip && (clip.directions || clip.speech || clip.music || references)) return fail("invalid");
   // A folha conta a história sozinha. Sem ela, alguém tem de dizer o que acontece.
-  const toldBySheet = references?.some((item) => item.role === "storyboard");
+  const toldBySheet = pictures.some((picture) => picture.role === "storyboard");
   if ((textOnly || (references && !toldBySheet)) && request.prompt.trim() === "") return fail("no_prompt");
   if (clip?.directions?.look && !textOnly) return fail("look_with_image");
 
@@ -340,13 +364,18 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   //     Só com texto, ou consultando imagens, não há imagem para seguir nem para
   //     recortar: a proporção é obrigatória, e tem de ser das que a rota aceita.
   const aspectRatio = request.aspectRatio ?? null;
+  const consulting = references ? provider.referenceRoute(model.slug) : null;
   const sibling = references
-    ? provider.referenceRoute(model.slug)
+    ? consulting
     : textOnly
       ? provider.textRoute(model.slug)
       : null;
 
-  if (references && !sibling) return fail("invalid");
+  if (references) {
+    // A primeira cena só vai junto na rota que tem lugar para ela, e conta no limite.
+    if (!consulting || (sourceAssetId !== null && !consulting.firstFrame)) return fail("invalid");
+    if (pictures.length + (sourceAssetId === null ? 0 : 1) > consulting.maxImages) return fail("too_many_images");
+  }
   if (textOnly && !sibling) return fail("needs_image");
 
   const framing = sibling
@@ -371,7 +400,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // 3. A menção. Recusada aqui, que é antes do saldo, antes da tradução e antes
   //    do provedor — **zero Spark, e não "quase zero"**.
-  if ([request.prompt, clip?.speech?.text ?? "", clip?.music ?? ""].some((text) => findMentions(text).length > 0)) {
+  if (written.some((text) => findMentions(text).length > 0)) {
     return fail("mention_not_supported");
   }
 
@@ -381,8 +410,30 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   const held = clip ? holdQuoted(scenePt) : { text: scenePt, quoted: [] };
 
   const heldMusic = holdQuoted(clip?.music ?? "");
+  const heldNotes = notes.map((note) => holdQuoted(note.pt));
 
-  if (!held || !heldMusic || (clip?.speech && quoteSpeech(clip.speech.text) === null)) return fail("quotes_unclear");
+  if (!held || !heldMusic || heldNotes.includes(null) || (clip?.speech && quoteSpeech(clip.speech.text) === null)) return fail("quotes_unclear");
+
+  // «imagem 2», na cena ou na nota de um card, é a foto daquele número: sai marcada antes da tradução
+  // e volta como o lugar dela no pedido. Nunca entre aspas, nem com uma folha sozinha: ali «imagem 2» pode
+  // ser um quadro dela.
+  const citable = references !== undefined && (references.length > 1 || sourceAssetId !== null || !toldBySheet);
+  const citing = (text: string) => (citable ? holdImageCitations(text) : { text, numbers: [] });
+  const parts = [
+    { id: "cena", held, cited: citing(held.text) },
+    { id: "trilha", held: heldMusic, cited: { text: heldMusic.text, numbers: [] } },
+    ...heldNotes.map((note, index) => ({ id: `nota-${index + 1}`, held: note!, cited: citing(note!.text) })),
+  ].map(({ id, held, cited }) => ({ id, quoted: held.quoted, text: cited?.text ?? null, numbers: cited?.numbers ?? [] }));
+
+  if (parts.some((part) => part.text === null)) return fail("invalid");
+  if (parts.some((part) => part.numbers.some((number) => !places.has(number)))) return fail("image_not_found");
+
+  /** O trecho com as citações e as aspas de volta nos lugares, ou `null` se alguma se perdeu. */
+  const settle = (text: string, { numbers, quoted }: { numbers: readonly number[]; quoted: readonly string[] }) => {
+    const placed = citable ? restoreImageCitations(text, numbers, (number) => places.get(number) ?? "") : text;
+
+    return placed === null ? null : restoreQuoted(placed, quoted);
+  };
 
   // 3b. A ficha de cena, quando há uma — Ciclo 3 · Fase 3.
   //
@@ -431,18 +482,16 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // 4. A imagem de partida. RLS responde de quem ela é: um id de outra pessoa
   //    simplesmente não carrega.
-  const [payloads, source, consulted] = await Promise.all([
+  const [payloads, source] = await Promise.all([
     sourceAssetId === null
       ? null
       : loadImagePayloads(supabase, [sourceAssetId, ...(backAssetId ? [backAssetId] : [])]),
     request.style && sourceAssetId !== null
       ? readSourceFacts(supabase, sourceAssetId)
       : NO_SOURCE_FACTS,
-    Promise.all((references ?? []).map((item) => loadImagePayload(supabase, item.assetId))),
   ]);
 
   if (sourceAssetId !== null && (!payloads || payloads.length === 0)) return fail("missing_reference");
-  if (consulted.some((image) => !image?.mimeType.startsWith("image/"))) return fail("missing_reference");
 
   const backImage = payloads?.[1] ?? null;
   let sourceImage = payloads?.[0] ?? null;
@@ -470,6 +519,16 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     if (result.cropped) reframed = { de: result.from, para: result.to };
   }
 
+  // Junto com imagens consultadas a proporção vai no pedido, e a primeira cena tem de estar nela.
+  if (references && sourceImage && nativeAspectRatio) {
+    const result = await reframeToRatio(sourceImage, nativeAspectRatio);
+
+    if (!result) return fail("motion_image_size");
+
+    sourceImage = result.image;
+    if (result.cropped) reframed = { de: result.from, para: result.to };
+  }
+
   // 4c. O tamanho que o modelo aceita, conferido na imagem que vai de fato: depois do
   //     recorte, nunca antes. Fora do movimento, só em «Criar um vídeo»: o peso só entra quando
   //     a foto passa do teto, para a leve sair byte a byte, no formato em que veio.
@@ -482,35 +541,31 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     sourceImage = fitted;
   }
 
-  // As de consulta vão inteiras, sem recorte. Só quando passam juntas do peso que uma sozinha teria é que o dividem.
-  const framed = await Promise.all(consulted.map((image) => image && withMargin(image, model.slug)));
-  const weight = framed.reduce((sum, image) => sum + Buffer.byteLength(image?.base64 ?? "", "base64"), 0);
-  const share = weight > 30_000_000 ? framed.length : 1;
-  const referenceImages: ImagePayload[] = [];
-  for (const image of framed) {
-    const fitted = image && (await fitPicture(image, model.slug, share));
-
-    if (!fitted) return fail("motion_image_size");
-
-    referenceImages.push(fitted);
-  }
+  // As consultadas vão inteiras, sem recorte (`prepareConsulted`).
+  const consulted = await prepareConsulted(supabase, pictures.map((picture) => picture.assetId), model.slug, sourceImage);
+  if (!consulted.ok) return fail(consulted.reason);
+  if (references) sourceImage = consulted.first;
 
   // 4c-bis. «Criar um clipe»: a fala, a trilha e os Ajustes entram depois da cena, em frases da casa. A fala
   //     não passa pelo tradutor: vai como a pessoa a escreveu (lib/prompt/clip.ts). O que já não
   //     cabe com a cena em português é recusado aqui, antes de gastar o clique e a tradução.
+  const quotedKept = parts.reduce((sum, part) => sum + part.quoted.length, 0);
   const writeClip = clip
-    ? (scene: string, musicEn: string) =>
+    ? (scene: string, musicEn: string, notesEn: readonly string[]) =>
         composeClip({
           sceneEn: scenePt === "" ? null : scene,
           defaultEn: guide ? "" : DEFAULT_MOTION_EN,
-          hasQuoted: held.quoted.length + heldMusic.quoted.length > 0,
+          hasQuoted: quotedKept > 0,
           directions: clip.directions,
           speech: clip.speech,
-          references: references?.map((item) => item.role),
+          references: pictures.map((picture) => picture.role),
+          firstFrame: references !== undefined && sourceAssetId !== null,
+          notes: notes.map(({ place }, index) => ({ place, en: notesEn[index] })),
           musicEn,
         })
     : null;
-  if (writeClip && writeClip(scenePt, clip?.music ?? "").text.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
+  const [scenePlaced, musicPlaced, ...notesPlaced] = parts.map((part) => settle(part.text ?? "", part) ?? "");
+  if (writeClip && writeClip(scenePlaced, musicPlaced, notesPlaced).text.length > VIDEO_PROMPT_LIMIT) return fail("prompt_too_long");
 
   // 4d. Um clique, um envio. A marca é gasta antes da tradução, então clique repetido não
   //     traduz nem envia. `maybe_sent` afirma que ela JÁ estava gasta; banco que não respondeu
@@ -524,32 +579,30 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
 
   // 5. Português entra, inglês sai — antes de um Spark estar em risco.
   let sceneEn = action || guide ? "" : DEFAULT_MOTION_EN;
-  let musicEn = "";
-  const written = [
-    { id: "cena", ...held },
-    { id: "trilha", ...heldMusic },
-  ].filter((item) => item.text !== "");
-  const translatable = written.filter((item) => !clip || hasWordsOutsideQuotes(item.text));
-  // Numa ida só, a cena e a trilha.
+  const english = new Map<string, string>();
+  const sent = parts.flatMap(({ text, ...part }) => (text ? [{ ...part, text }] : []));
+  const translatable = sent.filter((item) => !clip || hasWordsOutsideQuotes(item.text));
+  // Numa ida só, a cena, a trilha e as notas.
   const translation = await translateItems(supabase, translatable.map(({ id, text }) => ({ id, text })));
 
   if (!translation.ok) return fail("translation_failed");
 
-  for (const item of written) {
+  for (const item of sent) {
     const translated = translatable.includes(item) ? (translation.translations[item.id] ?? "").trim() : item.text;
-    const restored = translated === "" ? null : restoreQuoted(translated, item.quoted);
+    const restored = translated === "" ? null : settle(translated, item);
 
     // Uma frase que foi e não voltou não é coisa para remendar: o usuário
     // pagaria o preço cheio por um vídeo sem o que ele pediu.
     if (restored === null) return fail("translation_failed");
 
-    if (item.id === "cena") sceneEn = restored;
-    else musicEn = restored;
+    english.set(item.id, restored);
   }
-  const quotedKept = held.quoted.length + heldMusic.quoted.length;
+  sceneEn = english.get("cena") ?? sceneEn;
+  const musicEn = english.get("trilha") ?? "";
+  const notesEn = notes.map((_, index) => english.get(`nota-${index + 1}`) ?? "");
 
   // 5a. «Criar um clipe»: o mesmo pedido do passo 4c-bis, agora com a cena em inglês.
-  const asked = writeClip ? writeClip(sceneEn, musicEn) : null;
+  const asked = writeClip ? writeClip(sceneEn, musicEn, notesEn) : null;
   if (asked) sceneEn = asked.scene;
 
   // 5b. O estilo, quando a pessoa marcou um: o pedido inteiro é montado aqui, da
@@ -654,11 +707,16 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       ...(references
         ? {
             partida: "imagens" as const,
-            referencias: references.map((item, index) => ({
-              asset_id: item.assetId,
-              papel: item.role,
-              ...(framed[index] !== consulted[index] ? { margem: true } : {}),
+            referencias: pictures.map(({ assetId, numbers, role }, index) => ({
+              asset_id: assetId,
+              papel: role ?? null,
+              numeros: numbers,
+              ...(consulted.pictures[index].margin ? { margem: true } : {}),
+              ...("path" in consulted.pictures[index] ? { por_endereco: true } : {}),
             })),
+            ...(sourceAssetId ? { primeira_cena_asset_id: sourceAssetId } : {}),
+            ...(notes.length > 0 ? { notas: notes.map(({ place, pt }, index) => ({ imagem: place, pt, en: notesEn[index] })) } : {}),
+            ...(reframed ? { enquadramento: { modo: "recorte" as const, ...reframed } } : {}),
           }
         : textOnly
           ? { partida: "texto" as const }
@@ -694,6 +752,10 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
     ? await Promise.all([sourceImage, backImage].map((image) => reducedCopy(image, IDENTITY_COPY)))
     : null;
 
+  // Por último, para a hora do endereço contar daqui.
+  const referenceImages = await addressPictures(supabase, consulted.pictures);
+  if (!referenceImages) return fail("missing_reference");
+
   // 6. A linha, antes da chamada. Ela também confere saldo, projeto e preço —
   //    e **não cobra nada**.
   const { data: generation, error: submitError } = await supabase.rpc(
@@ -710,7 +772,7 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
       p_prompt_compiled: promptCompiled,
       p_params: {
         ...(references
-          ? { starts_from: "references", references }
+          ? { starts_from: "references", references, ...(sourceAssetId ? { first_frame_asset_id: sourceAssetId } : {}) }
           : textOnly
             ? { starts_from: "text" }
             : { source_asset_id: sourceAssetId }),
@@ -810,8 +872,10 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
             ? "provider_account"
             : kind === "refused"
               ? "refused"
-              : "error",
-      detail: providerErrorDetail(error),
+              : kind === "too_large"
+                ? "images_too_heavy"
+                : "error",
+      detail: withoutAddresses(providerErrorDetail(error)),
     };
   }
 
@@ -850,17 +914,102 @@ export async function runVideoSubmission(input: unknown): Promise<VideoGeneratio
   };
 }
 
-/** A imagem como a rota a aceita, ou `null`. `share`: quantas dividem o peso de um pedido. A leve sai byte a byte. */
-function fitPicture(image: ImagePayload, slug: string, share = 1): Promise<ImagePayload | null> | ImagePayload {
+/** A imagem como a rota a aceita, ou `null`. `ceiling`: um teto menor que o da rota. A leve sai byte a byte. */
+function fitPicture(image: ImagePayload, slug: string, ceiling = Infinity): Promise<ImagePayload | null> | ImagePayload {
   const picture = CLIP_PICTURES.find(({ route }) => route.test(slug));
   if (!picture) return image;
 
   const { minImageSide } = picture;
-  const maxImageBytes = (picture.maxImageBytes ?? Infinity) / share;
+  const maxImageBytes = Math.min(picture.maxImageBytes ?? Infinity, ceiling);
 
-  if (Buffer.byteLength(image.base64, "base64") > maxImageBytes) return motionImage(image, { minImageSide, maxImageBytes });
+  if (weightOf(image) > maxImageBytes) return motionImage(image, { minImageSide, maxImageBytes });
 
   return minImageSide > 0 ? motionImage(image, { minImageSide }) : image;
+}
+
+const weightOf = (image: ImagePayload) => Buffer.byteLength(image.base64, "base64");
+
+type ConsultedPicture = { margin: boolean } & ({ image: ImagePayload } | { path: string });
+
+/**
+ * As imagens consultadas, prontas para o pedido, poucas por vez: trinta abertas juntas não cabem na
+ * memória. Uma só, ou várias dentro de `SAFE_EMBED_BYTES`, vão no corpo. Acima disso, a que não
+ * precisou mudar vai por endereço, inteira; a que mudou, ou cujo arquivo se anuncia com outro tipo,
+ * segue no corpo com o tipo dos bytes, e as do corpo dividem o mesmo teto.
+ */
+async function prepareConsulted(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  assetIds: readonly string[],
+  slug: string,
+  first: ImagePayload | null,
+): Promise<
+  | { ok: true; pictures: ConsultedPicture[]; first: ImagePayload | null }
+  | { ok: false; reason: "missing_reference" | "motion_image_size" | "images_too_heavy" }
+> {
+  if (assetIds.length === 0) return { ok: true, pictures: [], first };
+
+  const several = assetIds.length + (first ? 1 : 0) > 1;
+  // Lida uma vez: os bytes, o peso e o endereço são da mesma linha.
+  const { data: rows } = await supabase.from("assets").select("id, storage_path, mime_type, byte_size").in("id", assetIds);
+  const rowOf = new Map((rows ?? []).map((row) => [row.id, row]));
+  // Sem peso na linha, conta como pesada.
+  const total = assetIds.reduce((sum, id) => sum + (rowOf.get(id)?.byte_size ?? Infinity), first ? weightOf(first) : 0);
+  const byAddress = several && total > SAFE_EMBED_BYTES;
+
+  const prepare = async (assetId: string): Promise<ConsultedPicture | "missing_reference" | "motion_image_size"> => {
+    const row = rowOf.get(assetId);
+    const stored = row ? await readImageFile(supabase, row) : null;
+    if (!row || !stored?.mimeType.startsWith("image/")) return "missing_reference";
+
+    const framed = await withMargin(stored, slug);
+    const image = await fitPicture(framed, slug);
+    if (!image) return "motion_image_size";
+
+    const path = row.storage_path;
+    const honest = TYPE_BY_ENDING[path.split(".").pop()?.toLowerCase() ?? ""] === stored.mimeType;
+
+    return byAddress && honest && image === stored ? { path, margin: false } : { image, margin: framed !== stored };
+  };
+
+  const pictures: ConsultedPicture[] = [];
+  for (let index = 0; index < assetIds.length; index += PICTURES_AT_ONCE) {
+    for (const picture of await Promise.all(assetIds.slice(index, index + PICTURES_AT_ONCE).map(prepare))) {
+      if (typeof picture === "string") return { ok: false, reason: picture };
+      pictures.push(picture);
+    }
+  }
+
+  const inside = [...(first ? [first] : []), ...pictures.flatMap((picture) => ("image" in picture ? [picture.image] : []))];
+  if (!several || inside.reduce((sum, image) => sum + weightOf(image), 0) <= SAFE_EMBED_BYTES) return { ok: true, pictures, first };
+
+  const share = Math.floor(SAFE_EMBED_BYTES / inside.length);
+  const smaller = first && (await fitPicture(first, slug, share));
+  if (first && !smaller) return { ok: false, reason: "images_too_heavy" };
+
+  for (const picture of pictures) {
+    if (!("image" in picture)) continue;
+
+    const image = await fitPicture(picture.image, slug, share);
+    if (!image) return { ok: false, reason: "images_too_heavy" };
+
+    picture.image = image;
+  }
+
+  return { ok: true, pictures, first: smaller };
+}
+
+/** As do corpo como estão; as outras, com endereço de uma hora, assinado pela sessão de quem pede. Nunca gravado. */
+async function addressPictures(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  pictures: readonly ConsultedPicture[],
+): Promise<(ImagePayload | PictureAddress)[] | null> {
+  const paths = pictures.flatMap((picture) => ("path" in picture ? [picture.path] : []));
+  const { data } =
+    paths.length > 0 ? await supabase.storage.from("assets").createSignedUrls(paths, ADDRESS_SECONDS) : { data: [] };
+  const urls = new Map((data ?? []).map((entry) => [entry.path, entry.signedUrl]));
+  const ready = pictures.map((picture) => ("path" in picture ? { url: urls.get(picture.path) ?? "" } : picture.image));
+
+  return ready.every((picture) => !("url" in picture) || picture.url.startsWith("https://")) ? ready : null;
 }
 
 /**

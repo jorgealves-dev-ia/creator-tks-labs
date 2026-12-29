@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import type { VideoReconcileResult } from "@/lib/generation/video-contract";
-import { completeVideoGeneration } from "@/lib/generation/video-complete";
+import { completeVideoGeneration, withoutAddresses } from "@/lib/generation/video-complete";
 import { findVideoProvider } from "@/lib/providers/registry";
 import { providerErrorDetail } from "@/lib/providers/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -115,7 +115,7 @@ export async function reconcileVideoGeneration(input: unknown): Promise<VideoRec
     // respondeu foi a rede, e a linha continua exatamente como estava. O
     // trabalho segue `running`, e a próxima pergunta tenta de novo.
     if (process.env.NODE_ENV !== "production") {
-      console.error(`[video-reconcile] ${generation.id} — ${providerErrorDetail(error)}`);
+      console.error(`[video-reconcile] ${generation.id} — ${withoutAddresses(providerErrorDetail(error))}`);
     }
 
     return { ok: true, status: "pending" };
@@ -186,7 +186,7 @@ async function giveUp(
     };
   }
 
-  return { ok: true, status: "failed", detail };
+  return { ok: true, status: "failed", detail: withoutAddresses(detail) };
 }
 
 function readUrl(source: Record<string, unknown>, key: string): string | null {

@@ -11,6 +11,9 @@ import {
   ProviderError,
   type TextRoute,
   type VideoGenerationProvider,
+  type ImagePayload,
+  type PictureAddress,
+  type ReferenceRoute,
   type VideoJobState,
   type VideoPayload,
   type VideoSubmission,
@@ -252,17 +255,43 @@ const textRoute = (slug: string): TextRoute | null =>
  * Without an input video, each costs per second what its picture route costs, in every
  * resolution. `fixed` is what the route would otherwise decide by itself.
  */
-const REFERENCE_ROUTES: Readonly<Record<string, TextRoute & { fixed?: Record<string, unknown> }>> = {
-  "kling/v4/flash/image-to-video": { endpoint: "kling/v4/flash/reference-to-video", aspectRatios: SIX_RATIOS },
-  "kling/v4/image-to-video": { endpoint: "kling/v4/reference-to-video", aspectRatios: SIX_RATIOS },
+const REFERENCE_ROUTES: Readonly<Record<string, ReferenceRoute & { fixed?: Record<string, unknown> }>> = {
+  "kling/v4/flash/image-to-video": {
+    endpoint: "kling/v4/flash/reference-to-video",
+    aspectRatios: SIX_RATIOS,
+    maxImages: 10,
+    firstFrame: true,
+  },
+  "kling/v4/image-to-video": {
+    endpoint: "kling/v4/reference-to-video",
+    aspectRatios: SIX_RATIOS,
+    maxImages: 10,
+    firstFrame: true,
+  },
+  "kling/v4.5-preview/image-to-video": {
+    endpoint: "kling/v4.5-preview/reference-to-video",
+    aspectRatios: SIX_RATIOS,
+    maxImages: 9,
+    firstFrame: false,
+  },
+  "bytedance/seedance-2.0/image-to-video": {
+    endpoint: "bytedance/seedance-2.0/reference-to-video",
+    aspectRatios: SIX_RATIOS,
+    maxImages: 9,
+    firstFrame: false,
+  },
   "bytedance/seedance-2.5/flash/image-to-video": {
     endpoint: "bytedance/seedance-2.5/flash/reference-to-video",
     aspectRatios: SIX_RATIOS,
+    maxImages: 10,
+    firstFrame: false,
     fixed: { task: "reference" },
   },
   "bytedance/seedance-2.5/image-to-video": {
     endpoint: "bytedance/seedance-2.5/reference-to-video",
     aspectRatios: SIX_RATIOS,
+    maxImages: 30,
+    firstFrame: false,
     fixed: { task: "reference" },
   },
 };
@@ -295,6 +324,14 @@ const ENDPOINT_OVERRIDES: Record<
   }
 > = {};
 
+/** The provider's own type for an address it could not open: gone, or past its hour. */
+const UNREADABLE_FILE = "file_download_error";
+const FILES_UNREADABLE: VideoJobState = {
+  state: "failed",
+  detail: "O provedor não conseguiu abrir as imagens a tempo. O vídeo não saiu e nada foi cobrado. Tente de novo.",
+  refused: false,
+};
+
 /** The mention of a route, read from the shape that will build its request. */
 function secondViewMention(slug: string): string | null {
   // Kling 3 Motion Control shares the prefix of Kling 3, not its request.
@@ -306,6 +343,8 @@ function secondViewMention(slug: string): string | null {
 
 const asDataUri = (image: { mimeType: string; base64: string }) =>
   `data:${image.mimeType};base64,${image.base64}`;
+
+const asPicture = (picture: ImagePayload | PictureAddress) => ("url" in picture ? picture.url : asDataUri(picture));
 
 /**
  * The request of each motion route, read on 2026-12-22 (docs/plano-modelos-movimento.md).
@@ -369,25 +408,29 @@ export const falVideoProvider: VideoGenerationProvider = {
     // Sem imagem de partida, a rota é a de texto ou a que consulta imagens — e só vai a quem
     // tem uma, com a proporção dita: sem ela o provedor escolheria 16:9 sozinho.
     const { references = null } = input;
-    if (references && (input.image !== null || references.length === 0)) {
-      throw new ProviderError("provider", "references and a starting picture are two different requests");
-    }
     const consulted = references && referenceRoute(model.slug);
+    if (references && (references.length === 0 || (input.image !== null && !consulted?.firstFrame))) {
+      throw new ProviderError("provider", "this route does not take these pictures together");
+    }
     const fromText = consulted ?? (input.image === null && !references ? textRoute(model.slug) : null);
 
-    if (input.image === null) {
+    if (input.image === null || references) {
       if (!fromText || input.secondView || input.prompt.trim() === "") {
         throw new ProviderError("provider", "this request needs a starting picture");
       }
       if (input.aspectRatio === null || !fromText.aspectRatios.includes(input.aspectRatio)) {
         throw new ProviderError("provider", "this route does not take this aspect ratio");
       }
+      // Left out, each route decides by itself: 1080p, or up to thirty seconds.
+      if (!Number.isInteger(input.durationSeconds) || !/^(\d+p|4k)$/.test(input.resolution ?? "")) {
+        throw new ProviderError("provider", "this request does not say its length and quality");
+      }
     }
 
-    // A imagem viaja **dentro do corpo**, como data URI. É o que mantém o bucket
-    // `assets` privado: entregar uma URL assinada publicaria, ainda que por uma
-    // hora, um arquivo que é de um usuário. O custo é o inchaço de ~33% do
-    // base64, que é conhecido e está registrado.
+    // A imagem viaja **dentro do corpo**, como data URI: o bucket `assets` é privado, e um endereço
+    // assinado abre, enquanto vale, o arquivo de um usuário. A exceção é a de várias imagens que
+    // juntas não cabem no corpo: aí quem chama entrega o endereço, de uma hora, porque a alternativa
+    // seria perder o rótulo e o rosto numa cópia pequena. O custo do padrão é o inchaço de ~33%.
     const imageDataUri = input.image === null ? null : asDataUri(input.image);
 
     return submitToQueue({
@@ -395,7 +438,7 @@ export const falVideoProvider: VideoGenerationProvider = {
       input: {
         ...build({
           prompt: input.prompt,
-          imageDataUri,
+          imageDataUri: references ? null : imageDataUri,
           durationSeconds: input.durationSeconds,
           resolution: input.resolution,
           withAudio: input.withAudio,
@@ -407,7 +450,9 @@ export const falVideoProvider: VideoGenerationProvider = {
               }
             : null,
         }),
-        ...(references ? { image_urls: references.map(asDataUri), ...consulted?.fixed } : {}),
+        ...(references && imageDataUri ? { start_image_url: imageDataUri } : {}),
+        ...(references ? { image_urls: references.map(asPicture) } : {}),
+        ...consulted?.fixed,
       },
       webhookUrl,
     });
@@ -422,6 +467,7 @@ export const falVideoProvider: VideoGenerationProvider = {
       case "unknown":
         return { state: "unknown" };
       case "failed":
+        if (status.detail.includes(UNREADABLE_FILE)) return FILES_UNREADABLE;
         return { state: "failed", detail: status.detail, refused: looksRefused(status.detail) };
       case "completed": {
         const videoUrl = readVideoUrl(model.slug, status.payload);
@@ -462,6 +508,7 @@ export const falVideoProvider: VideoGenerationProvider = {
       if (Array.isArray(errors) && errors.some(item=>item?.msg==="Video URL is invalid")) {
         return {state:"failed",detail:"O provedor não conseguiu abrir o link do vídeo de movimento.",refused:false};
       }
+      if (Array.isArray(errors) && errors.some((item) => item?.type === UNREADABLE_FILE)) return FILES_UNREADABLE;
       const detail =
         typeof envelope.error === "string" && envelope.error !== ""
           ? envelope.error

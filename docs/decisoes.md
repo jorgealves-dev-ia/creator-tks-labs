@@ -9658,3 +9658,16 @@ blindagem já tinham aprovado a versão com o defeito dentro.
 - **As setas e as notas da folha viraram direção de cena.** O pedido manda segui-las, sem mostrá-las nem lê-las em voz alta. Os guias não garantem que o
   modelo as entenda.
 - **Lição:** um estado que depende de outro cartão tem de ser provado nas duas ordens de ligar, e não só no caminho feliz.
+
+## 28/12/2026 · O número de imagens é o do modelo, e não quatro
+
+A equipe tinha desenhado até quatro imagens no «Criar um vídeo», uma por papel. O dono viu a ideia e perguntou por que quatro, se há modelo que aceita muito mais.
+
+- **O limite passa a ser o do modelo escolhido.** Na fal, em 28/12: 10 no Kling 4.0, no 4.0 Flash e no Seedance 2.5 Flash; 30 no Seedance 2.5; 9 no Kling 4.5 Preview e no Seedance 2.0.
+- **As fotos vão dentro do pedido, para o balde continuar privado.** Só acima de 13 MB somados elas vão por endereço assinado de 1 hora, como o trecho do Movimento já vai.
+  Sem prova: um pedido entre 3,5 e 17,4 MB pela fila do vídeo, e o endereço assinado acima disso.
+- **O gesto é duplicar o Input de Imagem e ligar.** Nada de bloco só para muitas imagens, e o papel de cada uma é opcional.
+- **Imagem ligada é imagem usada.** Se o modelo aceita menos, o botão apaga e diz por quê, para ninguém pagar por um vídeo sem o produto.
+- **O número da imagem é do card e não muda** quando outra sai. Sem isso, «imagem 3» no texto passaria a ser outra foto num vídeo pago. A tela mostra quais imagens o texto cita, para a pessoa ver antes do clique o que o sistema entendeu.
+- **Achado na revisão:** o Input de Imagem aceita 400 letras de instrução, e o bloco enviava só 300, sem avisar. Agora vai inteira.
+- **Lição:** um limite nosso precisa dizer de onde vem. Este vinha do número de papéis, e não de quem gera o vídeo.

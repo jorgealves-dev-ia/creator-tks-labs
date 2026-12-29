@@ -2,13 +2,13 @@
 
 import { Handle, Position, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 import { BlockPorts, PortRefusalLine } from "@/components/nodes/block-ports";
 import { StatusPill, VideoBalanceNotice } from "@/components/nodes/block-parts";
 import { DownloadButton } from "@/components/nodes/download-button";
 import { GeneratingFrame, useNow } from "@/components/nodes/generating-frame";
 import { NodeHeader } from "@/components/nodes/node-header";
-import { Chip } from "@/components/nodes/choice-controls";
 import { AdjustDialog, VoiceDialog } from "@/components/nodes/clip-dialogs";
 import { HoverTip } from "@/components/nodes/pop-menu";
 import { TimeEstimate } from "@/components/nodes/time-estimate";
@@ -21,10 +21,12 @@ import { garantirQuadroDerivado } from "@/lib/assets/derive-frame";
 import { type LastFrameFailure } from "@/lib/assets/last-frame";
 import { useBusyNodes } from "@/lib/canvas/busy-nodes";
 import { signAssets } from "@/lib/assets/sign-batch";
-import { BOARD_SLUG, BORN_CLIP, bornClipModel, clipSource, hasPendingClick, ownsItsSound, clickSlot, settleClick, speechWarning, takeClick, translatesSpeech, watchClicks, type ClipRole } from "@/lib/canvas/clip";
+import { BOARD_SLUG, BORN_CLIP, bornClipModel, clipNumbers, clipRoles, clipSources, sharedRole, type ClipPictureRole, hasPendingClick, ownsItsSound, clickSlot, settleClick, speechWarning, takeClick, translatesSpeech, watchClicks, type ClipRole } from "@/lib/canvas/clip";
 import { openingVideos } from "@/lib/canvas/opening";
 import { wiredPrompt } from "@/lib/canvas/prompt-cards";
-import { clipPicture, useCanvasStore } from "@/lib/canvas/store";
+import { cardPicture, useCanvasStore } from "@/lib/canvas/store";
+import { ClipPictures } from "@/components/nodes/clip-pictures";
+import { citedImageNumbers } from "@/lib/video/image-citations";
 import { PROMPT_MAX_LENGTH } from "@/lib/generation/capacity";
 import { useGenerationTick } from "@/lib/generation/generation-feed";
 import { listNodeVideos, type VideoJobRow } from "@/lib/generation/history";
@@ -32,11 +34,11 @@ import { findMentions } from "@/lib/generation/mentions";
 import { videoFrameState } from "@/lib/generation/progress";
 import { durationLabel, estimateFor, videoTimeKey } from "@/lib/generation/timing";
 import { refreshGenerationTimes, useGenerationTimes } from "@/lib/generation/timing-store";
-import { reconcileVideo, requestVideoGeneration, type VideoGenerationFailure, CLIP_MUSIC_LIMIT, CLIP_SPEECH_LIMIT, type ClipDirections, type ClipSpeech } from "@/lib/generation/video-contract";
+import { reconcileVideo, requestVideoGeneration, type VideoGenerationFailure, CLIP_MUSIC_LIMIT, CLIP_NOTE_LIMIT, CLIP_SPEECH_LIMIT, type ClipDirections, type ClipSpeech } from "@/lib/generation/video-contract";
 import { t } from "@/lib/i18n/pt-BR";
 import { holdQuoted } from "@/lib/prompt/quoted";
 import { useBalance } from "@/lib/sparks/balance-store";
-import { REFRAME_RATIOS, textRatio } from "@/lib/video/framing";
+import { REFRAME_RATIOS, textRatio, sameRatio } from "@/lib/video/framing";
 import { clipSchema } from "@/lib/video/motion-control-model";
 import { motionModel } from "@/lib/video/motion-models";
 import { resolveVideoChoice, soundAvailable, soundExtraOf } from "@/lib/video/video-options";
@@ -48,12 +50,13 @@ import { resolveVideoChoice, soundAvailable, soundExtraOf } from "@/lib/video/vi
  * state is the database, read through `listNodeVideos` and re-read on the
  * Realtime tick. Three things are its own:
  *
- *   the picture   is read from the wire and the card every time (`clipPicture`),
- *                 never copied into the block
+ *   the pictures  are read from the wires and the cards every time, never copied
+ *                 into the block
  *   the model     is born as the first that can start from words alone
  *   the click     carries a number (`lib/canvas/clip.ts`): one click, one video
- *   «Storyboard»  the picture goes as a guide, not as the first frame, and the
- *                 choices made there are kept apart from the usual ones
+ *   the roles     a picture with a role («Storyboard», «Personagem»…) goes as a
+ *                 guide, not as the first frame; as many as the model takes, and the choices made
+ *                 there are kept apart from the usual ones
  *
  * No sales adjustments, no try-on, no back view, no examples, no type to pick.
  */
@@ -78,9 +81,13 @@ export type ClipGeneratorNodeData = {
   look?: ClipDirections["look"] | null;
   /** The model that copies a movement, kept apart: taking the wire off gives the usual one back. */
   motionModelId?: string | null;
-  /** What each wired picture is; nothing written down = «Primeira cena». */
+  /** The role said for each wired picture; nothing written down = the card's mark, or none. */
   references?: ClipRole[];
-  /** The choices of «Storyboard», apart: going back gives the others as they were. */
+  /** The card that is «Primeira cena», when the person said so. */
+  firstScene?: string | null;
+  /** The number of each wired card, which stays with it. */
+  numbers?: Record<string, number>;
+  /** The choices made with roles, apart: going back gives the others as they were. */
   board?: { modelId?: string; durationSeconds?: number; resolution?: string; aspectRatio?: string };
   /** «Trilha sonora», in any form of the block that has sound. */
   music?: string;
@@ -125,10 +132,30 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const pending = useSyncExternalStore(watchClicks, () => hasPendingClick(clickSlot(flowId, id)), () => false);
 
   const prompt = useCanvasStore((state) => wiredPrompt(state.nodes, state.edges, id)).trim();
-  const picture = useCanvasStore((state) => clipPicture(state.nodes, state.edges, id));
-  const textOnly = picture === undefined;
-  const pictureUrl = useInputPicture(picture ?? null);
-  const imageGone = useMissingPicture(picture ?? null);
+  // Each wired picture as a string, so the selector stays stable.
+  const wired = useCanvasStore(
+    useShallow((state) =>
+      clipSources(state.nodes, state.edges, id).map((card) => {
+        const node = state.nodes.find((entry) => entry.id === card);
+        const note = typeof node?.data.instrucao === "string" ? node.data.instrucao.trim().slice(0, CLIP_NOTE_LIMIT) : "";
+
+        return JSON.stringify({ source: card, assetId: cardPicture(state.nodes, card) || null, kind: String(node?.data.kind ?? ""), note });
+      }),
+    ),
+  );
+  const cards = wired.map((entry) => JSON.parse(entry) as { source: string; assetId: string | null; kind: string; note: string });
+  const numbers = clipNumbers(data.numbers, cards.map((card) => card.source));
+  const roles = clipRoles(data, cards);
+  const pictures = cards.map((card, i) => ({ ...card, number: numbers[i]!, role: roles[i]!, chosen: data.firstScene === card.source || (data.references ?? []).some((entry) => entry.source === card.source) })).sort((a, b) => a.number - b.number);
+  // Alone and unmarked it is the first scene, as before; anything else goes as references.
+  /** What goes in the request: the tiles keep each card's own mark, a repeated photo is sent with one. */
+  const sent = pictures.map((entry) => (entry.assetId ? { ...entry, role: sharedRole(pictures, entry.assetId) } : entry));
+  // The card whose choice won, when the photo of the first scene is on two.
+  const first = sent.find((entry) => entry.role === "first" && entry.chosen) ?? sent.find((entry) => entry.role === "first");
+  /** A first scene that every card shows is one picture: it goes the usual way, with no reference. */
+  const marked = pictures.length > 0 && !(first && sent.every((entry) => entry.assetId === first.assetId));
+  const picture = pictures.length === 0 ? undefined : marked ? (first?.assetId ?? null) : pictures[0]!.assetId;
+  const textOnly = pictures.length === 0;
   const movementWires = (state: ReturnType<typeof useCanvasStore.getState>) =>
     state.edges.filter((edge) => edge.target === id && state.nodes.some((n) => n.id === edge.source && n.type === "input-motion"));
   const wiredMotion = useCanvasStore((state) => {
@@ -138,28 +165,37 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
     return wires.length > 1 ? "multiple" : (state.nodes.find((n) => n.id === wires[0]!.source) ?? null);
   });
   const copying = wiredMotion !== null;
-  const source = useCanvasStore((state) => clipSource(state.nodes, state.edges, id));
   const motionClip = clipSchema.safeParse(wiredMotion && wiredMotion !== "multiple" ? wiredMotion.data.motion : null).data;
   /** The video is born from the words: no picture, and no movement that would ask for one. */
   const fromText = textOnly && !copying;
 
   // ── The catalogue decides the model, the choice and the price, in this order ──
   const sold = providers.filter((provider) => provider.status === "ready").flatMap((provider) => provider.models);
-  // «Storyboard» is offered to a wired picture, and only while some model serves it.
-  const canBoard = !textOnly && !copying && sold.some((entry) => Boolean(entry.referenceAspectRatios));
-  // Only the person takes the mark off a sheet: while it cannot go as one, nothing goes.
-  const marked = !textOnly && Boolean(data.references?.some((entry) => entry.source === source && entry.role === "storyboard"));
-  const boarding = canBoard && marked;
-  const chosen = boarding ? { durationSeconds: data.durationSeconds, resolution: data.resolution, ...data.board } : data;
+  // The roles are offered to a wired picture, and only while some model serves them.
+  const canRole = !textOnly && !copying && sold.some((entry) => Boolean(entry.referenceAspectRatios));
+  const roled = canRole && marked;
+  const sheetMarked = marked && sent.some((entry) => entry.role === "storyboard");
+  /** A sheet keeps its own choices and opens on its route. How many pictures there are never changes the model. */
+  const sheet = roled && sheetMarked;
+  /** What goes as a guide: all of them but the first scene. */
+  const others = roled ? sent.filter((entry) => entry.number !== first?.number) : [];
+  // The same photo on two cards goes once: the count is of photos.
+  const photos = new Set(pictures.map((entry) => entry.assetId ?? entry.source)).size;
+  const repeated = pictures.filter((entry, i) => entry.assetId && pictures.findIndex((other) => other.assetId === entry.assetId) < i);
+  const repeatedPhotos = [...new Set(repeated.map((entry) => entry.assetId!))];
+  const empty = roled ? pictures.find((entry) => entry.assetId === null) : undefined;
+  const imageGone = useMissingPicture((roled ? pictures.map((entry) => entry.assetId) : [picture]).filter(Boolean).join(","));
+  const waiting = roled ? empty !== undefined : picture === null;
+  const chosen = sheet ? { durationSeconds: data.durationSeconds, resolution: data.resolution, ...data.board } : data;
   // As with the line: no letter and no digit is an empty field.
   const music = !copying && /[\p{L}\p{N}]/u.test(data.music ?? "") ? data.music!.trim() : "";
   const models = sold
     // With a movement wired, only the models that copy one; without it, only the others.
     .filter((entry) => (motionModel(entry.slug) !== null) === copying)
-    .filter((entry) => !boarding || Boolean(entry.referenceAspectRatios));
+    .filter((entry) => !sheet || Boolean(entry.referenceAspectRatios));
   const model = copying
     ? (models.find((entry) => entry.id === data.motionModelId) ?? models.find((entry) => entry.isDefault) ?? models[0] ?? null)
-    : boarding
+    : sheet
       ? (models.find((entry) => entry.id === data.board?.modelId) ?? models.find((entry) => entry.slug === BOARD_SLUG) ?? models[0] ?? null)
       : (models.find((entry) => entry.id === data.modelId) ?? bornClipModel(models));
   // A movement is sold by the seconds of the trecho, without sound: no line, no price, no click.
@@ -169,26 +205,52 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
     ? resolveVideoChoice(model.videoOptions, {
         seconds: chosen.durationSeconds ?? BORN_CLIP.seconds,
         resolution: chosen.resolution ?? undefined,
-        // A voice and a music need sound, and «Storyboard» always has it: the price on the button moves at once.
-        withAudio: boarding || data.voice === true || music !== "" || (data.withAudio ?? BORN_CLIP.withAudio),
+        // A voice and a music need sound, and a picture with a role always has it: the price moves at once.
+        withAudio: roled || data.voice === true || music !== "" || (data.withAudio ?? BORN_CLIP.withAudio),
       })
     : null;
   // The bar exists before the trecho does, showing what the model sells; the button has no price yet.
   const barOption = option ?? (copying && model ? resolveVideoChoice(model.videoOptions) : null);
   const textRatios = model?.textAspectRatios ?? null;
   const needsImage = fromText && model !== null && textRatios === null;
-  /** The ratios of «Storyboard», asked for by name: the sheet's own would be the video's otherwise. */
-  const boardRatios = boarding ? (model?.referenceAspectRatios ?? null) : null;
+  /** With roles the ratio is asked for by name: a picture's own would be the video's otherwise. */
+  const boardRatios = roled ? (model?.referenceAspectRatios ?? null) : null;
   const aspectRatio = !model
     ? null
     : boardRatios
-      ? textRatio(boardRatios, data.board?.aspectRatio ?? data.aspectRatio ?? null)
+      ? textRatio(boardRatios, (sheet ? data.board?.aspectRatio : null) ?? data.aspectRatio ?? null)
       : fromText
       ? textRatios && textRatio(textRatios, data.aspectRatio ?? null)
       : data.aspectRatio && ratiosOf(model).includes(data.aspectRatio)
         ? data.aspectRatio
         : null;
   const price = option?.sparks ?? 0;
+  /** The server cuts the first scene to the chosen format when other pictures go with it: its own rule. */
+  const firstShape = usePictureShape(roled ? (first?.assetId ?? null) : null);
+  // While the photo is not measured the button may already be on: the cut must not come as a surprise.
+  const firstCut = !(roled && first && aspectRatio) ? null : !firstShape ? "maybe" : sameRatio(firstShape.width, firstShape.height, aspectRatio) ? null : "sure";
+  // ── More pictures than the model takes: nothing is dropped and nothing changes by itself ──
+  const limit = canRole ? (model?.referenceImages ?? 1) : 1;
+  const over = roled && model !== null && photos > limit;
+  /** The server takes 38 cards in one request, repeated photos included. */
+  const tooManyCards = roled && pictures.length > 38;
+  const clash = roled && model !== null && first !== undefined && photos > 1 && !model.referenceFirstScene;
+  /** A model with no reference route takes no picture as a guide, not even one. */
+  const noRefs = roled && model !== null && !over && !model.referenceAspectRatios;
+  const fits = over || clash || noRefs
+    ? models.filter((entry) => entry.id !== model!.id && Boolean(entry.referenceAspectRatios) && (entry.referenceImages ?? 0) >= photos && (!(first && photos > 1) || entry.referenceFirstScene))
+    : [];
+  const swap = fits.find((entry) => entry.slug === BOARD_SLUG) ?? fits[0];
+  /** The price of the same choices on the model offered. */
+  const swapPrice = swap
+    ? resolveVideoChoice(swap.videoOptions, {
+        seconds: chosen.durationSeconds ?? BORN_CLIP.seconds,
+        resolution: chosen.resolution ?? undefined,
+        withAudio: true,
+      })?.sparks
+    : undefined;
+  const pickModel = (modelId: string) =>
+    updateNodeData(id, copying ? { motionModelId: modelId } : sheet ? { board: { ...data.board, modelId } } : { modelId });
   // ── «Voz e fala» and «Ajustes» ──
   const [dialog, setDialog] = useState<"voice" | "adjust" | null>(null);
   // A movement leaves the voice and the adjustments out; what was chosen stays for when the wire goes.
@@ -205,8 +267,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
     ? undefined
     : owns
       ? own.lockedSound
-      : boarding
-        ? own.board.sound
+      : roled
+        ? sheet ? own.board.sound : own.roles.sound
         : speechOn && sells
           ? own.soundForVoice
           : music && sells
@@ -215,7 +277,10 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   /** The same reason, or why it is off, written in the block. Without sound, a chosen voice has its own line. */
   const soundNote = copying
     ? copy.config.motionSoundTip
-    : (lockedSound ?? (option && !canSound && !speechOn ? copy.config.soundUnavailable : null));
+    // Over the limit, the line about the pictures would contradict the warning.
+    : over && lockedSound === own.roles.sound
+      ? null
+      : (lockedSound ?? (option && !canSound && !speechOn ? copy.config.soundUnavailable : null));
   const directions: ClipDirections = {
     camera: data.camera ?? undefined,
     pace: data.pace ?? undefined,
@@ -225,9 +290,18 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   // A model that reads no words gets none, and the block says so.
   const readsText = !copying || motionModel(model?.slug)?.readsText !== false;
   const sentPrompt = readsText ? prompt : "";
+  /** Numbers with no picture. Alone, a sheet numbers its own frames; any other card is one picture. */
+  const missing = pictures.length > 1 || (pictures.length === 1 && sent[0]!.role !== "storyboard")
+    ? [...new Set([sentPrompt, ...others.map((entry) => entry.note)].flatMap(citedImageNumbers))].filter((n) => !numbers.includes(n)).sort((a, b) => a - b)
+    : [];
+  const cited = missing.length > 0 ? missing : undefined;
+  /** The pictures the text names, shown so a number that means something else is seen. Never blocks. */
+  const citing = roled && pictures.length > 1 && cited === undefined ? citedImageNumbers(prompt).sort((a, b) => a - b) : [];
 
   /** The sentence of the header (imagem.md): what the block has in hand. */
-  const stateLine = copying
+  const stateLine = marked && copying
+    ? own.motion.clash
+    : copying
     ? !motionClip
       ? own.motion.waiting
       : picture === null || picture === undefined
@@ -237,12 +311,14 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
           : own.motion.ready
     : speechOn && !spoken
       ? own.needSpeech
-      : picture === null
+      : waiting
       ? own.waitingImage
       : imageGone
         ? own.imageGone
-        : boarding
+        : sheet
         ? prompt === "" ? own.board.ready : own.board.readyWithText
+        : roled
+        ? prompt === "" ? own.roles.needText : own.roles.ready
         : textOnly
         ? prompt === "" ? own.needInput : own.ready
         : prompt === "" ? own.animateImage : own.imageAndText;
@@ -359,8 +435,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
             : null;
   const lineBlock = broken ? own.line.broken : (speechBlock ?? musicBlock);
   /** With a picture: a ratio the model does not take is dropped; on «Da imagem», a model with its own says which. */
-  // «Storyboard» sends the sheet whole: nothing is cut, and there is nothing to warn about.
-  const offered = model && !textOnly && !boarding ? ratiosOf(model) : null;
+  // A picture with a role goes whole: nothing is cut, and there is nothing to warn about.
+  const offered = model && !textOnly && !roled ? ratiosOf(model) : null;
   const ratioWarning = !offered
     ? null
     : data.aspectRatio && !offered.includes(data.aspectRatio)
@@ -389,18 +465,28 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const [refused, setRefused] = useState<ReadonlyMap<string, boolean>>(new Map());
   const choiceKey = model && option ? [model.id, option.seconds, option.resolution, option.withAudio, price].join("|") : "";
   const priceStale = refused.has(choiceKey);
-  const boardBlock = !marked || boarding ? null : copying ? own.board.noMotion : sold.length > 0 ? own.board.unavailable : null;
+  const why = sheetMarked ? own.board : own.roles;
+  const boardBlock = !marked || roled ? null : copying ? (pictures.length > 1 ? own.roles.noMotionMany : why.noMotion) : sold.length > 0 ? why.unavailable : null;
   const blocked = boardBlock
     ? "board"
     : motionIssue
     ? "motion"
     : !model || !option
       ? "no_model"
-      : picture === null
+      : waiting
         ? "waiting"
         : imageGone
           ? "gone"
-          : fromText && prompt === ""
+          : over || tooManyCards
+          ? "over"
+          : clash
+          ? "clash"
+          : noRefs
+          ? "no_refs"
+          : cited !== undefined
+          ? "cited"
+          // Without a sheet to tell the story, the scene has to be written.
+          : (fromText || (roled && !sheet)) && prompt === ""
           ? "no_input"
           : needsImage
             ? "needs_image"
@@ -423,14 +509,24 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
   const unanswered = waitingReply && blocked === null;
   /** What the header says in amber, over the sentence of what the block has. */
   const notice = unanswered ? own.unansweredState : blocked === "price" ? own.priceState : null;
+  /** What keeps the pictures from going, named in the header instead of «Falta algo». */
+  const pictureTitle =
+    blocked === "over" ? own.roles.overState : blocked === "clash" ? own.roles.clashState : blocked === "no_refs" ? own.roles.unfitState : blocked === "cited" ? own.roles.citedState(cited!) : null;
+  /** A model that cannot take these pictures: the swap shows its price, the button none. */
+  const unfit = blocked === "over" || blocked === "clash" || blocked === "no_refs";
+  const picturesStopped = Boolean(over || clash || noRefs || tooManyCards || empty || (marked && copying)) || cited !== undefined;
+  const manyMotion = blocked === "board" && copying && pictures.length > 1;
 
-  /** «Primeira cena» writes nothing; the list is the one the second delivery fills with more pictures. */
-  function setBoard(on: boolean) {
-    if (!source) return;
+  /** `null` is «Primeira cena»: that card alone counts, and the roles of the others are kept. */
+  function setRole(card: string, role: ClipPictureRole) {
+    // There is one sheet: marking another takes the mark from the first.
+    const rest = (data.references ?? []).filter((entry) => entry.source !== card && !(role === "storyboard" && entry.role === role));
 
-    const others = (data.references ?? []).filter((entry) => entry.source !== source);
-
-    updateNodeData(id, { references: on ? [...others, { source, role: "storyboard" }] : others });
+    if (role === "first") return updateNodeData(id, { firstScene: card, references: rest });
+    updateNodeData(id, {
+      ...(data.firstScene === card ? { firstScene: null } : {}),
+      references: [...rest, { source: card, role }],
+    });
   }
 
   async function generate() {
@@ -468,8 +564,19 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
       clip: {
         clickId: click.clickId,
         expectedSparks: price,
-        sourceAssetId: boarding ? null : (picture ?? null),
-        ...(boarding && picture ? { references: [{ assetId: picture, role: "storyboard" }] } : {}),
+        sourceAssetId: picture ?? null,
+        // The button is off while any of them is empty.
+        ...(roled
+          ? {
+              references: others.map((entry) => ({
+                assetId: entry.assetId!,
+                number: entry.number,
+                ...(entry.role && entry.role !== "first" ? { role: entry.role } : {}),
+                ...(entry.note ? { note: entry.note } : {}),
+              })),
+              ...(first ? { sourceNumber: first.number } : {}),
+            }
+          : {}),
         ...(motionClip ? { motionClip: { id: motionClip.clipId } } : {}),
         ...(adjustments > 0 ? { directions } : {}),
         ...(speechOn ? { speech: { text: speechText, speaker } } : {}),
@@ -490,7 +597,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
       const reason = result.reason as VideoGenerationFailure;
       // Some refusals name this block's own fields.
       const mine =
-        reason === "prompt_too_long" || reason === "mention_not_supported" || (reason === "missing_reference" && copying) || (reason === "motion_image_size" && boarding)
+        reason === "prompt_too_long" || reason === "mention_not_supported" || (reason === "missing_reference" && copying) || (reason === "motion_image_size" && roled)
           ? own.errors[reason]
           : null;
       if (reason === "price_changed") {
@@ -583,12 +690,12 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
         removeHint={own.remove}
         meta={
           <span className="flex items-center gap-1.5">
-            {frameState.busy || noBalance || !(blocked === null || blocked === "no_input" || blocked === "waiting" || blocked === "gone" || (blocked === "motion" && wiredMotion !== "multiple") || (blocked === "line" && speechOn && !spoken) || blocked === "price") ? (
+            {frameState.busy || noBalance || !(pictureTitle !== null || blocked === null || blocked === "no_input" || blocked === "waiting" || blocked === "gone" || (blocked === "board" && copying) || (blocked === "motion" && wiredMotion !== "multiple") || (blocked === "line" && speechOn && !spoken) || blocked === "price") ? (
               <StatusPill state={frameState.busy ? "busy" : noBalance ? "balance" : "blocked"} />
             ) : (
               <span className={`flex items-center gap-1 text-[10px] font-medium ${notice ? "text-warning" : "text-ink-muted"}`} data-status={unanswered ? "pending" : blocked ? "blocked" : "ready"}>
                 <span className={`size-1.5 rounded-full ${notice ? "bg-warning" : blocked ? "bg-ink-faint" : "bg-positive"}`} aria-hidden />
-                <span data-state-line>{notice ?? stateLine}</span>
+                <span data-state-line>{notice ?? pictureTitle ?? stateLine}</span>
               </span>
             )}
             {featured && !frameState.busy ? (
@@ -691,6 +798,8 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
 
         {/* The yellow line. Only what changes the decision before the click, one at a time. */}
         <div className="space-y-1.5 empty:hidden" data-warning-line>
+          {citing.length > 0 ? <p className="text-[11px] leading-snug text-ink-muted" data-citing>{own.roles.citing(citing)}</p> : null}
+          {cited !== undefined ? <p role="alert" className="text-[11px] leading-snug text-warning" data-cited>{own.roles.cited(cited)}</p> : null}
           <PortRefusalLine nodeId={id} />
           {waitingReply ? (
             <p role="status" className="text-[11px] leading-snug text-warning" data-pending-click>{unanswered ? own.pendingClick : own.pendingOnly}</p>
@@ -699,13 +808,13 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
           {message && blocked !== "line" && blocked !== "motion" ? (
             <p role="alert" className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink">{message}</p>
           ) : null}
+          {/* Said beside the «@» warning, never hidden by it. */}
+          {blocked === "board" && !manyMotion ? <p role="alert" className="text-[11px] leading-snug text-warning" data-board-block>{boardBlock}</p> : null}
           {hasMention ? (
             <p className="rounded-lg border border-warning/40 bg-warning/10 px-2 py-1.5 text-[11px] text-ink">{own.mentionRefused}</p>
           ) : blocked === "price" ? (
             <p role="alert" className="text-[11px] leading-snug text-warning" data-price-changed>{refused.get(choiceKey) ? own.retryRefused(own.priceStale) : own.priceStale}</p>
-          ) : blocked === "board" ? (
-            <p role="alert" className="text-[11px] leading-snug text-warning" data-board-block>{boardBlock}</p>
-          ) : blocked === "motion" ? (
+          ) : blocked === "board" ? null : blocked === "motion" ? (
             <p role="alert" className="text-[11px] leading-snug text-warning" data-motion-block>{motionIssue}</p>
           ) : blocked === "quotes" ? (
             <p role="alert" className="text-[11px] leading-snug text-warning" data-bad-quotes>{own.badQuotes}</p>
@@ -734,34 +843,33 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
         {/* The engine bar, the one of Gerar Vídeo. The key closes any open menu when the wire changes. */}
         <div data-engine-bar>
           <VideoConfig
-            key={copying ? "motion" : textOnly ? "text" : boarding ? "board" : "image"}
+            key={copying ? "motion" : textOnly ? "text" : sheet ? "board" : roled ? "refs" : "image"}
             models={models}
             model={model}
             option={barOption}
             motion={copying ? { seconds: motionClip?.seconds ?? null } : null}
             aspectRatio={aspectRatio}
             aspects={model ? ratiosOf(model) : undefined}
-            alwaysSound={(entry) => boarding || ownsItsSound(entry.slug)}
+            alwaysSound={(entry) => (roled && Boolean(entry.referenceAspectRatios)) || ownsItsSound(entry.slug)}
+            imageTag={(entry) => (copying ? null : entry.referenceImages ? own.roles.upTo(entry.referenceImages) : own.roles.one)}
             hideSecondView
             // A list of ratios with no «Da imagem» and no crop: words alone, and «Storyboard».
             textAspects={boardRatios ?? (fromText ? (textRatios ?? undefined) : undefined)}
             unavailable={fromText ? (entry) => (entry.textAspectRatios === null ? own.modelNeedsImage : null) : undefined}
             lockedSound={lockedSound}
-            onModel={(modelId) =>
-              updateNodeData(id, copying ? { motionModelId: modelId } : boarding ? { board: { ...data.board, modelId } } : { modelId })
-            }
+            onModel={pickModel}
             onChoice={(patch) => {
               const picked = {
                 ...(patch.seconds !== undefined ? { durationSeconds: patch.seconds } : {}),
                 ...(patch.resolution !== undefined ? { resolution: patch.resolution } : {}),
               };
 
-              updateNodeData(id, boarding
+              updateNodeData(id, sheet
                 ? { board: { ...data.board, ...picked } }
                 : { ...picked, ...(patch.withAudio !== undefined ? { withAudio: patch.withAudio } : {}) });
             }}
             onAspectRatio={(value) =>
-              updateNodeData(id, boarding && value ? { board: { ...data.board, aspectRatio: value } } : { aspectRatio: value })
+              updateNodeData(id, sheet && value ? { board: { ...data.board, aspectRatio: value } } : { aspectRatio: value })
             }
             trailing={
               <>
@@ -783,7 +891,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
             <div className="mt-1.5 space-y-1 text-[11px] leading-snug text-ink-muted" data-copy-motion>
               {motionClip ? (
                 <p>
-                  <strong className="text-ink">{copy.copyMotion.label}</strong> · {copy.copyMotion.clip(motionClip.name, motionClip.seconds)}
+                  <strong className="text-ink">{marked ? own.motion.wired : copy.copyMotion.label}</strong> · {copy.copyMotion.clip(motionClip.name, motionClip.seconds)}
                 </p>
               ) : null}
               <p>{own.motion.paused}</p>
@@ -795,9 +903,9 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
           <VoiceDialog
             on={speechOn}
             canSound={canSound}
-            addsSound={!owns && !boarding}
+            addsSound={!owns && !roled}
             music={data.music ?? ""}
-            boarding={boarding}
+            boarding={roled}
             soundExtra={model && option && !(data.withAudio ?? BORN_CLIP.withAudio) ? soundExtraOf(model.videoOptions, option) : 0}
             text={data.speechText ?? ""}
             speaker={speaker}
@@ -817,32 +925,63 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
         ) : null}
 
         <section className="space-y-1.5">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-ink-faint">{marked ? own.board.storyboard : own.stillTitle}</p>
-          {typeof picture === "string" ? (
-            <div className="flex items-center gap-2 rounded-lg border border-line bg-surface p-1.5">
-              <span className="size-12 shrink-0 overflow-hidden rounded bg-canvas">
-                {pictureUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={pictureUrl} alt={copy.stillAlt} className={`size-full ${marked ? "object-contain" : "object-cover"}`} />
-                ) : null}
-              </span>
-              <p className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">{copy.stillFromPrefix} {own.fromCard}</p>
-            </div>
-          ) : (
+          <p className={`text-[10px] font-medium uppercase tracking-wide ${pictures.length > 1 ? "text-ink-muted" : "text-ink-faint"}`}>
+            {pictures.length > 1 ? own.roles.title(photos, limit) : sheetMarked ? own.board.storyboard : own.stillTitle}
+          </p>
+          {pictures.length === 0 ? (
             <p className="rounded-lg border border-dashed border-line px-2 py-3 text-center text-[11px] text-ink-faint">
               {fromText ? own.stillOptional : copying ? own.motion.stillNeeded : own.waitingImage}
             </p>
-          )}
-          {canBoard || marked ? (
-            <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={own.board.question} data-image-role>
-              <Chip active={!marked} onClick={() => setBoard(false)}>{own.board.firstScene}</Chip>
-              <Chip active={marked} onClick={() => setBoard(true)}>{own.board.storyboard}</Chip>
+          ) : null}
+          {pictures.length > 1 && !picturesStopped ? (
+            <p className="text-[11px] leading-snug text-ink-muted" data-all-go>{pictures.length === 2 && !first ? own.roles.twoGo : own.roles.allGo}</p>
+          ) : null}
+          {pictures.length > 0 ? (
+            <ClipPictures
+              pictures={pictures}
+              choose={canRole || marked}
+              copies={new Set(repeated.map((entry) => entry.source))}
+              newest={pictures.find((entry) => entry.source === cards.at(-1)!.source)!.number}
+              problem={empty?.number}
+              onRole={setRole}
+            />
+          ) : null}
+          {firstCut && !picturesStopped && !imageGone ? (
+            <p role="status" className="text-[11px] leading-snug text-warning" data-first-cut>
+              {(firstCut === "sure" ? own.roles.firstCut : own.roles.firstMaybeCut)(first!.number, aspectRatio!)}
+            </p>
+          ) : null}
+          {manyMotion ? <p role="alert" className="text-[11px] leading-snug text-warning" data-board-block>{boardBlock}</p> : null}
+          {sheet ? (
+            <p className="text-[11px] leading-snug text-ink-muted" data-board-hint>{own.board.hint}</p>
+          ) : pictures.length === 1 && canRole ? (
+            <p className="text-[11px] leading-snug text-ink-muted" data-first-hint={marked ? undefined : true}>{marked ? own.roles.hint : own.board.firstHint}</p>
+          ) : null}
+          {empty ? <p role="alert" className="text-[11px] leading-snug text-warning" data-missing>{own.roles.missing(empty.number)}</p> : null}
+          {over || clash || noRefs ? (
+            <div role="alert" className="space-y-1 text-[11px] leading-snug text-warning" data-over>
+              <p>{over ? own.roles.over(photos, limit, model!.displayName, Boolean(swap)) : clash ? own.roles.firstClash(first!.number, model!.displayName, Boolean(swap)) : own.roles.noRefs(model!.displayName, Boolean(swap))}</p>
+              {swap && swapPrice !== undefined ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-ink">{own.roles.offer(swap.displayName, swapPrice)}</span>
+                  <button type="button" onClick={() => pickModel(swap.id)} className="nodrag min-h-[50px] rounded-lg border border-accent px-3 font-medium text-ink hover:bg-accent/10" data-swap>
+                    {own.roles.use(swap.displayName)}
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : null}
-          {boarding ? (
-            <p className="text-[11px] leading-snug text-ink-muted" data-board-hint>{own.board.hint}</p>
-          ) : canBoard ? (
-            <p className="text-[11px] leading-snug text-ink-muted" data-first-hint>{own.board.firstHint}</p>
+          {tooManyCards && !over ? <p role="alert" className="text-[11px] leading-snug text-warning" data-too-many-cards>{own.roles.tooManyCards(pictures.length, 38)}</p> : null}
+          {repeated.length > 0 ? (
+            <div role="status" className="text-[11px] leading-snug text-warning" data-repeated>
+              {repeatedPhotos.map((asset) => {
+                const copies = pictures.filter((entry) => entry.assetId === asset);
+                const role = own.roles.short[sharedRole(pictures, asset) ?? "none"];
+                const marked = copies.some((entry) => entry.chosen || entry.role !== null);
+
+                return <p key={asset}>{own.roles.same(copies.map((entry) => entry.number), role, marked)}</p>;
+              })}
+            </div>
           ) : null}
         </section>
 
@@ -865,7 +1004,7 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
             className="nodrag h-10 w-full rounded-lg bg-accent text-sm font-medium text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-surface disabled:text-ink-faint"
           >
             {copy.generate}
-            {option && !priceStale ? ` · ${price} ⚡` : ""}
+            {option && !priceStale && !unfit ? ` · ${price.toLocaleString("pt-BR")} ⚡` : ""}
           </button>
           <TimeEstimate timeKey={model && option ? videoTimeKey(model.id, option.seconds, option.resolution) : null} />
         </div>
@@ -911,24 +1050,25 @@ export function ClipGeneratorNode({ id, data, selected }: NodeProps<ClipGenerato
 }
 
 /** A file the card still points at and nobody can open — the same trip the thumbnail already makes. */
-function useMissingPicture(assetId: string | null): boolean {
+function useMissingPicture(assetIds: string): boolean {
   const [gone, setGone] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!assetId) return;
+    if (!assetIds) return;
 
     let cancelled = false;
+    const wanted = assetIds.split(",");
 
-    void signAssets([assetId]).then((urls) => {
-      if (!cancelled) setGone(urls[assetId] ? null : assetId);
+    void signAssets(wanted).then((urls) => {
+      if (!cancelled) setGone(wanted.every((asset) => urls[asset]) ? null : assetIds);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [assetId]);
+  }, [assetIds]);
 
-  return assetId !== null && gone === assetId;
+  return assetIds !== "" && gone === assetIds;
 }
 
 /** A button of the bar that opens a window, with what is chosen beside it. */
@@ -948,4 +1088,23 @@ function BarButton({ mark, label, value, off, onClick }: { mark: string; label: 
       {value ? <span className="rounded-full bg-accent/20 px-1.5 text-[11px] tabular-nums text-ink">{value}</span> : null}
     </button>
   );
+}
+
+/** Width and height of a wired picture, read off its miniature, which keeps the proportion. */
+function usePictureShape(assetId: string | null) {
+  const url = useInputPicture(assetId);
+  const [shape, setShape] = useState<{ url: string; width: number; height: number } | null>(null);
+
+  useEffect(() => {
+    if (!url) return;
+    const image = new window.Image();
+    image.onload = () => setShape({ url, width: image.naturalWidth, height: image.naturalHeight });
+    image.src = url;
+
+    return () => {
+      image.onload = null;
+    };
+  }, [url]);
+
+  return shape && shape.url === url ? shape : null;
 }

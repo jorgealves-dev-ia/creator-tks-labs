@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "scene": "Animate the supplied image while preserving its visual identity",
   "directions": "Use the following directions only where they fit the scene as described",
   "references": {
@@ -8,6 +8,15 @@
     "product": "{image} shows the product: keep its exact shape, colors and label",
     "setting": "{image} shows the place where the scene happens"
   },
+  "references_many": {
+    "character": "Character references: {images}. Treat views of the same character as one. Never merge or swap faces of different characters",
+    "product": "Product references: {images}. Treat views of the same product as one. Keep distinct products separate and preserve each shape, color and label",
+    "setting": "Setting references: {images}. Treat views of the same place as one. Keep distinct locations separate"
+  },
+  "references_unclear": "If identity is unclear, follow the scene description",
+  "references_plain": "Use {images} as visual references as directed by the scene description",
+  "first_frame": "Begin with the supplied first frame",
+  "note": "For {image}: {note}",
   "sheet": "Follow the arrows for movement and use written notes as visual directions where consistent with the scene description. Never read the notes aloud. Show only the finished shots, filling the frame. Omit the sheet, panel borders, white margins, panel numbers, arrows and notes. Add no subtitles or captions",
   "music": "Background music: {music}",
   "no_music": "No background music",

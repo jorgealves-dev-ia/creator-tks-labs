@@ -1803,6 +1803,8 @@ export const t = {
     imageGone: "Imagem indisponível. Escolha outra.",
     needSpeech: "Falta a fala.",
     motion: {
+      clash: "Movimento incompatível",
+      wired: "Trecho ligado",
       waiting: "Esperando o vídeo do movimento.",
       noPicture: "Falta a imagem.",
       ready: "Imagem e movimento prontos.",
@@ -1867,6 +1869,55 @@ export const t = {
       sound: "No Storyboard, o vídeo sai sempre com som.",
       noMotion: "O Storyboard não copia movimento. Desligue o Movimento ou escolha «Primeira cena».",
       unavailable: "Nenhum modelo com Storyboard está disponível agora. Escolha «Primeira cena» ou tente mais tarde.",
+    },
+    roles: {
+      title: (n: number, limit: number) => (limit > 1 ? `Imagens · ${n} de ${limit}` : `Imagens · ${n}`),
+      allGo: "Todas as imagens entram no pedido. Toque numa para dizer como usá-la, se quiser.",
+      twoGo: "As duas viraram referência. Toque numa para dizer como usá-la, se quiser.",
+      name: (n: number) => `Imagem ${n}`,
+      menuTitle: (n: number) => `Imagem ${n} · O que ela é? (opcional)`,
+      character: "Personagem",
+      product: "Produto",
+      setting: "Cenário",
+      none: "Referência",
+      short: { first: "Primeira cena", storyboard: "Storyboard", character: "Personagem", product: "Produto", setting: "Cenário", none: "Referência" },
+      previous: "Imagens anteriores",
+      next: "Próximas imagens",
+      page: (page: number, pages: number) => `${page} de ${pages}`,
+      needText: "Falta o texto da cena.",
+      ready: "Imagens e texto prontos.",
+      hint: "As imagens servem de referência: o vídeo não começa em nenhuma delas. Várias pessoas falando? Escreva cada fala entre aspas no texto.",
+      sound: "Com imagens de referência, o vídeo sai sempre com som.",
+      noMotion: "As imagens de referência não copiam movimento. Desligue o Movimento ou escolha «Primeira cena».",
+      noMotionMany: "Para copiar o movimento, deixe só uma imagem ligada como Primeira cena. Para usar várias, desligue o Movimento.",
+      unavailable: "Nenhum modelo com imagens de referência está disponível agora. Escolha «Primeira cena» ou tente mais tarde.",
+      over: (have: number, limit: number, model: string, swap: boolean) =>
+        `Você ligou ${have} imagens, e o ${model} aceita ${limit === 1 ? "1" : `até ${limit}`}. ${swap ? "Troque de modelo ou desligue" : "Desligue"} ${have - limit === 1 ? "uma" : have - limit}.`,
+      firstClash: (n: number, model: string, swap: boolean) =>
+        `O ${model} não combina «Primeira cena» com outras imagens. Escolha outra opção na imagem ${n}${swap ? " ou troque de modelo" : ""}.`,
+      overState: "Limite de imagens",
+      clashState: "Primeira cena incompatível",
+      unfitState: "Modelo incompatível",
+      citedState: (numbers: readonly number[]) => (numbers.length === 1 ? `Imagem ${numbers[0]} não ligada` : "Imagens não ligadas"),
+      offer: (name: string, sparks: number) => `Vídeo com ${name} · ${sparks.toLocaleString("pt-BR")} ⚡`,
+      use: (name: string) => `Usar ${name}`,
+      same: (numbers: readonly number[], role: string, marked: boolean) =>
+        `As imagens ${new Intl.ListFormat("pt-BR").format(numbers.map(String))} são a mesma foto. Contam uma vez${marked ? `, como ${role}` : ""}.`,
+      missing: (n: number) => `Falta a imagem ${n}. Adicione uma foto ou desligue esse card.`,
+      cited: (numbers: readonly number[]) => {
+        if (numbers.length === 1) return `O texto cita a imagem ${numbers[0]}. Ligue essa imagem ou corrija o número no texto.`;
+        const named = numbers.length > 3 ? `${numbers.slice(0, 3).join(", ")} e outras` : new Intl.ListFormat("pt-BR").format(numbers.map(String));
+
+        return `O texto cita as imagens ${named} que não estão ligadas.`;
+      },
+      noRefs: (model: string, swap: boolean) => `O ${model} não usa imagem de referência. ${swap ? "Troque de modelo ou escolha" : "Escolha"} «Primeira cena».`,
+      citing: (numbers: readonly number[]) =>
+        numbers.length === 1 ? `O texto cita a imagem ${numbers[0]}.` : `O texto cita as imagens ${new Intl.ListFormat("pt-BR").format(numbers.map(String))}.`,
+      firstCut: (n: number, ratio: string) => `A imagem ${n} será cortada para caber em ${ratio}.`,
+      firstMaybeCut: (n: number, ratio: string) => `Se a imagem ${n} tiver outra proporção, será cortada para caber em ${ratio}.`,
+      tooManyCards: (have: number, limit: number) => `Há ${have} cards ligados, com fotos repetidas, e cabem até ${limit}. Desligue ${have - limit} ${have - limit === 1 ? "repetida" : "repetidas"}.`,
+      upTo: (limit: number) => `Até ${limit} imagens`,
+      one: "1 imagem",
     },
     line: {
       noSound: "Este modelo não gera som. Troque de modelo ou escolha «Sem fala».",
@@ -2128,6 +2179,9 @@ export const t = {
     stillPending: "Ainda gerando do lado do provedor.",
     /** As recusas, cada uma com o conserto na própria frase. */
     errors: {
+      images_too_heavy: "As fotos ficaram pesadas demais para este envio. Nada foi cobrado. Use menos imagens ou fotos mais leves.",
+      too_many_images: "Há mais fotos do que este modelo aceita. Nada foi cobrado. Desligue algumas ou troque de modelo.",
+      image_not_found: "O texto cita uma imagem que não está ligada. Nada foi cobrado. Corrija o número no texto ou ligue a imagem.",
       invalid: "Não foi possível enviar este pedido. Recarregue a página e tente de novo.",
       unauthenticated: "Sua sessão expirou. Recarregue a página para continuar.",
       not_configured:

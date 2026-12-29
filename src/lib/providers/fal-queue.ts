@@ -604,6 +604,10 @@ function classifyHttpError(status: number, body: string): ProviderError {
     return new ProviderError("account", "the provider account is not able to run jobs", detail);
   }
 
+  if (status === 413 || /(payload|entity|body) (is )?too large/.test(lowered)) {
+    return new ProviderError("too_large", "the request weighs more than the provider takes", detail);
+  }
+
   if (REFUSAL_MARKERS.some((marker) => lowered.includes(marker))) {
     // «Declined this», and not «declined to animate this»: since the Muse
     // (17/12/2026) the same door answers for images too, and on 19/12 a refused

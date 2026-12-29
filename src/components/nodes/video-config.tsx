@@ -58,6 +58,7 @@ export function VideoConfig({
   trailing,
   motion = null,
   unavailable,
+  imageTag,
   lockedSound,
   textAspects,
   aspects,
@@ -82,6 +83,8 @@ export function VideoConfig({
   motion?: { seconds: number | null } | null;
   /** Por que um modelo não se escolhe agora: ele aparece apagado na janela, com esta frase. */
   unavailable?: (model: CatalogModel) => string | null;
+  /** A tag of its own on each model, said first: how many pictures it takes. */
+  imageTag?: (model: CatalogModel) => string | null;
   /** O modelo que sempre gera som: a chave fica ligada e travada, e a dica é esta. */
   lockedSound?: string;
   /** As proporções de um vídeo que nasce só de texto: o menu oferece só estas, sem imagem a recortar. */
@@ -218,6 +221,7 @@ export function VideoConfig({
           current={model}
           motion={motion}
           unavailable={unavailable}
+          imageTag={imageTag}
           alwaysSound={alwaysSound}
           hideSecondView={hideSecondView}
           onPick={(modelId) => {
@@ -421,6 +425,7 @@ function ModelDialog({
   current,
   motion,
   unavailable,
+  imageTag,
   alwaysSound,
   hideSecondView,
   onPick,
@@ -430,6 +435,8 @@ function ModelDialog({
   current: CatalogModel;
   motion: { seconds: number | null } | null;
   unavailable?: (model: CatalogModel) => string | null;
+  /** A tag of its own on each model, said first: how many pictures it takes. */
+  imageTag?: (model: CatalogModel) => string | null;
   alwaysSound?: (model: CatalogModel) => boolean;
   hideSecondView?: boolean;
   onPick: (modelId: string) => void;
@@ -464,6 +471,7 @@ function ModelDialog({
                 const reason = unavailable?.(entry) ?? null;
                 const unsold = clipSeconds !== null && !quote;
                 const tags = [
+                  imageTag?.(entry) ?? null,
                   resolutions.length > 0
                     ? copy.tagRange(
                         resolutionLabel(resolutions[0]),

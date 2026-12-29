@@ -121,16 +121,62 @@ export function bornClipModel<T extends { slug: string; textAspectRatios: readon
 /** «Storyboard» opens on this route; if the catalogue has it off, on the first that serves. */
 export const BOARD_SLUG = "kling/v4/flash/image-to-video";
 
-/** What a wired picture is, kept by the card that sends it. None written down = «Primeira cena». */
-export type ClipRole = { source: string; role: ClipReference["role"] };
+/**
+ * What the person said a wired picture is, by the card that sends it; `null` is «Sem papel», chosen.
+ * «Primeira cena» is kept apart, in `firstScene`: there is only one.
+ */
+export type ClipRole = { source: string; role: NonNullable<ClipReference["role"]> | null };
+/** How a picture goes: the first scene, a role, or a plain reference. */
+export type ClipPictureRole = ClipRole["role"] | "first";
 
-/** The card whose wire brings the picture of `clipPicture`. */
-export function clipSource(
+/** The mark of the «Input de Imagem» that already says a role. */
+const CARD_ROLES: Partial<Record<string, NonNullable<ClipReference["role"]>>> = { produto: "product", cenario: "setting" };
+
+/** Each card keeps its number; a new one takes the smallest free. */
+export function clipNumbers(saved: unknown, sources: readonly string[]): number[] {
+  const kept = (saved ?? {}) as Record<string, number | undefined>;
+  const taken = new Set<number>();
+  const known = sources.map((source) => {
+    const number = kept[source];
+
+    if (!number || taken.has(number)) return 0;
+    taken.add(number);
+    return number;
+  });
+  let free = 1;
+
+  return known.map((number) => {
+    if (number) return number;
+    while (taken.has(free)) free += 1;
+    taken.add(free);
+    return free;
+  });
+}
+
+/** A picture alone and unmarked is the first scene; among others it is a reference, with or without a role. */
+export function clipRoles(data: Record<string, unknown>, cards: readonly { source: string; kind: string }[]): ClipPictureRole[] {
+  const { references, firstScene } = data as { references?: ClipRole[]; firstScene?: string | null };
+
+  return cards.map(({ source, kind }) => {
+    if (firstScene === source) return "first";
+    const marked = references?.find((entry) => entry.source === source);
+
+    // Alone, the card's own mark changes nothing: a saved flow opens as it was.
+    // Only no choice at all is the first scene: «Referência» chosen in the block stays a reference.
+    if (cards.length === 1) return marked ? marked.role : "first";
+    return marked ? marked.role : (CARD_ROLES[kind] ?? null);
+  });
+}
+
+/** The cards whose wires bring a picture, in the order the wires were made: «Imagem 1», «2»… */
+export function clipSources(
   nodes: readonly { id: string; type?: string; data: Record<string, unknown> }[],
   edges: readonly { source: string; target: string }[],
   blockId: string,
-): string | undefined {
-  return [...edges].reverse().find((edge) => edge.target === blockId && feedsClip(nodes.find((node) => node.id === edge.source)))?.source;
+): string[] {
+  return edges
+    .filter((edge) => edge.target === blockId && feedsClip(nodes.find((node) => node.id === edge.source)))
+    .map((edge) => edge.source);
 }
 
 /**
@@ -171,4 +217,17 @@ export const CLIP_PICTURE_CARDS = ["input-image", "result"];
 
 export function feedsClip(node: { type?: string; data: Record<string, unknown> } | undefined): boolean {
   return node !== undefined && CLIP_PICTURE_CARDS.includes(node.type ?? "") && node.data.kind !== "video";
+}
+
+/**
+ * The same photo on two cards travels once, so it has one role: the choice made in the block, else the
+ * card's own mark, the smallest number winning a tie. Every card of the photo is sent saying the same.
+ */
+export function sharedRole(
+  sorted: readonly { assetId: string | null; role: ClipPictureRole; chosen: boolean }[],
+  assetId: string,
+): ClipPictureRole {
+  const copies = sorted.filter((entry) => entry.assetId === assetId);
+
+  return (copies.find((entry) => entry.chosen) ?? copies.find((entry) => entry.role !== null) ?? copies[0]!).role;
 }

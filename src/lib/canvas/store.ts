@@ -26,7 +26,7 @@ import {
 } from "@/lib/canvas/back-view";
 import type { PortRefusal } from "@/lib/canvas/ports";
 import { isPromptSource, takesPrompt } from "@/lib/canvas/prompt-cards";
-import { CLIP_TARGET, feedsClip } from "@/lib/canvas/clip";
+import { CLIP_TARGET, clipNumbers, clipSources, feedsClip } from "@/lib/canvas/clip";
 import type { SceneDirective } from "@/lib/storyboard/scene-prompt";
 import {
   imageChoiceOf,
@@ -637,30 +637,19 @@ function syncInputInto(nodes: Node[], edges: readonly Edge[], input: Node): Node
 const VIDEO_TARGET = "video-generator";
 
 /**
- * The picture «Criar um clipe» starts from, read from the wire and the card every
- * time and never copied into the block: the LAST picture wire, then its first
- * photo. `undefined` = no picture wire, the video is born from the text;
- * `null` = a wire whose card is still empty, and the block waits.
+ * The picture a wired card gives «Criar um vídeo», read from the card every time
+ * and never copied into the block: its first photo. `null` = the card is still
+ * empty, and the block waits.
  */
-export function clipPicture(
-  nodes: readonly Node[],
-  edges: readonly Edge[],
-  blockId: string,
-): string | null | undefined {
-  for (let index = edges.length - 1; index >= 0; index -= 1) {
-    if (edges[index].target !== blockId) continue;
+export function cardPicture(nodes: readonly Node[], cardId: string): string | null {
+  const card = nodes.find((node) => node.id === cardId);
 
-    const source = nodes.find((node) => node.id === edges[index].source);
+  if (!card) return null;
 
-    if (!source || !feedsClip(source)) continue;
-
-    return (
-      inputReferences(source)[0]?.assetId ??
-      (typeof source.data.assetId === "string" && source.data.assetId ? source.data.assetId : null)
-    );
-  }
-
-  return undefined;
+  return (
+    inputReferences(card)[0]?.assetId ??
+    (typeof card.data.assetId === "string" && card.data.assetId ? card.data.assetId : null)
+  );
 }
 
 /**
@@ -1614,8 +1603,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
         };
       }
 
-      // «Criar um clipe» keeps no copy, so the wire is all there is to do: one
-      // picture at a time, and the newest wins even while its card is empty.
+      // «Criar um vídeo» keeps no copy: every picture wired adds up, and each card keeps its number.
       if (state.nodes.find((node) => node.id === connection.target)?.type === CLIP_TARGET) {
         // Products, scenes, poses and sheets become a picture first; a video is not one.
         if (!feedsClip(origin)) {
@@ -1630,16 +1618,16 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
           };
         }
 
-        const others = state.edges.filter(
-          (edge) =>
-            edge.target === connection.target &&
-            edge.source !== connection.source &&
-            feedsClip(state.nodes.find((node) => node.id === edge.source)),
-        );
+        const block = state.nodes.find((node) => node.id === connection.target)!;
+        const wired = clipSources(state.nodes, state.edges, block.id);
+        const sources = wired.includes(connection.source!) ? wired : [...wired, connection.source!];
+        // Only the cards still wired keep theirs: a freed number goes to the next picture.
+        const kept = Object.fromEntries(Object.entries(block.data.numbers ?? {}).filter(([source]) => wired.includes(source)));
+        const numbers = Object.fromEntries(clipNumbers(kept, sources).map((number, i) => [sources[i], number]));
 
         return {
-          edges: addEdge(connection, state.edges.filter((edge) => !others.includes(edge))),
-          ...(others.length > 0 ? { removeuArestaNestaSessao: true } : {}),
+          edges: addEdge(connection, state.edges),
+          nodes: state.nodes.map((node) => (node.id === block.id ? { ...node, data: { ...node.data, numbers } } : node)),
           revision: state.revision + 1,
           saveStatus: "dirty" as const,
           notice: null,

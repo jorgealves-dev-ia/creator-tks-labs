@@ -184,6 +184,12 @@ export type ImageGenerationProvider = {
 /** Where a clip born from text alone is asked for (docs/plano-video-texto.md §3). */
 export type TextRoute = { endpoint: string; aspectRatios: readonly string[] };
 
+/** Where a clip that consults pictures is asked for: how many it takes, the first frame included when the route has one. */
+export type ReferenceRoute = TextRoute & { maxImages: number; firstFrame: boolean };
+
+/** A picture handed over by a signed, short-lived address instead of its bytes. */
+export type PictureAddress = { url: string };
+
 /**
  * What a video generation is asked for.
  *
@@ -230,10 +236,10 @@ export type VideoGenerationInput = {
    */
   secondView?: { front: ImagePayload; back: ImagePayload } | null;
   /**
-   * Pictures the clip consults instead of starting from one, in the order the prompt
-   * names them (@Image1, @Image2). They go whole; `image` is then `null`.
+   * Pictures the clip consults, in the order the prompt names them (@Image1, @Image2). They go
+   * whole. `image` comes along only on a route that takes a first frame (`referenceRoute`).
    */
-  references?: readonly ImagePayload[] | null;
+  references?: readonly (ImagePayload | PictureAddress)[] | null;
 };
 
 /**
@@ -292,7 +298,7 @@ export type VideoGenerationProvider = {
    */
   textRoute(modelSlug: string): TextRoute | null;
   /** The sibling route that consults several pictures, and its proportions — or `null`. Same price per second. */
-  referenceRoute(modelSlug: string): TextRoute | null;
+  referenceRoute(modelSlug: string): ReferenceRoute | null;
   /** Enqueues and returns immediately. Never waits for the video. */
   submitVideo(request: {
     model: { slug: string };
@@ -425,7 +431,9 @@ export type ProviderErrorKind =
   | "refused"
   | "invalid_answer"
   | "provider"
-  | "account";
+  | "account"
+  /** The request weighs more than the provider takes. Nothing was accepted. */
+  | "too_large";
 
 /**
  * The provider's own sentence about a failure, not our summary of it.

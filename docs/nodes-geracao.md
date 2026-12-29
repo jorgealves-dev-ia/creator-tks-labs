@@ -339,21 +339,33 @@ servidor a procura na versão congelada e recusa a desconhecida antes do saldo (
 
 ## 3.7 O «Criar um vídeo» *(28/12/2026, fase 3 dos módulos)*
 
-Um bloco à parte do Gerar Vídeo, que continua sendo o de produto. Cria um vídeo de um texto, de uma imagem ou dos dois. O nome interno é
+Um bloco à parte do Gerar Vídeo, que continua sendo o de produto. Cria um vídeo de um texto, de uma ou várias imagens, ou de tudo junto. O nome interno é
 `clip-generator`. A ordem, de cima para baixo: cabeçalho com o estado, resultado, texto recebido, avisos, barra, imagem de partida, a fala
 escolhida em uma linha, botão com o preço.
 
-- **Três entradas:** Input de Prompt; uma imagem, por Input de Imagem ou Resultado; e Input de Movimento. O bloco lê a imagem do fio na hora, sem cópia.
+- **Três entradas:** Input de Prompt; imagens, por Input de Imagem ou Resultado; e Input de Movimento. O bloco lê as imagens dos fios na hora, sem cópia.
 - **A barra é a mesma do Gerar Vídeo** (`video-config.tsx`), com entradas opcionais que só este bloco usa: modelo apagado com o motivo, som
   travado com o aviso e as proporções oferecidas. Sem elas, a barra do Gerar Vídeo sai igual.
 - **Nasce** em Veo 3.1 Lite, 720p, 6 s, com som *(decisão do dono)*.
 - **Proporção com imagem:** se o modelo tem proporções próprias, o bloco oferece só as dele, mais «Da imagem». Se não tem, a imagem é recortada antes
   do envio. A regra lê o catálogo e vale também no servidor.
 - **A foto respeita o limite de cada modelo**, numa lista no código (`CLIP_PICTURES`, em `video-generate.ts`), lida nas páginas da fal. Pesada demais, a casa a diminui; pequena demais depois do recorte, o pedido é recusado antes do clique contar.
-- **O papel da imagem:** «Primeira cena», o padrão, ou **«Storyboard»**. Na folha, a imagem vai inteira, como consulta, pela rota de referência; só os
-  modelos que a têm aparecem, com som sempre, e a proporção é escolhida (abre em 9:16). O papel é guardado por card, e as escolhas do Storyboard ficam à
-  parte: voltar devolve as de antes. Só com a folha, o texto pode ficar vazio. **O bloco nunca troca o papel sozinho:** com um Movimento ligado, ou sem modelo
-  que sirva, o botão apaga e diz o que fazer; o fio é relido no clique.
+- **Várias imagens** *(28/12, decisão do dono)*: o gesto é duplicar o Input de Imagem e ligar; o bloco mostra todas, dez por página. **O limite é o do
+  modelo escolhido**, lido do código do fornecedor (`REFERENCE_ROUTES`, em `fal.ts`): 30 no Seedance 2.5; 10 no Kling 4.0, no 4.0 Flash e no Seedance 2.5
+  Flash; 9 no Kling 4.5 Preview e no Seedance 2.0; uma nos outros. **Imagem ligada é imagem usada:** se passar do limite, o botão apaga, a tela diz por
+  quê e, se outro modelo aceita todas, oferece a troca com o preço. Nada muda sozinho.
+- **O número da imagem é do card e não muda.** Ligar ou desligar outra não troca o das que ficam; um número livre vai para a próxima. No texto, «imagem 2»
+  é a foto daquele número: o servidor troca a citação pelo lugar dela no pedido (`image-citations.ts`, a mesma regra na tela e no servidor). A tela mostra
+  as imagens que o texto cita, e um número sem imagem apaga o botão. Entre aspas é fala, nunca citação.
+- **O papel da imagem é opcional.** Sozinha e sem escolha, ela é a «Primeira cena», e o vídeo começa nela. Com outras, é «Referência», e a pessoa pode
+  dizer que é Personagem, Produto, Cenário, Storyboard (uma só) ou a Primeira cena, que só os dois Kling 4.0 combinam com outras. A marca «Produto» ou
+  «Cenário» do Input já vale. A instrução do card vai junto, até 400 letras.
+- **A mesma foto em dois cards** conta e viaja uma vez, com um papel só: a escolha feita no bloco, depois a marca do card. A tela diz qual vale.
+- **Com referências**, a imagem vai inteira, pela rota de referência; o som sai sempre, e a proporção é escolhida. Só a Primeira cena é recortada para a
+  proporção, com aviso antes do clique. No Storyboard, as escolhas de modelo e formato ficam à parte, e o texto pode ficar vazio. **O bloco nunca troca o
+  papel sozinho:** com um Movimento ligado, ou sem modelo que sirva, o botão apaga e diz o que fazer; os fios são relidos no clique.
+- **As fotos vão dentro do pedido**, para o balde continuar privado. Só quando somam mais de 13 MB, a que não precisou mudar vai por endereço assinado de
+  1 hora, que nunca é gravado. É o maior conjunto que a fal já aceitou de nós; ela não publica limite.
 - **«Voz e trilha»:** a voz do próprio modelo diz a fala escrita, por alguém na cena ou por um narrador. A fala não passa pelo tradutor, vai inteira e
   vem antes dos Ajustes, para não virar opcional. O que está entre aspas no texto também não é traduzido.
 - **Trilha sonora:** opcional, na mesma janela, até 300 letras. É traduzida junto com a cena; o que está entre aspas nela fica igual. Precisa de som, e liga

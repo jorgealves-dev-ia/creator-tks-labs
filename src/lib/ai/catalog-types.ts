@@ -72,6 +72,10 @@ export type CatalogModel = {
   textAspectRatios: readonly string[] | null;
   /** Vídeo: as proporções de quando o clipe consulta imagens («Storyboard»). Nula = o modelo não faz isso. */
   referenceAspectRatios: readonly string[] | null;
+  /** Vídeo: quantas fotos diferentes o modelo consulta num pedido, a primeira cena incluída. Nula = só uma, a de partida. */
+  referenceImages: number | null;
+  /** Vídeo: a primeira cena pode ir junto com as imagens consultadas. */
+  referenceFirstScene: boolean;
   /**
    * Os trabalhos de texto que este modelo vende, com o preço de cada um.
    *

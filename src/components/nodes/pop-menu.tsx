@@ -26,6 +26,8 @@ export function PopMenu({
   anchor,
   label,
   width = 224,
+  sheetOnPhone = false,
+  focusChecked = false,
   onClose,
   children,
 }: {
@@ -33,22 +35,29 @@ export function PopMenu({
   /** What the menu chooses, for the screen reader. */
   label: string;
   width?: number;
+  /** On a narrow screen the menu comes from the bottom, not from beside its button. */
+  sheetOnPhone?: boolean;
+  /** Opens with the focus on the marked item, so that Enter never picks another one. */
+  focusChecked?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
+  // Pinned to the bottom by CSS: before it opens the menu has no height to measure. It only opens on a tap.
+  const onPhone = sheetOnPhone && window.innerWidth < 640;
 
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+    if (focusChecked) dialog?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+  }, [focusChecked]);
 
   useLayoutEffect(() => {
     const dialog = ref.current;
     const from = anchor.current?.getBoundingClientRect();
 
-    if (!dialog || !from) return;
+    if (!dialog || !from || onPhone) return;
 
     const height = dialog.getBoundingClientRect().height;
     const below = from.bottom + GAP;
@@ -59,7 +68,7 @@ export function PopMenu({
     const left = Math.min(Math.max(EDGE, from.left), window.innerWidth - EDGE - width);
 
     setPlace({ top, left });
-  }, [anchor, width]);
+  }, [anchor, width, onPhone]);
 
   return (
     <dialog
@@ -69,7 +78,11 @@ export function PopMenu({
       onClick={(event) => {
         if (event.target === ref.current) ref.current?.close();
       }}
-      style={{ top: place?.top ?? 0, left: place?.left ?? 0, width, opacity: place ? 1 : 0 }}
+      style={
+        onPhone
+          ? { top: "auto", bottom: EDGE, left: (window.innerWidth - width) / 2, width }
+          : { top: place?.top ?? 0, left: place?.left ?? 0, width, opacity: place ? 1 : 0 }
+      }
       className="nowheel fixed m-0 max-h-[70vh] overflow-y-auto rounded-xl border border-line-strong
                  bg-surface-raised p-1.5 text-ink shadow-2xl shadow-black/50 backdrop:bg-transparent"
       data-pop-menu
@@ -117,12 +130,15 @@ export function MenuItem({
 export function BlockDialog({
   title,
   note,
+  mutedNote = false,
   width = "28rem",
   onClose,
   children,
 }: {
   title: string;
   note?: string;
+  /** The subtitle in the tone of a field's help, easier to read. */
+  mutedNote?: boolean;
   width?: string;
   onClose: () => void;
   children: ReactNode;
@@ -150,7 +166,7 @@ export function BlockDialog({
         <div className="flex items-start gap-3 border-b border-line px-4 py-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-medium text-ink">{title}</h2>
-            {note ? <p className="mt-0.5 text-xs leading-snug text-ink-faint">{note}</p> : null}
+            {note ? <p className={`mt-0.5 text-xs leading-snug ${mutedNote ? "text-ink-muted" : "text-ink-faint"}`}>{note}</p> : null}
           </div>
           <button
             type="button"

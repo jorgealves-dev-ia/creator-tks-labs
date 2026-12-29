@@ -67,7 +67,7 @@ export function VoiceDialog({
   ];
 
   return (
-    <BlockDialog title={copy.voice.title} note={copy.voice.dialogNote} onClose={onClose}>
+    <BlockDialog title={copy.voice.title} note={copy.voice.dialogNote} mutedNote onClose={onClose}>
       <div className="space-y-3" data-voice-dialog>
         <div className="space-y-1.5" role="radiogroup" aria-label={copy.voice.title}>
           {options.map((option) => (
@@ -180,7 +180,7 @@ export function AdjustDialog({
   const words = copy.adjust;
 
   return (
-    <BlockDialog title={t.generation.block.adjustments} note={words.dialogNote} onClose={onClose}>
+    <BlockDialog title={t.generation.block.adjustments} note={words.dialogNote} mutedNote onClose={onClose}>
       <div className="space-y-3" data-adjust-dialog>
         <ChoiceRow
           label={words.camera}

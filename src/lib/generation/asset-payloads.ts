@@ -26,8 +26,14 @@ export async function loadImagePayload(
     .eq("id", assetId)
     .maybeSingle();
 
-  if (!asset) return null;
+  return asset && readImageFile(supabase, asset);
+}
 
+/** The bytes of a row already read. */
+export async function readImageFile(
+  supabase: SupabaseServerClient,
+  asset: { storage_path: string; mime_type: string },
+): Promise<ImagePayload | null> {
   const { data: file } = await supabase.storage.from("assets").download(asset.storage_path);
 
   if (!file) return null;
