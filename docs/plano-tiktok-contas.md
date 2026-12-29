@@ -78,6 +78,9 @@ login (§6.3). Esconder o botão não basta. O que é nosso se testa antes, em `
 apareça no vídeo de demonstração [11]: pedir as duas dobraria a obra e a gravação. A T4 previa o rascunho primeiro; isso
 muda aqui, e é a decisão 2 do §10. Permissões pedidas: **`user.info.basic`** (vem com o login [8]) e **`video.publish`**.
 
+**Revisto em 29/12/2026: as duas.** O suporte respondeu que `video.upload` não sai do pedido e precisa ser demonstrada. O dono aprovou construir
+o rascunho no mesmo dia. O pedido está no §16.
+
 ### 2.2 Como o vídeo chega ao TikTok
 
 **Só por endereço nosso (`PULL_FROM_URL`).** A diretriz que vale na auditoria manda: «If video resources are already on API
@@ -751,7 +754,7 @@ outras contas do TKS, e o pedido de auditoria, que libera o público.
 | # | a pergunta | recomendação | o custo de aceitar | o custo de recusar |
 |---|---|---|---|---|
 | 1 | **Onde guardar as autorizações das contas** (§7) | embaralhadas pelo nosso servidor, com a chave na Vercel | você gera e cola uma chave, uma vez; se ela se perder, as contas são ligadas de novo | no cofre do Supabase, quem tem acesso de administrador ao banco lê tudo, inclusive agentes de IA |
-| 2 | **Publicar direto, sem passar pelo rascunho** (§2.1) | sim | a janela precisa cumprir 13 exigências de tela do TikTok | com rascunho, você termina cada post no celular, e ficam mais uma permissão e mais uma gravação para a revisão |
+| 2 | **Publicar direto, sem passar pelo rascunho** (§2.1). **Mudou em 29/12/2026: passa a ter os dois** (§16) | sim | a janela precisa cumprir 13 exigências de tela do TikTok | com rascunho, você termina cada post no celular, e ficam mais uma permissão e mais uma gravação para a revisão |
 | 3 | **Desligar a conta apaga o histórico de posts dela, na hora** (§8) | sim. Os vídeos ficam no TKS e os posts ficam no TikTok | o TKS esquece o que já publicou: se você ligar a mesma conta de novo, ele deixa publicar o mesmo vídeo outra vez | guardar por até 30 dias mantém a lembrança nesse prazo, mas guarda dado de quem pediu para sair |
 | 4 | **O primeiro teste real é no site no ar, liberado só para a sua conta** (§1) | sim | o código vai ao ar antes do primeiro teste de verdade; quem não é você é recusado | não há outro jeito que teste o login de verdade: o TikTok não volta para o computador local |
 | 5 | **«Publicar» é um botão no vídeo pronto, que abre uma janela**, em vez de um bloco no canvas (§6.8) | sim | muda o que a T4 aprovada dizia | o bloco dá mais trabalho e pode ser duplicado sem querer |
@@ -992,7 +995,9 @@ Lido em 26/12 com o ok do dono, só leitura: nada foi salvo, enviado nem mudado,
 | texto | até 1.000 caracteres, explicando cada produto e cada permissão | instruções de teste e lista de recursos, até 500 caracteres cada |
 | mais | ícone, categoria, descrição, Termos, Privacidade e site, tudo a preencher na *Production* | até 10 imagens de 10 MB e um documento do produto em PDF, até 10 MB |
 
-- **A *Production* está vazia.** Só o Sandbox está preenchido. O portal tem *Import*, que copia o Sandbox para o rascunho.
+- **A *Production* está vazia.** Só o Sandbox está preenchido. O portal tem *Import*, que copia o Sandbox para o rascunho. **Testado em
+  29/12:** a cópia traz ícone, categoria, descrição, endereços, produtos e permissões; faltam só o texto e o vídeo, e **sem os dois o portal
+  não salva**. Nada ficou salvo: refazer a cópia no dia do envio. O domínio já está verificado na *Production*.
 - **Depois da revisão vem a auditoria**, em formulário à parte, de 4 etapas: informações gerais, informações do app,
   documentos e conferência. Só a primeira foi lida: nome, organização, site, o trabalho dela com o TikTok e um contato no
   TikTok, se houver. 🤖 Pede também a estimativa de uso.
@@ -1005,7 +1010,9 @@ Lido em 26/12 com o ok do dono, só leitura: nada foi salvo, enviado nem mudado,
 1. **`video.upload`** (mandar como rascunho) vem junto da Content Posting API, e a tela do Sandbox não mostra botão para
    tirá-la. A regra manda mostrar no vídeo toda permissão escolhida [11], e nós não a usamos. O assistente se contradisse: ora «não
    dá para tirar», ora «tire», ora «explique no texto». **Perguntado ao
-   suporte humano em 26/12, com o ok do dono**; a tela promete resposta em 1 a 3 dias, por e-mail. Até ela chegar, o pedido não sai.
+   suporte humano em 26/12, com o ok do dono. Respondido em 29/12, por e-mail:** a permissão vem sempre com o produto, não há exceção para
+   quem não a usa, e explicar no texto «não substitui a demonstração do seu uso». **O TKS precisa enviar rascunho de verdade e mostrar isso
+   no vídeo**, o que muda a decisão 2 do §10. Obra aprovada pelo dono em 29/12 (§16); o texto abaixo tem de ser refeito com ela.
 2. **A conta do avaliador.** Hoje só a conta dona liga o TikTok, e não há cadastro aberto. Se o avaliador pedir acesso, é
    preciso ter uma conta de teste que chegue a essa tela, com um vídeo pronto e sem Sparks para gastar. Desenhar junto com a
    blindagem ([plano](plano-blindagem-saas.md)), porque é a primeira pessoa de fora a entrar.
@@ -1050,3 +1057,23 @@ The interface is in Portuguese. A test account is available on request.
 ```
 
 A última linha só entra quando a conta do avaliador existir. A frase do `video.upload` depende da resposta do suporte.
+
+## 16. Enviar como rascunho (29/12/2026)
+
+**🟡 Em construção.** Ok do dono em 29/12/2026: «Pode construir. A equipe faz e testa o rascunho; publicar no site espera outro ok seu». O ok cobre
+código e teste. Aplicar a migration e pôr no ar esperam outro.
+
+**O que é:** no vídeo pronto, a pessoa escolhe entre publicar direto e enviar como rascunho. No rascunho, o vídeo chega à caixa de entrada do
+aplicativo do TikTok, e ela escreve a legenda e publica por lá.
+
+O que o TikTok diz, lido em 29/12 ([envio](https://developers.tiktok.com/docs/en/content-posting-api-reference-upload-video),
+[andamento](https://developers.tiktok.com/docs/en/content-posting-api-reference-get-video-status),
+[visão geral](https://developers.tiktok.com/docs/en/content-posting-api-overview)):
+
+- **O envio é `POST /v2/post/publish/inbox/video/init/`**, com a permissão `video.upload`, e o corpo só leva `source_info`: não há legenda,
+  privacidade nem selo de IA. `PULL_FROM_URL` vale, com o domínio verificado.
+- **No máximo 5 rascunhos por publicar em 24 horas** (`spam_risk_too_many_pending_share`) e 6 pedidos por minuto.
+- **`SEND_TO_USER_INBOX`** quer dizer que o aviso chegou ao aplicativo. **`PUBLISH_COMPLETE`**, que a pessoa abriu o aviso e publicou.
+- **Não achado:** quanto tempo o rascunho dura, e se antes da auditoria ele fica preso no privado.
+
+O que o código de hoje faz errado para esse caso: `readPost` lê `SEND_TO_USER_INBOX` como «processando», e o login pede só `video.publish`.

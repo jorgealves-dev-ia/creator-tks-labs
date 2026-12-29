@@ -304,7 +304,7 @@ Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 perm
 | `social_account_tokens` | os dois tokens de cada conta, **cifrados pelo servidor** (`src/lib/social/seal.ts`), os vencimentos e a trava de renovação. **Zero políticas e zero permissões** à pessoa logada |
 | `social_posts` | o que foi enviado a cada conta: vídeo (só o número, sem FK), escolhas da tela, `publish_id` e situação; `created_at` é a hora do consentimento. Índice único em (conta, vídeo) para tudo que não seja `failed`: **o mesmo vídeo não sai duas vezes para a mesma conta enquanto ela estiver ligada**. Em uso desde a C3 (26/12/2026); o número da linha é também o do arquivo entregue (§3, cópias de entrega) |
 | `action_attempts` | contador de tentativas por pessoa, ambiente e ação. Serve também de uso único: da volta do login (10 minutos) e do bilhete de publicar (2 horas). Só `take_action_attempt` grava |
-| `login_attempts` | contador de tentativas de entrar e de criar conta, **sem pessoa logada** (migration `20261226135938`): um código (HMAC feito no servidor, nunca o e-mail nem o endereço), os usos e o prazo de 15 minutos. **Zero políticas e zero permissões** a quem chega pelo navegador; só o servidor chama `take_login_attempt`, que também apaga os vencidos |
+| `login_attempts` | contador de tentativas de entrar, **sem pessoa logada** (migration `20261226135938`): um código (HMAC feito no servidor, nunca o e-mail nem o endereço), os usos e o prazo de 15 minutos. **Zero políticas e zero permissões** a quem chega pelo navegador; só o servidor chama `take_login_attempt`, que também apaga os vencidos |
 
 O `handle` é um slug minúsculo, **único por usuário**, validado por constraint no formato `^[a-z0-9][a-z0-9_-]{0,47}$`.
 
@@ -519,7 +519,7 @@ ELEVENLABS_API_KEY=
 FAL_WEBHOOK_URL=               # URL absoluta e pública do nosso endpoint de retorno
 ```
 
-**Sobre a `FAL_WEBHOOK_URL`, e por que ela é variável em vez de derivada do request** *(13/08/2026)*. Ela precisa ser absoluta e alcançável da internet. Derivá-la do `x-forwarded-host`, como o `siteOrigin()` da autenticação faz, produziria `http://localhost:3000` em desenvolvimento — uma URL que a fal nunca alcança, e que falharia **em silêncio**, com o trabalho enfileirado e nenhum retorno. Sendo variável, a ausência dela é detectável: a submissão é recusada antes de gastar.
+**Sobre a `FAL_WEBHOOK_URL`, e por que ela é variável em vez de derivada do request** *(13/08/2026)*. Ela precisa ser absoluta e alcançável da internet. Derivá-la do `x-forwarded-host` produziria `http://localhost:3000` em desenvolvimento — uma URL que a fal nunca alcança, e que falharia **em silêncio**, com o trabalho enfileirado e nenhum retorno. Sendo variável, a ausência dela é detectável: a submissão é recusada antes de gastar.
 
 Ela carrega também o **Protection Bypass for Automation** da Vercel como query param. O projeto está com *Vercel Authentication* ligada em `all_except_custom_domains` e **não tem domínio customizado**, então produção e previews respondem a tela de login da Vercel a qualquer POST de fora — e a fal trata `3xx` como falha permanente, sem retry. O bypass é o método que a própria documentação da Vercel indica para webhook de terceiro. Ele **não é a fechadura**: passa só pela borda da Vercel, e o endpoint continua exigindo a assinatura ED25519 da fal. É por isso que o segredo pode viver numa URL guardada no sistema de outra empresa.
 

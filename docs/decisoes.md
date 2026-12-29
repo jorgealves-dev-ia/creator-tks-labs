@@ -9685,3 +9685,20 @@ conta só valia porque a rota acabava antes. Subir só a rota abriria a porta pa
 - **Produto e Cenário entram como referência, também sozinhos.** É o que se espera de quem liga um produto para aparecer na cena, e não para abrir o vídeo com a foto dele.
 - **Lição:** duas constantes que dependem uma da outra precisam de uma prova que leia as duas. O comentário avisava, e mesmo assim a proposta de subir uma só passou pela
   primeira leitura.
+
+## 29/12/2026 · O site deixa de criar conta
+
+O TKS vai ser por assinatura, então o «Criar conta» levava a um cadastro que já estava fechado, e o avaliador do TikTok ia esbarrar nele. O dono mandou tirar; o que
+vier depois será «assinar», com o checkout.
+
+- **Saiu da tela e do servidor.** Um pedido montado à mão com `mode=signup` cai em entrar e gasta tentativa, com 0 pedidos de cadastro ao Supabase.
+- **A frase da senha errada ficou menor:** «E-mail ou senha não conferem.» O resto falava do link de confirmação de conta nova.
+- **A consulta de senha vazada saiu junto**, porque só o cadastro usava. Volta do histórico quando existir a tela de senha nova. A Privacidade deixou de citar as duas coisas.
+- **`/auth/callback` ficou:** nada no site leva a ele, mas atende link que o Supabase mande.
+
+## 29/12/2026 · O TikTok também recebe rascunho
+
+O suporte do TikTok respondeu que a permissão `video.upload` vem sempre com a Content Posting API e tem de aparecer funcionando no vídeo de demonstração; dizer no
+texto que não é usada não basta. Isso derruba a decisão 2 do plano (só publicar direto), e o dono aprovou construir o rascunho ([plano, §16](plano-tiktok-contas.md)).
+
+- **Lição:** uma permissão que vem de brinde também precisa de tela. A pergunta ao suporte, feita três dias antes, custou menos que uma recusa.

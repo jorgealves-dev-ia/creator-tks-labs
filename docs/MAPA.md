@@ -60,15 +60,15 @@
 
 *Entrar com e-mail* · camadas: Uso, Por dentro · tela: `/login`
 
-**O que é.** A porta do sistema. O cadastro cria sozinho o perfil e a carteira, por gatilho no banco.
+**O que é.** A porta do sistema, só para quem já tem conta: aqui não se cria uma. Conta nova ganha perfil e carteira sozinha, por gatilho no banco.
 
-**Como usar.** Entrar com a conta. Quem não está logado cai aqui, em qualquer tela. Depois de muitas tentativas, a tela pede para esperar até 15 minutos. Senha nova: 12 caracteres ou mais e, quando a consulta responde, nenhuma que já vazou.
+**Como usar.** Entrar com a conta. Quem não está logado cai aqui, em qualquer tela. Depois de muitas tentativas, a tela pede para esperar até 15 minutos.
 
 - O TKS só fica logado no perfil do Chrome «Jorge Alves - DevIA» (regra (f) do navegador).
 
 **Ligações:** ← **Site público** («Entrar») · → **Projetos** (entra)
 
-**Código:** `src/app/login/page.tsx` · `src/app/login/login-form.tsx` · `src/app/auth/callback/route.ts` · `src/lib/auth/actions.ts` · `src/lib/auth/attempts.ts` · `src/lib/auth/password.ts` · `src/lib/supabase/proxy.ts`
+**Código:** `src/app/login/page.tsx` · `src/app/login/login-form.tsx` · `src/app/auth/callback/route.ts` · `src/lib/auth/actions.ts` · `src/lib/auth/attempts.ts` · `src/lib/supabase/proxy.ts`
 
 **Banco:** `profiles` · `handle_new_user` · `login_attempts` · `take_login_attempt`
 

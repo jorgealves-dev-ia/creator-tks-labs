@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
- * The limits of signing in and signing up, for whoever has no session yet.
+ * The limits of signing in, for whoever has no session yet.
  *
  * The pair counts an e-mail at one address, never an e-mail alone: that would let anyone
  * lock the owner out from anywhere.
@@ -21,14 +21,14 @@ type Refusal = { status: "limited"; minutes: number } | { status: "unavailable" 
  * `null` when the person may go on. The address goes first and stops everything when it refuses:
  * otherwise a blocked address could still write one row per invented e-mail.
  */
-export async function takeLoginAttempt(email?: string): Promise<Refusal | null> {
+export async function takeLoginAttempt(email: string): Promise<Refusal | null> {
   const address = await readAddress();
   if (!address) {
     console.error("Login attempts: the request came without an address");
     return { status: "unavailable" };
   }
 
-  return (await take("address", address)) ?? (email === undefined ? null : take("pair", address, email));
+  return (await take("address", address)) ?? take("pair", address, email);
 }
 
 /**

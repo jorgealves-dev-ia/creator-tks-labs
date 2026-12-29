@@ -88,7 +88,7 @@ export const PRIVACY: LegalDocument = {
       title: "1. Dados que tratamos",
       paragraphs: [
         "Conta: o seu e-mail e os dados de acesso.",
-        "Para limitar as tentativas de entrar e de criar conta, usamos o endereço IP. Ao entrar, usamos também o e-mail digitado. Nos contadores guardamos códigos no lugar desses dados, a quantidade de tentativas e o prazo. Os códigos valem por 15 minutos. Tentativas posteriores fazem a limpeza dos vencidos, que podem ficar guardados até lá.",
+        "Para limitar as tentativas de entrar, usamos o endereço IP e o e-mail digitado. Nos contadores guardamos códigos no lugar desses dados, a quantidade de tentativas e o prazo. Os códigos valem por 15 minutos. Tentativas posteriores fazem a limpeza dos vencidos, que podem ficar guardados até lá.",
         "Conteúdo: as fotos, os textos e as referências que você envia, as fichas de personagem que você cria e as imagens e os vídeos gerados.",
         "Uso e créditos: as gerações feitas, o custo de cada uma e o extrato dos seus Sparks.",
         "Contas ligadas: quando você ligar uma conta do TikTok, recebemos do TikTok o identificador da conta, o nome de exibição, o @ e a foto do perfil, e as chaves de acesso que o TikTok emite para publicar em seu nome. A foto aparece na janela de publicar: o seu navegador a busca direto no TikTok, que recebe os dados comuns de uma visita, como o endereço IP. Nós não a guardamos. Não recebemos a sua senha do TikTok. Quando você publica, guardamos qual foi o vídeo, a conta, a legenda, as opções, a hora, a situação do envio e o número que o TikTok dá a ele, até o desligamento da conta do TikTok ser concluído.",
@@ -106,7 +106,6 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         "Com fornecedores que operam o serviço por nós: hospedagem (Vercel), banco de dados e arquivos (Supabase) e os fornecedores dos modelos de IA que geram o que você pede (como fal.ai, Google, Anthropic, OpenAI e xAI). Eles recebem só o necessário para cada pedido.",
         "Com o TikTok, quando você publica: o vídeo, a legenda e as opções que você escolheu, pela integração oficial do TikTok. Para entregar o vídeo, fazemos uma cópia dele, em armazenamento privado, quando você abre a janela de publicar. Ela é apagada depois do uso; a que sobrar, como a de quem abriu e não publicou, pode ficar guardada até você abrir essa janela de novo mais tarde.",
-        "Ao receber uma proposta de senha nova, tentamos verificar se ela já apareceu em vazamentos. Enviamos ao Have I Been Pwned apenas os cinco primeiros caracteres de um código calculado a partir dela. Não enviamos sua senha nem seu e-mail. Se o serviço estiver indisponível, o cadastro pode seguir sem essa verificação.",
         "Alguns desses fornecedores ficam fora do Brasil; a transferência segue o que a LGPD exige.",
       ],
     },
