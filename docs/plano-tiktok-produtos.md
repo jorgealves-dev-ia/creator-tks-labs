@@ -1,6 +1,6 @@
 # Plano · Os produtos do TikTok Shop dentro do TKS
 
-> **Status: ✅ P0 fechada em 29/12/2026: o dono viu as telas, escolheu a janela no meio e liberou a construção (§7). ✅ A sonda respondeu SIM em 30/12/2026: a busca devolve produtos do Brasil para a conta dele (§8). 🟡 P1 em construção, em cópia.** ✅ Colar e soltar a foto no card de Produto, a parte que não depende do TikTok, foi provado na tela em 30/12/2026 (§3). É a T5 do [plano da loja](plano-tiktok-shop.md), puxada
+> **Status: ✅ P0 fechada em 29/12/2026: o dono viu as telas, escolheu a janela no meio e liberou a construção (§7). ✅ A sonda respondeu SIM em 30/12/2026: a busca devolve produtos do Brasil para a conta dele (§8). 🟡 P1 no ar em 30/12/2026, com o ok do dono; falta ele ligar a conta e fazer a primeira busca.** ✅ Colar e soltar a foto no card de Produto, a parte que não depende do TikTok, foi provado na tela em 30/12/2026 (§3). É a T5 do [plano da loja](plano-tiktok-shop.md), puxada
 > depois que uma conta brasileira autorizou o app. Tudo aqui é 0 ⚡: buscar produto não gera nem cobra nada.
 
 **O que a pessoa ganha:** escolher no TKS um produto da loja, pelos mais vendidos ou pela comissão, e sair com o card de Produto pronto para gerar e vender.
@@ -152,7 +152,7 @@ como acréscimo que não tire nada do que o vídeo mostra.
 - **Tabelas e rotas novas** (desenho da equipe): na P1a, duas tabelas (a conta de afiliado e os tokens dela) e duas rotas (a volta da
   autorização e a do aviso de corte); a tabela dos produtos escolhidos ou salvos nasce na P2, com migration própria. ✅ **O dono autorizou em 30/12/2026** a segunda tabela com token
   no banco, `affiliate_account_tokens`, com as condições da primeira: cifrada pelo nosso servidor, a chave fora do banco, e nada para a pessoa logada. A
-  regra 1 de Segurança do `CLAUDE.md` já diz isso. Aplicar a migration, o dono autorizou no mesmo dia, para depois dos testes e da cópia do banco.
+  regra 1 de Segurança do `CLAUDE.md` já diz isso. A migration `20261230130000` foi aplicada no mesmo dia, com o ok do dono, depois dos testes e de uma cópia dos dados; 55 de 55 travas.
 - **Só a conta dona** no começo. O app aceita até 25 pessoas; mais que isso pede análise do TikTok.
 - **Antes de ir ao ar:** conferir, com um segredo de mentira numa versão de prévia, o que o painel da hospedagem guarda das chamadas de saída.
   No projeto, nada grava endereço de saída: sem `logging.fetches`, sem arquivo de instrumentação e sem pacote de rastreio (conferido em
@@ -160,14 +160,14 @@ como acréscimo que não tire nada do que o vídeo mostra.
   29/12/2026) diz que o painel guarda o nome do servidor chamado e, no plano com detalhe, uma aba «Endpoints»; não diz se os parâmetros do
   endereço aparecem. ✅ **Medido em 30/12/2026**, num projeto separado e só com valores inventados: o segredo e o código que saem no endereço **não
   aparecem** em nenhum registro que o plano gratuito mostra; o servidor e o caminho aparecem. Rastros desligados. O detalhe das chamadas externas é
-  travado no plano gratuito e não foi visto.
+  travado no plano gratuito e não foi visto. No mesmo dia, o acesso que vai no cabeçalho da busca também não apareceu.
 - **A Privacidade muda antes de ir ao ar**, para dizer o que se lê da conta de afiliado e a frase do §2.
 
 ## 6. Do dono
 
 1. ✅ A foto da geração é a do anúncio, e as regras se cumprem sem etapa nova na tela (29/12/2026, §2).
 2. Ver o desenho da P0 e escolher o formato, antes de qualquer código.
-3. Pôr na Vercel, quando a P1 estiver pronta, `TIKTOK_SHOP_APP_KEY` e `TIKTOK_SHOP_APP_SECRET`. O valor nunca passa pelo chat.
+3. ✅ Pôs na Vercel, em 30/12, `TIKTOK_SHOP_APP_KEY` e `TIKTOK_SHOP_APP_SECRET`. O valor nunca passa pelo chat.
 4. Ligar a conta de afiliado pelo botão do TKS, no Chrome do projeto, onde o TKS está logado. A autorização de 29/12 não ficou guardada aqui.
 5. ✅ Trouxe em 29/12, à noite, um link de produto compartilhado pelo aplicativo (§1). Pelo navegador, ele acha que os produtos do TikTok Shop
    nem aparecem no Brasil.
@@ -305,4 +305,4 @@ aparece (o dono pulou o passo, e a autorização continua no TikTok); a renovaç
   chamada: o painel lista servidor e caminho das duas formas, sem os parâmetros. Por isso **nada sensível vai no caminho**, só nos parâmetros. A troca fica,
   porque tira o endereço inteiro dos rastros do Next, se um dia forem ligados.
 - **«Ver anúncio»** abre a página do produto no TikTok, em outra aba: é por ela que se vê a avaliação. **Sem prova** de que a página abre bem no computador: um pedido automático
-  recebeu a tela de verificação do TikTok (30/12/2026), e o dono só tinha visto produto da loja no aplicativo. Conferir num navegador de verdade antes do ar.
+  recebeu a tela de verificação do TikTok (30/12/2026), e o dono só tinha visto produto da loja no aplicativo. Conferir num navegador de verdade, na primeira busca dele.

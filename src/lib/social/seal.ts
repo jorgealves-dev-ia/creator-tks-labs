@@ -15,7 +15,10 @@ export type SocialEnvironment = "live" | "simulated";
 export type SealPurpose =
   | readonly ["cookie"]
   | readonly ["copy", SocialEnvironment, userId: string, sessionId: string]
-  | readonly ["token", SocialEnvironment, accountId: string, "access" | "refresh"];
+  | readonly ["token", SocialEnvironment, accountId: string, "access" | "refresh"]
+  | readonly ["affiliate-cookie"]
+  | readonly ["affiliate-token", SocialEnvironment, userId: string, creatorId: string, "access" | "refresh"]
+  | readonly ["affiliate-product", SocialEnvironment, userId: string, accountId: string];
 
 const ALGORITHM = "aes-256-gcm";
 /** Goes first and is authenticated too: it is what lets the format change one day. */

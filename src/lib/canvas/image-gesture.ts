@@ -7,6 +7,7 @@ import {
   type PreparedImage,
   type UploadOutcome,
 } from "@/lib/assets/upload-client";
+import { useShop } from "@/lib/affiliate/window-store";
 import { uploadLabel, type UploadOrigin } from "@/lib/assets/upload-label";
 import { useLocalPreviews } from "@/lib/canvas/local-previews";
 import { addPhotos, cardRoom, MAX_PHOTOS, placePhoto, readProductPhotos, type ProductPhotos, type ProductSide } from "@/lib/canvas/product-sides";
@@ -108,6 +109,9 @@ export function cardTakes(target: PhotoTarget): { take: number } | { refuse: str
   // Gone: nothing to cut for. What is sent stays in the gallery, and the canvas says so.
   if (!node) return { take: MAX_PHOTOS };
   if (isWaiting(useProductReadings.getState().byCard[nodeId])) return { refuse: t.inputs.product.photosLocked };
+  // The product on its way takes the whole card: a picture let in now would be thrown away with it.
+  const travel = useShop.getState().travels[nodeId];
+  if (travel && !travel.failure) return { refuse: t.inputs.product.shop.bringing };
 
   const photos = readProductPhotos(node.data);
   const side = freeSide(target, photos);

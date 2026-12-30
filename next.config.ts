@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
       { source: "/midia/:path*", headers: [{ key: "Content-Security-Policy", value: "sandbox" }] },
       {
         // The address carries the one-time login code.
-        source: "/api/auth/tiktok/callback",
+        source: "/api/auth/:app(tiktok|tiktok-shop)/callback",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "Cache-Control", value: "no-store" },

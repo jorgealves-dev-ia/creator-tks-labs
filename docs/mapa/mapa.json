@@ -827,7 +827,7 @@
       "notes": [],
       "code": ["src/lib/generation/history.ts", "src/lib/generation/asset-payloads.ts"],
       "db": ["generations", "generations_carimbar_projeto_do_asset", "workflow_stays_in_project"],
-      "docs": [{ "file": "docs/arquitetura.md", "section": "As 29 tabelas" }]
+      "docs": [{ "file": "docs/arquitetura.md", "section": "As 31 tabelas" }]
     },
     {
       "id": "seguranca-banco",
@@ -1068,6 +1068,22 @@
       "missing": ["A resposta do TikTok ao pedido de avaliação (C5). Até lá, só a conta dona liga, e o post sai como privado."]
     },
     {
+      "id": "produtos-tiktok",
+      "zone": "futuro",
+      "layers": ["futuro", "dentro"],
+      "title": "Produtos do TikTok",
+      "short": "Ligar a conta de afiliado, buscar e usar no card",
+      "status": "partial",
+      "front": "docs/plano-tiktok-produtos.md",
+      "what": "A busca de produtos do TikTok Shop (T5, P1): ligar a conta de afiliado, abrir a janela «Produtos do TikTok» nos mais vendidos, buscar por palavra, ordenar por mais vendidos, maior comissão ou menor preço, e «Usar produto». O card recebe o nome e a foto do anúncio, copiada para a galeria. Só para a conta dona.",
+      "howToUse": "Em Contas do TikTok, «Ligar conta de afiliado». Depois, no card de Produto vazio, «Buscar produto»; ou, no Arsenal, a mesma busca, que cria o card. «Ver anúncio» abre o produto no TikTok. Para tirar a conta, «Desligar».",
+      "notes": ["São dois apps e duas autorizações no TikTok: o de publicar e o da loja. Desligar um não desliga o outro.", "Nada da busca é guardado. Fica no card o número, o nome e a loja do produto escolhido, e na galeria a foto dele.", "O TikTok Shop não deixa o app cancelar a autorização: «Desligar» apaga a conta e as chaves aqui. O aviso do TikTok, quando a pessoa tira o acesso por lá, apaga só as chaves.", "A busca não traz a nota do produto nem a da loja. Quem quer conferir abre o anúncio."],
+      "code": ["src/lib/affiliate/accounts.ts", "src/lib/affiliate/actions.ts", "src/lib/affiliate/shop.ts", "src/lib/affiliate/products.ts", "src/lib/affiliate/photo.ts", "src/lib/affiliate/window-store.ts", "src/lib/affiliate/read-up-to.ts", "src/components/social/shop-window.tsx", "src/app/api/auth/tiktok-shop/callback/route.ts", "src/app/api/webhooks/tiktok-shop/route.ts"],
+      "db": ["affiliate_accounts", "affiliate_account_tokens", "save_affiliate_account"],
+      "docs": [{ "file": "docs/plano-tiktok-produtos.md" }],
+      "missing": ["Salvos, vitrine e link de afiliado (P2 e P3)", "O produto preso ao post (T6)", "A primeira renovação da autorização com o TikTok de verdade, uns 6 dias depois de ligar"]
+    },
+    {
       "id": "blindagem-saas",
       "zone": "futuro",
       "layers": ["futuro"],
@@ -1279,6 +1295,9 @@
     { "from": "publicacao", "to": "galeria", "label": "o que sai" },
     { "from": "publicacao", "to": "tiktok-contas", "label": "a primeira fatia" },
     { "from": "resultado", "to": "tiktok-contas", "label": "publicar o vídeo" },
+    { "from": "produto-a-venda", "to": "produtos-tiktok", "label": "a busca de produtos" },
+    { "from": "produtos-tiktok", "to": "input-produto", "label": "o nome e a foto do anúncio" },
+    { "from": "tiktok-contas", "to": "produtos-tiktok", "label": "a conta de afiliado" },
     { "from": "tiktok-contas", "to": "clientes", "label": "cada projeto escolhe uma conta" },
     { "from": "blindagem-saas", "to": "clientes", "label": "um usuário nunca vê o do outro" },
     { "from": "painel-modelos", "to": "familias", "label": "escolhe o caminho" },

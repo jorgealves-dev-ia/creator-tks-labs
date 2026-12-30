@@ -8,6 +8,7 @@ import { CharacterWizard } from "@/components/character-sheet/character-wizard";
 import { UnlinkCharacter } from "@/components/character-sheet/unlink-character";
 import { Portrait, VersionBadge } from "@/components/character-sheet/identity";
 import { NodeIcon, type NodeKind } from "@/components/nodes/node-icons";
+import { bringShopProduct, openShop, useShop } from "@/lib/affiliate/window-store";
 import { placeNewNode } from "@/lib/canvas/arrange";
 import { NODE_TYPE_MIME } from "@/lib/canvas/drag";
 import { portForCard, TONE_STROKE } from "@/lib/canvas/ports";
@@ -87,9 +88,9 @@ export function NodeSidebar() {
     const center = screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
     const position = placeNewNode(type, useCanvasStore.getState().nodes, center);
 
-    useCanvasStore.getState().onNodesChange([
-      { type: "add", item: { id: crypto.randomUUID(), type, position, data } },
-    ]);
+    const id = crypto.randomUUID();
+    useCanvasStore.getState().onNodesChange([{ type: "add", item: { id, type, position, data } }]);
+    return id;
   }
 
   function addToCanvas(entityId: string) {
@@ -235,6 +236,16 @@ export function NodeSidebar() {
     run: () => addNode("clip-generator", {}),
   };
 
+  // The card is only born when a product is chosen.
+  const shopOn = useShop((state) => state.enabled);
+  const shopShortcut: Shortcut = {
+    name: t.shop.title,
+    title: t.shop.hint,
+    hint: t.shop.hint,
+    tile: <Tile className={SOFT_TILE}>{SHOP_GLYPH}</Tile>,
+    run: () => openShop((pick) => void bringShopProduct(addNode("input-product", {}), pick)),
+  };
+
   const groups: ShelfGroup[] = [
     {
       ...t.studio.arsenal.product,
@@ -247,6 +258,7 @@ export function NodeSidebar() {
           tile: <Tile className={BLOCK_TILE}><NodeIcon kind="video-generator" className="size-4" /></Tile>,
           run: addVideoGenerator,
         },
+        ...(shopOn ? [shopShortcut] : []),
       ],
     },
     {
@@ -852,6 +864,12 @@ const GALLERY_GLYPH = (
     <rect x="1.5" y="2.5" width="13" height="11" rx="2" stroke="currentColor" strokeWidth="1.3" fill="none" />
     <path d="M1.5 11l3.2-3.2 2.4 2.4 3-3 4.4 4.4" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     <circle cx="10.4" cy="6" r="1.1" fill="currentColor" />
+  </svg>
+);
+
+const SHOP_GLYPH = (
+  <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
+    <path d="M3 5h10l-.8 9H3.8zM5.5 5V4a2.5 2.5 0 0 1 5 0v1" fill="none" stroke="currentColor" strokeWidth="1.3" />
   </svg>
 );
 

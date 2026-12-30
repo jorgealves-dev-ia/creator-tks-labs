@@ -9827,4 +9827,9 @@ O destino é decidido no instante do gesto e conferido de novo quando o arquivo 
 
 O dono recebeu o aviso de 75%. O painel mostrou 7,84 GB só do TKS, de perto de 0,1 GB em 10/12. A causa é a quantidade de publicações: 112 commits em vinte dias, 36 deles só de documento, e cada publicação guarda uma cópia do site por 30 dias. Os 100 MB são estimativa: 13 commits em 29/12 somaram 1,3 GB. Pela [regra da Vercel](https://vercel.com/docs/deployment-storage), lida em 30/12/2026, passar de 10 GB apaga na hora as versões antigas e pode travar novas publicações; o texto não fala em cobrança nem em tirar o site do ar. As três últimas versões ficam sempre ([exceções](https://vercel.com/docs/deployment-retention)), então o botão de voltar continua servindo.
 
-Ele não vai assinar o plano pago agora. Desde já, um envio por entrega, com os documentos junto do código. No mesmo dia ele autorizou as outras duas medidas: guardar as versões por 7 dias em vez de 30, e não montar o site quando só documento muda.
+Ele não vai assinar o plano pago agora. Desde já, um envio por entrega, com os documentos junto do código. No mesmo dia ele autorizou as outras duas medidas.
+
+- **Versões por 7 dias em vez de 30:** ligado em 30/12 no projeto, nos quatro tipos de versão, e conferido depois de recarregar o painel.
+- **Não montar o site quando só documento muda:** o `ignoreCommand` do `vercel.json`, publicado junto da P1. Só pula quando tudo o que mudou desde a última versão pronta é `.md`; na dúvida, monta. O `docs/mapa/mapa.json` conta como código, porque a tela do Mapa o importa, e o botão de refazer a mesma versão continua montando.
+
+O projeto do teste do registro foi apagado no mesmo dia, depois de medir também o acesso que vai no cabeçalho: ele não aparece no registro.

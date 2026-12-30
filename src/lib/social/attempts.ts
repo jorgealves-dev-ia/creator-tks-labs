@@ -21,6 +21,13 @@ const LIMITS = {
   check: [20, 60],
   accounts: [30, 60],
   choose: [30, 600],
+  // Counts of their own: the affiliate account never uses up the publishing one's.
+  affiliateAccounts: [30, 60],
+  affiliateLink: [10, 3600],
+  affiliateCallback: [10, 3600],
+  affiliateUnlink: [10, 3600],
+  affiliateSearch: [40, 60],
+  affiliateProduct: [30, 600],
 } as const;
 
 /** True while the person is within the limit. No answer from the database means no. */

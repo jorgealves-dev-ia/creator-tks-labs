@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-28** · 75 peças · 127 ligações · 4 jornadas.
+**Atualizado em 2026-12-28** · 76 peças · 130 ligações · 4 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -13,10 +13,10 @@
 | camada | o que mostra | peças |
 |---|---|---|
 | **Uso** | As telas e os nodes do canvas, e o que sai de cada um — o fluxo de quem cria. | 29 |
-| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 40 |
+| **Por dentro** | O servidor, o compilador, a fila, o motorista, o webhook, a ingestão e o banco — onde mora cada peça. | 41 |
 | **Dinheiro** | Todo caminho que pode gastar Spark ou dinheiro no provedor. Antes de mexer em qualquer peça daqui: R1–R4 do CLAUDE.md. | 27 |
 | **Catálogo** | Fornecedores, modelos, preços e famílias — o que está ligado e o que está desligado. | 10 |
-| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 18 |
+| **Futuro** | O que ainda não existe: a fila, o catálogo a estabelecer e o que «não pode ficar de lado» — com as peças de hoje onde cada uma vai encaixar, em segundo plano. | 19 |
 
 ## O que falta
 
@@ -46,6 +46,7 @@
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
 | [Publicação](#publicacao) | ⏳ na fila | — |
 | [Contas do TikTok](#tiktok-contas) | 🟡 parcial | A resposta do TikTok ao pedido de avaliação (C5). Até lá, só a conta dona liga, e o post sai como privado. |
+| [Produtos do TikTok](#produtos-tiktok) | 🟡 parcial | Salvos, vitrine e link de afiliado (P2 e P3) · O produto preso ao post (T6) · A primeira renovação da autorização com o TikTok de verdade, uns 6 dias depois de ligar |
 | [Blindagem para abrir como SaaS](#blindagem-saas) | ⏳ na fila | B1 (login), partes 2 e 3, e B2 (um não vê o outro); ninguém de fora entra antes da B7. |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
@@ -269,7 +270,7 @@
 **Falta:**
 - A blusa VESTIDA pela personagem — aberta, sem clique marcado
 
-**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · ← **Do produto à venda** (o produto em alta) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Criar um vídeo** (fotos + descrição) · → **Máquina** (o slot do produto)
+**Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · ← **Produtos do TikTok** (o nome e a foto do anúncio) · ← **Do produto à venda** (o produto em alta) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Criar um vídeo** (fotos + descrição) · → **Máquina** (o slot do produto)
 
 **Código:** `src/components/nodes/input-product-node.tsx` · `src/components/nodes/legacy-product-node.tsx` · `src/lib/canvas/image-gesture.ts` · `src/lib/canvas/product-sides.ts` · `src/lib/generation/product-text.ts` · `src/lib/product-reading/product-context.ts`
 
@@ -1171,7 +1172,7 @@
 
 **Banco:** `generations` · `generations_carimbar_projeto_do_asset` · `workflow_stays_in_project`
 
-**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 29 tabelas
+**Docs:** [`docs/arquitetura.md`](arquitetura.md) § As 31 tabelas
 
 <a id="seguranca-banco"></a>
 ### RLS e travas do banco — ✅ feito
@@ -1374,13 +1375,40 @@
 **Falta:**
 - A resposta do TikTok ao pedido de avaliação (C5). Até lá, só a conta dona liga, e o post sai como privado.
 
-**Ligações:** ← **Publicação** (a primeira fatia) · ← **Resultado** (publicar o vídeo) · → **Projetos** (cada projeto escolhe uma conta)
+**Ligações:** ← **Publicação** (a primeira fatia) · ← **Resultado** (publicar o vídeo) · → **Produtos do TikTok** (a conta de afiliado) · → **Projetos** (cada projeto escolhe uma conta)
 
 **Código:** `next.config.ts` · `scripts/provar-entrega.mts` · `src/lib/social/seal.ts` · `src/lib/social/attempts.ts` · `src/lib/social/entry.ts` · `src/lib/social/tiktok.ts` · `src/lib/social/accounts.ts` · `src/lib/social/actions.ts` · `src/app/api/auth/tiktok/callback/route.ts` · `src/components/social/tiktok-accounts.tsx` · `src/lib/social/publish.ts` · `src/components/social/tiktok-publish.tsx`
 
 **Banco:** `social_accounts` · `project_social_accounts` · `social_account_tokens` · `social_posts` · `action_attempts` · `take_action_attempt` · `save_social_account` · `refuse_social_renewal` · `reserve_social_post` · `begin_social_unlink`
 
 **Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) § T0 · Os cadastros
+
+<a id="produtos-tiktok"></a>
+### Produtos do TikTok — 🟡 parcial
+
+*Ligar a conta de afiliado, buscar e usar no card* · camadas: Futuro, Por dentro · frente: [`docs/plano-tiktok-produtos.md`](plano-tiktok-produtos.md)
+
+**O que é.** A busca de produtos do TikTok Shop (T5, P1): ligar a conta de afiliado, abrir a janela «Produtos do TikTok» nos mais vendidos, buscar por palavra, ordenar por mais vendidos, maior comissão ou menor preço, e «Usar produto». O card recebe o nome e a foto do anúncio, copiada para a galeria. Só para a conta dona.
+
+**Como usar.** Em Contas do TikTok, «Ligar conta de afiliado». Depois, no card de Produto vazio, «Buscar produto»; ou, no Arsenal, a mesma busca, que cria o card. «Ver anúncio» abre o produto no TikTok. Para tirar a conta, «Desligar».
+
+- São dois apps e duas autorizações no TikTok: o de publicar e o da loja. Desligar um não desliga o outro.
+- Nada da busca é guardado. Fica no card o número, o nome e a loja do produto escolhido, e na galeria a foto dele.
+- O TikTok Shop não deixa o app cancelar a autorização: «Desligar» apaga a conta e as chaves aqui. O aviso do TikTok, quando a pessoa tira o acesso por lá, apaga só as chaves.
+- A busca não traz a nota do produto nem a da loja. Quem quer conferir abre o anúncio.
+
+**Falta:**
+- Salvos, vitrine e link de afiliado (P2 e P3)
+- O produto preso ao post (T6)
+- A primeira renovação da autorização com o TikTok de verdade, uns 6 dias depois de ligar
+
+**Ligações:** ← **Do produto à venda** (a busca de produtos) · ← **Contas do TikTok** (a conta de afiliado) · → **Input de Produto** (o nome e a foto do anúncio)
+
+**Código:** `src/lib/affiliate/accounts.ts` · `src/lib/affiliate/actions.ts` · `src/lib/affiliate/shop.ts` · `src/lib/affiliate/products.ts` · `src/lib/affiliate/photo.ts` · `src/lib/affiliate/window-store.ts` · `src/lib/affiliate/read-up-to.ts` · `src/components/social/shop-window.tsx` · `src/app/api/auth/tiktok-shop/callback/route.ts` · `src/app/api/webhooks/tiktok-shop/route.ts`
+
+**Banco:** `affiliate_accounts` · `affiliate_account_tokens` · `save_affiliate_account`
+
+**Docs:** [`docs/plano-tiktok-produtos.md`](plano-tiktok-produtos.md)
 
 <a id="blindagem-saas"></a>
 ### Blindagem para abrir como SaaS — ⏳ na fila
@@ -1469,7 +1497,7 @@
 **Falta:**
 - T5: ligar a conta de afiliado e buscar produtos no TKS. O app da loja está publicado e uma conta do Brasil já autorizou (29/12/2026).
 
-**Ligações:** ← **Site público** (o TikTok pede) · → **Publicação** (publicar e agendar) · → **Modo Rápido** (o Estúdio) · → **Input de Produto** (o produto em alta)
+**Ligações:** ← **Site público** (o TikTok pede) · → **Produtos do TikTok** (a busca de produtos) · → **Publicação** (publicar e agendar) · → **Modo Rápido** (o Estúdio) · → **Input de Produto** (o produto em alta)
 
 **Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) · [`docs/plano-tiktok-produtos.md`](plano-tiktok-produtos.md)
 

@@ -286,9 +286,9 @@ const problemSchema = z.object({
 });
 
 /** One attempt, never repeated. `null` when nothing readable came back. */
-async function call(tiktok: TikTok, path: string, init: RequestInit, timeoutMs = TIMEOUT_MS) {
+export async function call({ apiUrl }: Pick<TikTok, "apiUrl">, path: string, init: RequestInit, timeoutMs = TIMEOUT_MS) {
   try {
-    const response = await fetch(tiktok.apiUrl + path, {
+    const response = await fetch(apiUrl + path, {
       ...init,
       cache: "no-store",
       redirect: "error",
@@ -305,11 +305,11 @@ async function call(tiktok: TikTok, path: string, init: RequestInit, timeoutMs =
       const logId = typeof problem.error === "object" ? problem.error.log_id : problem.log_id;
       console.error("TikTok refused", path.split("?")[0], response.status, forLog(error), forLog(logId));
     }
-    return { ok: response.ok, status: response.status, error, body };
+    return { ok: response.ok, status: response.status, error, body, retryAfter: response.headers.get("retry-after") };
   } catch {
     console.error("TikTok did not answer", path.split("?")[0]);
     return null;
   }
 }
 
-const forLog = (value: string | null | undefined) => (value && /^[\w.-]{1,64}$/.test(value) ? value : "-");
+export const forLog = (value: string | null | undefined) => (value && /^[\w.-]{1,64}$/.test(value) ? value : "-");

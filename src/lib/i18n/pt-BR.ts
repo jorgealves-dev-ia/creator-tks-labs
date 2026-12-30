@@ -680,6 +680,46 @@ export const t = {
       needs_login: "Precisa ligar de novo",
       revoking: "Desligamento não concluído",
     },
+    /** A conta de afiliado: a segunda autorização, a que busca produtos. */
+    affiliate: {
+      title: "Conta de afiliado",
+      link: "Ligar conta de afiliado",
+      unlink: "Desligar conta de afiliado",
+      /** Sem o @ dela, diz de qual conta de publicar ela é. */
+      beside: (publishing: string) => `vinculada a ${publishing}`,
+      since: (day: string) => `ligada em ${day}`,
+      nonePublishing: "Nenhuma conta ligada para publicar.",
+      unlinked: "Conta de afiliado desligada. Desligar aqui não retira o acesso no TikTok.",
+      status: {
+        none: { label: "Não ligada", hint: "É com ela que você busca produtos." },
+        ready: { label: "Ligada", hint: "" },
+        "needs-login": { label: "Precisa ligar de novo", hint: "A ligação para publicar não muda." },
+        "missing-permission": {
+          label: "Sem acesso à busca",
+          hint: "Ligue de novo e, na tela do TikTok, deixe todos os acessos ligados.",
+        },
+        "not-released": {
+          label: "Não liberada",
+          hint: "O TikTok ainda não liberou essa conta para divulgar produtos.",
+        },
+        unknown: {
+          label: "Não deu para conferir",
+          hint: "Para conferir se pode divulgar produtos, toque em «Ligar de novo».",
+        },
+      },
+      pair: (publishing: string, affiliate: string) => `Publica em @${publishing} · Afiliado em @${affiliate}.`,
+      loose: "Sem vínculo com uma conta de publicar.",
+      looseRelink: "Para usar de novo, toque em «Ligar conta de afiliado» numa conta de publicar e entre com esta mesma.",
+      readFailed: "Não deu para carregar a conta de afiliado.",
+      confirm: {
+        title: (which: string) => `Desligar a conta de afiliado ${which}?`,
+        body: "Aqui, apagamos só a autorização de afiliado.",
+        publishing: "A ligação para publicar não muda.",
+        tiktok: "Desligar aqui não retira o acesso no TikTok.",
+        confirm: "Desligar afiliado",
+        cancel: "Cancelar",
+      },
+    },
     needsLoginHint: "O TikTok não aceita mais a autorização desta conta. Ligue de novo para voltar a publicar.",
     revokingHint:
       "Nenhum envio novo sai desta conta. Os dados dela continuam guardados até o desligamento ser concluído.",
@@ -1433,6 +1473,22 @@ export const t = {
       full: "Um produto guarda até 5 fotos.",
       /** A guarda na origem: o bloco conectado é quem não tem mais vaga. */
       blockFull: "O bloco conectado não tem vaga para mais uma foto.",
+      /** O produto que veio da loja (P1b). */
+      shop: {
+        find: "Buscar produto",
+        from: (shop: string) => (shop ? `TikTok Shop · ${shop}` : "TikTok Shop"),
+        change: "Trocar produto",
+        bringing: "Trazendo a foto…",
+        listingPhoto: "Foto do anúncio",
+        other: "Buscar outro produto",
+        retry: "Tentar de novo",
+        again: "Buscar de novo",
+        failures: {
+          "photo-failed": "A foto não veio.",
+          expired: "Essa busca venceu. Busque de novo.",
+          "too-many": "Muitas escolhas seguidas. Espere alguns minutos.",
+        },
+      },
       /** As fotos ficam como estão enquanto uma leitura delas está a caminho. */
       photosLocked: "Espere a leitura terminar para mexer nas fotos.",
       /**
@@ -1649,6 +1705,65 @@ export const t = {
    * Os nomes dos estilos e dos ajustes moram no cardápio (`lib/styles/menu.ts`),
    * como os do dicionário da ficha: são dado do catálogo. Aqui fica o que é tela.
    */
+  /** A janela «Produtos do TikTok» (docs/plano-tiktok-produtos.md, P1b). */
+  shop: {
+    title: "Produtos do TikTok",
+    hint: "Escolha um produto do TikTok Shop e o card nasce pronto.",
+    account: "Conta de afiliado",
+    since: (day: string) => `ligada em ${day}`,
+    field: "Nome do produto",
+    search: "Buscar",
+    sorts: {
+      "best-sellers": "Mais vendidos",
+      "highest-commission": "Maior comissão",
+      "lowest-price": "Menor preço",
+    },
+    priceOrder: "Ordenado pelo preço com desconto, que não aparece aqui.",
+    use: "Usar produto",
+    listing: "Ver anúncio",
+    noPhoto: "Prévia indisponível",
+    /** Nothing to bring: the product is not offered. */
+    noListingPhoto: "Anúncio sem foto",
+    openAccounts: "Abrir contas do TikTok",
+    earn: (value: string) => `Ganha cerca de ${value}`,
+    rate: (rate: string) => `Comissão de ${rate}`,
+    priceRange: (from: string, to: string) => `de ${from} a ${to}`,
+    sold: (n: number) =>
+      `${n.toLocaleString("pt-BR", n >= 10_000 ? { notation: "compact", maximumFractionDigits: 1 } : {})} vendidos`,
+    loading: "Buscando produtos…",
+    more: "Ver mais",
+    end: "Acabou: estes são todos os produtos desta busca.",
+    nothing: {
+      title: "Nenhum produto com essas palavras.",
+      text: "Use menos palavras.",
+      empty: "Nenhum produto para mostrar agora.",
+    },
+    retry: "Tentar de novo",
+    slowDown: (seconds: number | null, older: boolean) =>
+      `Espere ${seconds === null ? "um pouco" : `${seconds} segundos`}${older ? ". A busca anterior continua abaixo." : " e busque de novo."}`,
+    failures: {
+      "no-answer": "O TikTok não respondeu agora.",
+      "too-many": "Muitas buscas seguidas. Espere um minuto.",
+    },
+    noAccount: {
+      title: "Ligue a sua conta de afiliado para ver os produtos.",
+      text: "Sem conta, copie a foto do produto e cole no card.",
+    },
+    relink: {
+      "needs-login": {
+        title: "O TikTok pediu para ligar a conta de afiliado de novo.",
+        text: "A ligação para publicar não muda.",
+      },
+      "missing-permission": {
+        title: "A busca de produtos ficou desmarcada no TikTok.",
+        text: "Ligue de novo e, na tela do TikTok, deixe todos os acessos ligados.",
+      },
+      "not-released": {
+        title: "O TikTok ainda não liberou essa conta para divulgar produtos.",
+        text: "Publicar e colar a foto continuam funcionando.",
+      },
+    },
+  },
   /** A biblioteca de estilos — docs/plano-estilos-video.md §3.5 (E4). */
   styleLibrary: {
     title: "Biblioteca de estilos",

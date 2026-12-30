@@ -262,7 +262,7 @@ A única exceção prevista: a exclusão da conta. Durante o cascade, a linha em
 
 ## 4. Modelo de dados
 
-**Postgres no Supabase, RLS habilitado em todas as 29 tabelas, com política default-deny.**
+**Postgres no Supabase, RLS habilitado em todas as 31 tabelas, com política default-deny.**
 
 ### O que "default-deny" significa aqui
 
@@ -270,7 +270,7 @@ Com RLS ligado e nenhuma política que case, o Postgres **nega** a operação. N
 
 Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 permission denied`. A décima (`entity_versions`) segue o mesmo padrão e é verificada junto com a migration que a cria.
 
-### As 29 tabelas
+### As 31 tabelas
 
 *Conferido no banco em 10/12/2026: eram 16 nesta tabela e 21 no banco — as cinco que faltavam entraram no fim. Na tela, `projects` se chama **Projeto** (foi «Cliente» de 10 a 25/12/2026) e `workflows`, **Fluxo** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)).*
 
@@ -302,6 +302,8 @@ Verificado na Fase 0: sem sessão, as 9 tabelas de então respondiam `42501 perm
 | `social_accounts` | **as contas de rede social de uma pessoa** (T4a; as quatro tabelas nasceram em 24/12/2026, na migration `20261224161205`, com a conta presa a um projeto; a `20261225172724`, de 25/12, soltou a conta e criou a escolha, abaixo): `open_id`, nome, permissões concedidas, **`environment`** (`live` ou `simulated`), situação e o «apagar até» (`delete_by`). A pessoa lê as próprias; só o servidor grava. → [`plano-tiktok-contas.md`](plano-tiktok-contas.md) §6.2 e §13 |
 | `project_social_accounts` | **a conta que cada projeto escolheu** (25/12/2026): uma por projeto e por `environment`; sem linha, o projeto não tem conta. A mesma conta serve a vários projetos. Projeto e conta são sempre da mesma pessoa, por FK composta. Excluir o projeto apaga só a escolha, e a conta segue ligada; desligar a conta apaga a escolha de todos. A pessoa lê as próprias; só o servidor grava |
 | `social_account_tokens` | os dois tokens de cada conta, **cifrados pelo servidor** (`src/lib/social/seal.ts`), os vencimentos e a trava de renovação. **Zero políticas e zero permissões** à pessoa logada |
+| `affiliate_accounts` | **a conta de afiliado do TikTok Shop de uma pessoa** (T5 · P1, migration `20261230130000`): identificador de criador, @, acessos dados, o que ela está liberada para fazer, `linked_at`, `profile_read_at`, **`environment`** e o vínculo opcional com a conta de publicar (`social_account_id`, que só esvazia quando essa é desligada). Única por pessoa, ambiente e criador. A pessoa lê as próprias; só o servidor grava, por `save_affiliate_account`. → [`plano-tiktok-produtos.md`](plano-tiktok-produtos.md) |
+| `affiliate_account_tokens` | os dois tokens da conta de afiliado, **cifrados pelo servidor** (`src/lib/social/seal.ts`), os vencimentos e a trava de renovação. **Zero políticas e zero permissões** à pessoa logada. Somem com a conta, ou sozinhos quando o TikTok avisa que o acesso foi tirado por lá |
 | `social_posts` | o que foi enviado a cada conta: vídeo (só o número, sem FK), escolhas da tela, `publish_id` e situação; `created_at` é a hora do consentimento. Índice único em (conta, vídeo) para tudo que não seja `failed`: **o mesmo vídeo não sai duas vezes para a mesma conta enquanto ela estiver ligada**. Em uso desde a C3 (26/12/2026). Um rascunho tem `choices = {"draft": true}`, e `delivered_at` guarda a hora em que o aviso chegou ao aplicativo; a linha segue `processing` até a pessoa publicar (migration `20261229120000`). O número da linha é também o do arquivo entregue (§3, cópias de entrega) |
 | `action_attempts` | contador de tentativas por pessoa, ambiente e ação. Serve também de uso único: da volta do login (10 minutos) e do bilhete de publicar (2 horas). Só `take_action_attempt` grava |
 | `login_attempts` | contador de tentativas de entrar, **sem pessoa logada** (migration `20261226135938`): um código (HMAC feito no servidor, nunca o e-mail nem o endereço), os usos e o prazo de 15 minutos. **Zero políticas e zero permissões** a quem chega pelo navegador; só o servidor chama `take_login_attempt`, que também apaga os vencidos |
@@ -504,6 +506,11 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=     # SOMENTE servidor — ignora RLS
 SOCIAL_TOKEN_KEY=              # SOMENTE Vercel, Production, Sensitive — cifra os tokens de conta social (32 bytes em base64)
+
+# TikTok Shop, o app da loja (outro app, outras chaves que as de publicar) — SOMENTE Vercel, Production, Sensitive.
+# Sem as duas, a parte da loja não aparece e o aviso do TikTok responde 503.
+TIKTOK_SHOP_APP_KEY=
+TIKTOK_SHOP_APP_SECRET=         # também confere a assinatura do aviso do TikTok Shop
 
 # Provedores de IA — somente servidor.
 # O nome de cada uma está registrado em ai_providers.env_var_name; a existência

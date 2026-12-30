@@ -1,5 +1,5 @@
 -- ---------------------------------------------------------------------------
--- T4a · C1b, P2 e RASCUNHO — AS TRAVAS DAS CONTAS DO TIKTOK. Executadas, não avaliadas.
+-- T4a · C1b, P2, RASCUNHO e AFILIADO — AS TRAVAS DAS CONTAS DO TIKTOK. Executadas, não avaliadas.
 -- ---------------------------------------------------------------------------
 --
 -- ⚠  RODE O ARQUIVO INTEIRO. O `begin;` e o `rollback;` são o que faz isto não
@@ -7,7 +7,7 @@
 --    e morrem na mesma transação; nenhuma linha de gente de verdade é lida ou mudada.
 --
 -- Confere as migrations `20261224161205_contas_tiktok.sql`, `20261224181204_religar_contas_tiktok.sql`,
--- `20261225172724_conta_tiktok_da_pessoa.sql` e `20261229120000_rascunho_tiktok.sql`: quem pode o quê (condição 1 da blindagem), gravar a
+-- `20261225172724_conta_tiktok_da_pessoa.sql`, `20261229120000_rascunho_tiktok.sql` e `20261230130000_conta_afiliado.sql`: quem pode o quê (condição 1 da blindagem), gravar a
 -- conta, a conta que cada projeto escolhe, reservar, desligar, o limite de tentativas e as exclusões. NÃO confere reservar × desligar AO MESMO TEMPO: isso pede duas conexões.
 -- ---------------------------------------------------------------------------
 
@@ -36,8 +36,8 @@ $$;
 
 do $$
 declare
-  c_tabelas constant text[] := array['social_accounts', 'social_account_tokens', 'social_posts', 'action_attempts', 'project_social_accounts'];
-  c_funcoes constant text[] := array['take_action_attempt', 'save_social_account', 'reserve_social_post', 'begin_social_unlink', 'refuse_social_renewal'];
+  c_tabelas constant text[] := array['social_accounts', 'social_account_tokens', 'social_posts', 'action_attempts', 'project_social_accounts', 'affiliate_accounts', 'affiliate_account_tokens'];
+  c_funcoes constant text[] := array['take_action_attempt', 'save_social_account', 'reserve_social_post', 'begin_social_unlink', 'refuse_social_renewal', 'save_affiliate_account'];
   c_poderes constant text[] := array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER', 'MAINTAIN'];
   c_escopos constant text[] := array['user.info.basic', 'video.publish'];
   v_ana uuid := gen_random_uuid();   v_bia uuid := gen_random_uuid();
@@ -52,19 +52,19 @@ begin
   -- ------------------------------------------------------------------ quem pode
   select count(*)::text into v_txt from pg_class
    where relnamespace = 'public'::regnamespace and relname = any (c_tabelas) and relrowsecurity;
-  insert into resultado (trava, obtive, esperado) values ('RLS ligado', v_txt || ' de 5', '5 de 5');
+  insert into resultado (trava, obtive, esperado) values ('RLS ligado', v_txt || ' de 7', '7 de 7');
 
   select coalesce(string_agg(tablename || ':' || cmd, ' ' order by tablename), '') into v_txt from pg_policies
    where schemaname = 'public' and tablename = any (c_tabelas);
   insert into resultado (trava, obtive, esperado) values
-    ('políticas', v_txt, 'project_social_accounts:SELECT social_accounts:SELECT social_posts:SELECT');
+    ('políticas', v_txt, 'affiliate_accounts:SELECT project_social_accounts:SELECT social_accounts:SELECT social_posts:SELECT');
 
   select coalesce(string_agg(r || ':' || t || ':' || p, ' ' order by t, r, p), '') into v_txt
     from unnest(array['anon', 'authenticated']) r, unnest(c_tabelas || 'platform_owners'::text) t, unnest(c_poderes) p
    where has_table_privilege(r, 'public.' || t, p);
   insert into resultado (trava, obtive, esperado) values
-    ('permissões da pessoa nas 5 tabelas e em platform_owners', v_txt,
-     'authenticated:platform_owners:SELECT authenticated:project_social_accounts:SELECT authenticated:social_accounts:SELECT authenticated:social_posts:SELECT');
+    ('permissões da pessoa nas 7 tabelas e em platform_owners', v_txt,
+     'authenticated:affiliate_accounts:SELECT authenticated:platform_owners:SELECT authenticated:project_social_accounts:SELECT authenticated:social_accounts:SELECT authenticated:social_posts:SELECT');
 
   select count(*) filter (where not prosecdef and proconfig = array['search_path=""'])
          || ' sem definer e com search_path, ' || count(*) filter (where has_function_privilege('anon', oid, 'EXECUTE')
@@ -73,14 +73,14 @@ begin
          || ' do servidor'
     into v_txt from pg_proc where pronamespace = 'public'::regnamespace and proname = any (c_funcoes);
   insert into resultado (trava, obtive, esperado) values
-    ('as 5 funções', v_txt, '5 sem definer e com search_path, 0 abertas à pessoa, 5 do servidor');
+    ('as 6 funções', v_txt, '6 sem definer e com search_path, 0 abertas à pessoa, 6 do servidor');
 
-  select count(*) || ' de 20' into v_txt
+  select count(*) || ' de 28' into v_txt
     from unnest(c_tabelas) t, unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE']) p
    where has_table_privilege('service_role', 'public.' || t, p);
   v_txt := v_txt || ', assets ' || has_table_privilege('service_role', 'public.assets', 'SELECT');
   insert into resultado (trava, obtive, esperado) values
-    ('o servidor lê e grava nas 5 tabelas, e lê os vídeos', v_txt, '20 de 20, assets true');
+    ('o servidor lê e grava nas 7 tabelas, e lê os vídeos', v_txt, '28 de 28, assets true');
 
   -- ------------------------------------------------------------------ o cenário
   insert into auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -233,7 +233,7 @@ begin
       + (pg_temp.tenta('authenticated', v_ana, format('update public.%I set %I = %2$I', v_t,
           (select attname from pg_attribute where attrelid = ('public.' || v_t)::regclass and attnum = 1))) = '42501')::integer;
   end loop;
-  insert into resultado (trava, obtive, esperado) values ('escritas da pessoa logada recusadas', v_n || ' de 15', '15 de 15');
+  insert into resultado (trava, obtive, esperado) values ('escritas da pessoa logada recusadas', v_n || ' de 21', '21 de 21');
 
   v_txt := concat_ws(' · ',
     pg_temp.tenta('authenticated', v_ana, 'select 1 from public.social_accounts'),
@@ -471,6 +471,89 @@ begin
     ('rascunho · o aviso chegou: o servidor grava a hora, a pessoa não, e o vídeo não sai de novo', x, 'sending true ok 1 duplicate 42501');
 end; $$;
 
+-- ---------------------------------------------------------------------------
+-- Afiliado — a conta do TikTok Shop, o vínculo com a de publicar e os tokens dela.
+-- ---------------------------------------------------------------------------
+
+-- O que há de uma pessoa: criador, ambiente, de qual conta de publicar, acessos e o token de acesso.
+create function pg_temp.afiliadas(p_pessoa uuid) returns text language sql as $$
+  select coalesce(string_agg(concat_ws(':', a.creator_open_id, a.environment, coalesce(s.open_id, 'solta'), coalesce(t.access_token, 'sem token')),
+      ' ' order by a.creator_open_id, a.environment), 'nenhuma')
+    from public.affiliate_accounts a left join public.social_accounts s on s.id = a.social_account_id
+    left join public.affiliate_account_tokens t on t.account_id = a.id where a.user_id = p_pessoa $$;
+
+do $$
+declare
+  ana uuid := gen_random_uuid(); bia uuid := gen_random_uuid();
+  c1 uuid := gen_random_uuid(); c2 uuid := gen_random_uuid(); cl uuid := gen_random_uuid(); cb uuid := gen_random_uuid(); cx uuid := gen_random_uuid();
+  a1 uuid; a2 uuid; ab uuid; x text;
+  esc text[] := array['user.info.basic', 'video.publish']; ac text[] := array['creator.affiliate.info'];
+begin
+  insert into auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  select u, 'authenticated', 'authenticated', u || '@trava.invalid', '{}', '{}', now(), now() from unnest(array[ana, bia]) u;
+  perform public.save_social_account(c1, ana, 'simulated', 'p1', esc, 'a', 'r', now(), now(), false),
+    public.save_social_account(c2, ana, 'simulated', 'p2', esc, 'a', 'r', now(), now(), false),
+    public.save_social_account(cl, ana, 'live', 'p1', esc, 'a', 'r', now(), now(), false),
+    public.save_social_account(cb, bia, 'simulated', 'p1', esc, 'a', 'r', now(), now(), false),
+    public.save_social_account(cx, bia, 'simulated', 'p2', esc, 'a', 'r', now(), now(), false);
+
+  a1 := (public.save_affiliate_account(ana, 'simulated', 'k1', c1, ac, 't1', 'r1', now(), now())).id;
+  ab := (public.save_affiliate_account(bia, 'simulated', 'k1', cb, ac, 'tb', 'rb', now(), now())).id;
+  insert into resultado (trava, obtive, esperado) values ('afiliado · o mesmo criador em duas pessoas, cada uma com a sua',
+    pg_temp.afiliadas(ana) || ' | ' || pg_temp.afiliadas(bia), 'k1:simulated:p1:t1 | k1:simulated:p1:tb');
+
+  -- Religar, com tudo o que se sabia e uma renovação a caminho.
+  update public.affiliate_accounts set permissions = '{X}', username = 'ana', profile_read_at = now(), linked_at = now() - interval '1 day' where id = a1;
+  update public.affiliate_account_tokens set linked_at = now() - interval '1 day', renewal_owner = ana, renewal_until = now() where account_id = a1;
+  x := ((public.save_affiliate_account(ana, 'simulated', 'k1', c1, ac || 'creator.showcase.read'::text, 't2', 'r2', now() + interval '7 days', now() + interval '365 days')).id = a1)::text;
+  x := x || ' ' || (select concat_ws(' ', a.username, a.permissions is null and a.profile_read_at is null, cardinality(a.scopes), t.access_token || t.refresh_token, t.linked_at = now() and a.linked_at = t.linked_at,
+      t.renewal_owner is null, t.access_expires_at = now() + interval '7 days', t.refresh_expires_at = now() + interval '365 days')
+    from public.affiliate_accounts a join public.affiliate_account_tokens t on t.account_id = a.id where a.id = a1);
+  insert into resultado (trava, obtive, esperado) values ('afiliado · religar: a mesma linha, acessos, tokens e hora novos, e a trava solta', x || ' | ' || pg_temp.afiliadas(bia),
+    'true ana t 2 t2r2 t t t t | k1:simulated:p1:tb');
+
+  -- Outra a partir da mesma conta de publicar; depois a primeira, a partir da outra.
+  a2 := (public.save_affiliate_account(ana, 'simulated', 'k2', c1, ac, 't3', 'r3', now(), now())).id;
+  x := pg_temp.afiliadas(ana);
+  perform public.save_affiliate_account(ana, 'simulated', 'k1', c2, ac, 't4', 'r4', now(), now());
+  insert into resultado (trava, obtive, esperado) values ('afiliado · o vínculo passa para a nova, um para cada lado', x || ' | ' || pg_temp.afiliadas(ana),
+    'k1:simulated:solta:t2 k2:simulated:p1:t3 | k1:simulated:p2:t4 k2:simulated:p1:t3');
+
+  -- De outra pessoa, de outro ambiente e uma que já saiu: grava a ligação, e o vínculo que havia fica.
+  perform public.save_affiliate_account(ana, 'simulated', 'k2', cb, ac, 't5', 'r5', now(), now()), public.save_affiliate_account(ana, 'simulated', 'k2', cl, ac, 't6', 'r6', now(), now()),
+    public.save_affiliate_account(ana, 'simulated', 'k3', gen_random_uuid(), ac, 't7', 'r7', now(), now());
+  x := pg_temp.afiliadas(ana) || ' | ' || pg_temp.afiliadas(bia);
+  x := x || ' | ' || pg_temp.tenta('service_role', ana, format('update public.affiliate_accounts set social_account_id = %L where id = %L', cx, a2))
+    || ' ' || pg_temp.tenta('service_role', ana, format('update public.affiliate_accounts set social_account_id = %L where id = %L', cl, a2))
+    || ' ' || pg_temp.tenta('service_role', ana, format('update public.affiliate_accounts set social_account_id = %L where id = %L', c2, a2));
+  insert into resultado (trava, obtive, esperado) values ('afiliado · conta de publicar alheia, de outro ambiente ou já usada nunca vira vínculo', x,
+    'k1:simulated:p2:t4 k2:simulated:p1:t6 k3:simulated:solta:t7 | k1:simulated:p1:tb | 23503 23503 23505');
+
+  x := pg_temp.tenta('service_role', ana, format('select public.save_affiliate_account(%L, ''simulated'', ''k9'', %L, %L, null, ''r'', now(), now())', ana, c1, ac))
+    || ' ' || pg_temp.tenta('service_role', ana, format('select public.save_affiliate_account(%L, ''teste'', ''k9'', %L, %L, ''a'', ''r'', now(), now())', ana, c1, ac))
+    || ' ' || pg_temp.tenta('service_role', ana, format('select public.save_affiliate_account(%L, ''simulated'', '' '', %L, %L, ''a'', ''r'', now(), now())', ana, c1, ac));
+  insert into resultado (trava, obtive, esperado) values ('afiliado · sem token, fora dos dois ambientes ou sem criador: nada entra, nem o vínculo muda', x || ' | ' || pg_temp.afiliadas(ana),
+    '23502 23514 23514 | k1:simulated:p2:t4 k2:simulated:p1:t6 k3:simulated:solta:t7');
+
+  x := concat_ws(' ', pg_temp.tenta('authenticated', ana, 'select 1 from public.affiliate_accounts'), pg_temp.tenta('authenticated', bia, 'select 1 from public.affiliate_accounts'),
+    pg_temp.tenta('authenticated', ana, 'select 1 from public.affiliate_account_tokens'), pg_temp.tenta('anon', null, 'select 1 from public.affiliate_accounts'),
+    pg_temp.tenta('authenticated', ana, format('select public.save_affiliate_account(%L, ''simulated'', ''k9'', %L, %L, ''a'', ''r'', now(), now())', ana, c1, ac)));
+  insert into resultado (trava, obtive, esperado) values ('afiliado · a pessoa só lê as dela, nunca os tokens, e não chama a função', x, 'ok 3 ok 1 42501 42501 42501');
+
+  -- Desligar cada lado.
+  update public.social_accounts set status = 'revoking', delete_by = now() where id = c1;
+  x := pg_temp.tenta('service_role', ana, format('delete from public.social_accounts where id = %L', c1));
+  x := x || ' ' || pg_temp.afiliadas(ana);
+  x := x || ' | ' || pg_temp.tenta('service_role', ana, format('delete from public.affiliate_accounts where id = %L', a1));
+  x := x || ' ' || pg_temp.afiliadas(ana) || ' ' || (select count(*) from public.affiliate_account_tokens where account_id = a1) || ' ' || (select string_agg(open_id || ':' || environment, ' ' order by open_id, environment) from public.social_accounts where user_id = ana);
+  insert into resultado (trava, obtive, esperado) values ('afiliado · desligar a de publicar só solta o vínculo; desligar a de afiliado leva os tokens e deixa a de publicar', x,
+    'ok 1 k1:simulated:p2:t4 k2:simulated:solta:t6 k3:simulated:solta:t7 | ok 1 k2:simulated:solta:t6 k3:simulated:solta:t7 0 p1:live p2:simulated');
+
+  x := pg_temp.tenta('none', null, format('delete from auth.users where id = %L', ana));
+  x := x || ' ' || pg_temp.afiliadas(ana) || ' ' || pg_temp.afiliadas(bia) || ' ' || (select count(*) from public.affiliate_account_tokens where account_id in (a1, a2));
+  insert into resultado (trava, obtive, esperado) values ('afiliado · excluir a pessoa leva as dela, e só as dela', x, 'ok 1 nenhuma k1:simulated:p1:tb 0');
+end; $$;
+
 -- O relatório é uma exceção: é ela que desfaz tudo, mesmo sem o `rollback;`.
 do $$
 declare
@@ -483,7 +566,7 @@ begin
            E'\n' order by n)
     into v_total, v_ok, v_rel from resultado;
 
-  raise exception E'\n\n RELATORIO DAS TRAVAS — T4a C1b, P2 e rascunho (contas do TikTok)\n Este "erro" E o relatorio. Nada foi gravado: ele tambem e o rollback.\n\n%\n\n TOTAL %  ·  OK %  ·  FALHA %\n',
+  raise exception E'\n\n RELATORIO DAS TRAVAS — T4a C1b, P2, rascunho e afiliado (contas do TikTok)\n Este "erro" E o relatorio. Nada foi gravado: ele tambem e o rollback.\n\n%\n\n TOTAL %  ·  OK %  ·  FALHA %\n',
     v_rel, v_total, v_ok, v_total - v_ok;
 end;
 $$;

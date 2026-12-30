@@ -39,6 +39,99 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_account_tokens: {
+        Row: {
+          access_expires_at: string
+          access_token: string
+          account_id: string
+          linked_at: string
+          refresh_expires_at: string
+          refresh_token: string
+          renewal_owner: string | null
+          renewal_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          access_expires_at: string
+          access_token: string
+          account_id: string
+          linked_at?: string
+          refresh_expires_at: string
+          refresh_token: string
+          renewal_owner?: string | null
+          renewal_until?: string | null
+        }
+        Update: {
+          access_expires_at?: string
+          access_token?: string
+          account_id?: string
+          linked_at?: string
+          refresh_expires_at?: string
+          refresh_token?: string
+          renewal_owner?: string | null
+          renewal_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_account_tokens_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: true
+            referencedRelation: "affiliate_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_accounts: {
+        Row: {
+          created_at: string
+          creator_open_id: string
+          environment: string
+          id: string
+          linked_at: string
+          permissions: string[] | null
+          profile_read_at: string | null
+          scopes: string[]
+          social_account_id: string | null
+          user_id: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          creator_open_id: string
+          environment: string
+          id?: string
+          linked_at?: string
+          permissions?: string[] | null
+          profile_read_at?: string | null
+          scopes: string[]
+          social_account_id?: string | null
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          created_at?: string
+          creator_open_id?: string
+          environment?: string
+          id?: string
+          linked_at?: string
+          permissions?: string[] | null
+          profile_read_at?: string | null
+          scopes?: string[]
+          social_account_id?: string | null
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_accounts_social_account_id_user_id_environment_fkey"
+            columns: ["social_account_id", "user_id", "environment"]
+            isOneToOne: false
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id", "user_id", "environment"]
+          },
+        ]
+      }
       ai_model_image_prices: {
         Row: {
           created_at: string
@@ -1746,6 +1839,38 @@ export type Database = {
           p_user_id: string
         }
         Returns: string
+      }
+      save_affiliate_account: {
+        Args: {
+          p_access_expires_at: string
+          p_access_token: string
+          p_creator_open_id: string
+          p_environment: string
+          p_refresh_expires_at: string
+          p_refresh_token: string
+          p_scopes: string[]
+          p_social_account_id: string
+          p_user_id: string
+        }
+        Returns: {
+          created_at: string
+          creator_open_id: string
+          environment: string
+          id: string
+          linked_at: string
+          permissions: string[] | null
+          profile_read_at: string | null
+          scopes: string[]
+          social_account_id: string | null
+          user_id: string
+          username: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "affiliate_accounts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       save_entity_version: {
         Args: { p_entity_id: string; p_label?: string }

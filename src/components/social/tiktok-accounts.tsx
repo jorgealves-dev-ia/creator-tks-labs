@@ -2,14 +2,22 @@
 
 import Link from "next/link";
 import { unstable_rethrow, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 
 import { BlockDialog } from "@/components/nodes/pop-menu";
 import { Button } from "@/components/ui/button";
-import { formatDay } from "@/lib/format/date";
+import { readAffiliateAccounts, startAffiliateLink, unlinkAffiliateAccount } from "@/lib/affiliate/actions";
+import { formatDay, formatDayAndTime } from "@/lib/format/date";
 import { t } from "@/lib/i18n/pt-BR";
 import { chooseTikTokAccount, readTikTokAccounts, startTikTokLink, unlinkAccount } from "@/lib/social/actions";
-import type { AccountsMessage, AccountsResult, LinkedAccount } from "@/lib/social/types";
+import type {
+  AccountsMessage,
+  AccountsResult,
+  AffiliateAccount,
+  AffiliateAccountsResult,
+  LinkedAccount,
+  StartLinkResult,
+} from "@/lib/social/types";
 
 const copy = t.tiktokAccounts;
 
@@ -109,12 +117,12 @@ export function useTrip() {
   }, []);
 
   /** It only answers when the server refuses: otherwise the person is gone. */
-  async function go(input: Parameters<typeof startTikTokLink>[0]): Promise<Notice> {
+  async function run(start: () => Promise<StartLinkResult>): Promise<Notice> {
     setLeaving(true);
     let text: string;
 
     try {
-      text = copy.refusals[(await startTikTokLink(input)).reason];
+      text = copy.refusals[(await start()).reason];
     } catch (error) {
       // The redirect itself arrives as a throw, and Next has to have it.
       unstable_rethrow(error);
@@ -125,7 +133,9 @@ export function useTrip() {
     return { tone: "bad", text };
   }
 
-  return { leaving, go };
+  const go = (input: Parameters<typeof startTikTokLink>[0]) => run(() => startTikTokLink(input));
+
+  return { leaving, go, run };
 }
 
 /** A window that cannot be closed on the way out: closing would not stop the trip. */
@@ -204,6 +214,8 @@ function AccountsWindow({
   onClose,
 }: Origin & { returned: AccountsMessage | null; onClose: () => void }) {
   const [read, setRead] = useState<AccountsResult | null>(null);
+  /** Read on its own: what is unknown about it never holds or changes the publishing rows. */
+  const [affiliates, setAffiliates] = useState<AffiliateAccountsResult | null>(null);
   const [notice, setNotice] = useState<Notice | null>(returned ? returnNotice(returned) : null);
   /** What is running: one thing at a time, and every button waits for it. */
   const [working, setWorking] = useState<"saving" | "choosing" | "unlinking" | null>(null);
@@ -213,13 +225,21 @@ function AccountsWindow({
   // Closing the window while the canvas is being saved calls the trip off.
   const closed = useRef(false);
 
-  const load = useCallback(
+  const loadAffiliates = useCallback(
     () =>
-      readTikTokAccounts()
-        .catch((): AccountsResult => ({ ok: false, reason: "failed" }))
-        .then(setRead),
+      readAffiliateAccounts()
+        .catch((): AffiliateAccountsResult => ({ ok: false, reason: "failed" }))
+        .then(setAffiliates),
     [],
   );
+
+  const load = useCallback(() => {
+    const publishing = readTikTokAccounts()
+      .catch((): AccountsResult => ({ ok: false, reason: "failed" }))
+      .then(setRead);
+    void loadAffiliates();
+    return publishing;
+  }, [loadAffiliates]);
 
   useEffect(() => {
     closed.current = false;
@@ -229,8 +249,8 @@ function AccountsWindow({
     };
   }, [load]);
 
-  /** «Ligar» and «Ligar de novo». */
-  async function link(accountId?: string) {
+  /** «Ligar» and «Ligar de novo», of either kind of account. */
+  async function leave(start: (origin: Parameters<typeof startTikTokLink>[0]["origin"]) => Promise<StartLinkResult>) {
     setNotice(null);
 
     if (prepare) {
@@ -248,8 +268,31 @@ function AccountsWindow({
       ? ({ screen: "flow", projectId: project.id, flowId: project.flowId } as const)
       : ({ screen: "account" } as const);
 
-    setNotice(await trip.go({ origin, accountId }));
+    setNotice(await trip.run(() => start(origin)));
     await load();
+  }
+
+  const link = (accountId?: string) => leave((origin) => startTikTokLink({ origin, accountId }));
+  const linkAffiliate = (publishingAccountId: string) =>
+    leave((origin) => startAffiliateLink({ origin, publishingAccountId }));
+
+  async function unlinkAffiliate(accountId: string) {
+    setNotice(null);
+    setWorking("unlinking");
+
+    try {
+      const result = await unlinkAffiliateAccount({ accountId });
+      setNotice(
+        result.ok
+          ? { tone: "good", text: copy.affiliate.unlinked }
+          : { tone: "bad", text: copy.refusals[result.reason] },
+      );
+    } catch {
+      setNotice({ tone: "bad", text: copy.refusals.failed });
+    }
+
+    await loadAffiliates();
+    setWorking(null);
   }
 
   async function choose(accountId: string | null) {
@@ -291,6 +334,12 @@ function AccountsWindow({
 
   const accounts = read?.ok ? read.accounts : null;
   const inUse = accounts?.some((account) => account.projects.some((used) => used.id === project?.id));
+  const known = affiliates?.ok ? affiliates.accounts : null;
+  /** No publishing account goes with it any more: it still has to be seen, to be deleted. */
+  const loose = known?.filter((entry) => !accounts?.some((account) => account.id === entry.publishingAccountId)) ?? [];
+  const someFree = accounts?.some(
+    ({ id, status }) => status !== "revoking" && !known?.some((entry) => entry.publishingAccountId === id),
+  );
 
   return (
     <TripDialog
@@ -330,7 +379,9 @@ function AccountsWindow({
           </div>
         ) : null}
 
-        {accounts?.length === 0 ? <p className="text-xs text-ink-muted">{copy.empty}</p> : null}
+        {accounts?.length === 0 ? (
+          <p className="text-xs text-ink-muted">{loose.length ? copy.affiliate.nonePublishing : copy.empty}</p>
+        ) : null}
 
         {project && accounts && !inUse ? (
           <p className="text-xs text-warning">{copy.noneHere}</p>
@@ -338,18 +389,65 @@ function AccountsWindow({
 
         {accounts?.length ? (
           <ul className="space-y-2">
-            {accounts.map((account) => (
-              <AccountRow
-                key={account.id}
-                account={account}
-                projectId={project?.id}
+            {accounts.map((account) => {
+              // At most one: the database keeps it so.
+              const its = known?.find((entry) => entry.publishingAccountId === account.id);
+
+              return (
+                <Fragment key={account.id}>
+                  <AccountRow
+                    account={account}
+                    projectId={project?.id}
+                    disabled={busy !== null}
+                    onChoose={(here) => void choose(here ? account.id : null)}
+                    onLink={() => void link(account.id)}
+                    onUnlink={(accessCut) => void unlink(account.id, accessCut)}
+                  />
+                  {/* The server refuses to start from an account being unlinked. */}
+                  {known && (its || account.status !== "revoking") ? (
+                    <AffiliateRow
+                      key={its?.id}
+                      publishing={account}
+                      affiliate={its}
+                      disabled={busy !== null}
+                      onLink={() => void linkAffiliate(account.id)}
+                      onUnlink={() => its && void unlinkAffiliate(its.id)}
+                    />
+                  ) : null}
+                </Fragment>
+              );
+            })}
+          </ul>
+        ) : null}
+
+        {accounts && loose.length ? (
+          <ul className="space-y-2">
+            {loose.map((entry) => (
+              <AffiliateRow
+                key={entry.id}
+                affiliate={entry}
+                canRelink={someFree}
                 disabled={busy !== null}
-                onChoose={(here) => void choose(here ? account.id : null)}
-                onLink={() => void link(account.id)}
-                onUnlink={(accessCut) => void unlink(account.id, accessCut)}
+                onUnlink={() => void unlinkAffiliate(entry.id)}
               />
             ))}
           </ul>
+        ) : null}
+
+        {accounts && affiliates?.ok === false && affiliates.reason !== "unavailable" ? (
+          <div role="alert" className="flex items-center justify-between gap-2 text-xs text-ink-muted">
+            <p>{affiliates.reason === "too-many" ? copy.readRefusals["too-many"] : copy.affiliate.readFailed}</p>
+            <Button
+              className="px-3 py-1.5 text-xs max-sm:min-h-11"
+              disabled={busy !== null}
+              onClick={() => {
+                setAffiliates(null);
+                void loadAffiliates();
+              }}
+            >
+              {copy.retryRead}
+            </Button>
+          </div>
         ) : null}
 
         {accounts ? (
@@ -460,6 +558,114 @@ function AccountRow({
   );
 }
 
+/**
+ * The affiliate account of a publishing one, under its row; or, without `publishing`, one whose
+ * publishing account is gone. Without `affiliate`, the publishing account has none.
+ * Its own row on purpose: the publishing row stays exactly as it was.
+ */
+function AffiliateRow({
+  publishing,
+  affiliate,
+  canRelink,
+  disabled,
+  onLink,
+  onUnlink,
+}: {
+  publishing?: LinkedAccount;
+  affiliate?: AffiliateAccount;
+  /** For a loose one: some publishing account still has the button to link. */
+  canRelink?: boolean;
+  disabled: boolean;
+  onLink?: () => void;
+  onUnlink?: () => void;
+}) {
+  const [asking, setAsking] = useState(false);
+  const words = copy.affiliate;
+  const status = affiliate ? words.status[affiliate.status] : words.status.none;
+  const handle = affiliate?.username ? `@${affiliate.username}` : null;
+  // Two @ are compared only when both are known: a missing one is «we do not know», never «other».
+  const other =
+    publishing?.username && affiliate?.username &&
+    publishing.username.toLowerCase() !== affiliate.username.toLowerCase();
+  const hint = !publishing
+    ? `${words.loose}${canRelink ? ` ${words.looseRelink}` : ""}`
+    : other
+      ? words.pair(publishing.username ?? "", affiliate?.username ?? "")
+      : null;
+  const day = affiliate ? formatDayAndTime(affiliate.linkedAt) : "";
+  // What the question names: its @; without one, what tells it apart, never passing for its name.
+  const which = handle ?? (publishing ? words.beside(accountName(publishing)) : words.since(day));
+  /** The server refuses to start from an account being unlinked: nothing here may ask for it. */
+  const canLink = publishing && publishing.status !== "revoking";
+  const relink = !affiliate || ["needs-login", "missing-permission", "unknown"].includes(affiliate.status);
+
+  return (
+    <li className={`rounded-xl border border-line bg-surface p-3 text-xs ${publishing ? "!mt-1 ml-4" : ""}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-ink-muted">
+            {words.title}
+            {handle ? ` ${handle}` : null}
+          </p>
+          {/* Without a name, the moment it was linked is what tells two of them apart. */}
+          {publishing ? null : <p className="text-[11px] text-ink-faint">{copy.linkedAt(day)}</p>}
+        </div>
+        <span
+          className={`shrink-0 text-right text-[11px] ${
+            affiliate?.status === "ready" ? "text-positive" : affiliate ? "text-warning" : "text-ink-faint"
+          }`}
+        >
+          {status.label}
+        </span>
+      </div>
+
+      {hint ? <p className="mt-1 leading-relaxed text-ink-muted">{hint}</p> : null}
+      {canLink && status.hint ? <p className="mt-1 leading-relaxed text-ink-muted">{status.hint}</p> : null}
+
+      {asking ? (
+        <ConfirmBox
+          words={{ ...words.confirm, title: words.confirm.title(which) }}
+          who={null}
+          tall
+          disabled={disabled}
+          onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            setAsking(false);
+            onUnlink?.();
+          }}
+        >
+          <p className="text-ink-muted">{words.confirm.body}</p>
+          {publishing ? <p className="text-ink-muted">{words.confirm.publishing}</p> : null}
+          <p className="text-ink-muted">{words.confirm.tiktok}</p>
+        </ConfirmBox>
+      ) : (
+        <div className="mt-2 flex flex-wrap justify-end gap-2">
+          {canLink && relink ? (
+            <Button
+              variant={affiliate ? "primary" : "ghost"}
+              className={`px-3 py-1.5 text-xs max-sm:min-h-11 ${affiliate ? "" : "border border-line"}`}
+              disabled={disabled}
+              onClick={onLink}
+            >
+              {affiliate ? copy.relink : words.link}
+            </Button>
+          ) : null}
+          {affiliate ? (
+            <Button
+              variant="ghost"
+              className="border border-line px-3 py-1.5 text-xs max-sm:min-h-11"
+              disabled={disabled}
+              onClick={() => setAsking(true)}
+            >
+              {words.unlink}
+            </Button>
+          ) : null}
+        </div>
+      )}
+    </li>
+  );
+}
+
 /** Says what is lost and what stays before anything is undone. */
 function Confirm({
   kind,
@@ -481,15 +687,7 @@ function Confirm({
   const words = kind === "unlink" ? unlink : copy.confirmCut;
 
   return (
-    <div
-      role="alertdialog"
-      aria-label={`${words.title} «${who}»`}
-      className="mt-2 space-y-2 rounded-lg border border-negative/40 bg-negative/5 p-2.5 text-xs leading-relaxed"
-    >
-      <p className="font-medium text-ink">
-        {words.title} <span className="text-ink-muted">«{who}»</span>
-      </p>
-
+    <ConfirmBox words={words} who={who} disabled={disabled} onCancel={onCancel} onConfirm={onConfirm}>
       {/* One account serves several projects: the person is told which, before both ways out. */}
       {usedIn ? <p className="text-ink">{copy.confirmUsedIn(usedIn)}</p> : null}
       <p className="text-ink-muted">{copy.confirmSending}</p>
@@ -509,9 +707,43 @@ function Confirm({
       ) : (
         <p className="text-ink-muted">{copy.confirmCut.body}</p>
       )}
+    </ConfirmBox>
+  );
+}
+
+/** The frame of every «are you sure» of this window. */
+function ConfirmBox({
+  words,
+  who,
+  tall,
+  disabled,
+  onCancel,
+  onConfirm,
+  children,
+}: {
+  words: { title: string; confirm: string; cancel: string };
+  who: string | null;
+  /** 44 px buttons on a phone. The publishing row keeps the ones it has. */
+  tall?: boolean;
+  disabled: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role="alertdialog"
+      aria-label={who ? `${words.title} «${who}»` : words.title}
+      className="mt-2 space-y-2 rounded-lg border border-negative/40 bg-negative/5 p-2.5 text-xs leading-relaxed"
+    >
+      <p className="font-medium text-ink">
+        {words.title} {who ? <span className="text-ink-muted">«{who}»</span> : null}
+      </p>
+
+      {children}
 
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" className="px-3 py-1.5 text-xs" autoFocus onClick={onCancel}>
+        <Button variant="ghost" className={tall ? "px-3 py-1.5 text-xs max-sm:min-h-11" : "px-3 py-1.5 text-xs"} autoFocus onClick={onCancel}>
           {words.cancel}
         </Button>
         <button

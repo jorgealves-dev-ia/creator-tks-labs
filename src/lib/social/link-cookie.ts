@@ -13,7 +13,13 @@ import type { LinkOrigin } from "./types";
  * session, from which screen. Sealed, so the browser carries it without reading or changing it.
  */
 
-const NAME = "__Host-tiktok-link";
+/** Two trips, each with its own cookie: to the app that publishes and to the one of the shop. */
+const LEGS = {
+  publishing: { name: "__Host-tiktok-link", purpose: ["cookie"] },
+  affiliate: { name: "__Host-tiktok-shop-link", purpose: ["affiliate-cookie"] },
+} as const;
+type Leg = keyof typeof LEGS;
+
 const VALID_MS = 10 * 60_000;
 
 /** A closed list, checked on the way out and again on the way back: it decides an address. */
@@ -28,7 +34,10 @@ const linkSchema = z.object({
   userId: z.string(),
   sessionId: z.string(),
   origin: originSchema,
-  /** «Ligar de novo»: the only account this login may come back with. */
+  /**
+   * «Ligar de novo»: the only account this login may come back with. On the affiliate trip, the
+   * publishing account it started from.
+   */
   accountId: z.string().optional(),
   expiresAt: z.number(),
 });
@@ -37,20 +46,33 @@ export type PendingLink = z.infer<typeof linkSchema>;
 
 const OPTIONS = { httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
 
-export async function writeLinkCookie(link: Omit<PendingLink, "expiresAt">): Promise<void> {
-  const value = seal(JSON.stringify({ ...link, expiresAt: Date.now() + VALID_MS }), ["cookie"]);
+export async function writeLinkCookie(link: Omit<PendingLink, "expiresAt">, leg: Leg = "publishing"): Promise<void> {
+  const { name, purpose } = LEGS[leg];
+  const value = seal(JSON.stringify({ ...link, expiresAt: Date.now() + VALID_MS }), purpose);
   // It outlives what it holds, so that a late return can still be told what happened.
-  (await cookies()).set(NAME, value, { ...OPTIONS, maxAge: 3600 });
+  (await cookies()).set(name, value, { ...OPTIONS, maxAge: 3600 });
 }
 
 /** Reads it and throws it away: each one serves a single return. */
 export async function takeLinkCookie(): Promise<PendingLink | null> {
-  const jar = await cookies();
-  const sealed = jar.get(NAME)?.value;
+  const sealed = (await cookies()).get(LEGS.publishing.name)?.value;
   if (!sealed) return null;
-  jar.set(NAME, "", { ...OPTIONS, maxAge: 0 });
+  await dropLinkCookie("publishing");
+  return open(sealed, "publishing");
+}
 
-  const text = unseal(sealed, ["cookie"]);
+/** Only reads: a return that proves nothing must not spend somebody's login. */
+export async function readLinkCookie(leg: Leg): Promise<PendingLink | null> {
+  const sealed = (await cookies()).get(LEGS[leg].name)?.value;
+  return sealed ? open(sealed, leg) : null;
+}
+
+export async function dropLinkCookie(leg: Leg): Promise<void> {
+  (await cookies()).set(LEGS[leg].name, "", { ...OPTIONS, maxAge: 0 });
+}
+
+function open(sealed: string, leg: Leg): PendingLink | null {
+  const text = unseal(sealed, LEGS[leg].purpose);
   return text ? (linkSchema.safeParse(JSON.parse(text)).data ?? null) : null;
 }
 

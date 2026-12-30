@@ -52,6 +52,76 @@ export type UnlinkResult =
   | Refused<SocialRefusal | "sending">;
 
 /**
+ * The account that promotes stores' products. TikTok authorizes it apart from the publishing one,
+ * so it is linked on a second trip, from a publishing account that is already linked.
+ */
+export type AffiliateAccount = {
+  id: string;
+  /** Without «@». Null until TikTok answers: the account is linked all the same. */
+  username: string | null;
+  /**
+   * - `needs-login`: link again. The publishing account is not affected
+   * - `missing-permission`: the person left out the access to search products. They link again and
+   *   leave everything on
+   * - `not-released`: TikTok does not let this account promote products yet
+   * - `unknown`: TikTok did not say. Never show it as «not an affiliate»
+   */
+  status: "ready" | "needs-login" | "missing-permission" | "not-released" | "unknown";
+  /** The publishing account it goes with, never guessed by the @. Null once that one is unlinked. */
+  publishingAccountId: string | null;
+  linkedAt: string;
+};
+
+export type AffiliateAccountsResult = { ok: true; accounts: AffiliateAccount[] } | Refused<SocialRefusal>;
+
+/** Everything of it here is deleted at once. The person still takes the access away in TikTok. */
+export type AffiliateUnlinkResult = { ok: true } | Refused<SocialRefusal>;
+
+/** TikTok orders by the promotional price, which it does not show us. */
+export type ProductSort = "best-sellers" | "highest-commission" | "lowest-price";
+
+/** A product to promote, as TikTok lists it. Whatever it did not say, or said oddly, is `null`. */
+export type ShopProduct = {
+  /** Text: its 19 digits do not fit a number. */
+  id: string;
+  title: string;
+  shopName: string | null;
+  /** TikTok's own address, which expires: to show in the list, and never to keep. */
+  imageUrl: string | null;
+  /** The original price. TikTok does not tell us the promotional one. */
+  price: { minCents: number; maxCents: number } | null;
+  /** 1500 is 15%. */
+  commissionBps: number | null;
+  /** TikTok's own estimate for each sale: never one of ours. */
+  commissionCents: number | null;
+  unitsSold: number | null;
+  /** What `takeShopProduct` asks for. It opens only for this person and account, for an hour. */
+  ticket: string;
+};
+
+/**
+ * Why the shop did not answer with what was asked.
+ * - `needs-login`: link the affiliate account again
+ * - `missing-permission`: the person left the product search out. Link again, with everything on
+ * - `not-released`: TikTok has not opened the shop to this account
+ * - `slow-down`: too many searches for TikTok. `seconds` when it said how long to wait
+ * - `no-answer`: TikTok did not answer, or not in a way we can read. Trying again is safe
+ */
+export type ProductSearchResult =
+  /** `nextPage` goes back with the same `query` and `sort`; `null` is the end. */
+  | { ok: true; products: ShopProduct[]; nextPage: string | null }
+  | { ok: false; reason: "slow-down"; seconds: number | null }
+  | Refused<SocialRefusal | "needs-login" | "missing-permission" | "not-released" | "no-answer">;
+
+/**
+ * - `expired`: over an hour since the search. Search again
+ * - `photo-failed`: the photo did not come, and nothing was kept. Trying again is safe
+ */
+export type TakeProductResult =
+  | { ok: true; product: { id: string; title: string; shopName: string | null; assetId: string } }
+  | Refused<SocialRefusal | "expired" | "photo-failed">;
+
+/**
  * How a login ended, in `?contas=<this>` of the screen it started from: `/studio?p=…&f=…`, `/`
  * or `/conta`. `linked` stands even when the project could not choose the account: the list
  * tells, because the project is not among the account's `projects`.
@@ -67,6 +137,8 @@ export type UnlinkResult =
  * - `unconfirmed`: TikTok may have given access that is not stored here. Check the list; if the
  *   account is not there, link again or take the access away in TikTok
  * - `failed`: nothing changed; try again
+ * The affiliate account ends only as `linked`, `denied`, `expired`, `too-many`, `unconfirmed` or
+ * `failed`.
  */
 export type LinkOutcome =
   | "linked"

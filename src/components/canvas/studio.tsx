@@ -7,6 +7,7 @@ import { SheetEditor } from "@/components/character-sheet/sheet-editor";
 import { Lightbox } from "@/components/nodes/lightbox";
 import { PromptInspector } from "@/components/nodes/prompt-inspector";
 import { ReferencePicker } from "@/components/nodes/reference-picker";
+import { ShopWindow } from "@/components/social/shop-window";
 import { StyleLibrary } from "@/components/styles/style-library";
 import type { CanvasGraph } from "@/lib/canvas/graph";
 import { receiveOpening, type CanvasOpening } from "@/lib/canvas/opening";
@@ -109,6 +110,7 @@ export function Studio({
         <ReferencePicker />
         <StyleLibrary />
         {isOwner ? <PromptInspector /> : null}
+        {isOwner ? <ShopWindow /> : null}
         <Lightbox />
       </div>
     </ReactFlowProvider>

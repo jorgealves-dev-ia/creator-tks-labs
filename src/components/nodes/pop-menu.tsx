@@ -132,6 +132,7 @@ export function BlockDialog({
   note,
   mutedNote = false,
   width = "28rem",
+  full = false,
   onClose,
   children,
 }: {
@@ -140,6 +141,8 @@ export function BlockDialog({
   /** The subtitle in the tone of a field's help, easier to read. */
   mutedNote?: boolean;
   width?: string;
+  /** The whole screen on a phone. */
+  full?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -158,11 +161,13 @@ export function BlockDialog({
         if (event.target === ref.current) ref.current?.close();
       }}
       style={{ width: `min(${width}, 94vw)` }}
-      className="nowheel fixed inset-0 m-auto max-h-[86vh] overflow-hidden rounded-2xl border border-line
-                 bg-surface p-0 text-ink shadow-2xl shadow-black/50 backdrop:bg-black/60"
+      className={`nowheel fixed inset-0 m-auto max-h-[86vh] overflow-hidden rounded-2xl border border-line
+                 bg-surface p-0 text-ink shadow-2xl shadow-black/50 backdrop:bg-black/60 ${
+                   full ? "max-sm:h-dvh max-sm:max-h-none max-sm:!w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0" : ""
+                 }`}
       data-block-dialog
     >
-      <div className="flex max-h-[86vh] flex-col">
+      <div className={`flex max-h-[86vh] flex-col ${full ? "max-sm:h-full max-sm:max-h-none" : ""}`}>
         <div className="flex items-start gap-3 border-b border-line px-4 py-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-medium text-ink">{title}</h2>

@@ -23,6 +23,7 @@ import {
   type ProductSide,
   type ProductSides,
 } from "@/lib/canvas/product-sides";
+import { bringShopProduct, claimShopProduct, openShop, useShop } from "@/lib/affiliate/window-store";
 import { usePhotoArrivals } from "@/lib/canvas/image-gesture";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
 import { useCanvasStore } from "@/lib/canvas/store";
@@ -97,6 +98,11 @@ export type InputProductNodeData = {
    * would have emptied every card made before 02/10/2026.
    */
   instrucao?: string;
+  /** The TikTok Shop product the card was filled with (P1b). */
+  shopProductId?: string;
+  shopName?: string;
+  /** The listing's photo, to tell it from one the person puts in its place. */
+  shopAssetId?: string;
   /**
    * The reading model the card's selector was last put on. Absent means "the
    * product list's default", whatever the catalogue says that is today.
@@ -229,7 +235,25 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
   const pasted = usePhotoArrivals((state) => (state.pasted?.nodeId === id ? state.pasted.assetId : null));
   const asked = pasted ?? marking;
   /** A photo on its way here: reading now would read the card without it. */
-  const travelling = usePhotoArrivals((state) => state.travelling === id);
+  const travel = useShop((state) => state.travels[id]);
+  const bringing = travel !== undefined && !travel.failure;
+  // Gone once the card has a photo of its own: trying again would replace it.
+  const failure = data.shopProductId === undefined && assetIds.length > 0 ? undefined : travel?.failure;
+  const receiving = usePhotoArrivals((state) => state.travelling === id);
+  const travelling = receiving || bringing;
+
+  // ── The product from the shop ────────────────────────────────────────────
+  // The product arrived while this card was off the canvas.
+  useEffect(() => {
+    claimShopProduct(id);
+  }, [id]);
+  const shopOn = useShop((state) => state.enabled);
+  const fromShop = data.shopProductId !== undefined;
+  const others = unmarkedPhotos(photos);
+  // The listing's photo, alone and with no side yet: shown at a side's size, above the places.
+  const listing = fromShop && others.length === 1 && assetIds.length === 1 && others[0] === data.shopAssetId;
+  const empty = !nome && !assetIds.length && !descricao && !fromShop;
+  const findProduct = () => openShop((pick) => void bringShopProduct(id, pick));
 
   function mark(assetId: string | null) {
     if (pasted !== null) usePhotoArrivals.setState({ pasted: null });
@@ -238,7 +262,10 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
 
   const atCeiling = assetIds.length >= MAX_PHOTOS;
   const blockIsFull = freeInBlocks !== null && freeInBlocks < 1;
-  const canAdd = cardRoom(assetIds.length, freeInBlocks) > 0 && !waiting;
+  const canAdd = cardRoom(assetIds.length, freeInBlocks) > 0 && !waiting && !bringing;
+  // The shop's photo takes the place of the card's: only a card with none asks the block for a place.
+  const noShopRoom = assetIds.length === 0 && blockIsFull;
+  const saidAbove = noShopRoom && shopOn && (empty || fromShop || Boolean(travel));
 
   /** Read fresh: the modal outlives the render that opened it. */
   function currentPhotos(): ProductPhotos {
@@ -294,7 +321,6 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
     updateNodeData(id, removePhoto(currentPhotos(), assetId));
   }
 
-  const others = unmarkedPhotos(photos);
   const addHint = waiting
     ? copy.photosLocked
     : atCeiling
@@ -328,7 +354,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
             type="text"
             value={nome}
             maxLength={PRODUCT_NAME_MAX}
-            disabled={isReading}
+            disabled={isReading || bringing}
             aria-label={copy.nameLabel}
             placeholder={copy.namePlaceholder}
             onChange={(event) => updateNodeData(id, { nome: event.target.value })}
@@ -400,6 +426,62 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
           ) : null}
         </div>
 
+        {/* ── The shop (P1b) ──────────────────────────────────────────────── */}
+        {bringing || failure || fromShop ? (
+          <div className="mt-2 rounded-lg border border-line bg-surface px-2 py-1" data-product-shop>
+            <div className="flex items-center justify-between gap-2">
+              <p className="min-w-0 truncate text-xs text-ink-muted">{copy.shop.from(data.shopName ?? "")}</p>
+              {fromShop && shopOn && !noShopRoom ? (
+                <button
+                  type="button"
+                  disabled={waiting || travelling}
+                  onClick={findProduct}
+                  className="nodrag min-h-8 shrink-0 text-xs text-ink-muted underline underline-offset-2 disabled:opacity-40 max-sm:min-h-11"
+                >
+                  {copy.shop.change}
+                </button>
+              ) : null}
+            </div>
+            {noShopRoom && shopOn && !bringing ? (
+              <p className="pb-1 text-xs leading-relaxed text-warning">{copy.blockFull}</p>
+            ) : bringing ? (
+              <p role="status" className="pb-1 text-xs text-ink-muted">{copy.shop.bringing}</p>
+            ) : travel && failure ? (
+              <>
+                <p role="alert" className="text-xs leading-relaxed text-warning">
+                  {copy.shop.failures[failure as keyof typeof copy.shop.failures] ??
+                    t.tiktokAccounts.refusals[failure as keyof typeof t.tiktokAccounts.refusals]}
+                </p>
+                <div className="flex flex-wrap gap-x-3">
+                  <button
+                    type="button"
+                    disabled={waiting}
+                    onClick={failure === "expired" ? findProduct : () => void bringShopProduct(id, travel.pick)}
+                    className="nodrag min-h-8 text-xs text-accent max-sm:min-h-11"
+                  >
+                    {failure === "expired" ? copy.shop.again : copy.shop.retry}
+                  </button>
+                  {failure === "expired" ? null : (
+                    <button type="button" disabled={waiting} onClick={findProduct} className="nodrag min-h-8 text-xs text-accent max-sm:min-h-11">
+                      {copy.shop.other}
+                    </button>
+                  )}
+                </div>
+              </>
+            ) : null}
+          </div>
+        ) : empty && shopOn && noShopRoom ? (
+          <p className="mt-2 text-xs leading-relaxed text-warning">{copy.blockFull}</p>
+        ) : empty && shopOn ? (
+          <button
+            type="button"
+            onClick={findProduct}
+            className="nodrag mt-2 min-h-9 w-full rounded-md bg-accent text-[13px] font-medium text-white max-sm:min-h-11"
+          >
+            {copy.shop.find}
+          </button>
+        ) : null}
+
         {editing ? (
           <div className="mt-2" data-description-editor>
             <div className="mb-1 flex items-baseline justify-between">
@@ -418,7 +500,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
               value={descricao}
               rows={5}
               maxLength={PRODUCT_DESCRIPTION_MAX}
-              disabled={isReading}
+              disabled={isReading || bringing}
               placeholder={copy.descriptionPlaceholder}
               onPaste={handleDescriptionPaste}
               onChange={handleDescriptionChange}
@@ -480,6 +562,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
           </span>
         </div>
 
+        <div className="flex flex-col">
         {/* Three places with a name, and none of them asked for: the back is the
             one that changes what can be drawn, because nobody can copy what was
             never shown. */}
@@ -527,8 +610,11 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
         </div>
 
         {/* The other photos, and the «+» — one quiet row. */}
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-product-others>
-          {others.length > 0 ? (
+        <div
+          className={listing ? "-order-1 mb-1.5 grid grid-cols-3 items-center gap-x-1.5" : "mt-1.5 flex flex-wrap items-center gap-1.5"}
+          data-product-others
+        >
+          {others.length > 0 && !listing ? (
             <span className="text-xs text-ink-faint">{copy.otherPhotos}</span>
           ) : null}
           {others.map((assetId) => (
@@ -540,7 +626,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
                 title={waiting ? copy.photosLocked : copy.otherPhotoHint}
                 aria-label={copy.otherPhotoHint}
                 aria-expanded={asked === assetId}
-                className={`nodrag block size-9 overflow-hidden rounded-md border bg-canvas
+                className={`nodrag block ${listing ? "aspect-square w-full" : "size-9"} overflow-hidden rounded-md border bg-canvas
                            transition-colors hover:border-line-strong disabled:cursor-not-allowed ${
                              asked === assetId ? "border-accent" : "border-line"
                            }`}
@@ -566,9 +652,13 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
           >
             <PlusGlyph />
           </button>
+          {listing ? (
+            <span className="col-start-1 mt-0.5 text-center text-xs text-ink-faint">{copy.shop.listingPhoto}</span>
+          ) : null}
+        </div>
         </div>
 
-        {travelling ? (
+        {receiving ? (
           <p role="status" className="mt-1 text-xs leading-relaxed text-ink-muted" data-receiving>
             {copy.receiving}
           </p>
@@ -604,12 +694,16 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
             atCeiling || blockIsFull ? "text-warning" : "text-ink-faint"
           }`}
         >
-          {atCeiling
+          {saidAbove
+            ? null
+            : atCeiling
             ? copy.full
             : blockIsFull
               ? copy.blockFull
               : assetIds.length === 0
-                ? copy.emptyHint
+                ? bringing
+                  ? null
+                  : copy.emptyHint
                 : `${copy.occupies} ${assetIds.length} ${
                     assetIds.length === 1 ? copy.referenceSingular : copy.referencePlural
                   }.`}

@@ -239,7 +239,7 @@ pessoa está — `addInputNode` (o «+» que cria um Input conectado, `store.ts:
 
 ### 1.7 Banco e armazenamento
 
-**29 tabelas, todas com RLS:** `profiles`, `wallets`, `projects`, `workflows`, `assets`,
+**31 tabelas, todas com RLS:** `affiliate_accounts`, `affiliate_account_tokens`, `profiles`, `wallets`, `projects`, `workflows`, `assets`,
 `entities`, `entity_images`, `entity_versions`, `project_entities`, `generations`,
 `ledger_transactions`, `extractions`, `ai_providers`, `ai_models`, `ai_model_image_prices`,
 `ai_model_video_prices`, `ai_model_text_prices`, `storyboards`, `storyboard_scenes`,
