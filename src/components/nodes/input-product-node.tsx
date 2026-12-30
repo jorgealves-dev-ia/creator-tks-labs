@@ -11,6 +11,8 @@ import { useProductReadingCatalog } from "@/components/nodes/use-product-reading
 import { ModelPicker } from "@/components/nodes/model-picker";
 import {
   addPhotos,
+  cardRoom,
+  MAX_PHOTOS,
   placePhoto,
   PRODUCT_SIDES,
   readProductPhotos,
@@ -21,6 +23,7 @@ import {
   type ProductSide,
   type ProductSides,
 } from "@/lib/canvas/product-sides";
+import { usePhotoArrivals } from "@/lib/canvas/image-gesture";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
 import { useCanvasStore } from "@/lib/canvas/store";
 import { t } from "@/lib/i18n/pt-BR";
@@ -82,18 +85,6 @@ import { useBalance } from "@/lib/sparks/balance-store";
  */
 
 const copy = t.inputs.product;
-
-/**
- * Five, and now enforced here rather than by a trigger in the database.
- *
- * That is a real move and worth naming: a product used to be a row, and the row
- * had `enforce_product_image_limit` behind it. It is node state now, so the
- * ceiling is the field below plus the Zod schema on the generation route — still
- * the server, no longer the database. The number itself is unchanged and means
- * what it always meant: each photo occupies one of the model's reference slots,
- * which is what makes "4 de 6" true in the block.
- */
-const MAX_PHOTOS = 5;
 
 export type InputProductNodeData = {
   nome?: string;
@@ -234,10 +225,20 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
   // ── The photos ───────────────────────────────────────────────────────────
   /** The photo being told which side it shows — one of «Outras fotos». */
   const [marking, setMarking] = useState<string | null>(null);
+  /** A photo just pasted with no place: its question is already open, and optional. */
+  const pasted = usePhotoArrivals((state) => (state.pasted?.nodeId === id ? state.pasted.assetId : null));
+  const asked = pasted ?? marking;
+  /** A photo on its way here: reading now would read the card without it. */
+  const travelling = usePhotoArrivals((state) => state.travelling === id);
+
+  function mark(assetId: string | null) {
+    if (pasted !== null) usePhotoArrivals.setState({ pasted: null });
+    setMarking(assetId);
+  }
 
   const atCeiling = assetIds.length >= MAX_PHOTOS;
   const blockIsFull = freeInBlocks !== null && freeInBlocks < 1;
-  const canAdd = !atCeiling && !blockIsFull && !waiting;
+  const canAdd = cardRoom(assetIds.length, freeInBlocks) > 0 && !waiting;
 
   /** Read fresh: the modal outlives the render that opened it. */
   function currentPhotos(): ProductPhotos {
@@ -247,15 +248,14 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
   }
 
   function openPicker() {
-    const roomLeft = MAX_PHOTOS - assetIds.length;
-
     useReferencePicker.getState().open({
       key: `${id}-${assetIds.length}`,
       scope: "produto",
       // Whichever runs out first: this card's own five, or the room left in the
       // block it feeds.
-      remaining: freeInBlocks === null ? roomLeft : Math.min(roomLeft, freeInBlocks),
+      remaining: cardRoom(assetIds.length, freeInBlocks),
       limit: MAX_PHOTOS,
+      pasteTo: { nodeId: id, side: null, marked: false },
       onConfirm: (picked) => {
         const current = currentPhotos();
         const next = addPhotos(
@@ -276,6 +276,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
       scope: "produto",
       remaining: 1,
       limit: 1,
+      pasteTo: { nodeId: id, side, marked: false },
       onConfirm: (picked) => {
         const image = picked[0];
 
@@ -289,7 +290,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
   }
 
   function removeFromCard(assetId: string) {
-    setMarking(null);
+    mark(null);
     updateNodeData(id, removePhoto(currentPhotos(), assetId));
   }
 
@@ -535,13 +536,13 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
               <button
                 type="button"
                 disabled={waiting}
-                onClick={() => setMarking((current) => (current === assetId ? null : assetId))}
+                onClick={() => mark(asked === assetId ? null : assetId)}
                 title={waiting ? copy.photosLocked : copy.otherPhotoHint}
                 aria-label={copy.otherPhotoHint}
-                aria-expanded={marking === assetId}
+                aria-expanded={asked === assetId}
                 className={`nodrag block size-9 overflow-hidden rounded-md border bg-canvas
                            transition-colors hover:border-line-strong disabled:cursor-not-allowed ${
-                             marking === assetId ? "border-accent" : "border-line"
+                             asked === assetId ? "border-accent" : "border-line"
                            }`}
               >
                 <ProductPicture assetId={assetId} />
@@ -567,19 +568,27 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
           </button>
         </div>
 
-        {marking !== null && others.includes(marking) && !waiting ? (
+        {travelling ? (
+          <p role="status" className="mt-1 text-xs leading-relaxed text-ink-muted" data-receiving>
+            {copy.receiving}
+          </p>
+        ) : null}
+
+        {asked !== null && others.includes(asked) && !waiting ? (
           <div className="mt-1.5 flex flex-wrap items-center gap-1" data-product-marking>
-            <span className="text-xs text-ink-faint">{copy.markAs}</span>
+            <span className={`text-xs text-ink-faint ${asked === pasted ? "max-sm:w-full" : ""}`}>
+              {asked === pasted ? copy.pastedMark : copy.markAs}
+            </span>
             {PRODUCT_SIDES.map((side) => (
               <button
                 key={side}
                 type="button"
                 onClick={() => {
-                  updateNodeData(id, placePhoto(currentPhotos(), side, marking));
-                  setMarking(null);
+                  updateNodeData(id, placePhoto(currentPhotos(), side, asked));
+                  mark(null);
                 }}
-                className="nodrag rounded-full border border-line px-2 py-0.5 text-xs
-                           text-ink-muted transition-colors hover:border-accent hover:text-ink"
+                className="nodrag rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted
+                           transition-colors hover:border-accent hover:text-ink max-sm:min-h-11 max-sm:px-3"
               >
                 {copy.sides[side]}
               </button>
@@ -625,7 +634,7 @@ export function InputProductNode({ id, data, selected }: NodeProps<InputProductN
           <span title={gateHint(gate, assetIds.length, reading?.phase === "lost")} className="shrink-0">
             <button
               type="button"
-              disabled={!gate.pode}
+              disabled={!gate.pode || travelling}
               data-reading-gate={gate.pode ? "pode" : gate.motivo}
               onClick={() => void readProductCard({ nodeId: id, model })}
               className="nodrag rounded-md px-1.5 py-0.5 text-[13px] font-medium text-accent

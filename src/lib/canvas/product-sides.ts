@@ -43,6 +43,14 @@ export function readProductPhotos(data: { assetIds?: unknown; sides?: unknown })
   return { assetIds, sides };
 }
 
+/** A product card's own ceiling: each photo takes one of the model's reference places. */
+export const MAX_PHOTOS = 5;
+
+/** How many more photos a card takes: its own ceiling, and the tightest block it feeds. */
+export function cardRoom(count: number, freeInBlocks: number | null): number {
+  return Math.max(0, Math.min(MAX_PHOTOS - count, freeInBlocks ?? MAX_PHOTOS));
+}
+
 export function sideOfPhoto(sides: ProductSides, assetId: string): ProductSide | null {
   return PRODUCT_SIDES.find((side) => sides[side] === assetId) ?? null;
 }

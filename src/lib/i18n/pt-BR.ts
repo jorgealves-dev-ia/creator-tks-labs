@@ -1425,6 +1425,8 @@ export const t = {
       otherPhotos: "Outras fotos",
       otherPhotoHint: "Dizer que lado esta foto mostra",
       markAs: "Esta foto mostra:",
+      pastedMark: "Marcar o lado (opcional):",
+      receiving: "Recebendo foto…",
       addPhoto: "Adicionar foto",
       removePhoto: "Remover foto",
       removePhotoHint: "A foto sai do produto e continua na galeria.",
@@ -3563,6 +3565,12 @@ export const t = {
       /** No cabeçalho da prévia: a foto já está na tela, e o arquivo ainda está a caminho. */
       previewSending: "Enviando…",
       stillSending: "Ainda enviando as imagens anteriores — espere terminar e tente de novo.",
+      /** Colar ou soltar num card de Produto: dito só quando o card foi escolhido por estar marcado. */
+      inCard: (name: string) => `Foto em «${name}».`,
+      leftOut: (count: number) => (count === 1 ? "1 foto ficou de fora." : `${count} fotos ficaram de fora.`),
+      /** O card mudou enquanto a foto viajava: ela subiu, e não entrou em lugar nenhum. */
+      keptInGallery: "A foto ficou na galeria.",
+      partialCard: (placed: number, total: number) => `${placed} de ${total} fotos entraram no card; as outras falharam no envio. Tente de novo com elas.`,
       done: (count: number) =>
         count === 1
           ? "A imagem entrou no canvas como Input de Imagem. Conecte-a a um bloco para usá-la."

@@ -7,6 +7,7 @@ import { ImageGrid } from "@/components/ui/image-grid";
 import { listGalleryAssets, type GalleryItem } from "@/lib/assets/actions";
 import { UPLOAD_IMAGE_TYPES } from "@/lib/assets/image-bytes";
 import { sendFromPicker } from "@/lib/canvas/picker-upload";
+import { usePhotoArrivals } from "@/lib/canvas/image-gesture";
 import { useReferencePicker } from "@/lib/canvas/reference-picker-store";
 import { listProjectGallery } from "@/lib/generation/history";
 import { t } from "@/lib/i18n/pt-BR";
@@ -52,6 +53,7 @@ function PickerDialog() {
   const limit = useReferencePicker((state) => state.limit);
   const close = useReferencePicker((state) => state.close);
   const onConfirm = useReferencePicker((state) => state.onConfirm);
+  const pasteTo = useReferencePicker((state) => state.pasteTo);
   const openLightbox = useLightbox((state) => state.open);
 
   /**
@@ -258,6 +260,33 @@ function PickerDialog() {
     onConfirm?.(selected.map((item) => ({ assetId: item.assetId, source: item.source })));
     close();
   }
+
+  // Ctrl+V with the window a product card opened: the window only closes, and the
+  // file takes the canvas' road to that card, with its cut and its checks.
+  // No dependencies on purpose: the listener reads what was picked just now.
+  useEffect(() => {
+    if (!pasteTo) return;
+
+    const listen = (event: ClipboardEvent) => {
+      const files = Array.from(event.clipboardData?.files ?? []);
+      const typing = event.target instanceof Element && event.target.closest("input, textarea") !== null;
+
+      // In the search field, text beside a picture is text being pasted.
+      if (files.length === 0 || (typing && event.clipboardData?.getData("text/plain"))) return;
+
+      // Also tells the canvas that this paste is taken.
+      event.preventDefault();
+
+      // While something is being sent, here or on the canvas, the window stays with what was picked.
+      if (uploading || !usePhotoArrivals.getState().intake?.(files, pasteTo, { confirm, close })) {
+        setMessage(t.generation.upload.stillSending);
+      }
+    };
+
+    document.addEventListener("paste", listen);
+
+    return () => document.removeEventListener("paste", listen);
+  });
 
   return (
     <dialog

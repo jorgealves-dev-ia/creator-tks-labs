@@ -6,12 +6,17 @@ import { useCallback, useEffect, useRef, useState, type DragEvent, type RefObjec
 import { prepareImages, refusalMessage } from "@/lib/assets/upload-client";
 import type { UploadOrigin } from "@/lib/assets/upload-label";
 import {
+  cardTakes,
+  occupant,
   oneAtATime,
   runGesture,
+  usePhotoArrivals,
   type GestureScreen,
   type GestureStatus,
+  type PhotoTarget,
   type UploadPreview,
 } from "@/lib/canvas/image-gesture";
+import { useCanvasStore } from "@/lib/canvas/store";
 import { isPastedAddress } from "@/lib/canvas/pasted-address";
 import { t } from "@/lib/i18n/pt-BR";
 
@@ -52,12 +57,52 @@ const copy = t.generation.upload;
 const MESSAGE_MS = 8000;
 
 /** Anything a paste should go INTO instead of onto the canvas. */
-function isEditable(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return false;
+function editableOf(target: EventTarget | null): Element | null {
+  if (!(target instanceof Element)) return null;
 
-  if (target instanceof HTMLElement && target.isContentEditable) return true;
+  if (target instanceof HTMLElement && target.isContentEditable) return target;
 
-  return target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])") !== null;
+  return target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])");
+}
+
+/** The card whose Nome is being typed in: the only field an image goes through. */
+function nameCardOf(field: Element | null): string | null {
+  return field?.id.startsWith("product-name-") ? field.id.slice("product-name-".length) : null;
+}
+
+/**
+ * THE one place that says which product card a picture is for — paste, drop and
+ * the light all ask it: the card under the pointer; else the card whose Nome is
+ * being typed in; else the only marked card, while it is on screen. Null is a
+ * new card of Imagem, as always.
+ */
+function productTarget(
+  wrapper: HTMLElement | null,
+  point: { x: number; y: number } | null,
+  field: Element | null = null,
+): PhotoTarget | null {
+  const under = point ? document.elementFromPoint(point.x, point.y) : null;
+  const card = under?.closest(".react-flow__node-input-product");
+
+  if (under && card) {
+    const side = under.closest("[data-product-side]")?.getAttribute("data-product-side");
+
+    return { nodeId: card.getAttribute("data-id")!, side: (side as PhotoTarget["side"]) ?? null, marked: false };
+  }
+
+  const named = nameCardOf(field);
+
+  if (named) return { nodeId: named, side: null, marked: false };
+
+  const selected = useCanvasStore.getState().nodes.filter((node) => node.selected);
+
+  if (!wrapper || selected.length !== 1 || selected[0].type !== "input-product") return null;
+
+  const view = wrapper.getBoundingClientRect();
+  const box = wrapper.querySelector(`.react-flow__node[data-id="${selected[0].id}"]`)?.getBoundingClientRect();
+  const seen = box && box.right > view.left && box.left < view.right && box.bottom > view.top && box.top < view.bottom;
+
+  return seen ? { nodeId: selected[0].id, side: null, marked: true } : null;
 }
 
 export function useImageGestures(wrapperRef: RefObject<HTMLDivElement | null>) {
@@ -78,6 +123,36 @@ export function useImageGestures(wrapperRef: RefObject<HTMLDivElement | null>) {
    * is asked at paste time, against the canvas' own rectangle.
    */
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  /**
+   * False from the moment the window is left until the pointer moves again: the
+   * point is still where a new card is born, but it no longer chooses a product
+   * card — the person may be coming back by the keyboard.
+   */
+  const fresh = useRef(false);
+  /** The element lit as the destination. */
+  const lit = useRef<HTMLElement | null>(null);
+
+  const light = useCallback(
+    (target: PhotoTarget | null) => {
+      if (lit.current) Object.assign(lit.current.style, { outline: "", boxShadow: "" });
+
+      const node = target && wrapperRef.current?.querySelector(`.react-flow__node[data-id="${target.nodeId}"]`);
+
+      lit.current = node
+        ? node.querySelector<HTMLElement>(target.side ? `[data-product-side="${target.side}"] button` : ":scope > div")
+        : null;
+
+      // Outline AND tint: a marked card already has a purple border of its own. The tint is an inset
+      // shadow, so the card keeps its solid background.
+      if (lit.current) {
+        Object.assign(lit.current.style, {
+          outline: "2px solid var(--color-accent)",
+          boxShadow: "inset 0 0 0 999px var(--color-accent-soft)",
+        });
+      }
+    },
+    [wrapperRef],
+  );
   /** One gesture at a time: a second one while the first is still sending is refused in words. */
   const sending = useRef(false);
   /** Set by a drag that began on this page, so its drop is never taken for a file from outside. */
@@ -101,13 +176,30 @@ export function useImageGestures(wrapperRef: RefObject<HTMLDivElement | null>) {
    * move where the cards land. So is the moment that names a pasted image.
    */
   const place = useCallback(
-    (files: File[], origin: UploadOrigin, at: { x: number; y: number }) => {
+    (files: File[], origin: UploadOrigin, at: { x: number; y: number }, target: PhotoTarget | null) => {
       const screen: GestureScreen = { busy: sending, showStatus: setStatus, showPreviews: setPreviews };
       const moment = new Date();
       const position = screenToFlowPosition(at);
+      // Read before anything is waited for: what these say is what was on screen at the gesture.
+      const workflowId = useCanvasStore.getState().workflowId;
+      const aimed = target && { ...target, held: occupant(target) };
 
       return oneAtATime(screen, async () => {
-        const prepared = await prepareImages(files);
+        let taken = files;
+
+        // Cut BEFORE the upload: what a card has no room for is never sent.
+        if (aimed) {
+          const takes = cardTakes(aimed);
+
+          if ("refuse" in takes) {
+            setStatus({ tone: "refused", text: takes.refuse });
+            return;
+          }
+
+          taken = files.slice(0, takes.take);
+        }
+
+        const prepared = await prepareImages(taken);
 
         if (!prepared.ok) {
           const text = refusalMessage(prepared);
@@ -117,22 +209,51 @@ export function useImageGestures(wrapperRef: RefObject<HTMLDivElement | null>) {
           return;
         }
 
-        await runGesture({ images: prepared.images, origin, moment, position }, screen);
+        const leftOut = files.length - taken.length;
+
+        await runGesture(
+          { images: prepared.images, origin, moment, workflowId, position, target: aimed, leftOut },
+          screen,
+        );
       });
     },
     [screenToFlowPosition],
   );
+
+  // Files pasted in a card's window come in here. Busy, the window keeps them; free, it ends first and
+  // only then does the card say how much room it has.
+  useEffect(() => {
+    usePhotoArrivals.setState({
+      intake: (files, target, picker) => {
+        if (sending.current) return false;
+
+        // A place for one picture: the pasted one takes it, and what was picked is left.
+        (target.side ? picker.close : picker.confirm)();
+        void place(files, "colar", { x: 0, y: 0 }, target);
+
+        return true;
+      },
+    });
+
+    return () => usePhotoArrivals.setState({ intake: null });
+  }, [place]);
 
   const dismiss = useCallback(() => setStatus(null), []);
 
   // ── Paste ────────────────────────────────────────────────────────────────
   useEffect(() => {
     function onPaste(event: ClipboardEvent) {
-      if (isEditable(event.target) || isEditable(document.activeElement)) return;
+      const field = editableOf(event.target) ?? editableOf(document.activeElement);
+
+      // Only a picture, pasted in a product's Nome, leaves a field: with text beside it, the text wins.
+      if (field && (!nameCardOf(field) || !event.clipboardData?.files.length || event.clipboardData.getData("text/plain"))) {
+        return;
+      }
 
       // A modal owns the keyboard while it is open — the picker, the character
       // editor, a scene dialog. A paste there is not a paste on the canvas.
-      if (document.querySelector("dialog[open]")) return;
+      // Prevented: the card's window took this paste, and may be closing right now.
+      if (event.defaultPrevented || document.querySelector("dialog[open]")) return;
 
       const files = Array.from(event.clipboardData?.files ?? []);
 
@@ -160,11 +281,55 @@ export function useImageGestures(wrapperRef: RefObject<HTMLDivElement | null>) {
           ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
           : { x: 0, y: 0 };
 
-      void place(files, "colar", at);
+      const target = productTarget(wrapperRef.current, fresh.current ? p : null, field);
+
+      void place(files, "colar", at, target);
+    }
+
+    /** What Ctrl (or ⌘) held down shows: where a paste would go right now. */
+    function lightPaste() {
+      const field = editableOf(document.activeElement);
+      const closed = document.querySelector("dialog[open]") || (field && !nameCardOf(field));
+
+      light(closed ? null : productTarget(wrapperRef.current, fresh.current ? pointer.current : null, field));
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Control" || event.key === "Meta") lightPaste();
+    }
+
+    function onKeyUp(event: KeyboardEvent) {
+      if (event.key === "Control" || event.key === "Meta") light(null);
+    }
+
+    function onBlur() {
+      fresh.current = false;
+      light(null);
+    }
+
+    function onDragOver(event: globalThis.DragEvent) {
+      if (internalDrag.current || !event.dataTransfer?.types.includes("Files")) return;
+
+      const inside = wrapperRef.current?.contains(event.target as globalThis.Node);
+      const at = { x: event.clientX, y: event.clientY };
+
+      light(inside ? productTarget(wrapperRef.current, at) : null);
+    }
+
+    function onDragLeave(event: globalThis.DragEvent) {
+      if (!event.relatedTarget) light(null);
+    }
+
+    function onDropped() {
+      light(null);
     }
 
     function onPointer(event: PointerEvent) {
       pointer.current = { x: event.clientX, y: event.clientY };
+      fresh.current = true;
+
+      if (event.ctrlKey || event.metaKey) lightPaste();
+      else if (lit.current) light(null);
     }
 
     function onDragStart() {
@@ -180,6 +345,12 @@ export function useImageGestures(wrapperRef: RefObject<HTMLDivElement | null>) {
     document.addEventListener("pointerdown", onPointer, true);
     document.addEventListener("dragstart", onDragStart);
     document.addEventListener("dragend", onDragEnd);
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keyup", onKeyUp);
+    document.addEventListener("dragover", onDragOver);
+    document.addEventListener("dragleave", onDragLeave);
+    document.addEventListener("drop", onDropped, true);
+    window.addEventListener("blur", onBlur);
 
     return () => {
       document.removeEventListener("paste", onPaste);
@@ -187,8 +358,14 @@ export function useImageGestures(wrapperRef: RefObject<HTMLDivElement | null>) {
       document.removeEventListener("pointerdown", onPointer, true);
       document.removeEventListener("dragstart", onDragStart);
       document.removeEventListener("dragend", onDragEnd);
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keyup", onKeyUp);
+      document.removeEventListener("dragover", onDragOver);
+      document.removeEventListener("dragleave", onDragLeave);
+      document.removeEventListener("drop", onDropped, true);
+      window.removeEventListener("blur", onBlur);
     };
-  }, [place, wrapperRef]);
+  }, [light, place, wrapperRef]);
 
   // ── Drag from outside ────────────────────────────────────────────────────
   /** True when this drag is one the canvas takes: a file, or a link to refuse in words. */
@@ -210,14 +387,16 @@ export function useImageGestures(wrapperRef: RefObject<HTMLDivElement | null>) {
       const files = Array.from(event.dataTransfer.files);
 
       if (files.length > 0) {
-        void place(files, "soltar", { x: event.clientX, y: event.clientY });
+        const at = { x: event.clientX, y: event.clientY };
+
+        void place(files, "soltar", at, productTarget(wrapperRef.current, at));
       } else {
         setStatus({ tone: "refused", text: copy.link });
       }
 
       return true;
     },
-    [acceptsDrag, place],
+    [acceptsDrag, place, wrapperRef],
   );
 
   return { status, dismiss, previews, acceptsDrag, handleFileDrop };

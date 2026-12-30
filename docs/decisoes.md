@@ -9750,3 +9750,81 @@ Ao refazer uma cena e a emenda dela no mesmo clique, a emenda podia partir do ú
 ## 29/12/2026 — O TikTok aprovou o app
 
 Aprovado horas depois do envio. A aprovação libera o login e as permissões; **o post público ainda pede a auditoria**, um pedido à parte. O dono trocou as chaves do Sandbox pelas de produção e mandou pedir a auditoria no mesmo dia, sem esperar o teste do rascunho, porque a resposta leva de 2 a 4 semanas. O rascunho continua sendo o teste que falta: ele responde se dá para publicar como público pelo aplicativo enquanto a auditoria não sai.
+
+## 29/12/2026 — Os produtos da loja: testar a autorização antes de escrever código
+
+O dono pôs o foco no TikTok e na loja, e deixou a Máquina de Storyboard esperando. A releitura do Partner Center mostrou que buscar produtos e postar vídeo com produto valem para o Brasil na categoria do nosso app, e que a busca do afiliado ordena por mais vendidos. Com isso, a loja de vendedor e o segundo app deixam de ser o caminho da T5.
+
+Sobrou uma dúvida que a documentação não resolve: o guia de autorização do criador não cita o Brasil. Por isso a ordem é ligar os acessos, publicar o app personalizado e abrir o link com a conta de afiliado do dono, antes de qualquer código. Os dois primeiros passos foram feitos no mesmo dia, com o ok dele: oito acessos de criador, entre eles os de promoção em live, que ele pediu; os de vendedor ficaram de fora.
+
+**O Brasil passou, no mesmo dia:** uma conta de afiliado do dono autorizou o app. O código da T5 ganhou [plano próprio](plano-tiktok-produtos.md).
+
+**A foto do anúncio vai para a geração** (decisão do dono, no mesmo dia). O plano propunha usar só a foto da pessoa; ele descartou, porque o afiliado não tem
+o produto. A política de dados dos parceiros, em vigor desde 20/12, permite IA generativa com condições, e os termos do vendedor no Brasil licenciam as fotos aos
+criadores que divulgam o produto. As condições e as fontes estão no §2 do plano. Isso muda a resposta de 16/12 (dado de loja não vai a fornecedor de IA) só para
+a foto e os dados do produto escolhido.
+
+**Sem etapa nova na tela por regra de terceiro** (decisão do dono, à noite). O plano trazia três condições: um aceite ao ligar a conta, um aviso ao TikTok
+antes de entrar no ar e a conferência dos modelos da fal um por um. Ele tirou as três: *«Nosso objetivo é vender»*, e as regras do TikTok e das lojas se
+cumprem do jeito mais simples. Ficou o básico, que não custa clique: uma frase na Privacidade e nos Termos, o aviso de IA que já sai marcado, a origem da
+foto guardada no card e o apagar ao desligar. Se o TikTok notificar, o plano muda ali. Com isso ele liberou o desenho da tela (P0), com a régua de poucos
+cliques; o que ele pediu para a tela está no §3 do plano.
+
+E a cobrança dele, que vira hábito: o que uma pesquisa descobre vai para o plano na mesma tarefa, com data e fonte.
+
+## 29/12/2026 — A tela de Produtos: janela no meio, e uma sonda antes da obra
+
+A equipe desenhou a P0 e o dono viu seis telas. **Ele escolheu a janela no meio** (cinco produtos por linha, o mesmo desenho no celular) e liberou a
+construção, para fazer e testar, sem ir ao ar.
+
+**O bloco «Criar um vídeo» não nasce ligado ao produto.** A equipe propunha ligá-lo ao escolher o produto, num modelo que aceita a foto. Ele corrigiu:
+o caminho dele é Produto → Gerar Imagem (a influencer com o produto) → vídeo a partir dessa imagem, e nem todo modelo de vídeo aceita produto. O bloco
+fica limpo, com todos os modelos à escolha, como já é hoje.
+
+**Antes da P1, uma sonda.** A primeira parte da obra punha mais de mil linhas e uma migration na frente da única pergunta que decide o resto: a busca
+devolve produtos do Brasil para a conta dele? Um script descartável responde em minutos, sem banco e sem publicar, com ele digitando a chave e o
+segredo. Se a resposta for vazia, a P1 espera a conta com a afiliação completa, e ninguém escreveu código à toa. Em paralelo, a equipe faz o que não
+depende do TikTok: colar e soltar a foto no card de Produto.
+
+**O link de afiliado ficou de fora.** Ele aprovou ligar o acesso, mas o painel não o oferece à categoria do nosso app. Detalhe e fonte no §1 do
+[plano](plano-tiktok-produtos.md).
+
+**E a emenda das duas autorizações espera a auditoria:** ligar a conta de afiliado é um toque à parte, para não mexer na jornada que o TikTok está
+avaliando.
+
+## 30/12/2026 — A busca do TikTok Shop devolve produtos do Brasil
+
+O dono rodou a sonda com a conta de afiliado dele e a resposta foi sim: 80 de 80 produtos do Brasil, em reais, a vitrine dele lida inteira e o link do
+aplicativo resolvido até o produto. Com isso a P1 começa, em cópia. A conta com afiliação completa deixou de ser condição para a busca; continua sendo
+para postar vídeo com produto.
+
+A sonda também corrigiu o desenho antes de ele virar código: o total de resultados não é contagem, a ordem padrão abre com produtos de teste do TikTok,
+o limite de chamadas chega rápido e o preço promocional não vem na busca. A tabela está no §8 do [plano](plano-tiktok-produtos.md).
+
+## 30/12/2026 — O acesso da conta de afiliado também mora no banco, cifrado
+
+A regra 1 de Segurança abria uma exceção só, para a conta que publica (24/12). O dono a estendeu à conta de afiliado do TikTok Shop, numa tabela própria,
+`affiliate_account_tokens`, com as mesmas condições: cifra feita pelo nosso servidor, chave fora do banco e nada para a pessoa logada.
+
+**Por quê:** a autorização dura 7 dias. Sem guardar o acesso, a pessoa teria de autorizar de novo a cada vez. **Por que não na mesma tabela:** são dois
+apps e duas autorizações, e o caminho de publicar está em auditoria no TikTok; ele não pode enxergar uma conta da loja.
+
+## 30/12/2026 — A janela de produtos abre nos mais vendidos, e a foto escolhida vai inteira para o card
+
+Três ordens na primeira versão: mais vendidos, maior comissão em reais e menor preço. A ordem pela taxa de comissão ficou de fora porque, na sonda, foi a que trouxe anúncios com cara de teste. Avaliação do produto e da loja não existe na busca do TikTok; os favoritos entram depois, guardados por nós.
+
+«Usar produto» entrou junto da busca, no mínimo: uma lista que só mostra não ajuda a vender. A foto do anúncio é copiada para a galeria da pessoa, como se ela a tivesse enviado, e o mesmo produto usado de novo reaproveita a cópia. A chamada que leva segredo no endereço não usa `fetch`, porque a hospedagem registra essas chamadas por padrão. Os detalhes estão no [plano dos produtos, §9](plano-tiktok-produtos.md).
+
+**O teste do registro, no mesmo dia.** Um projeto separado na Vercel, só com valores inventados, chamou um servidor de exemplo das duas formas. O segredo e o código que saem no endereço não aparecem em nenhum registro que o plano gratuito mostra. O servidor e o caminho aparecem nas duas: trocar o `fetch` não esconde a chamada, então nada sensível pode ir no caminho.
+
+## 30/12/2026 — Colar a foto dentro do card de Produto
+
+O Ctrl+V sempre criava um card de Imagem solto, e o dono quis colar direto no produto, que tem Frente, Costas, Lado e outras fotos. O ponteiro escolhe o lugar, segurar Ctrl mostra antes onde a foto vai cair, e marcar o lado é opcional. Nada disso acrescenta um clique a quem só quer colar.
+
+O destino é decidido no instante do gesto e conferido de novo quando o arquivo chega, porque o card pode ter mudado no caminho. O que não cabe é cortado antes de subir. As regras estão em [`nodes-geracao.md`](nodes-geracao.md) §3.1.
+
+## 30/12/2026 — A Vercel gratuita guarda 10 GB, e cada publicação gasta uns 100 MB
+
+O dono recebeu o aviso de 75%. O painel mostrou 7,84 GB só do TKS, de perto de 0,1 GB em 10/12. A causa é a quantidade de publicações: 112 commits em vinte dias, 36 deles só de documento, e cada publicação guarda uma cópia do site por 30 dias. Os 100 MB são estimativa: 13 commits em 29/12 somaram 1,3 GB. Pela [regra da Vercel](https://vercel.com/docs/deployment-storage), lida em 30/12/2026, passar de 10 GB apaga na hora as versões antigas e pode travar novas publicações; o texto não fala em cobrança nem em tirar o site do ar. As três últimas versões ficam sempre ([exceções](https://vercel.com/docs/deployment-retention)), então o botão de voltar continua servindo.
+
+Ele não vai assinar o plano pago agora. Desde já, um envio por entrega, com os documentos junto do código. No mesmo dia ele autorizou as outras duas medidas: guardar as versões por 7 dias em vez de 30, e não montar o site quando só documento muda.

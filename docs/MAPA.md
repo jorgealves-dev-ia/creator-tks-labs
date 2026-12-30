@@ -51,7 +51,7 @@
 | [Modo Take](#modo-take) | ◌ projeção | — |
 | [Painel de modelos](#painel-modelos) | ◌ projeção | — |
 | [Direto na fonte](#direto-na-fonte) | ◌ projeção | — |
-| [Do produto à venda](#produto-a-venda) | ⏳ na fila | T0: os cadastros nos dois portais do TikTok, do dono · T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público |
+| [Do produto à venda](#produto-a-venda) | ⏳ na fila | T5: ligar a conta de afiliado e buscar produtos no TKS. O app da loja está publicado e uma conta do Brasil já autorizou (29/12/2026). |
 
 ## Entrar e acompanhar
 
@@ -259,10 +259,11 @@
 
 **O que é.** O produto como uma unidade: as fotos entram juntas no gerador, e a descrição vira palavra no prompt.
 
-**Como usar.** Criar pela prateleira, pôr as fotos (Frente, Costas e Lado à vista), escrever a descrição no «?» ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.
+**Como usar.** Criar pela prateleira, pôr as fotos (Frente, Costas e Lado à vista) enviando, colando com Ctrl+V ou soltando o arquivo no card, escrever a descrição no «?» ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.
 
 - P6.1. O provador combina Nome e Descrição visual quando se complementam. A revisão dos termos é opcional.
 - O nome do arquivo nunca preenche o Nome nem entra no prompt.
+- Desde 30/12/2026, colar ou soltar a foto sobre o card a põe nele, no lugar apontado; segurar Ctrl mostra onde ela vai cair.
 - Desde a T1d (16/12/2026), a descrição mora atrás do «?» e o aviso de público é um ponto amarelo nele.
 
 **Falta:**
@@ -270,7 +271,7 @@
 
 **Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · ← **Do produto à venda** (o produto em alta) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Criar um vídeo** (fotos + descrição) · → **Máquina** (o slot do produto)
 
-**Código:** `src/components/nodes/input-product-node.tsx` · `src/components/nodes/legacy-product-node.tsx` · `src/lib/generation/product-text.ts` · `src/lib/product-reading/product-context.ts`
+**Código:** `src/components/nodes/input-product-node.tsx` · `src/components/nodes/legacy-product-node.tsx` · `src/lib/canvas/image-gesture.ts` · `src/lib/canvas/product-sides.ts` · `src/lib/generation/product-text.ts` · `src/lib/product-reading/product-context.ts`
 
 **Banco:** `assets`
 
@@ -1466,12 +1467,11 @@
 - Blocos T1 e Muse implementados. A integração com os portais e a publicação seguem em etapas próprias.
 
 **Falta:**
-- T0: os cadastros nos dois portais do TikTok, do dono
-- T0: o domínio próprio e três páginas públicas (início, termos, privacidade) — o TikTok exige site público
+- T5: ligar a conta de afiliado e buscar produtos no TKS. O app da loja está publicado e uma conta do Brasil já autorizou (29/12/2026).
 
 **Ligações:** ← **Site público** (o TikTok pede) · → **Publicação** (publicar e agendar) · → **Modo Rápido** (o Estúdio) · → **Input de Produto** (o produto em alta)
 
-**Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md)
+**Docs:** [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md) · [`docs/plano-tiktok-produtos.md`](plano-tiktok-produtos.md)
 
 ## Jornadas
 

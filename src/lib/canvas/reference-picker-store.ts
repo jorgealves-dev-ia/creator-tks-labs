@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+import type { PhotoTarget } from "@/lib/canvas/image-gesture";
+
 /**
  * Who has the image picker open, and what to do with what they choose.
  *
@@ -62,6 +64,8 @@ type ReferencePickerState = {
   /** Qual projeto a Galeria mostra. Null fora do modo `browse`. */
   projectId: string | null;
   onConfirm: ((picked: PickedImage[]) => void) | null;
+  /** The product card, and the place, pasted files go to. Null for the windows that take no paste. */
+  pasteTo: PhotoTarget | null;
 
   open: (input: {
     key: string;
@@ -69,6 +73,7 @@ type ReferencePickerState = {
     remaining: number;
     limit: number;
     onConfirm: (picked: PickedImage[]) => void;
+    pasteTo?: PhotoTarget;
   }) => void;
   /** A Galeria: a mesma grade, sem nada para escolher. */
   browse: (input: { projectId: string }) => void;
@@ -83,9 +88,10 @@ export const useReferencePicker = create<ReferencePickerState>((set) => ({
   limit: 0,
   projectId: null,
   onConfirm: null,
+  pasteTo: null,
 
-  open: ({ key, scope, remaining, limit, onConfirm }) =>
-    set({ key, mode: "select", scope, remaining, limit, projectId: null, onConfirm }),
+  open: ({ key, scope, remaining, limit, onConfirm, pasteTo }) =>
+    set({ key, mode: "select", scope, remaining, limit, projectId: null, onConfirm, pasteTo: pasteTo ?? null }),
 
   // A chave leva o id do projeto: trocar de aba com a galeria aberta tem que
   // remontar a grade, e não continuar mostrando as imagens do projeto anterior.
@@ -97,8 +103,9 @@ export const useReferencePicker = create<ReferencePickerState>((set) => ({
       limit: 0,
       projectId,
       onConfirm: null,
+      pasteTo: null,
     }),
 
   close: () =>
-    set({ key: null, mode: "select", remaining: 0, limit: 0, projectId: null, onConfirm: null }),
+    set({ key: null, mode: "select", remaining: 0, limit: 0, projectId: null, onConfirm: null, pasteTo: null }),
 }));

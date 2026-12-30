@@ -157,7 +157,34 @@ vídeo de mãos, POV e provador, com a música em alta escolhida na hora de publ
   bater no mesmo filtro ali**.
 - 📌 **Compromissos assumidos no questionário** (dono, 16/12/2026), que a T4 tem de cumprir: avisar o TikTok Shop e os
   vendedores **em até 72 h** de um vazamento suspeito ou confirmado; ao desligar uma loja, **revogar os tokens na hora e
-  apagar os dados dela em até 30 dias**; dados de loja **nunca** vão a fornecedor de IA; tokens só no servidor.
+  apagar os dados dela em até 30 dias**; dados de loja **nunca** vão a fornecedor de IA (*em 29/12/2026 o dono abriu uma exceção: a foto e os dados do produto
+  escolhido, do jeito descrito no [plano dos produtos, §2](plano-tiktok-produtos.md)*); tokens só no servidor. *O aviso de incidente ao TikTok Shop passou a **24 h** na política de 20/12/2026.*
+
+#### T0 · O app da loja e o Brasil, relidos no portal *(29/12/2026)*
+
+Lido no Partner Center com a conta do dono. O que muda em relação a 16 e 17/12:
+
+| a pergunta | a resposta | de onde |
+|---|---|---|
+| Postar **vídeo com produto** vale para o Brasil? | **Sim, na categoria do nosso app** (*Shoppable Content*), com registro e mercado no Brasil | «Ver as categorias de app», na [página da função](https://partner.tiktokshop.com/docv2/page/post-shoppable-video-202607) |
+| **Buscar produtos** com comissão vale para o Brasil? | **Sim, na mesma categoria** | o mesmo quadro, na [página da busca](https://partner.tiktokshop.com/docv2/page/search-open-collaboration-products-202405) |
+| Dá para ter **mais vendidos sem loja**? | **Sim:** a busca ordena por unidades vendidas (`units_sold`), comissão em %, comissão em valor ou preço. Filtra por categoria, faixa de preço, comissão e palavras do título, 20 por página | idem |
+| O que vem de cada produto | nome, **foto principal**, link, preço, unidades vendidas, estoque, loja e categorias. É **uma** foto, sem dizer o lado | idem |
+| **Pedidos e comissões** do afiliado | pedido, situação, produto, loja, comissão estimada e a real; por padrão, os últimos 30 dias. O Brasil não foi conferido nesta página | [pedidos](https://partner.tiktokshop.com/docv2/page/search-creator-affiliate-orders-202410) |
+| Quem autoriza | a conta de **afiliado**, em `shop.tiktok.com/alliance/creator/auth`. A pessoa pode liberar só parte dos acessos | [guia do criador](https://partner.tiktokshop.com/docv2/page/creator-authorization-guide) |
+
+**O app da loja está publicado** *(29/12/2026, com o ok do dono)*: «Ativado», personalizado, mercado Brasil. Publicar não pediu termo nem análise, só o
+país. O painel avisa que aplicativo beta vai até **25 usuários autorizados**; para mais, é preciso mandar o app para análise.
+
+**Acessos ligados: os oito de criador que ligam direto, todos na hora.** `creator.affiliate_collaboration.read` (busca de produtos, pedidos e comissões),
+`creator.affiliate.info`, `creator.showcase.read`, `creator.showcase.write`, `creator.video.write`, `creator.account_health.read`,
+`creator.live_promotion.read` e `creator.live_promotion.write`. Os três últimos entraram a pedido do dono, para ofertas e situação da conta. **Fora:**
+`creator.live_activity.read`, que pede análise, e os de vendedor, que só servem para quem tem loja.
+
+**✅ Um afiliado do Brasil consegue autorizar** *(29/12/2026)*. O dono abriu o link com uma conta de afiliado: a tela mostrou os acessos e respondeu
+«Authorization successful». O guia do criador e a lista de países da página não têm o Brasil, e mesmo assim passou. A volta caiu em erro, como esperado:
+`/api/auth/tiktok-shop/callback` ainda não existe. **Falta provar que a busca devolve produtos para essa conta.** O caminho está no
+[plano dos produtos](plano-tiktok-produtos.md).
 
 **O que os dois portais pedem** *(lido nas páginas oficiais em 16/12/2026)*:
 
@@ -656,7 +683,8 @@ avisa quando o vídeo fica pronto.
 ### T5 · Produtos em alta
 
 A aba com filtro por categoria, preço e comissão, e «Criar vídeo» já preenchido com foto, nome, preço e link. **A fonte
-oficial primeiro.** A paga só entra com a autorização por escrito, atrás do mesmo adaptador.
+oficial primeiro.** A paga só entra com a autorização por escrito, atrás do mesmo adaptador. Desde 29/12/2026 a fonte oficial é a **busca de produtos do
+afiliado, ordenada por unidades vendidas**, que não pede loja nem segundo app (T0, a releitura). O pacote *Bestsellers* fica para depois.
 
 ### T6 · Produto no post e vendas
 

@@ -1,3 +1,5 @@
+import { create } from "zustand";
+
 import {
   failureMessage,
   isRetryable,
@@ -7,8 +9,10 @@ import {
 } from "@/lib/assets/upload-client";
 import { uploadLabel, type UploadOrigin } from "@/lib/assets/upload-label";
 import { useLocalPreviews } from "@/lib/canvas/local-previews";
+import { addPhotos, cardRoom, MAX_PHOTOS, placePhoto, readProductPhotos, type ProductPhotos, type ProductSide } from "@/lib/canvas/product-sides";
 import { imageInputSlots, useCanvasStore } from "@/lib/canvas/store";
 import { t } from "@/lib/i18n/pt-BR";
+import { isWaiting, useProductReadings } from "@/lib/product-reading/read-card";
 
 /**
  * What a paste or a drop of images DOES, once the files were checked — the part
@@ -62,17 +66,96 @@ export type UploadPreview = {
 
 export type UploadFailure = Extract<UploadOutcome, { ok: false }>["reason"];
 
+/** Where a picture goes when it is not a new card: a product card, and maybe one of its three places. */
+export type PhotoTarget = {
+  nodeId: string;
+  side: ProductSide | null;
+  /** Who was in that place at the gesture: a place that changed since is not written over. */
+  held?: string;
+  /** Chosen for being the marked card, not for being under the pointer — so the canvas says which. */
+  marked: boolean;
+};
+
+/** The side the photo may still take — none, once someone else is there. */
+function freeSide({ side, held }: PhotoTarget, photos: ProductPhotos): ProductSide | null {
+  return side && photos.sides[side] === held ? side : null;
+}
+
+/** Who is in the place a gesture is aimed at, right now. */
+export function occupant({ nodeId, side }: PhotoTarget): string | undefined {
+  const node = useCanvasStore.getState().nodes.find((entry) => entry.id === nodeId);
+
+  return side && node ? readProductPhotos(node.data).sides[side] : undefined;
+}
+
+/** The card a picture is on its way to, and the one just pasted with no place yet. Screen state, never saved. */
+export const usePhotoArrivals = create<{
+  /**
+   * The canvas' road for files pasted in a card's window, set while the canvas is on screen. It ends the
+   * window, confirming what was picked or just closing; or answers false, and changes nothing.
+   */
+  intake: ((files: File[], target: PhotoTarget, window: { confirm: () => void; close: () => void }) => boolean) | null;
+  travelling: string | null;
+  pasted: { nodeId: string; assetId: string } | null;
+}>(() => ({ intake: null, travelling: null, pasted: null }));
+
+/** How many pictures the card takes now, or why it takes none. */
+export function cardTakes(target: PhotoTarget): { take: number } | { refuse: string } {
+  const { nodeId } = target;
+  const state = useCanvasStore.getState();
+  const node = state.nodes.find((entry) => entry.id === nodeId);
+
+  // Gone: nothing to cut for. What is sent stays in the gallery, and the canvas says so.
+  if (!node) return { take: MAX_PHOTOS };
+  if (isWaiting(useProductReadings.getState().byCard[nodeId])) return { refuse: t.inputs.product.photosLocked };
+
+  const photos = readProductPhotos(node.data);
+  const side = freeSide(target, photos);
+  // A photo that only takes another's place needs no room.
+  const take = cardRoom(photos.assetIds.length, state.freeForInput(nodeId)) + (side && photos.sides[side] ? 1 : 0);
+
+  if (take > 0) return { take };
+
+  return { refuse: photos.assetIds.length >= MAX_PHOTOS ? t.inputs.product.full : t.inputs.product.blockFull };
+}
+
+/** Puts the sent photos in the card, asking again: it may have changed while the files travelled. */
+function deliverToCard(target: PhotoTarget, assetIds: readonly string[]): string[] {
+  const takes = cardTakes(target);
+  const state = useCanvasStore.getState();
+  const node = state.nodes.find((entry) => entry.id === target.nodeId);
+  const fits = "take" in takes ? assetIds.slice(0, takes.take) : [];
+
+  if (!node || fits.length === 0) return [];
+
+  const [first, ...rest] = fits;
+  const photos = readProductPhotos(node.data);
+  const side = freeSide(target, photos);
+  const sided = side ? placePhoto(photos, side, first) : photos;
+
+  state.updateNodeData(target.nodeId, addPhotos(sided, side ? rest : fits, MAX_PHOTOS));
+  if (!side) usePhotoArrivals.setState({ pasted: { nodeId: target.nodeId, assetId: first } });
+
+  return fits;
+}
+
 export type ImageGesture = {
   images: readonly PreparedImage[];
   origin: UploadOrigin;
   /** The moment of the gesture — it names a pasted image, and every image of one gesture shares it. */
   moment: Date;
+  /** The flow on screen at the gesture: the photos never become cards of another one. */
+  workflowId: string | null;
   /** The point of the gesture, already in canvas coordinates. */
   position: { x: number; y: number };
+  /** A product card instead of new cards on the canvas. */
+  target?: PhotoTarget | null;
+  /** How many files were cut before the upload because the card had no room for them. */
+  leftOut?: number;
 };
 
 export type GestureOutcome = {
-  /** The cards that were born, in the order of the files. */
+  /** The cards that were born — or the photos that entered the product card — in the order of the files. */
   placed: string[];
   /** What did not get in, and why — in the order of the files. */
   failed: { image: PreparedImage; reason: UploadFailure }[];
@@ -93,7 +176,11 @@ export function retryOf(gesture: ImageGesture, outcome: GestureOutcome): ImageGe
 
   const beside = imageInputSlots([], gesture.position, outcome.placed.length + 1)[outcome.placed.length];
 
-  return { ...gesture, images, position: beside };
+  // The place is the first file's: once it is in, the retry of the others takes no one's place.
+  const target =
+    gesture.target && !images.includes(gesture.images[0]) ? { ...gesture.target, side: null } : gesture.target;
+
+  return { ...gesture, images, position: beside, target };
 }
 
 /**
@@ -111,7 +198,6 @@ export async function sendImagesToCanvas(
   showPreviews: (previews: UploadPreview[]) => void,
 ): Promise<GestureOutcome> {
   const canvas = useCanvasStore.getState();
-  const workflowId = canvas.workflowId;
   const slots = imageInputSlots(canvas.nodes, gesture.position, gesture.images.length);
 
   let previews: UploadPreview[] = gesture.images.map((image, index) => ({
@@ -122,7 +208,11 @@ export async function sendImagesToCanvas(
 
   const mine = [...previews];
 
-  showPreviews(previews);
+  // A photo going into a card draws nothing on the canvas: a frame there would cover the card.
+  const show = gesture.target ? () => {} : showPreviews;
+
+  if (gesture.target) usePhotoArrivals.setState({ travelling: gesture.target.nodeId });
+  show(previews);
 
   const sent: { assetId: string; url: string }[] = [];
   const failed: GestureOutcome["failed"] = [];
@@ -141,17 +231,19 @@ export async function sendImagesToCanvas(
     failed.push({ image, reason: result.reason });
     URL.revokeObjectURL(preview.url);
     previews = previews.filter((entry) => entry.key !== preview.key);
-    showPreviews(previews);
+    show(previews);
   }
+
+  if (gesture.target) usePhotoArrivals.setState({ travelling: null });
 
   // Another canvas is on screen now: the flow (or the client) was switched while
   // the files travelled. The store holds THAT flow's graph, and a card added here
   // would land in it. The images are in the gallery — that part succeeded — and
   // the canvas they were pasted on is no longer the one on screen. By the flow,
   // not the client (C2): two flows of one client share the `projectId`.
-  if (useCanvasStore.getState().workflowId !== workflowId) {
+  if (useCanvasStore.getState().workflowId !== gesture.workflowId) {
     for (const entry of sent) URL.revokeObjectURL(entry.url);
-    showPreviews([]);
+    show([]);
 
     return { placed: [], failed };
   }
@@ -161,12 +253,14 @@ export async function sendImagesToCanvas(
   // order would be a frame with no picture at all.
   for (const entry of sent) useLocalPreviews.getState().offer(entry.assetId, entry.url);
 
-  const placed = useCanvasStore.getState().addImageInputs({
-    assetIds: sent.map((entry) => entry.assetId),
-    position: gesture.position,
-  });
+  const assetIds = sent.map((entry) => entry.assetId);
+  // The place is the first file's: without it, the others take no one's.
+  const lost = failed.some((entry) => entry.image === gesture.images[0]);
+  const placed = gesture.target
+    ? deliverToCard(lost ? { ...gesture.target, side: null } : gesture.target, assetIds)
+    : useCanvasStore.getState().addImageInputs({ assetIds, position: gesture.position });
 
-  showPreviews([]);
+  show([]);
 
   return { placed, failed };
 }
@@ -187,6 +281,28 @@ export function gestureVerdict(total: number, outcome: GestureOutcome): GestureS
   const last = outcome.failed.at(-1);
 
   return { tone: "refused", text: last ? failureMessage(last.reason) : copy.failed };
+}
+
+/** The same, for photos that went to a product card: silent when the card under the pointer got them all. */
+function cardVerdict(gesture: ImageGesture, target: PhotoTarget, outcome: GestureOutcome): GestureStatus | null {
+  const sent = gesture.images.length - outcome.failed.length;
+  const placed = outcome.placed.length;
+
+  if (sent === 0) return gestureVerdict(gesture.images.length, outcome);
+  if (placed === 0) return { tone: "refused", text: copy.keptInGallery };
+
+  const node = useCanvasStore.getState().nodes.find((entry) => entry.id === target.nodeId);
+  const name = String(node?.data.nome ?? "").trim() || t.inputs.product.title;
+  const out = (gesture.leftOut ?? 0) + sent - placed;
+  const text = [
+    target.marked && copy.inCard(name),
+    out > 0 && copy.leftOut(out),
+    outcome.failed.length > 0 && copy.partialCard(placed, gesture.images.length),
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return text ? { tone: out > 0 || outcome.failed.length > 0 ? "refused" : "done", text } : null;
 }
 
 /** Where a gesture speaks: the canvas' message, its previews, and the flag that keeps gestures one at a time. */
@@ -229,13 +345,25 @@ export async function oneAtATime(screen: GestureScreen, work: () => Promise<void
  * through `oneAtATime` like any other: it is a click, never an effect.
  */
 export async function runGesture(gesture: ImageGesture, screen: GestureScreen): Promise<void> {
+  // A retry is a new send: the card may have filled up since the first one.
+  if (gesture.target) {
+    const takes = cardTakes(gesture.target);
+
+    if ("refuse" in takes) return screen.showStatus({ tone: "refused", text: takes.refuse });
+
+    const images = gesture.images.slice(0, takes.take);
+    gesture = { ...gesture, images, leftOut: (gesture.leftOut ?? 0) + gesture.images.length - images.length };
+  }
+
   screen.showStatus({ tone: "busy", text: copy.sending(gesture.images.length) });
 
   const outcome = await sendImagesToCanvas(gesture, screen.showPreviews);
-  const verdict = gestureVerdict(gesture.images.length, outcome);
+  const verdict = gesture.target
+    ? cardVerdict(gesture, gesture.target, outcome)
+    : gestureVerdict(gesture.images.length, outcome);
   const again = retryOf(gesture, outcome);
 
   screen.showStatus(
-    again ? { ...verdict, retry: () => void oneAtATime(screen, () => runGesture(again, screen)) } : verdict,
+    again && verdict ? { ...verdict, retry: () => void oneAtATime(screen, () => runGesture(again, screen)) } : verdict,
   );
 }
