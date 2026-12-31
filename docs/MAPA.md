@@ -23,7 +23,7 @@
 | peça | status | o que falta |
 |---|---|---|
 | [Mapa do sistema](#mapa) | 🟡 parcial | O ponto «ligado agora», lido do banco (M2) · «O que falta» ligado à ordem da fila do ROADMAP (M3) · A lista «O que falta» aberta cobre os primeiros cartões de um caminho aceso |
-| [Equipe de agentes](#equipe) | 🟡 parcial | O dono dizer se as fases O1 e O2 fecham · O primeiro andar em paralelo (O2) · A partitura salva e o Curador no cofre (O3) |
+| [Equipe de agentes](#equipe) | 🟡 parcial | O dono dizer se as fases O1 e O2 fecham · O primeiro andar em paralelo (O2) · A partitura do espaço de trabalho, que só se cria a pedido do dono (O3) |
 | [Personagem (@)](#personagem) | ✅ feito | A voz da personagem (identidade de voz na ficha) — frente de Voz |
 | [Gerar Vídeo](#gerar-video) | 🟡 parcial | A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
 | [Criar um vídeo](#criar-um-clipe) | 🟡 parcial | O primeiro vídeo pago, clique do dono: Veo 3.1 Lite, 4 s, 720p, com som = 150 ⚡ |
@@ -185,11 +185,12 @@
 - Nenhum agente do canvas gera nada que custe crédito: clique pago é do dono.
 - Os papéis apontam para o `CLAUDE.md` e nunca copiam regra.
 - A primeira fatia de verdade foi a T4a do TikTok, da C1a à C5 (24 a 29/12/2026), com a revisão da dupla e o parecer de blindagem.
+- O Curador já leva os resumos ao cofre; o da busca de produtos do TikTok Shop entrou em 30/12/2026.
 
 **Falta:**
 - O dono dizer se as fases O1 e O2 fecham
 - O primeiro andar em paralelo (O2)
-- A partitura salva e o Curador no cofre (O3)
+- A partitura do espaço de trabalho, que só se cria a pedido do dono (O3)
 
 **Ligações:** → **Mapa do sistema** (os agentes leem antes de trabalhar)
 
