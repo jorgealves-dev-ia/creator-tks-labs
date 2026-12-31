@@ -1,6 +1,7 @@
 # A equipe de agentes no Maestri
 
 > **Status: ✅ aprovado pelo dono em 24/12/2026 («Aprovo tudo»). ✅ O0 escrita. ✅ O1 montada e provada (§7.2).
+> A primeira fatia de verdade, a T4a, terminou em 29/12/2026; se a O1 e a O2 fecham com ela, o dono diz.
 > 🟡 O2 aberta no mesmo dia, por pedido do dono: o time completo de pé — oito cadeiras —, a revisão em dupla e o
 > portão de blindagem (§4). A primeira fatia de verdade é a T4a do [plano do TikTok](plano-tiktok-shop.md): ligar a
 > conta e publicar no ambiente de teste.** Pedido dele: desenvolver o TKS com vários agentes no canvas
@@ -166,8 +167,8 @@ mesmo. O dono vigia e diz **«PAUSAR»** ao Maestro; ele para todos num ponto se
 | Fase | Entrega | Prova | Status |
 |---|---|---|---|
 | **O0 · Preparo** | Este plano, os seis papéis, o roteiro de montagem, `.maestri/` no `.gitignore`, a peça no mapa | `npm run mapa:conferir` verde; a lista de arquivos | ✅ escrita em 24/12 |
-| **O1 · Piloto de três** | Espaço de trabalho, presets, papéis registrados; Maestro, Alicerce e Iris no canvas; as seis notas; a ponte | Os números do §7.1 | 🟡 montado e provado em 24/12 (§7.2); falta a fatia de verdade |
-| **O2 · Time completo** | Vitrine, Claquete, Lupa, Prumo e o Curador; a dupla de revisão; o portão de blindagem; a primeira fatia de verdade (T4a do TikTok); o primeiro andar em paralelo | `maestri list` com 8 agentes; Prumo e Lupa se falando sem o Maestro; um veredito da dupla em `achados` com desfecho; um parecer de blindagem em `do-app.md` | 🟡 aberta em 24/12 |
+| **O1 · Piloto de três** | Espaço de trabalho, presets, papéis registrados; Maestro, Alicerce e Iris no canvas; as seis notas; a ponte | Os números do §7.1 | 🟡 montado e provado em 24/12 (§7.2); a fatia de verdade saiu (T4a, 29/12) |
+| **O2 · Time completo** | Vitrine, Claquete, Lupa, Prumo e o Curador; a dupla de revisão; o portão de blindagem; a primeira fatia de verdade (T4a do TikTok); o primeiro andar em paralelo | `maestri list` com 8 agentes; Prumo e Lupa se falando sem o Maestro; um veredito da dupla em `achados` com desfecho; um parecer de blindagem em `do-app.md` | 🟡 aberta em 24/12. Feitos: a dupla, a blindagem e a T4a inteira (24 a 29/12). Falta o andar em paralelo |
 | **O3 · Partitura e cofre** | O desenho salvo como partitura «Creator TKS Labs»; o Curador leva o primeiro resumo de fase ao cofre | `maestri partitura list` mostra a partitura; a nota existe no cofre | fila |
 
 ### 7.1 O que prova o piloto (O1)

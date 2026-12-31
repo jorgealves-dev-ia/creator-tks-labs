@@ -74,7 +74,7 @@ ação de servidor com contrato, e a Máquina usa a mesma ação que o bloco usa
 | a lista de vozes | não existe — nem as da biblioteca, nem as clonadas |
 | cobrar áudio | nenhuma das 4 funções da lista fechada sabe cobrar por caractere |
 | a sincronia labial | não cadastrada; o pedido de vídeo de hoje leva **uma imagem**, e a sincronia pede **um vídeo e um áudio** |
-| **a montagem com som** | ⚠️ **achado de 14/12:** a montagem **recusa** juntar clipe com som e clipe sem som (`montagem.ts`, `mesmaAssinatura`: *«tem áudio, e o primeiro não tem»*). Ela copia os clipes sem recodificar — então um filme com uma cena falada e uma muda **não monta**. A V4 resolve |
+| **a montagem com som** | ⚠️ **achado de 14/12:** a montagem **recusa** juntar clipe com som e clipe sem som (`montagem.ts`, `mesmaAssinatura`: *«tem áudio, e o primeiro não tem»*). Ela copia os clipes sem recodificar — então um filme com uma cena falada e uma muda **não monta**. A V4 resolve. **E em 29/12:** nem dois clipes do Veo, os dois com som, montam; o conserto está pronto numa cópia ([catálogo](plano-catalogo-aberto.md), §10.5) |
 
 ---
 
@@ -200,8 +200,8 @@ não os 55 ⚡ que a A0 calculou.
 barata e sem limite de tamanho; ele recusou trocar de fornecedor por causa de 4 pixels — *«a gente ajusta então para
 ter 720, é só ajustar o motor»*. **O ajuste está feito:** o catálogo de vídeo completo de 14/12
 ([`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) §10) tem a qualidade escolhida antes do clique, e **o padrão
-de todo modelo nunca fica abaixo de 720p**. **A confirmar no primeiro clipe pago de um modelo novo:** que o lado
-menor sai com 720 px ou mais (`ffprobe`) — o Kling 2.1 dizia «720p» e entregava 716. **E o preço:** blocos de 5 s,
+de todo modelo nunca fica abaixo de 720p**. **Confirmado no Veo 3.1 Fast (26 e 29/12), por `ffprobe`:** 720 × 1280.
+Os outros modelos se conferem no primeiro clipe de cada um — o Kling 2.1 dizia «720p» e entregava 716. **E o preço:** blocos de 5 s,
 para cima — **55 ⚡ para um clipe de até 5 s, 105 ⚡ para um de até 10 s**; os clipes antigos (716 px) seguem recusados.
 
 **4 · Os nossos clipes não têm faixa de áudio.** Todos são H.264, 24 quadros por segundo, **sem áudio** — 716 × 1284 os

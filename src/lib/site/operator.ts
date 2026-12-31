@@ -21,4 +21,4 @@ export const SITE_OPERATOR: SiteOperator = {
 };
 
 /** A data em que os textos legais mudaram por último, como aparece na página. */
-export const LEGAL_UPDATED_AT = "29 de dezembro de 2026";
+export const LEGAL_UPDATED_AT = "30 de dezembro de 2026";

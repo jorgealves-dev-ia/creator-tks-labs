@@ -4,7 +4,7 @@
 > editar o JSON e regerar. A trava acusa quando este arquivo e o JSON divergem, e quando o código, o banco ou os docs
 > mudam sem o mapa acompanhar. Plano: [`plano-mapa-sistema.md`](plano-mapa-sistema.md).
 
-**Atualizado em 2026-12-28** · 76 peças · 130 ligações · 4 jornadas.
+**Atualizado em 2026-12-30** · 76 peças · 130 ligações · 5 jornadas.
 
 **Status:** ✅ feito · 🟡 parcial · ⏳ na fila · ◌ projeção · ⏸ estacionado
 
@@ -23,14 +23,14 @@
 | peça | status | o que falta |
 |---|---|---|
 | [Mapa do sistema](#mapa) | 🟡 parcial | O ponto «ligado agora», lido do banco (M2) · «O que falta» ligado à ordem da fila do ROADMAP (M3) · A lista «O que falta» aberta cobre os primeiros cartões de um caminho aceso |
-| [Equipe de agentes](#equipe) | 🟡 parcial | A primeira fatia de verdade, do contrato ao fechamento: a T4a do TikTok, com o veredito da dupla e o parecer de blindagem (O2) · O primeiro andar em paralelo (O2) · A partitura salva e o Curador no cofre (O3) |
-| [Input de Produto](#input-produto) | ✅ feito | A blusa VESTIDA pela personagem — aberta, sem clique marcado |
+| [Equipe de agentes](#equipe) | 🟡 parcial | O dono dizer se as fases O1 e O2 fecham · O primeiro andar em paralelo (O2) · A partitura salva e o Curador no cofre (O3) |
 | [Personagem (@)](#personagem) | ✅ feito | A voz da personagem (identidade de voz na ficha) — frente de Voz |
-| [Gerar Vídeo](#gerar-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
-| [Criar um vídeo](#criar-um-clipe) | 🟡 parcial | O primeiro vídeo pago |
-| [Máquina](#maquina) | 🟡 parcial | Escolher o modelo de vídeo na Máquina (A1) · A pergunta 0.3 — a aba escondida |
-| [Modelos de imagem](#modelos-imagem) | 🟡 parcial | A primeira imagem do Muse, do dono (T2) · Os outros geradores de imagem da fal (A4) · O GPT Image 2 direto na OpenAI — o motor já serve; falta o adaptador e a linha da OpenAI com preço por tamanho (ok do dono) · Grok por último (chave da xAI) |
-| [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro clipe pago de um modelo novo, com som · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan para vídeo comum e outros (A3) |
+| [Gerar Vídeo](#gerar-video) | 🟡 parcial | A mesma configuração na Máquina (A1) · «Voz e fala»: a voz escolhida no bloco (V3) |
+| [Criar um vídeo](#criar-um-clipe) | 🟡 parcial | O primeiro vídeo pago, clique do dono: Veo 3.1 Lite, 4 s, 720p, com som = 150 ⚡ |
+| [Máquina](#maquina) | 🟡 parcial | Escolher o modelo de vídeo na Máquina (A1): desenho pronto em 29/12/2026, em espera a pedido do dono · A pergunta 0.3 — a aba escondida |
+| [Filme montado](#filme) | ✅ feito | Juntar vídeos do Veo com som: hoje a montagem falha (4 de 4 combinações, 29/12/2026). O conserto juntou 4 de 4 numa cópia e espera a Máquina |
+| [Modelos de imagem](#modelos-imagem) | 🟡 parcial | Os outros geradores de imagem da fal (A4) · O GPT Image 2 direto na OpenAI — o motor já serve; falta o adaptador e a linha da OpenAI com preço por tamanho (ok do dono) · Grok por último (chave da xAI) |
+| [Modelos de vídeo](#modelos-video) | 🟡 parcial | O primeiro vídeo de verdade dos outros modelos, cada um um clique do dono · Trocar o padrão — o Kling 2.1 está descontinuado na fal · A leva seguinte — Wan para vídeo comum e outros (A3) |
 | [Famílias de modelo](#familias) | 🟡 parcial | A escolha do caminho na tela (A5) |
 | [Formatos por canal](#presets) | 🟡 parcial | O pixel do canal (nada sai em 1080 × 1350) · TikTok Shop, Pinterest, capas, banners, anúncios |
 | [Voz](#voz) | ⏳ na fila | A fala vira áudio, com a lista de vozes (V1) · A seção «Voz» na ficha (V2) · Clonar uma voz (V5) · A ElevenLabs direto, com a chave do dono (V6) |
@@ -40,19 +40,19 @@
 | [Estilos de vídeo](#estilos-video) | 🟡 parcial | E5 — conferir a segunda vista em vídeo e os exemplos da biblioteca · A varredura de órfãos ainda não varre o balde style-library · E7: Roteiro e Máquina · E8: o padrão na personagem |
 | [Agentes de venda](#agentes-venda) | ◌ projeção | — |
 | [Do vídeo que viralizou ao nosso 📌](#video-modelo) | ◌ projeção | — |
-| [Os módulos do Arsenal 🟡](#modulos) | ◌ projeção | — |
+| [Os módulos do Arsenal](#modulos) | 🟡 parcial | O primeiro vídeo pago do «Criar um vídeo» fecha a fase 3 |
 | [Biblioteca de prompts 📌](#biblioteca-prompts) | ◌ projeção | — |
 | [Carrossel 📌](#carrossel) | ◌ projeção | — |
 | [MCP do TKS 📌](#mcp) | ◌ projeção | — |
-| [Publicação](#publicacao) | ⏳ na fila | — |
-| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | A resposta do TikTok ao pedido de avaliação (C5). Até lá, só a conta dona liga, e o post sai como privado. |
-| [Produtos do TikTok](#produtos-tiktok) | 🟡 parcial | Salvos, vitrine e link de afiliado (P2 e P3) · O produto preso ao post (T6) · A primeira renovação da autorização com o TikTok de verdade, uns 6 dias depois de ligar |
-| [Blindagem para abrir como SaaS](#blindagem-saas) | ⏳ na fila | B1 (login), partes 2 e 3, e B2 (um não vê o outro); ninguém de fora entra antes da B7. |
+| [Publicação](#publicacao) | 🟡 parcial | Post público: espera a auditoria do TikTok e pede mudança no TKS, que hoje só aceita «Somente eu» · Agendar (T4b), com plano próprio · O produto no post (T6) · Instagram, Facebook e as outras redes |
+| [Contas do TikTok](#tiktok-contas) | 🟡 parcial | A resposta da auditoria, pedida em 29/12/2026 (2 a 4 semanas). Até lá, publicar direto só sai como «Somente eu». · Mandar um rascunho com as chaves de produção e ver se ele sai como público pelo aplicativo do TikTok |
+| [Produtos do TikTok](#produtos-tiktok) | 🟡 parcial | Sem palavra na busca, o TikTok recusa «Maior comissão» e traz produtos de teste dele em «Menor preço». Com palavra, as três ordens funcionam. É o próximo conserto · Explicar na tela o que fazer quando o TikTok só mostra «Remove all access» · O aviso de acesso cortado, a ligar no painel do app da loja, e a prova dele · A primeira renovação da autorização: acontece sozinha na primeira busca a partir da noite de 05/01/2027 · Salvos, colar o link, vitrine e mais filtros (P2 e P3) · O produto preso ao post (T6) |
+| [Blindagem para abrir como SaaS](#blindagem-saas) | 🟡 parcial | B1 (login), partes 2 e 3, e B2 (um não vê o outro); ninguém de fora entra antes da B7. |
 | [Modo Rápido](#modo-rapido) | ⏳ na fila | — |
 | [Modo Take](#modo-take) | ◌ projeção | — |
 | [Painel de modelos](#painel-modelos) | ◌ projeção | — |
 | [Direto na fonte](#direto-na-fonte) | ◌ projeção | — |
-| [Do produto à venda](#produto-a-venda) | ⏳ na fila | T5: ligar a conta de afiliado e buscar produtos no TKS. O app da loja está publicado e uma conta do Brasil já autorizou (29/12/2026). |
+| [Do produto à venda](#produto-a-venda) | 🟡 parcial | T3: o Estúdio, a tela amigável, pensada primeiro para o celular · T4: o post público, que espera a auditoria do TikTok, e agendar (T4b) · T5: salvos, vitrine e ganhos (P2 a P4) · T6: o produto no post e o aviso de venda. Espera uma conta com a afiliação completa · T7: volume, com variações das mesmas peças |
 
 ## Entrar e acompanhar
 
@@ -78,14 +78,14 @@
 <a id="site-publico"></a>
 ### Site público — ✅ feito
 
-*A página inicial, os Termos e a Privacidade, sem login* · camadas: Uso · tela: `/inicio`
+*A página inicial, Termos, Privacidade, Sobre e Segurança, sem login* · camadas: Uso · tela: `/inicio`
 
-**O que é.** O que qualquer pessoa vê sem entrar: a página inicial com o canvas animado (o desenho v02 dos blocos enxutos), os Termos de uso e a Política de privacidade. Quem chega em `/` sem login vê a inicial, sem redirecionamento; logado, `/` continua sendo os projetos.
+**O que é.** O que qualquer pessoa vê sem entrar: a página inicial com o canvas animado (o desenho v02 dos blocos enxutos), os Termos de uso, a Política de privacidade e as páginas Sobre e Segurança. Quem chega em `/` sem login vê a inicial, sem redirecionamento; logado, `/` continua sendo os projetos.
 
 **Como usar.** Abrir creatortkslabs.shop sem estar logado. Termos e Privacidade ficam no cabeçalho e no rodapé, à vista.
 
 - Nasceu para o cadastro no TikTok (T0): o site tem de ser público, sem tela de login, com Termos e Privacidade à vista.
-- Os dados do responsável (razão social, CNPJ, e-mail) ficam em `src/lib/site/operator.ts`; enquanto nulos, a página diz que estão em atualização.
+- Os dados do responsável (razão social, CNPJ, e-mail) e a data dos textos ficam em `src/lib/site/operator.ts`. Se um dado voltar a ser nulo, a página diz que está em atualização.
 - A marca oficial (16/12/2026) mora em `public/brand/` e entra por `src/components/brand/brand.tsx`: o ícone nos cabeçalhos (site, projetos, canvas) e na aba do navegador; o logotipo com o nome no rodapé e na tela de entrada.
 
 **Ligações:** → **Login** («Entrar») · → **Do produto à venda** (o TikTok pede)
@@ -184,9 +184,10 @@
 
 - Nenhum agente do canvas gera nada que custe crédito: clique pago é do dono.
 - Os papéis apontam para o `CLAUDE.md` e nunca copiam regra.
+- A primeira fatia de verdade foi a T4a do TikTok, da C1a à C5 (24 a 29/12/2026), com a revisão da dupla e o parecer de blindagem.
 
 **Falta:**
-- A primeira fatia de verdade, do contrato ao fechamento: a T4a do TikTok, com o veredito da dupla e o parecer de blindagem (O2)
+- O dono dizer se as fases O1 e O2 fecham
 - O primeiro andar em paralelo (O2)
 - A partitura salva e o Curador no cofre (O3)
 
@@ -210,6 +211,7 @@
 - O projeto nunca fica sem fluxo: o banco recusa apagar o último.
 - Desde a T1f (16/12/2026): Ctrl Z / Ctrl Shift Z desfazem o canvas (nunca o banco, nunca gasta); o botão direito no fundo adiciona um card ali; a barra do rodapé e o «?» listam os atalhos.
 - Desde a T1h (17/12/2026): abrir e recarregar enquadram o fluxo inteiro com teto de 60%; fluxo grande demais abre onde a pessoa estava, entre 35% e 60% (src/lib/canvas/comfort-view.ts, src/components/canvas/opening-view.tsx).
+- No celular, desde 29/12/2026, os fluxos ficam na linha de baixo: o nome com a setinha abre a lista, e o «+» cria outro.
 
 **Ligações:** ← **Projetos** (abre o projeto) · → **Prateleira de tipos** (no canvas)
 
@@ -224,11 +226,11 @@
 
 *O menu lateral que cria os cards* · camadas: Uso
 
-**O que é.** O Arsenal do canvas, em grupos pelo que a pessoa quer fazer: no computador, um trilho recolhível; no celular, o botão «Arsenal» e um painel de baixo. Dá o tipo, o card guarda tudo. Daqui nascem os Inputs, os geradores, o Roteiro e a Máquina.
+**O que é.** O Arsenal do canvas, em grupos pelo que a pessoa quer fazer: no computador, um trilho recolhível; no celular, o botão «Arsenal» e um painel de baixo. Dá o tipo, o card guarda tudo. Daqui nascem os Inputs, os geradores, o Roteiro e a Máquina. «Buscar produto» abre a busca do TikTok Shop e cria o card já preenchido.
 
 **Como usar.** No computador, clique num atalho ou arraste um Input. No celular, toque em Arsenal e escolha.
 
-**Ligações:** ← **Fluxos (abas)** (no canvas) · ← **Os módulos do Arsenal 🟡** (os grupos) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card) · → **Input de Cenário** (cria o card) · → **Input de Prompt** (cria o card) · → **Input de Movimento · Motion Control** (Meus movimentos)
+**Ligações:** ← **Fluxos (abas)** (no canvas) · ← **Os módulos do Arsenal** (os grupos) · → **Input de Imagem** (cria o card) · → **Input de Produto** (cria o card) · → **Input de Pose/Ângulo** (cria o card) · → **Input de Character Sheet** (cria o card) · → **Input de Cenário** (cria o card) · → **Input de Prompt** (cria o card) · → **Input de Movimento · Motion Control** (Meus movimentos)
 
 **Código:** `src/components/canvas/node-sidebar.tsx` · `src/lib/canvas/drag.ts`
 
@@ -260,15 +262,13 @@
 
 **O que é.** O produto como uma unidade: as fotos entram juntas no gerador, e a descrição vira palavra no prompt.
 
-**Como usar.** Criar pela prateleira, pôr as fotos (Frente, Costas e Lado à vista) enviando, colando com Ctrl+V ou soltando o arquivo no card, escrever a descrição no «?» ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.
+**Como usar.** Com a conta de afiliado ligada, «Buscar produto» traz a foto, o nome e a loja de um anúncio; «Trocar produto» e «Ver anúncio» ficam no card. Sem ela: criar pela prateleira, pôr as fotos (Frente, Costas e Lado à vista) enviando, colando com Ctrl+V ou soltando o arquivo no card, escrever a descrição no «?» ou pedir «Ler a foto», e ligar ao gerador ou à Máquina.
 
 - P6.1. O provador combina Nome e Descrição visual quando se complementam. A revisão dos termos é opcional.
 - O nome do arquivo nunca preenche o Nome nem entra no prompt.
 - Desde 30/12/2026, colar ou soltar a foto sobre o card a põe nele, no lugar apontado; segurar Ctrl mostra onde ela vai cair.
 - Desde a T1d (16/12/2026), a descrição mora atrás do «?» e o aviso de público é um ponto amarelo nele.
-
-**Falta:**
-- A blusa VESTIDA pela personagem — aberta, sem clique marcado
+- O Provador já vestiu peças de verdade na personagem, em 18 e 19/12/2026. A blusa de 07/09, que tinha virado vestido, não foi refeita.
 
 **Ligações:** ← **Prateleira de tipos** (cria o card) · ← **Ler a foto** (Nome e Descrição) · ← **Agentes de venda** (a estratégia) · ← **Produtos do TikTok** (o nome e a foto do anúncio) · ← **Do produto à venda** (o produto em alta) · → **Ler a foto** (a primeira foto) · → **Gerar Imagem** (fotos + descrição) · → **Criar um vídeo** (fotos + descrição) · → **Máquina** (o slot do produto)
 
@@ -339,7 +339,7 @@
 
 **O que é.** Card de texto que se soma ao que está escrito no bloco. O fio é vivo: editar o card muda todos os blocos ligados.
 
-**Como usar.** Criar pela prateleira, escrever e ligar ao Gerar Imagem ou ao Gerar Vídeo.
+**Como usar.** Criar pela prateleira, escrever e ligar ao Gerar Imagem, ao Gerar Vídeo ou ao «Criar um vídeo».
 
 - Não liga na Máquina nem no Resultado. O texto do bloco vem primeiro, o do card depois.
 
@@ -486,7 +486,7 @@
 
 **O que é.** O node que recebe o que foi gerado, com a grade, o lightbox, o estilo com que nasceu e — só para a conta dona — o inspetor do prompt.
 
-**Como usar.** Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo. No vídeo, a conta dona também tem «Publicar no TikTok», que abre uma janela e publica só como privado.
+**Como usar.** Ver e ampliar; ligar o resultado a outro gerador como referência ou como quadro inicial de vídeo. No vídeo, a conta dona também tem «Publicar no TikTok», que abre uma janela: publica como «Somente eu» ou manda como rascunho.
 
 - P6.3 validada. Preparar a imagem de costas reutiliza a frente do provador e o Produto. A imagem traseira segue para De costas nos modelos de vídeo compatíveis.
 - Vídeo → Comparar e recortar. Escolha a geração anterior ou o movimento original, marque o intervalo e baixe uma cópia MP4 local. O original fica intacto.
@@ -515,9 +515,9 @@
 - Quatro portas — Imagem de partida, De costas, Movimento e Texto. Com Movimento, a barra oferece seis modelos dedicados. Soltar o fio recupera o modelo comum.
 - Desde a T1g (17/12/2026): o motor é uma barra de botões com menus; a proporção é livre (a do modelo viaja no pedido, as outras recortam a imagem de partida no servidor); o tempo e o custo do último vídeo ficam no cabeçalho; «Continuar» é a saída da borda direita; Ajustes abre numa janela.
 - Saída atrás de Continuar para o fio do Resultado. Verificada em página isolada. Falta observar esse fio no Canvas do dono.
+- Primeiros vídeos pagos com som: Veo 3.1 Fast, 720p, 6 s em 26/12/2026 (670 ⚡) e 8 s em 29/12 (895 ⚡). Medidos: 720 × 1280, com áudio estéreo.
 
 **Falta:**
-- O primeiro clipe pago de um modelo novo, com som
 - A mesma configuração na Máquina (A1)
 - «Voz e fala»: a voz escolhida no bloco (V3)
 
@@ -542,7 +542,7 @@
 - Nasce em Veo 3.1 Lite, 720p, 6 s, com som (dono, 28/12); com essa rota desligada, no primeiro modelo que aceita só texto.
 
 **Falta:**
-- O primeiro vídeo pago
+- O primeiro vídeo pago, clique do dono: Veo 3.1 Lite, 4 s, 720p, com som = 150 ⚡
 
 **Ligações:** ← **Input de Prompt** (o texto) · ← **Resultado** (a imagem de partida) · ← **Input de Imagem** (primeira cena ou referência) · ← **Input de Produto** (fotos + descrição) · ← **Input de Cenário** (o lugar) · ← **Continuar pelo último quadro** (outro vídeo) · ← **Input de Movimento · Motion Control** (o movimento) · → **Resultado** (o vídeo) · → **Trava de vida do webhook** (o túnel responde?) · → **submit_video_generation** (enfileira)
 
@@ -635,9 +635,10 @@
 **Como usar.** Ligar o Roteiro, a personagem e o produto; conferir o plano e o custo; disparar o lote.
 
 - O lote é uma lista fechada: só despacha o que o clique autorizou (R2.4).
+- Desde 29/12/2026: o «Reanimar» confere o saldo antes, cada cena tem um vídeo em andamento por vez, e a emenda refeita espera o vídeo novo da cena de cima.
 
 **Falta:**
-- Escolher o modelo de vídeo na Máquina (A1)
+- Escolher o modelo de vídeo na Máquina (A1): desenho pronto em 29/12/2026, em espera a pedido do dono
 - A pergunta 0.3 — a aba escondida
 
 **Ligações:** ← **Input de Cenário** (o lugar) · ← **Roteiro** (as cenas) · ← **Input de Produto** (o slot do produto) · → **Filme montado** (os clipes) · → **Motorista de lote** (o lote fechado)
@@ -656,6 +657,9 @@
 **O que é.** Junta os clipes das cenas num só vídeo, no servidor, sem provedor e sem Spark — com a linhagem de quais partes o formam.
 
 **Como usar.** Na Máquina, depois dos clipes, «Montar».
+
+**Falta:**
+- Juntar vídeos do Veo com som: hoje a montagem falha (4 de 4 combinações, 29/12/2026). O conserto juntou 4 de 4 numa cópia e espera a Máquina
 
 **Ligações:** ← **Máquina** (os clipes) · ← **Sincronia labial 📌** (a cena falada) · → **Galeria** (o filme)
 
@@ -746,6 +750,7 @@
 
 - Nascido do incidente de 29/08 (626 submissões).
 - As simulações vermelho→verde rodam antes de qualquer commit que o toque.
+- Desde 29/12/2026, o servidor também recusa, antes de gravar, o pedido de uma cena que já tem vídeo na fila ou gerando.
 
 **Ligações:** ← **Máquina** (o lote fechado) · ← **R1–R4** (R2: o teto) · → **submit_video_generation** (uma por cena)
 
@@ -881,9 +886,9 @@
 <a id="google"></a>
 ### Google (Gemini) — ✅ feito
 
-*Imagem, leitura e tradução* · camadas: Por dentro, Catálogo
+*Imagem, roteiro e leitura de produto* · camadas: Por dentro, Catálogo
 
-**O que é.** Os modelos de imagem Gemini, a leitura de produto padrão (Gemini Flash) e a tradução.
+**O que é.** Os modelos de imagem Gemini. E o Gemini Flash, que escreve o roteiro, o movimento do Diretor e é o padrão da leitura de produto.
 
 **Como usar.** Pelo catálogo; nada chama direto.
 
@@ -898,9 +903,9 @@
 <a id="anthropic"></a>
 ### Anthropic (Claude) — ✅ feito
 
-*Extração e roteiro* · camadas: Por dentro, Catálogo
+*Ficha da personagem e tradução* · camadas: Por dentro, Catálogo
 
-**O que é.** Os modelos de texto e visão da Anthropic: extração da ficha, leitura de produto (no seletor) e o roteiro.
+**O que é.** Os modelos de texto e visão da Anthropic: a extração da ficha (o Sonnet é o padrão), a tradução (Haiku) e a leitura de produto, quando escolhida no seletor.
 
 **Como usar.** Pelo catálogo; nada chama direto.
 
@@ -1057,8 +1062,9 @@
 
 **Como usar.** Modelo novo: migration com o preço por resolução + adapter.
 
+- A primeira imagem do Muse saiu em 18/12/2026, 2K, 10 ⚡. Outros 13 pedidos falharam sem cobrar: 12 recusados pelo fornecedor e 1 por tempo.
+
 **Falta:**
-- A primeira imagem do Muse, do dono (T2)
 - Os outros geradores de imagem da fal (A4)
 - O GPT Image 2 direto na OpenAI — o motor já serve; falta o adaptador e a linha da OpenAI com preço por tamanho (ok do dono)
 - Grok por último (chave da xAI)
@@ -1081,9 +1087,10 @@
 **Como usar.** Ligar ou desligar um modelo é um SQL de uma linha, dito antes. Modelo novo: migration com os preços + a forma do pedido no adaptador da fal.
 
 - Desligado: não aparece na tela e o banco recusa (VD003).
+- Já entregaram vídeo de verdade: Kling 2.1, Kling 3.0 Standard (15/12) e Veo 3.1 Lite (19/12), sem som; Veo 3.1 Fast (26 e 29/12), com som; e, no movimento, Kling 2.6 Standard (19/12).
 
 **Falta:**
-- O primeiro clipe pago de um modelo novo, com som
+- O primeiro vídeo de verdade dos outros modelos, cada um um clique do dono
 - Trocar o padrão — o Kling 2.1 está descontinuado na fal
 - A leva seguinte — Wan para vídeo comum e outros (A3)
 
@@ -1203,6 +1210,7 @@
 **Como usar.** —
 
 - Antes dos testes pagos de vídeo: nenhum clipe mudo pago (decisão do dono, 14/12).
+- O desenho da voz escolhida está pausado (28/12/2026). No «Criar um vídeo» já se usa a voz do próprio modelo.
 
 **Falta:**
 - A fala vira áudio, com a lista de vozes (V1)
@@ -1221,7 +1229,7 @@
 
 **O que é.** Vídeo + áudio → a boca mexendo com a fala. Decisão do dono (14/12): a sincronia do Kling — 55 ⚡ por bloco de 5 s, lado de 720 a 1920 px. Os clipes antigos (716 px) não servem; o motor passou a pedir 720p ou mais.
 
-**Como usar.** Planejado · Arsenal → Movimento → enviar ou selecionar trecho → ligar ao Gerar Vídeo com a foto pronta.
+**Como usar.** —
 
 - 📌 «Não pode ficar de lado» — dono, 13/12.
 
@@ -1279,16 +1287,19 @@
 **Docs:** [`docs/plano-video-modelo.md`](plano-video-modelo.md) § 1. As ideias, e o que já existe
 
 <a id="modulos"></a>
-### Os módulos do Arsenal 🟡 — ◌ projeção
+### Os módulos do Arsenal — 🟡 parcial
 
 *Mostrar um produto, Criar um vídeo, Contar uma história* · camadas: Futuro
 
 **O que é.** O Arsenal em grupos pelo que a pessoa quer fazer. Personagens no alto; o Gerar Vídeo de hoje, sem mudança, em «Mostrar um produto»; um bloco novo, que parte de um texto ou de uma imagem, em «Criar um vídeo»; o Roteiro e a Máquina em «Contar uma história». O «+» cria o fluxo em branco.
 
-**Como usar.** —
+**Como usar.** No canvas, abrir o Arsenal e escolher pelo grupo. Nas abas, um toque no «+» cria o fluxo em branco.
 
 - Aprovado pelo dono em 27/12/2026. Prontas: fase 1 (o «+» em branco), em 27/12, e fase 2 (o Arsenal em grupos), em 28/12. A fase 3, o bloco «Criar um vídeo», está no ar desde 28/12 e fecha com o primeiro vídeo pago.
 - O vídeo só com texto, pronto em 26/12, é a base do bloco novo. Depois dele vem o Muse Video 2, da Meta.
+
+**Falta:**
+- O primeiro vídeo pago do «Criar um vídeo» fecha a fase 3
 
 **Ligações:** → **Prateleira de tipos** (os grupos)
 
@@ -1340,13 +1351,21 @@
 **Docs:** [`docs/ROADMAP.md`](ROADMAP.md) § Os dois princípios de 13/12/2026
 
 <a id="publicacao"></a>
-### Publicação — ⏳ na fila
+### Publicação — 🟡 parcial
 
 *Do TKS para as redes* · camadas: Futuro · frente: [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md)
 
-**O que é.** Publicar o que foi criado, com sistema próprio. Era a última da fila; desde 16/12 são as fases T4 e T6 do plano do produto à venda, começando pelo TikTok.
+**O que é.** Publicar o que foi criado, com sistema próprio, começando pelo TikTok. São as fases T4 e T6 do plano do produto à venda.
 
-**Como usar.** —
+**Como usar.** No Resultado de um vídeo, «Publicar no TikTok». Só para a conta dona.
+
+- No ar no TikTok: como «Somente eu» desde 26/12/2026 e como rascunho desde 29/12/2026.
+
+**Falta:**
+- Post público: espera a auditoria do TikTok e pede mudança no TKS, que hoje só aceita «Somente eu»
+- Agendar (T4b), com plano próprio
+- O produto no post (T6)
+- Instagram, Facebook e as outras redes
 
 **Ligações:** ← **Do produto à venda** (publicar e agendar) · → **Galeria** (o que sai) · → **Contas do TikTok** (a primeira fatia)
 
@@ -1357,23 +1376,24 @@
 
 *Ligar, publicar privado ou mandar rascunho* · camadas: Futuro · frente: [`docs/plano-tiktok-contas.md`](plano-tiktok-contas.md)
 
-**O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok da pessoa, escolher qual delas cada projeto usa, publicar um vídeo como privado, ou mandá-lo como rascunho para a pessoa terminar no aplicativo do TikTok, ver o andamento e desligar. Só para a conta dona, até o TikTok aprovar o app.
+**O que é.** A primeira fatia da T4 (T4a): ligar a conta do TikTok da pessoa, escolher qual delas cada projeto usa, publicar um vídeo como privado, ou mandá-lo como rascunho para a pessoa terminar no aplicativo do TikTok, ver o andamento e desligar. Só para a conta dona.
 
-**Como usar.** Só para a conta dona: o botão TikTok no canvas, ao lado do nome do projeto; «Ver as contas» na tela Conta, que não depende de ter projeto; ou a escolha da conta em «Novo projeto», que tem «Escolher depois». No canvas, «Usar neste projeto» troca a conta do projeto. Excluir um projeto não desliga a conta: «Desligar», na janela, vale para todos os projetos que a usam. Enquanto as chaves não estão na Vercel, a janela diz que a ligação ainda não está disponível. Para publicar: no Resultado de um vídeo, «Publicar no TikTok»; conferir a conta e a prévia, escolher «Somente eu» e clicar. Um clique envia no máximo um vídeo; a janela mostra as três etapas, e o cartão acompanha sozinho por até 1 hora e ganha um check verde quando publica. Para mandar como rascunho, na mesma janela: vai só o vídeo, para a Caixa de entrada do TikTok, e quem escreve a legenda e publica é a pessoa, no aplicativo. Conta ligada antes do rascunho pede para ligar de novo, sem desligar.
+**Como usar.** Só para a conta dona: o botão TikTok no canvas, ao lado do nome do projeto; «Ver as contas» na tela Conta, que não depende de ter projeto; ou a escolha da conta em «Novo projeto», que tem «Escolher depois». No canvas, «Usar neste projeto» troca a conta do projeto. Excluir um projeto não desliga a conta: «Desligar», na janela, vale para todos os projetos que a usam. Para publicar: no Resultado de um vídeo, «Publicar no TikTok»; conferir a conta e a prévia, escolher «Somente eu» e clicar. Um clique envia no máximo um vídeo; a janela mostra as três etapas, e o cartão acompanha sozinho por até 1 hora e ganha um check verde quando publica. Para mandar como rascunho, na mesma janela: vai só o vídeo, para a Caixa de entrada do TikTok, e quem escreve a legenda e publica é a pessoa, no aplicativo. Conta ligada antes do rascunho pede para ligar de novo, sem desligar.
 
 - A C1a está no ar desde 24/12/2026: a entrega do vídeo pela /midia e os cabeçalhos do site, provadas em produção.
 - A C1b está no banco de produção desde 24/12/2026: as quatro tabelas, a cifra dos tokens e o limite de tentativas, provados lá.
-- A C2 (ligar, renovar e desligar, com a janela Contas do TikTok) foi provada em 24/12/2026 contra um TikTok de mentira, na tela em localhost e no banco de produção. Com o TikTok de verdade, só na C4.
+- A C2 (ligar, renovar e desligar, com a janela Contas do TikTok) foi provada em 24/12/2026 contra um TikTok de mentira, na tela em localhost e no banco de produção. Com o TikTok de verdade, desde 26/12/2026 (C4).
 - A P2 (a conta é da pessoa, e cada projeto escolhe uma ou nenhuma) está no banco de produção desde 25/12/2026 e foi provada na tela, em localhost, contra um TikTok de mentira: 17 de 17. No ar desde o mesmo dia. O que segue sem prova está no §13 do plano.
-- A C3 (publicar um vídeo como privado) está pronta desde 26/12/2026, sem migration, provada em memória e na tela, em localhost, contra um TikTok de mentira: 19 de 19 passos. O código vai ao ar com o commit que traz esta linha.
-- Suposições até o dono responder: «Trocar» vale só para aquele vídeo, e a legenda abre vazia.
+- A C3 (publicar um vídeo como privado) está no ar desde 26/12/2026, sem migration: 19 de 19 passos na tela, contra um TikTok de mentira. O primeiro post de verdade saiu no mesmo dia, às 12:18.
+- Respondido pelo dono em 28/12/2026: «Trocar» vale só para aquele vídeo, e a legenda abre vazia.
 - Antes de post público ou de outra pessoa usar, três pontos se reabrem: o espaço das cópias, o limite de aberturas e a retomada depois de recarregar (§8 do plano).
-- As chaves do TikTok só entram na Vercel com a versão nova confirmada no ar.
+- As chaves de produção estão na Vercel desde 29/12/2026 e ligaram uma conta em 30/12.
 - O rascunho (§16 do plano) foi provado em 29/12/2026, em memória, contra um TikTok de mentira. A migration dele está no banco de produção desde o mesmo dia, com 47 de 47 regras provadas lá. Com o TikTok de verdade, no mesmo dia: o vídeo chegou ao aplicativo.
 - O TikTok aprovou o app em 29/12/2026. A auditoria, que libera o post público, foi pedida no mesmo dia (§15 do plano).
 
 **Falta:**
-- A resposta do TikTok ao pedido de avaliação (C5). Até lá, só a conta dona liga, e o post sai como privado.
+- A resposta da auditoria, pedida em 29/12/2026 (2 a 4 semanas). Até lá, publicar direto só sai como «Somente eu».
+- Mandar um rascunho com as chaves de produção e ver se ele sai como público pelo aplicativo do TikTok
 
 **Ligações:** ← **Publicação** (a primeira fatia) · ← **Resultado** (publicar o vídeo) · → **Produtos do TikTok** (a conta de afiliado) · → **Projetos** (cada projeto escolhe uma conta)
 
@@ -1396,11 +1416,16 @@
 - Nada da busca é guardado. Fica no card o número, o nome e a loja do produto escolhido, e na galeria a foto dele.
 - O TikTok Shop não deixa o app cancelar a autorização: «Desligar» apaga a conta e as chaves aqui. O aviso do TikTok, quando a pessoa tira o acesso por lá, apaga só as chaves.
 - A busca não traz a nota do produto nem a da loja. Quem quer conferir abre o anúncio.
+- Com a loja de verdade, pelo site, em 30/12/2026: o dono ligou a conta de afiliado, buscou, usou um produto no card e abriu o anúncio. 0 ⚡, sem erro e sem segredo nos registros (§10 do plano).
+- Quem já tinha dado o acesso vê no TikTok só «Remove all access», sem botão de autorizar: é remover, fechar a página e clicar de novo em «Ligar conta de afiliado».
 
 **Falta:**
-- Salvos, vitrine e link de afiliado (P2 e P3)
+- Sem palavra na busca, o TikTok recusa «Maior comissão» e traz produtos de teste dele em «Menor preço». Com palavra, as três ordens funcionam. É o próximo conserto
+- Explicar na tela o que fazer quando o TikTok só mostra «Remove all access»
+- O aviso de acesso cortado, a ligar no painel do app da loja, e a prova dele
+- A primeira renovação da autorização: acontece sozinha na primeira busca a partir da noite de 05/01/2027
+- Salvos, colar o link, vitrine e mais filtros (P2 e P3)
 - O produto preso ao post (T6)
-- A primeira renovação da autorização com o TikTok de verdade, uns 6 dias depois de ligar
 
 **Ligações:** ← **Do produto à venda** (a busca de produtos) · ← **Contas do TikTok** (a conta de afiliado) · → **Input de Produto** (o nome e a foto do anúncio)
 
@@ -1411,13 +1436,16 @@
 **Docs:** [`docs/plano-tiktok-produtos.md`](plano-tiktok-produtos.md)
 
 <a id="blindagem-saas"></a>
-### Blindagem para abrir como SaaS — ⏳ na fila
+### Blindagem para abrir como SaaS — 🟡 parcial
 
 *Proteger antes de abrir a outros* · camadas: Futuro · frente: [`docs/plano-blindagem-saas.md`](plano-blindagem-saas.md)
 
 **O que é.** O que precisa estar pronto antes de outras pessoas usarem o TKS: login, separação entre usuários, limites de gasto e de abuso, prompt injection e a operação de um SaaS.
 
 **Como usar.** —
+
+- A B0 fechou em 24/12/2026. A parte 1 do login (B1) está no ar desde 28/12: senha nova de 12 caracteres ou mais, limite de tentativas e respostas iguais.
+- Desde 29/12/2026 o site só deixa entrar: não cria mais conta.
 
 **Falta:**
 - B1 (login), partes 2 e 3, e B2 (um não vê o outro); ninguém de fora entra antes da B7.
@@ -1481,7 +1509,7 @@
 **Docs:** [`docs/plano-catalogo-aberto.md`](plano-catalogo-aberto.md) § Um modelo, dois caminhos
 
 <a id="produto-a-venda"></a>
-### Do produto à venda — ⏳ na fila
+### Do produto à venda — 🟡 parcial
 
 *Produto em alta → vídeo → post → aviso de venda* · camadas: Futuro · frente: [`docs/plano-tiktok-shop.md`](plano-tiktok-shop.md)
 
@@ -1489,13 +1517,17 @@
 
 **Como usar.** —
 
-- Três pontas dependem de aprovação do TikTok e de o Brasil estar liberado: mais vendidos, post com produto e pedidos.
+- A busca pelos mais vendidos já responde com produtos do Brasil (30/12/2026). Post com produto e pedidos ainda dependem do TikTok.
 - As fontes pagas de produtos proíbem mostrar os dados a terceiros sem autorização por escrito.
 - A Publicação subiu na fila e o Modo Rápido saiu do estacionamento, como Estúdio.
-- Blocos T1 e Muse implementados. A integração com os portais e a publicação seguem em etapas próprias.
+- Prontos: os cadastros (T0), os blocos enxutos (T1), o Muse (T2), publicar como privado ou mandar rascunho (T4a) e ligar, buscar e usar um produto (T5, P1).
 
 **Falta:**
-- T5: ligar a conta de afiliado e buscar produtos no TKS. O app da loja está publicado e uma conta do Brasil já autorizou (29/12/2026).
+- T3: o Estúdio, a tela amigável, pensada primeiro para o celular
+- T4: o post público, que espera a auditoria do TikTok, e agendar (T4b)
+- T5: salvos, vitrine e ganhos (P2 a P4)
+- T6: o produto no post e o aviso de venda. Espera uma conta com a afiliação completa
+- T7: volume, com variações das mesmas peças
 
 **Ligações:** ← **Site público** (o TikTok pede) · → **Produtos do TikTok** (a busca de produtos) · → **Publicação** (publicar e agendar) · → **Modo Rápido** (o Estúdio) · → **Input de Produto** (o produto em alta)
 
@@ -1519,7 +1551,7 @@
 *A personagem com o produto numa cena, no formato do canal.*
 
 1. **Prateleira de tipos** — Criar um Input de Produto.
-2. **Input de Produto** — Pôr as fotos.
+2. **Input de Produto** — Pôr as fotos, ou «Buscar produto», que traz a foto e o nome de um anúncio do TikTok Shop.
 3. **Ler a foto** — Pedir «Ler a foto» — ou escrever a descrição.
 4. **Gerar Imagem** — Ligar o produto, ligar a chave de inputs, escrever a cena com `@` e gerar.
 5. **Resultado** — Conferir a imagem e o prompt compilado.
@@ -1547,4 +1579,17 @@
 3. **Sincronia labial 📌** — A boca acompanhando a fala.
 4. **Filme montado** — As cenas faladas num filme.
 
-**Depois:** É o primeiro teste pago dos três modelos novos — nenhum clipe mudo pago.
+**Depois:** Falta construir a voz da personagem, a sincronia e a montagem que junta cena com som e cena sem som.
+
+### Do produto do TikTok ao rascunho
+
+*Escolher um produto da loja e terminar com o vídeo na Caixa de entrada do TikTok.*
+
+1. **Produtos do TikTok** — Ligar a conta de afiliado, uma vez só, e buscar o produto.
+2. **Input de Produto** — «Usar produto» enche o card com a foto e o nome.
+3. **Gerar Imagem** — Gerar a personagem com o produto.
+4. **Resultado** — Conferir a imagem e ligá-la ao Gerar Vídeo.
+5. **Gerar Vídeo** — Gerar o vídeo a partir dela.
+6. **Contas do TikTok** — No vídeo pronto, «Publicar no TikTok» e «Enviar como rascunho».
+
+**Depois:** A legenda e o post saem no aplicativo do TikTok. Prender o produto a esse post ainda não foi testado.

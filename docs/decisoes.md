@@ -9833,3 +9833,26 @@ Ele não vai assinar o plano pago agora. Desde já, um envio por entrega, com os
 - **Não montar o site quando só documento muda:** o `ignoreCommand` do `vercel.json`, publicado junto da P1. Só pula quando tudo o que mudou desde a última versão pronta é `.md`; na dúvida, monta. O `docs/mapa/mapa.json` conta como código, porque a tela do Mapa o importa, e o botão de refazer a mesma versão continua montando.
 
 O projeto do teste do registro foi apagado no mesmo dia, depois de medir também o acesso que vai no cabeçalho: ele não aparece no registro.
+
+## 30/12/2026 — A P1 dos produtos fecha, com um defeito que a loja de mentira não mostrava
+
+O dono ligou a conta de afiliado pelo site, buscou, usou um produto num card e abriu o anúncio. Com a conferência do banco, dos registros e da tela, a P1 fecha
+([plano dos produtos, §10](plano-tiktok-produtos.md)).
+
+**Sem palavra na busca, só «Mais vendidos» funciona.** O TikTok recusa «Maior comissão» e devolve produtos de teste dele em «Menor preço». A sonda da manhã já tinha visto
+produtos de teste, na ordem pela taxa, e a leitura foi curta: a taxa saiu da janela, e as outras duas entraram sem ser testadas do mesmo jeito. O que separa o bom do ruim parece
+ser a palavra, não a ordem. O conserto é o primeiro de amanhã: o dono pediu para não abrir tarefa nova hoje, e a ordem em que a janela abre funciona.
+
+**A autorização do TikTok não se repete.** Quem já deu o acesso só vê o botão de tirar. O caminho de volta é tirar, fechar e ligar de novo, e o TKS ainda não diz isso.
+
+## 30/12/2026 — O mapa dizia que faltava o que já existia
+
+O dono lembrou que o mapa estava desatualizado. As 76 peças foram relidas contra o código e o banco, e 24 mudaram. O mapa pedia o primeiro vídeo pago com som, que saiu em 26/12, e a
+primeira imagem do Muse, que saiu em 18/12. Dizia «na fila» da publicação e da blindagem, que já têm parte no ar. E trocava o Google com a Anthropic: o roteiro é do Gemini, e a
+tradução, do Claude. Entrou uma jornada nova, do produto do TikTok ao rascunho.
+
+**Por que ninguém viu:** o `mapa:conferir` prova que o que o mapa cita existe. Ele não sabe se a situação de uma peça ainda é a de hoje, e a peça nova entrava no mapa sem que as
+vizinhas fossem relidas. **A lição:** ao fechar uma fase, reler as peças que ela toca, e não só acrescentar a nova.
+
+A mesma releitura fechou três pontos antigos dos planos: os vídeos com som medem 720 × 1280, com áudio estéreo; a peça vestida na personagem veio com o Provador, em 18 e 19/12; e a data
+dos textos legais passou de 29 para 30/12, o dia em que eles mudaram.

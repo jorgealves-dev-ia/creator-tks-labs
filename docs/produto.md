@@ -263,7 +263,7 @@ Na estreia, um modelo na configuração mais barata: Kling 2.1 image-to-video, 5
 **O card de Produto passou a falar.** Ele tem Nome, Descrição e **«Ler a foto · N ⚡»** — a IA lê a primeira foto e escreve os dois, só no campo vazio, com o preço no botão —, e o que está escrito no card **vira palavra no pedido da imagem**.
 
 - **O aviso de público** é a rede depois da leitura: destaca, sem apagar, palavras de público, gênero ou tamanho, com um clique para tirar.
-- **A prova:** uma blusa lida (4 ⚡) apareceu numa imagem gerada (75 ⚡), com o veredito do dono. **Aberto:** a blusa **vestida** pela personagem.
+- **A prova:** uma blusa lida (4 ⚡) apareceu numa imagem gerada (75 ⚡), com o veredito do dono. A peça **vestida** na personagem veio com o Provador, em 18 e 19/12.
 
 → [`plano-produto-diz.md`](./plano-produto-diz.md)
 
@@ -276,6 +276,8 @@ Na estreia, um modelo na configuração mais barata: Kling 2.1 image-to-video, 5
 ---
 
 ## 7.1 A ordem daqui em diante — **mora no [`ROADMAP.md`](./ROADMAP.md) §4**
+
+**Desde 16/12/2026 vale a ordem do produto à venda**, T0 a T7 ([`plano-tiktok-shop.md`](plano-tiktok-shop.md)): a publicação voltou para a frente. O que segue conta o caminho até ela.
 
 **Reordenada pelo dono em 13/12/2026.** De 16/09 até ali ela era medida até **o primeiro post publicado
 pelo sistema**; agora a régua é **o sistema pronto para o dia a dia de geração — vídeo primeiro, com

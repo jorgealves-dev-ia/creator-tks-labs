@@ -30,7 +30,8 @@
 > **✅ F3 FECHADA em 11/12/2026 — e com ela A FRENTE 1.** O card da blusa foi lido (4 ⚡) e gerou uma imagem num
 > **segundo fluxo** (75 ⚡): o texto chegou ao pedido e **a blusa apareceu** — veredito do dono: *«tá bem próximo do
 > resultado real»*. **O limite, dito antes do veredito:** foi uma foto de produto sozinho, num cabide; **a blusa
-> VESTIDA pela personagem** — a cena 2 da Máquina, onde a peça virou vestido em 07/09 — continua sem prova.
+> VESTIDA pela personagem** — a cena 2 da Máquina, onde a peça virou vestido em 07/09 — ficou sem prova ali. **O Provador vestiu
+> outras peças nela em 18 e 19/12** ([plano](plano-provador-virtual.md), §5 e §8.10); essa blusa não foi refeita.
 > *O que a F3 provou*, no fim da seção F3.
 >
 > **Custo:** 0 ⚡ nas partes estruturais. **Pior caso R1 do percurso inteiro, registrado pelo dono

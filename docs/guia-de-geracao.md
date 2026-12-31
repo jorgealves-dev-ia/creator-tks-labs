@@ -1,12 +1,12 @@
 # Guia de geração do Creator TKS Labs
 
-Revisado em 24/12/2026 sobre `b99636f`. O [estado atual](ESTADO.md) reúne as provas. O [mapa](MAPA.md) relaciona telas, código, tabelas e planos. Os preços dos planos são registros datados. Confira o valor do botão antes de gerar.
+Revisado em 24/12/2026 sobre `b99636f`; em 30/12, os itens do TikTok e do «Criar um vídeo». O [estado atual](ESTADO.md) reúne as provas. O [mapa](MAPA.md) relaciona telas, código, tabelas e planos. Os preços dos planos são registros datados. Confira o valor do botão antes de gerar.
 
 ## 1. Imagem e identidade
 
-1. Abra o cliente e o fluxo. Ligue os cartões do Arsenal ao **Gerar Imagem**. As sete portas são Personagem, Cena, Produto, Cenário, Pose, Referência e Texto. Cena recebe Roteiro. Referência aceita imagem ou Resultado. [Conexões](../src/lib/canvas/ports.ts).
+1. Abra o projeto e o fluxo. Ligue os cartões do Arsenal ao **Gerar Imagem**. As sete portas são Personagem, Cena, Produto, Cenário, Pose, Referência e Texto. Cena recebe Roteiro. Referência aceita imagem ou Resultado. [Conexões](../src/lib/canvas/ports.ts).
 2. Crie a personagem por foto ou pela ficha completa. A menção `@` usa uma versão salva. Confira o visual e as fotos disponíveis. O plano orienta a escolha entre rosto, corpo e costas. A exclusão da personagem libera o identificador. [Visuais](plano-provador-virtual.md) · [escolha da referência](../src/lib/generation/identity-image.ts).
-3. No Produto, identifique as vistas e preencha nome e descrição. **Ler a foto** é uma operação paga separada. A leitura usa a primeira foto e preserva campos preenchidos. Revise o texto. O nome do arquivo não identifica a peça. [Contrato](plano-produto-p61.md).
+3. No Produto, identifique as vistas e preencha nome e descrição. **Ler a foto** é uma operação paga separada. A leitura usa a primeira foto e preserva campos preenchidos. Revise o texto. O nome do arquivo não identifica a peça. Com a conta de afiliado do TikTok Shop ligada, **Buscar produto** traz a foto, o nome e a loja de um anúncio, sem custo ([produtos](plano-tiktok-produtos.md)). [Contrato](plano-produto-p61.md).
 4. Escolha modo, modelo, proporção, resolução e quantidade de 1 a 4. Confira o total do lote. Cada imagem tem pedido próprio. O catálogo combina Google (Nano Banana) e fal (Muse 2K e GPT Image 2 em média ou alta, 1K/2K/4K). O acesso direto à OpenAI segue em aberto. [Catálogo](plano-catalogo-aberto.md) · [adaptador](../src/lib/providers/fal-image.ts).
 5. No **Resultado**, amplie, baixe, reutilize ou inicie um vídeo. A conta dona pode inspecionar o pedido. Para investigar recusas, consulte o [tratamento de falhas](../src/lib/generation/image-failure-reason.ts).
 
@@ -22,7 +22,7 @@ Revisado em 24/12/2026 sobre `b99636f`. O [estado atual](ESTADO.md) reúne as pr
 
 ## 3. Vídeo comum e Motion Control
 
-O **Gerar Vídeo** tem quatro portas — Imagem de partida, De costas, Movimento e Texto.
+O **Gerar Vídeo** tem quatro portas — Imagem de partida, De costas, Movimento e Texto. O bloco **Criar um vídeo** parte de um texto, de uma imagem ou dos dois, e espera o primeiro vídeo pago ([módulos](plano-modulos.md)).
 
 | Escolha | Vídeo comum | Copiar movimento |
 |---|---|---|
@@ -49,6 +49,7 @@ Ligue Movimento, escolha o modelo e confira enquadramento, preço e saldo. Prefi
 - **Imagem** — o [gerador](../src/lib/generation/canvas-generate.ts) processa cada pedido de forma síncrona. O banco registra o resultado via `record_generation`.
 - **Vídeo** — `submit_video_generation` registra a submissão. Para movimento, o servidor cria uma cópia privada por geração e envia URL HTTPS assinada por uma hora. A conclusão tenta apagar apenas essa cópia. A fal enfileira o pedido. Webhook e reconciliação acompanham o retorno. A ingestão guarda o arquivo e `complete_video_generation` registra a conclusão e o débito único na entrega. Falha não gera débito de vídeo. Em caso de demora, confira o estado antes de tentar novamente. [Arquitetura](arquitetura.md) · [conta fal](runbook-conta-fal.md).
 - **Resultado** — **Continuar** aproveita o último quadro. Em **Comparar e recortar**, escolha a geração anterior do fluxo ou o movimento original disponível. Reproduza em conjunto, avance quadro a quadro, marque início e fim e ajuste o Corte de selfie. Baixar cópia MP4 preserva o original. Os ajustes duram até fechar a janela. [Comparador](plano-motion-control.md).
+- **TikTok** — só para a conta dona: no vídeo pronto, **Publicar no TikTok** publica como «Somente eu» ou manda como rascunho, sem custo. [Contas](plano-tiktok-contas.md).
 - **Roteiro e Máquina** — o fluxo de cenas, aprovação e montagem tem regras próprias. A seleção completa do gerador avulso ainda não foi incorporada à Máquina. [Storyboard](plano-storyboard-c3.md) · [montagem](plano-video-final.md).
 
 ## 5. Conferência sem custo

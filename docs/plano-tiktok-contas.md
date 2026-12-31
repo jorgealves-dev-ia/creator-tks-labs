@@ -5,7 +5,7 @@
 > provada. ✅ C2 provada na tela, em localhost, e no banco de produção; no ar com o
 > commit `9a4bb7b`, e sem as chaves até a C4. ✅ C3 provada na tela, em localhost,
 > em 26/12, contra um TikTok de mentira, e no ar desde o commit `553d59b`; as chaves já estão na Vercel.
-> C4 fechada em 29/12, com a conta desligada no TikTok de verdade. **🟡 C5: o pedido foi enviado em 29/12/2026 e está *In review*.** O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
+> C4 fechada em 29/12, com a conta desligada no TikTok de verdade. **✅ C5: o TikTok aprovou o app em 29/12/2026, e a auditoria foi pedida no mesmo dia (§15).** O código de cada fase vai ao ar com um ok novo do dono. É a primeira fatia da T4 do [`plano-tiktok-shop.md`](plano-tiktok-shop.md). **0 ⚡.**
 >
 > **✅ 26/12/2026, 12:18: o primeiro post de verdade saiu**, como «Somente eu», pelo clique do dono. A conta foi
 > desligada em 29/12, na gravação da C5. O resultado está no §9, e as melhorias da janela, no §14.
@@ -988,7 +988,7 @@ Lido em 26/12 com o ok do dono, só leitura: nada foi salvo, enviado nem mudado,
 
 **✅ Aprovado às 15:33 do mesmo dia**, por e-mail e no portal, que mostra *Live*. O que falta para o vídeo sair público, relido nas páginas oficiais:
 
-- **As chaves: trocadas pelo dono em 29/12**, com o site publicado de novo às 19:14. A `SOCIAL_TOKEN_KEY` não mudou, e nenhuma conta estava ligada na hora. **Sem prova ainda:** ligar uma conta com as chaves novas.
+- **As chaves: trocadas pelo dono em 29/12**, com o site publicado de novo às 19:14. A `SOCIAL_TOKEN_KEY` não mudou, e nenhuma conta estava ligada na hora. **Ligaram uma conta em 30/12, às 23:04.** Falta mandar um vídeo com elas.
 - **A auditoria: pedida em 29/12**, em <https://developers.tiktok.com/application/content-posting-api>, com o ok do dono para as três declarações. **Resposta em 2 a 4 semanas**, pela página *Manage apps*. Até ela, vale o §2: «Somente eu», conta privada, até 5 contas em 24 horas.
   - **O que foi:** a descrição do TKS, o objetivo do app, uso diário «menos de 100» (o teto do dia sai daí), o mesmo vídeo da avaliação e a lista das respostas do TikTok que o banco guarda.
   - **O que o texto diz do uso:** começo de operação, acesso por convite, uso diário muito baixo e plano de abrir por assinatura. Diz também que hoje a publicação direta sai só como privada.

@@ -9,7 +9,7 @@
 > («Sim, aprovo»). **✅ A0 fechada.** **E em 14/12, à noite, por pedido direto do dono: o catálogo de vídeo completo —
 > 12 modelos em três linhas (Kling, Veo, Seedance), só os mais recentes — e a barra de configuração do Gerar Vídeo,
 > com tudo escolhido antes do clique (§10). Migration em produção, os 12 modelos ligados, código provado sem rede e conferido na tela.
-> Aberto: o primeiro clipe pago, com som.**
+> O primeiro clipe pago com som saiu em 26/12 (§10.5).**
 >
 
 > **É a frente 1 da fila de 13/12** — [`ROADMAP.md`](ROADMAP.md) §4. O porquê da fila nova e o registro do catálogo
@@ -408,10 +408,10 @@ Vercel quando a frente de Voz abrir.
 | fase | o que entrega | status |
 |---|---|---|
 | A0 | a tabela «candidatos lidos» — vídeo, ElevenLabs, sincronia labial e avatar —, com o preço de cada um | ✅ **14/12** — 10 modelos de vídeo e 12 de voz, sincronia, avatar e Motion Control lidos; **os três escolhidos pelo dono: Veo 3.1 Lite, Kling 3.0 Standard, Veo 3.1** |
-| A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | 🟡 **o bloco Gerar Vídeo já escolhe tudo** (§10, 14/12): linha → versão, qualidade, duração, proporção e som. **Falta a Máquina** — hoje ela fica no modelo padrão, em 720p, muda (`src/lib/video/machine-model.ts`); levar a escolha até ela mexe no motorista (R2) |
-| A2 | os três primeiros modelos de vídeo; ligados no teste com voz | 🟡 **ligados em 14/12, com os outros cinco de Kling e Veo** (decisão do dono), e a entrada de pedido de cada um escrita e provada sem rede (§10). **Falta o clique pago, com som** |
+| A1 | duração e resolução à escolha; o modelo de vídeo na Máquina | 🟡 **o bloco Gerar Vídeo já escolhe tudo** (§10, 14/12): linha → versão, qualidade, duração, proporção e som. **Falta a Máquina** — hoje ela fica no modelo padrão, em 720p, muda (`src/lib/video/machine-model.ts`); levar a escolha até ela mexe no motorista (R2). **Desenho pronto em 29/12, em espera a pedido do dono** |
+| A2 | os três primeiros modelos de vídeo; ligados no teste com voz | 🟡 **ligados em 14/12, com os outros cinco de Kling e Veo** (decisão do dono), e a entrada de pedido de cada um escrita e provada sem rede (§10). **O primeiro clique pago com som foi o Veo 3.1 Fast, em 26/12** (§10.5); os outros esperam cada um o seu |
 | A3 | a prateleira de vídeo cresce | 🟡 **12 modelos cadastrados em 14/12** (§10) — Kling 6, Veo 3, Seedance 3, **todos ligados** (o Seedance por último, depois de o código novo estar no site). Leva seguinte: Wan e outros, quando o dono pedir |
-| A4 | imagem — **os geradores da fal primeiro**; GPT Image 2 direto depois; xAI por último | 🟡 **o GPT Image 2 pela fal, alta e média** (§11, 19/12) — no catálogo de produção, código no disco; falta o clique do dono |
+| A4 | imagem — **os geradores da fal primeiro**; GPT Image 2 direto depois; xAI por último | 🟡 **o GPT Image 2 pela fal, alta e média** (§11, 19/12) — no ar, com o clique do dono no mesmo dia. Faltam os outros geradores da fal, o caminho direto e a xAI |
 
 | A5 | o painel de modelos — com a escolha do caminho, fal ou direto (8.7) | ⏳ |
 
@@ -501,10 +501,12 @@ mesmo dia, sem mudança.
 
 ### 10.5 O que está aberto
 
-- ⚠️ **O primeiro clipe pago de um modelo novo, com som** — é a metade do dono (regra 8) e respeita *nenhum clipe
-  mudo pago*. **Proposta: Veo 3.1 Lite · 4 s · 720p · com som = 150 ⚡.** Pior caso (R1): **um clique, uma submissão,
-  150 ⚡**, debitados só na entrega. Precisa do túnel do webhook no comando de subida do dev.
-- **Medir o clipe que volta**: lado de 720 px ou mais (o piso da sincronia) e a faixa de áudio — com `ffprobe`.
+- ✅ **O primeiro clipe pago com som saiu em 26/12/2026:** Veo 3.1 Fast, 720p, 9:16, 6 s, 670 ⚡. Outro, de 8 s, em 29/12, 895 ⚡. Antes, sem som: Kling 3.0
+  Standard em 15/12 (315 ⚡) e Veo 3.1 Lite em 19/12 (90 ⚡). A proposta de 14/12 — Veo 3.1 Lite, 4 s, com som, 150 ⚡ — virou o primeiro teste do bloco
+  «Criar um vídeo» ([plano](plano-modulos.md)).
+- ✅ **O clipe que volta, medido** nos dois com som: 720 × 1280, H.264, com áudio AAC estéreo de 48 kHz.
+- ⚠️ **A montagem do filme ainda não junta esses dois:** 4 de 4 combinações falham, porque o áudio do Veo começa um instante antes do zero. O conserto juntou 4 de 4 numa
+  cópia (29/12) e espera a Máquina.
 - ~~**Ligar o Seedance**~~ ✅ **ligado em 14/12**, depois do commit `cafc4c8` no site (o código antigo o pediria em 720p
   com som cobrando o preço de 480p — por isso esperou). A barra com as três linhas: 12 de 12, sem rede
   (`tela-a3-seedance-r2.md`). **Nenhum clipe do Seedance foi gerado; os preços dele são os mais altos do catálogo.**

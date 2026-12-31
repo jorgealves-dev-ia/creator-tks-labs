@@ -1,6 +1,6 @@
 # ROADMAP — o mapa vivo
 
-**Revisão de 24/12/2026.** [Guia de geração](guia-de-geracao.md) · [Inventário atual](MAPA.md) · [Estado e provas](ESTADO.md). As leituras de setembro e de 13/12 preservam a base de comparação. Os números nessas leituras são históricos.
+**Revisão de 30/12/2026**, nas entregas e no vídeo com som. [Guia de geração](guia-de-geracao.md) · [Inventário atual](MAPA.md) · [Estado e provas](ESTADO.md). As leituras de setembro e de 13/12 preservam a base de comparação. Os números nessas leituras são históricos.
 
 > **O checklist que nunca existiu.** Quanto do esboço original existe, e em que ordem
 > falta o resto. **A régua da ordem mudou em 13/12/2026:** deixou de ser o caminho até um
@@ -26,6 +26,8 @@
 | **Ordem de trabalho** | [Plano TikTok Shop de 16/12](plano-tiktok-shop.md) e entregas posteriores de geração. A fila de 13/12 abaixo registra a ordem anterior. |
 
 **Entregas até 22/12.** Clientes e fluxos, leitura de produto, blocos T1, Muse, GPT Image 2 pela fal, estilos, provador, continuidade e [Motion Control](plano-motion-control.md). A [M1](plano-modelos-movimento.md) está em produção. Jorge fará a verificação de qualidade e cobrança dos cinco novos modelos.
+
+**Entregas de 23 a 30/12.** Ligar a conta do TikTok, publicar como «Somente eu» e mandar rascunho, com o app aprovado ([plano](plano-tiktok-contas.md)). O Arsenal em módulos e o bloco «Criar um vídeo», que espera o primeiro vídeo pago ([plano](plano-modulos.md)). A parte 1 da proteção do login ([plano](plano-blindagem-saas.md)). A busca de produtos do TikTok Shop, com a loja de verdade ([plano](plano-tiktok-produtos.md)).
 
 ---
 
@@ -150,7 +152,7 @@ páginas 7 a 10.
 | o bloco Gerar Vídeo | **tem seletor de modelo**; vende **só a duração mais curta** do modelo (`durations[0]`), sem escolha | `video-generator-node.tsx` |
 | a Máquina | usa **o modelo padrão**, sem seletor | `machine-node.tsx:461` |
 | o adapter | é **do fornecedor, não do modelo**: fila, assinatura do webhook, download e reconciliação não sabem o que é Kling. Um modelo novo da fal **com o mesmo pedido** é uma linha no catálogo — mais, no máximo, uma entrada em `ENDPOINT_OVERRIDES`, hoje vazio | `fal.ts`, `fal-queue.ts` |
-| som | **nenhum clipe com som ainda** — o Kling 2.1 é mudo, e o acervo tem zero áudios; desde 14/12 o som nativo é uma chave no Gerar Vídeo (Kling 3.0, Veo, Seedance), à espera do primeiro clipe pago | §1.8 |
+| som | **dois clipes com som**, no Veo 3.1 Fast (26 e 29/12), com áudio estéreo; até ali o acervo era mudo. Desde 14/12 o som nativo é uma chave no Gerar Vídeo (Kling 3.0, Veo, Seedance). A montagem do filme ainda não junta os dois | §1.8 |
 
 **O que a fal oferece hoje e nós não usamos** — lido das páginas públicas dela em 13/12/2026.
 **Nome, rota e preço são hipótese até a página de cada modelo ser lida na hora do cadastro**
@@ -469,7 +471,7 @@ frente fecha com prova estrutural + validação de tela.
 | # | frente | tamanho | dinheiro de provedor? |
 |---|---|---|---|
 | ✅ | **Este ROADMAP** | 16/09 | não — 0 ⚡ |
-| ✅ | **O produto diz o que é** — o nome e a descrição do Input de Produto viram palavra no prompt. **FECHADA em 11/12/2026** ([`plano-produto-diz.md`](plano-produto-diz.md)): **F0 · F1a · item 0 · F1 (23/11)** — o card lê a foto — · **F2 (10/12)** — o texto chega ao prompt — · **F3 (11/12)** — a blusa apareceu, num segundo fluxo. **Aberto:** a blusa **vestida** pela personagem, sem prova — a medida passa a ser o estilo **Provador** da frente 2 | previsto «um dia» em 16/09; **virou um ciclo** — a F0 mostrou que a leitura pedia contrato medido, migration própria e o aviso de público | ⚠️ sim — **gasto da frente inteira: 95 ⚡ da carteira** (16 da F1 + 4 da leitura da blusa + 75 da F3); a F0 mediu 5 leituras pelo harness, fora da carteira |
+| ✅ | **O produto diz o que é** — o nome e a descrição do Input de Produto viram palavra no prompt. **FECHADA em 11/12/2026** ([`plano-produto-diz.md`](plano-produto-diz.md)): **F0 · F1a · item 0 · F1 (23/11)** — o card lê a foto — · **F2 (10/12)** — o texto chega ao prompt — · **F3 (11/12)** — a blusa apareceu, num segundo fluxo. **A peça vestida** na personagem veio com o Provador, em 18 e 19/12; a blusa daquele caso não foi refeita | previsto «um dia» em 16/09; **virou um ciclo** — a F0 mostrou que a leitura pedia contrato medido, migration própria e o aviso de público | ⚠️ sim — **gasto da frente inteira: 95 ⚡ da carteira** (16 da F1 + 4 da leitura da blusa + 75 da F3); a F0 mediu 5 leituras pelo harness, fora da carteira |
 | ✅ | **Clientes e fluxos** — pedido do dono em 10/12, fora da fila de 16/09: na tela, o nível de cima é o **Cliente** e as abas são os **Fluxos** dele. **FECHADA em 13/12/2026** ([`plano-clientes-fluxos.md`](plano-clientes-fluxos.md)): C1 (10/12) · C2 (11/12) · C3 (13/12) | três fases, quatro dias | a C2 tocou as duas funções que gravam geração e foi provada com o clique da F3 — os 75 ⚡ já contados na linha de cima |
 | 🟡 | **Mapa do sistema** — pedido do dono em 14/12, com prioridade, fora da fila: o mapa de *o que se liga a quê*, do que falta e do que vem, para ele e para os agentes ([`plano-mapa-sistema.md`](plano-mapa-sistema.md), texto em [`MAPA.md`](MAPA.md)). **M0 e M1 fechadas em 14/12** — o `docs/mapa/mapa.json`, a trava `npm run mapa:conferir` (no fechamento da regra 8) e a tela `/mapa`, só do dono. Abertas: M2 (o «ligado agora») e M3 (a fila no «O que falta») | um dia para M0 + M1 | não — 0 ⚡ |
 | **1** | **Catálogo aberto — vídeo primeiro** *(era a 8)*. Mais modelos de vídeo da fal, escolhidos no bloco Gerar Vídeo **e na Máquina** — o melhor e o mais barato —, com duração, resolução e, onde o modelo tiver, som. Depois, os modelos de imagem e de texto dos outros fornecedores e **o painel de modelos** — pedido do dono de 21/11: uma tela onde ele escolhe o fornecedor e o modelo de **cada tarefa** (Roteiro, leitura de produto, imagem…), OpenAI inclusive; **nenhum fornecedor é regra da casa** ([`decisoes.md`](decisoes.md), 21/11/2026). O que existe e o que falta: §1.4, «O vídeo, medido em 13/12». ✅ **Plano aprovado em 14/12, com mudanças do dono:** [`plano-catalogo-aberto.md`](plano-catalogo-aberto.md) — **nenhum clipe mudo pago: os testes esperam o áudio**; a fal primeiro, o «direto na fonte» depois, sempre como opção; a xAI por último | um ciclo — talvez dois, se imagem e painel ficarem para um segundo | ⚠️ sim — *"modelo novo = linha no catálogo + adaptador"* ([`produto.md`](produto.md) §7.1), e **cada modelo só se prova gerando nele**: um clipe pago por modelo novo, com o pior caso (R1) escrito antes do clique e o preço lido da página do modelo |

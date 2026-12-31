@@ -1,6 +1,6 @@
 # Plano · Os produtos do TikTok Shop dentro do TKS
 
-> **Status: ✅ P0 fechada em 29/12/2026: o dono viu as telas, escolheu a janela no meio e liberou a construção (§7). ✅ A sonda respondeu SIM em 30/12/2026: a busca devolve produtos do Brasil para a conta dele (§8). 🟡 P1 no ar em 30/12/2026, com o ok do dono; falta ele ligar a conta e fazer a primeira busca.** ✅ Colar e soltar a foto no card de Produto, a parte que não depende do TikTok, foi provado na tela em 30/12/2026 (§3). É a T5 do [plano da loja](plano-tiktok-shop.md), puxada
+> **Status: ✅ P0 fechada em 29/12/2026: o dono viu as telas, escolheu a janela no meio e liberou a construção (§7). ✅ A sonda respondeu SIM em 30/12/2026: a busca devolve produtos do Brasil para a conta dele (§8). ✅ P1 fechada em 30/12/2026: no ar, com a conta ligada e um produto de verdade usado pelo dono (§10).** ✅ Colar e soltar a foto no card de Produto, a parte que não depende do TikTok, foi provado na tela em 30/12/2026 (§3). É a T5 do [plano da loja](plano-tiktok-shop.md), puxada
 > depois que uma conta brasileira autorizou o app. Tudo aqui é 0 ⚡: buscar produto não gera nem cobra nada.
 
 **O que a pessoa ganha:** escolher no TKS um produto da loja, pelos mais vendidos ou pela comissão, e sair com o card de Produto pronto para gerar e vender.
@@ -15,6 +15,7 @@ causa de regra de terceiro (§2).
 | Afiliado do Brasil consegue autorizar o app | ✅ **29/12/2026, com uma conta do dono:** a tela mostrou os acessos e respondeu «Authorization successful» |
 | O TikTok volta para o nosso endereço | ✅ voltou. O TKS respondeu `unauthenticated`: a rota não existe, e o proxy barra `/api/` de quem não está logado |
 | A busca devolve produtos do Brasil para essa conta | ✅ **30/12/2026, pela sonda (§8):** 80 de 80 do Brasil, numa conta que **só compartilha link** e ainda não posta vídeo com produto |
+| Ligar, buscar e usar um produto pelo site | ✅ **30/12/2026, pelo dono**, com a loja de verdade (§10) |
 | Uma conta com a afiliação completa, a que posta vídeo com produto | **ainda não existe.** O dono tem uma «quase pronta» (29/12/2026). O post com produto (T6) e a prova da linha de baixo esperam por ela |
 | No aplicativo do TikTok, dá para prender o produto a um rascunho mandado pelo TKS | **não provado.** O portal da loja não fala desse rascunho. Só se confere no celular, numa conta com a afiliação completa, sem publicar |
 | Como revogar o acesso pelo nosso lado | **não existe chamada** (páginas «Creator Deauthorization» e «Webhooks Overview», lidas em 29/12/2026). Desligar é o TKS apagar as chaves dele; a pessoa tira o acesso no TikTok, e o TikTok avisa o app (§2) |
@@ -129,8 +130,8 @@ notificar ou perguntar, o dono responde na hora, e o plano muda ali.
 | fase | o que entrega | prova |
 |---|---|---|
 | **P0** · desenho | a jornada inteira (ligar, janela de Produtos, card, publicar), no computador e no celular, com os toques contados; e o caminho dos dados com a blindagem: assinatura das chamadas, limites e revogação | o dono vê as telas antes do código |
-| **P1** · ligar e buscar | ligar e desligar a conta de afiliado, e a janela **Produtos**: busca por palavra, as ordens e os filtros do §3; foto, nome, preço, comissão, vendidos, loja e link | em memória e na tela, contra uma loja de mentira; depois, a conta do dono |
-| **P2** · no fluxo | escolher um produto preenche o card com a **foto e o nome do anúncio** (§2) e lembra qual produto da loja é | na tela; a primeira geração paga é clique do dono |
+| ✅ **P1** · ligar e buscar (30/12/2026, §10) | ligar e desligar a conta de afiliado, e a janela **Produtos**: busca por palavra, as ordens e os filtros do §3; foto, nome, preço, comissão, vendidos, loja e link | em memória e na tela, contra uma loja de mentira; depois, a conta do dono |
+| **P2** · no fluxo | produtos salvos, colar o link do aplicativo, a aba Minha vitrine e mais filtros. Preencher o card com a **foto e o nome do anúncio** (§2) e lembrar qual produto da loja é já veio na P1 | na tela; a primeira geração paga é clique do dono |
 | **P3** · vitrine | ver, pôr e tirar produto da vitrine | na tela; mudar a vitrine de verdade é clique do dono |
 | **P4** · ganhos | pedidos, comissão estimada e recebida | só leitura, com a conta do dono |
 
@@ -168,7 +169,7 @@ como acréscimo que não tire nada do que o vídeo mostra.
 1. ✅ A foto da geração é a do anúncio, e as regras se cumprem sem etapa nova na tela (29/12/2026, §2).
 2. Ver o desenho da P0 e escolher o formato, antes de qualquer código.
 3. ✅ Pôs na Vercel, em 30/12, `TIKTOK_SHOP_APP_KEY` e `TIKTOK_SHOP_APP_SECRET`. O valor nunca passa pelo chat.
-4. Ligar a conta de afiliado pelo botão do TKS, no Chrome do projeto, onde o TKS está logado. A autorização de 29/12 não ficou guardada aqui.
+4. ✅ Ligou a conta de afiliado pelo botão do TKS em 30/12, às 23:10 (§10).
 5. ✅ Trouxe em 29/12, à noite, um link de produto compartilhado pelo aplicativo (§1). Pelo navegador, ele acha que os produtos do TikTok Shop
    nem aparecem no Brasil.
 6. Quando existir a conta com a afiliação completa: mandar um rascunho pelo TKS e ver, no celular, se o TikTok deixa prender o produto antes de
@@ -176,7 +177,8 @@ como acréscimo que não tire nada do que o vídeo mostra.
 7. ✅ Respondeu às duas perguntas do desenho e deu o ok da construção em 29/12, à noite (§7).
 8. ✅ Decidiu em 30/12: o acesso da conta de afiliado fica no banco, cifrado, numa segunda tabela (§5). O 9º acesso ele aprovou em 29/12, mas o painel não o
    oferece ao nosso app (§1).
-9. No painel do app da loja, quando a P1 estiver pronta: ligar o aviso de corte de acesso (tipo 20) com o endereço do TKS.
+9. No painel do app da loja: ligar o aviso de corte de acesso (tipo 20) com o endereço do TKS. As duas condições se cumpriram em 30/12: o site recusa aviso sem
+   assinatura e os registros estão limpos. **Falta o sim dele.**
 10. ✅ Rodou a sonda em 30/12, 08:41 (§8). Como era: uns minutos, no PowerShell dele. Ele digita a chave e o segredo do app da loja,
     autoriza com a conta de afiliado e cola o endereço da volta. 0 ⚡, nada publicado.
 
@@ -286,23 +288,50 @@ com BR e BRL).»** O quadro e os formatos ficam fora do repositório, em `scratc
 | Fotos | busca em WebP 960x960, vitrine em JPEG 800x800, em servidores `ibyteimg.com`; o endereço não diz quando vence | copiar para o nosso armazenamento ao escolher |
 | Prazos e acessos | acesso 7 dias, renovação 365 dias; os 8 acessos concedidos; permissão `ADD_AFFILIATE_PERMISSION`; o nome veio igual ao @ | o @ casa as duas contas, nesta conta |
 
-**Continua sem prova:** se as buscas por palavra trazem produto real e que combine com a palavra (a sonda não mostra esses nomes); como o corte do acesso
-aparece (o dono pulou o passo, e a autorização continua no TikTok); a renovação do acesso; o rascunho aceitar produto.
+**Provado depois, pelo site (§10):** a busca por palavra traz produto real e que combina com ela. **Continua sem prova:** como o corte do acesso aparece (o dono pulou o passo, e a autorização continua no TikTok); a renovação do acesso; o rascunho aceitar produto.
 
 ## 9. As decisões de construção (30/12/2026)
 
 - **As ordens da janela na P1:** mais vendidos (é como ela abre), maior comissão **em reais** e menor preço. A ordem pela **taxa** fica de fora, porque foi a que
-  trouxe os produtos com cara de teste (§8). Se a de reais traz os mesmos, ainda não se sabe.
+  trouxe os produtos com cara de teste (§8). Na loja de verdade, a de reais só responde com uma palavra na busca (§10).
 - **O menor preço** é ordenado pelo TikTok pelo preço promocional, que não vem para nós (§8): a lista pode parecer fora de ordem.
 - **Favoritos** entram na P2, como os Salvos do TKS. **Avaliação do produto e da loja** não existe na busca (§3): no lugar dela, um toque abre o anúncio.
-- **«Usar produto» vai junto da P1, no mínimo:** um toque enche o card com a foto, o nome, o número e a loja. Salvos, colar o link, Minha vitrine e a entrada
-  pelo Arsenal continuam na P2.
-- **Quem ligou sem o acesso da busca** lê «Ligue de novo e, na tela do TikTok, deixe todos os acessos ligados». A página de autorização do portal manda «remove all
-  access» antes; não se sabe em que tela do TikTok isso fica, nem se lá o app da loja se distingue do app de publicar, que leva a mesma marca. Conferir
-  quando o dono ligar a conta pelo TKS.
+- **«Usar produto» vai junto da P1, no mínimo:** um toque enche o card com a foto, o nome, o número e a loja. A entrada pelo Arsenal também veio.
+  Salvos, colar o link e Minha vitrine continuam na P2.
+- **Quem ligou sem o acesso da busca** lê «Ligue de novo e, na tela do TikTok, deixe todos os acessos ligados». O «remove all access» que o portal pede fica
+  na própria página de autorização do TikTok, para quem já tinha dado o acesso (visto em 30/12/2026, §10).
 - **Chamada que leva segredo no endereço não usa `fetch`:** a Vercel registra por padrão as chamadas de saída feitas com ele
   ([documentação](https://vercel.com/docs/tracing/instrumentation), lida em 30/12/2026). **O teste do mesmo dia** mostrou que a troca não esconde a
   chamada: o painel lista servidor e caminho das duas formas, sem os parâmetros. Por isso **nada sensível vai no caminho**, só nos parâmetros. A troca fica,
   porque tira o endereço inteiro dos rastros do Next, se um dia forem ligados.
-- **«Ver anúncio»** abre a página do produto no TikTok, em outra aba: é por ela que se vê a avaliação. **Sem prova** de que a página abre bem no computador: um pedido automático
-  recebeu a tela de verificação do TikTok (30/12/2026), e o dono só tinha visto produto da loja no aplicativo. Conferir num navegador de verdade, na primeira busca dele.
+- **«Ver anúncio»** abre a página do produto no TikTok, em outra aba: é por ela que se vê a avaliação. ✅ Abriu no Chrome do dono em 30/12/2026, já logado
+  na conta. Um pedido automático recebe a tela de verificação do TikTok.
+
+## 10. A primeira busca pelo site (30/12/2026, à noite)
+
+O dono ligou a conta de afiliado às 23:10, buscou, usou um produto num card e abriu o anúncio, já logado na conta. O chat conferiu na mesma hora, no banco, nos registros
+do site e na tela. 0 ⚡.
+
+| o que se conferiu | o que veio |
+|---|---|
+| Banco | 1 conta ligada, com os 8 acessos e a permissão `ADD_AFFILIATE_PERMISSION`; 1 linha de tokens, que não foi aberta; 1 foto a mais na galeria; gerações (784), extrato (150) e saldo (6.600 ⚡) iguais |
+| Registros do site, que só duram 1 hora | 175 pedidos, nenhum erro; 41 abertos um a um, nenhum segredo e nenhum token |
+| Prazo do acesso | vale até 06/01/2027, 23:10. A renovação acontece sozinha na primeira busca do último dia, ou depois dele, e pode ser feita até 30/12/2027 |
+| Tela | o card com a foto, o nome e a loja; em Contas, a conta de afiliado «Ligada» |
+
+**As três ordens, na loja de verdade** (só leitura, nenhum produto escolhido):
+
+| palavra na busca | Mais vendidos | Maior comissão | Menor preço |
+|---|---|---|---|
+| nenhuma | ✅ produtos reais do Brasil | ❌ o TikTok recusa, código `98001004`, 3 de 3 | ❌ produtos de teste do próprio TikTok, a R$ 0,01 |
+| «garrafa termica» | ✅ produtos reais | ✅ reais; no alto, kits de atacado com 0 vendido | ✅ reais; no alto, acessórios |
+
+- **Defeito a consertar, o primeiro da fila.** Na recusa, a tela diz «O TikTok não respondeu agora» e guarda a lista que estava. Não é exato: ele respondeu que não. Caminhos:
+  sem palavra, oferecer só «Mais vendidos», ou pedir uma palavra para as outras duas. Antes, testar se um filtro faz o TikTok aceitar. O código não está no guia guardado
+  da busca, e uma pesquisa na web em 30/12/2026 não o achou.
+- **Um filtro «já vendeu»** ajudaria a «Maior comissão», que põe no alto o que ninguém comprou. Entra com os outros filtros, na P2.
+- **«Remove all access», visto.** Quem já tinha dado o acesso ao app da loja (o dono, no teste da manhã) encontra no TikTok a página «Authorization» só com esse botão, sem
+  «Autorizar». O que funcionou: remover, fechar a página e clicar de novo em «Ligar conta de afiliado». «Ligar de novo» deve cair nessa mesma página enquanto o acesso existir
+  no TikTok, e a tela do TKS ainda não explica isso. Entra no mesmo conserto.
+- **Ainda sem prova:** a renovação do acesso; o corte pelo TikTok, que espera o aviso 20 ligado no painel; o celular real; e o rascunho com produto, que espera a conta com a
+  afiliação completa.

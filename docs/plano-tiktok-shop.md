@@ -82,12 +82,12 @@ enquanto ele corre, entra o que não depende de ninguém.
 
 | fase | o que entrega | depende de | gasta? |
 |---|---|---|---|
-| **T0 · Os cadastros** | os dois portais do TikTok abertos e a resposta sobre o Brasil | do dono | 0 ⚡ |
+| **T0 · Os cadastros** | os dois portais do TikTok abertos e a resposta sobre o Brasil | do dono | 0 ⚡. ✅ **29/12:** o app de publicar aprovado e o da loja publicado. A busca traz produtos do Brasil (30/12); o post com produto segue sem resposta |
 | **T1 · Blocos enxutos** | o canvas com blocos de uma coluna | ninguém | 0 ⚡ |
-| **T2 · Muse de imagem** | o Muse no seletor do Gerar Imagem | ninguém | 🟡 **aberta (17/12):** adaptador e catálogo prontos e provados por dentro; falta a primeira imagem do dono — **10 ⚡** no pior caso (40 ⚡ com quantidade 4) |
+| **T2 · Muse de imagem** | o Muse no seletor do Gerar Imagem | ninguém | ✅ **a primeira imagem do dono saiu em 18/12**, 2K, 10 ⚡. Outros 13 pedidos falharam sem cobrar: 12 recusados pelo fornecedor e 1 por tempo |
 | **T3 · Estúdio** | a tela amigável, pensada primeiro para o celular, com o aviso de «vídeo pronto» | T1 ajuda, não trava | ⚠️ um vídeo para valer, do dono, com o pior caso escrito antes |
-| **T4 · Contas e publicação** | ligar contas, publicar e agendar, com legenda, hashtags e música | T0 (a construção e o teste em post privado não esperam a auditoria) | 0 ⚡ — mas é **público e sem volta**. 🟡 **Aberta (26/12):** a T4a liga a conta e publica **só como privado**, contra um TikTok de mentira; falta o TikTok de verdade (a C4) |
-| **T5 · Produtos em alta** | a aba de produtos, com «Criar vídeo» já preenchido | T0 | 0 ⚡ pela fonte oficial |
+| **T4 · Contas e publicação** | ligar contas, publicar e agendar, com legenda, hashtags e música | T0 (a construção e o teste em post privado não esperam a auditoria) | 0 ⚡ — mas é **público e sem volta**. 🟡 **Aberta:** a T4a fechou em 29/12, com o TikTok de verdade — ligar, publicar como «Somente eu» e mandar rascunho — e o app aprovado. Faltam a auditoria, que libera o post público, e agendar (T4b) |
+| **T5 · Produtos em alta** | a aba de produtos, com «Criar vídeo» já preenchido | T0 | 0 ⚡ pela fonte oficial. 🟡 **A P1 fechou em 30/12:** ligar a conta de afiliado, buscar e usar um produto de verdade ([plano](plano-tiktok-produtos.md)). Faltam os salvos, a vitrine e os ganhos |
 | **T6 · Produto no post e vendas** | vitrine na janela Publicar, post com produto, painel de vendas e aviso de venda | T0 e T4 | 0 ⚡ |
 | **T7 · Volume** | variações de verdade a partir das mesmas peças; a dança copiada; recriar um vídeo que vende | T3 | ⚠️ sim, onde gera |
 
